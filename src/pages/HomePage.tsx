@@ -16,6 +16,8 @@ import { NewsCard, type HomeNewsItem } from '../components/home/NewsCard'
 import { FaqAccordion } from '../components/home/FaqAccordion'
 import { CtaBand } from '../components/home/CtaBand'
 import { useTitle } from '../lib/titles'
+import { publishedNewsLocal, settingsLocal } from '../lib/api/admin'
+import { fmtDate } from './admin/adminUi'
 
 const demoMode = String(import.meta.env.VITE_DEMO_MODE ?? '').toLowerCase() === 'true'
 
@@ -43,20 +45,16 @@ export default function HomePage() {
     { key: 'professional', label: 'Professional', semesters: '4 years (8 semesters)', mode: 'Degree + online certificate', forWhom: 'Learners combining a theology degree with an externally accredited professional certificate.', points: ['Full theology degree curriculum', 'La Plage Meta Verse professional certificate', 'PMP, HRM, HSE, MIS or EM specialisations', 'Two credentials on completion'], to: '/programmes/professional' },
   ]
 
-  const news: HomeNewsItem[] = [
-    { title: 'Admissions open for upcoming programmes', to: '/news/admissions-open', date: '2026', category: 'Admissions', excerpt: 'Applications are welcome for Certificate, Diploma, Bachelor, Master, and PhD pathways. Review requirements and begin your application online.', is_sample: true },
-    { title: 'First-semester examination timetables published', to: '/news/exam-timetables', date: '2026', category: 'Academics', excerpt: 'Students can view schedules and prepare with guidance from their departments. Check the portal and announcements for details.', is_sample: true },
-    { title: 'New short courses available', to: '/news/new-short-courses', date: '2026', category: 'Short courses', excerpt: 'Explore reading-first short courses designed for focused, self-paced learning with built-in knowledge checks and progress tracking.', is_sample: true },
-  ]
+  const news: HomeNewsItem[] = publishedNewsLocal().slice(0, 3).map(n => ({
+    title: n.title,
+    to: `/news/${n.slug}`,
+    date: fmtDate(n.at),
+    category: n.category,
+    excerpt: n.body.length > 180 ? `${n.body.slice(0, 180)}…` : n.body,
+    is_sample: n.isSample,
+  }))
 
-  const faqs = [
-    { q: 'Is CCTSRC accredited?', a: 'CCTSRC is accredited by IAATI (International Accrediting Association of Theological Institutions). Registration with the NUC, recognition by ACTS, and chaplaincy programme certification by the Nigerian Chaplaincy Council are in progress. Credentials are institutional — transferability is subject to the receiving institution\'s policies. Please review the Official Notice.' },
-    { q: 'Is it recognized by the Federal Government?', a: 'CCTSRC is registered with the Corporate Affairs Commission (CAC) under CAMA as a non-profit interfaith educational institution. National accreditation (NUC) is in progress; see the Official Notice for the nature of qualifications awarded.' },
-    { q: 'Is it affiliated with any university?', a: 'CCTSRC is affiliated with Triumphant Christian University of America (TCUA), USA, and partnered with La Plage Meta Verse, Abuja (professional certificates).' },
-    { q: 'Is the certificate recognized in academic institutions?', a: 'Recognition varies by institution. CCTSRC credentials are institutional and transferability is not guaranteed — confirm with the institution you intend to transfer to, and review the Official Notice.' },
-    { q: 'Which denominations accept it?', a: 'CCTSRC admits students of any religion or none — no doctrinal or religious test is required for admission to any programme.' },
-    { q: 'What does it cost?', a: 'Tuition is fully subsidised; students pay only maintenance and service fees (registration, handouts, library, portal, ID). Five scholarships cover 25%–100% of maintenance fees. See the Fees page for the full schedule.' },
-  ]
+  const faqs = settingsLocal().faq.slice(0, 6)
 
   const [level, setLevel] = useState('certificate-diploma')
   const [mode, setMode] = useState('any')

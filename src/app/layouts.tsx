@@ -9,6 +9,8 @@ import { Toasts } from '../components/ui/Toasts'
 import { brand, officialNotice, waLink } from '../config/brand'
 import { WhatsAppButton } from '../components/ui/WhatsAppButton'
 import { Logo } from '../components/ui/Logo'
+import { settingsLocal } from '../lib/api/admin'
+import { submitMessage } from '../lib/api/content'
 
 const demoMode = String(import.meta.env.VITE_DEMO_MODE ?? '').toLowerCase() === 'true'
 
@@ -23,6 +25,7 @@ export function MarketingLayout() {
   const [scrolled, setScrolled] = useState(false)
   const [bar, setBar] = useState(() => localStorage.getItem('cct:bar') !== '1')
   const [cookie, setCookie] = useState(() => localStorage.getItem('cct:cookie') !== '1')
+  const barText = settingsLocal().announcementBar
   const nav = useNavigate()
   const loc = useLocation()
   const [params, setParams] = useSearchParams()
@@ -34,10 +37,10 @@ export function MarketingLayout() {
   return (
     <div className="min-h-screen flex flex-col bg-[#fffdf7] text-slate-900">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 bg-white border px-3 py-2 rounded z-50">Skip to content</a>
-      {bar && (
+      {bar && barText && (
         <div className="bg-[#0b2a4a] text-white text-sm">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3">
-            <p>Admissions open for Certificate, Diploma, Bachelor, Master, and PhD programmes. <Link to="/admissions/apply" className="underline text-[#f3d27a]">Apply now →</Link></p>
+            <p>{barText} <Link to="/admissions/apply" className="underline text-[#f3d27a]">Apply now →</Link></p>
             <button aria-label="Dismiss announcement" onClick={() => { localStorage.setItem('cct:bar', '1'); setBar(false) }} className="shrink-0"><X size={16} /></button>
           </div>
         </div>
@@ -183,7 +186,7 @@ function Footer({ reset }: { reset: () => void }) {
           </ul>
           <h4 className="font-medium text-white mb-2">Newsletter</h4>
           <p className="text-slate-300 mb-2">Get updates from CCTSRC.</p>
-          <form onSubmit={(e) => { e.preventDefault(); setSubscribed(true) }} className="flex gap-2">
+          <form onSubmit={(e) => { e.preventDefault(); setSubscribed(true); submitMessage({ type: 'newsletter', email }).catch(() => undefined) }} className="flex gap-2">
             <label className="sr-only" htmlFor="footer-newsletter">Email address</label>
             <input id="footer-newsletter" type="email" required value={email} onChange={(e)=>setEmail(e.target.value)} placeholder="Email address" className="flex-1 min-w-0 h-10 rounded-lg px-3 text-slate-900 bg-white" />
             <button className="h-10 px-3 rounded-lg bg-[#d4a017] text-[#0b2a4a] font-medium">Join</button>

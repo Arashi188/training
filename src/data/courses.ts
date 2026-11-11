@@ -1,4 +1,5 @@
 import type { Block, Course, Lesson, Quiz } from '../types'
+import { readCourseEdits } from '../lib/admin/courseCms'
 
 const q = (quiz: Quiz): Block => ({ type: 'quiz', quiz })
 const L = (id: string, title: string, blocks: Block[], isPreview = false): Lesson => ({ id, title, isPreview, blocks })
@@ -8,7 +9,7 @@ const h2 = (t: string): Block => ({ type: 'heading', level: 2, text: t })
 const take = (t: string): Block => ({ type: 'takeaway', text: t })
 const note = (variant: 'info'|'warning'|'tip', text: string, title?: string): Block => ({ type: 'note', variant, text, title })
 
-export const courses: Course[] = [
+const baseCourses: Course[] = [
   {
     id: 'c-biblical-interpretation', slug: 'foundations-of-biblical-interpretation', title: 'Foundations of Biblical Interpretation',
     subtitle: 'Learn principles for reading and interpreting biblical texts responsibly.',
@@ -118,4 +119,13 @@ export const courses: Course[] = [
     ],
   },
 ] as Course[]
+
+// Admin CMS edits (title, copy, category, level, price, publish state) are
+// stored in the admin store and applied here once at load, so every consumer —
+// catalogue, course detail, cart, checkout, reader, portal — shows the edited
+// values. Reload the site after editing in /admin/courses to pick them up.
+export const courses: Course[] = baseCourses.map(c => {
+  const edit = readCourseEdits()[c.id]
+  return edit ? { ...c, ...edit } : c
+})
 

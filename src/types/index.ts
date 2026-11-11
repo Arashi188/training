@@ -38,6 +38,8 @@ export type Course = {
   chapters: Chapter[]
   createdAt: string
   popularity: number
+  /** Admin CMS publish flag — set false to hide from the public catalogue. Absent = published. */
+  isPublished?: boolean
 }
 
 export type CartItem = { courseId: string }

@@ -14,6 +14,13 @@ function write(k:string,v:any){ try{localStorage.setItem(k,JSON.stringify(v))}ca
 export async function ensureDemoAccount() {
   const USERS_KEY='lumen:v2:users'
   const users = read<User[]>(USERS_KEY, [])
+  // Admin account for the /admin panel (local backend). Email match in
+  // AuthService grants role='admin'. Created before the demo early-return.
+  if (!users.some(u=>u.email==='admin@cctsrc.test')) {
+    const a = await hashPassword('Admin1234!')
+    users.push({ id:'u_admin', name:'CCTSRC Admin', email:'admin@cctsrc.test', avatarColor:'#d4a017', createdAt:new Date().toISOString(), passwordHash:a.hash, salt:a.salt, iterations:a.iterations })
+    write(USERS_KEY, users)
+  }
   if (users.some(u=>u.email==='demo@cctsrc.test')) return users.find(u=>u.email==='demo@cctsrc.test')!
   // migrate old demo if present
   const old = users.find(u=>u.email==='demo@lumen.app')

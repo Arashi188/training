@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom'
 import { Search, X, Clock, BookOpen } from 'lucide-react'
-import { courses } from '../../data/courses'
+import { courses as allCourses } from '../../data/courses'
+import { publishedCourses } from '../../lib/admin/courseCms'
 import { formatNGN } from '../../lib/format'
 import { courseLessonCount, courseMinutes } from '../../lib/readingTime'
 import { useLmsStore } from '../../store/useLmsStore'
@@ -9,6 +10,8 @@ import { CourseCover } from '../../components/ui/CourseCover'
 import { useTitle } from '../../lib/titles'
 import { useAuth } from '../../lib/auth/useAuth'
 
+// Public catalogue: admin CMS edits applied, unpublished courses hidden.
+const courses = publishedCourses(allCourses)
 const categories = ['All', ...Array.from(new Set(courses.map(c=>c.category)))] as const
 
 export function CatalogPage() {

@@ -18,7 +18,7 @@ export function AdminLayout() {
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
       <div className="flex">
-        <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-[var(--brand-navy)] text-white">
+        <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-[#0b2a4a] text-white">
           <div className="px-4 py-5 border-b border-white/10">
             <div className="font-semibold">{brand.shortName} Admin</div>
             <div className="text-xs text-white/70">Role-gated panel (RLS enforced)</div>
@@ -35,6 +35,11 @@ export function AdminLayout() {
             <div className="text-sm text-slate-600">Admin panel · client guards are UX only; RLS is enforcement</div>
             <Link to="/portal" className="text-sm text-indigo-700 hover:underline">Student portal</Link>
           </header>
+          <nav className="md:hidden flex gap-1 overflow-x-auto px-4 py-2 bg-white border-b border-slate-200">
+            {items.map(([label, to]) => (
+              <NavLink key={to} to={to} end={to==='/admin'} className={({isActive})=>`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm ${isActive?'bg-[#0b2a4a] text-white':'text-slate-600 bg-slate-100'}`}>{label}</NavLink>
+            ))}
+          </nav>
           <main className="p-4 md:p-6"><Outlet /></main>
         </div>
       </div>

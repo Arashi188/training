@@ -1,4 +1,5 @@
 import { supabase } from '../supabase/client'
+import { saveMessageLocal } from './admin'
 
 export async function fetchPublishedCourses() {
   if (!supabase) return []
@@ -19,7 +20,11 @@ export async function fetchPublishedNews() {
   return data ?? []
 }
 export async function submitMessage(payload: { type: 'contact'|'partner'|'newsletter'; name?: string; email?: string; subject?: string; body?: string }) {
-  if (!supabase) throw new Error('Service is not configured')
+  if (!supabase) {
+    // Browser-local backend: land the message in the admin inbox store.
+    saveMessageLocal(payload)
+    return
+  }
   const { error } = await supabase.from('messages').insert({ ...payload, status: 'new' })
   if (error) throw error
 }

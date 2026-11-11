@@ -27,6 +27,7 @@ export function CourseDetailPage() {
   const purchased = purchases.includes(course.id)
   const enrolled = enrollments.includes(course.id)
   const entitled = purchased || enrolled
+  if (course.isPublished === false && !entitled) return <div className="max-w-3xl mx-auto px-4 py-16"><h1 className="text-2xl font-semibold">Course unavailable</h1><p className="text-slate-600 mt-2">This course is not currently open for enrolment.</p><Link to="/courses" className="text-indigo-700 underline">Back to courses</Link></div>
   const totalL = courseLessonCount(course)
   const done = (progress[course.id]?.completedLessonIds ?? []).length
   const pct = totalL? Math.round((done/totalL)*100):0

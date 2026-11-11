@@ -1,0 +1,242 @@
+// React Query hooks over the admin API (src/lib/api/admin.ts).
+// Every mutation invalidates the queries that read the same data so the
+// dashboard stays consistent without manual refetching.
+
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useAuth } from '../auth/useAuth'
+import * as api from '../api/admin'
+import type {
+  AnnouncementRow, GradeRow, MessageRow, SiteSettings, StudentRow, AccessRow,
+} from './store'
+import type { ApplicationStatus } from '../api/admin'
+
+export const adminKeys = {
+  dashboard: ['admin', 'dashboard'] as const,
+  audit: ['admin', 'audit'] as const,
+  applications: ['admin', 'applications'] as const,
+  students: ['admin', 'students'] as const,
+  grades: (session?: string) => ['admin', 'grades', session ?? 'all'] as const,
+  announcements: ['admin', 'announcements'] as const,
+  news: ['admin', 'news'] as const,
+  messages: ['admin', 'messages'] as const,
+  settings: ['admin', 'settings'] as const,
+  orders: ['admin', 'orders'] as const,
+  access: ['admin', 'access'] as const,
+  coupons: ['admin', 'coupons'] as const,
+}
+
+/** The signed-in admin's email — used as the audit actor. */
+export function useActor() {
+  const { user } = useAuth()
+  return user?.email || 'admin'
+}
+
+export function useDashboardCounts() {
+  return useQuery({ queryKey: adminKeys.dashboard, queryFn: api.fetchDashboardCounts })
+}
+
+export function useAuditLog(limit = 100) {
+  return useQuery({ queryKey: [...adminKeys.audit, limit], queryFn: () => api.fetchAuditLog(limit) })
+}
+
+export function useApplications() {
+  return useQuery({ queryKey: adminKeys.applications, queryFn: api.listApplications })
+}
+
+export function useUpdateApplicationStatus() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: ({ ref, status, note }: { ref: string; status: ApplicationStatus; note?: string }) =>
+      api.updateApplicationStatus(ref, status, actor, note),
+    onSuccess: () => qc.invalidateQueries({ queryKey: adminKeys.applications }),
+  })
+}
+
+export function useAdmitApplication() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: (ref: string) => api.admitApplication(ref, actor),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.applications })
+      qc.invalidateQueries({ queryKey: adminKeys.students })
+      qc.invalidateQueries({ queryKey: adminKeys.dashboard })
+    },
+  })
+}
+
+export function useStudents() {
+  return useQuery({ queryKey: adminKeys.students, queryFn: api.listStudents })
+}
+
+export function useUpdateStudent() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: ({ id, patch }: { id: string; patch: api.StudentPatch }) => api.updateStudent(id, patch, actor),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.students })
+      qc.invalidateQueries({ queryKey: adminKeys.dashboard })
+    },
+  })
+}
+
+export function useGrades(session?: string) {
+  return useQuery({ queryKey: adminKeys.grades(session), queryFn: () => api.listGrades(session) })
+}
+
+export function useSaveGrade() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: (row: Omit<GradeRow, 'id'> & { id?: string }) => api.saveGrade(row, actor),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'grades'] }),
+  })
+}
+
+export function usePublishGrades() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: ({ ids, published }: { ids: string[]; published: boolean }) =>
+      api.publishGrades(ids, published, actor),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'grades'] }),
+  })
+}
+
+export function useDeleteGrade() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: (id: string) => api.deleteGrade(id, actor),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'grades'] }),
+  })
+}
+
+export function useAnnouncements() {
+  return useQuery({ queryKey: adminKeys.announcements, queryFn: api.listAnnouncements })
+}
+
+export function useSaveAnnouncement() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: (row: Omit<AnnouncementRow, 'id'> & { id?: string }) => api.saveAnnouncement(row, actor),
+    onSuccess: () => qc.invalidateQueries({ queryKey: adminKeys.announcements }),
+  })
+}
+
+export function useDeleteAnnouncement() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: (id: string) => api.deleteAnnouncement(id, actor),
+    onSuccess: () => qc.invalidateQueries({ queryKey: adminKeys.announcements }),
+  })
+}
+
+export function useNews() {
+  return useQuery({ queryKey: adminKeys.news, queryFn: api.listNews })
+}
+
+export function useSaveNews() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: (row: api.NewsInput) => api.saveNews(row, actor),
+    onSuccess: () => qc.invalidateQueries({ queryKey: adminKeys.news }),
+  })
+}
+
+export function useDeleteNews() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: (id: string) => api.deleteNews(id, actor),
+    onSuccess: () => qc.invalidateQueries({ queryKey: adminKeys.news }),
+  })
+}
+
+export function useMessages() {
+  return useQuery({ queryKey: adminKeys.messages, queryFn: api.listMessages })
+}
+
+export function useSetMessageStatus() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: ({ id, status }: { id: string; status: MessageRow['status'] }) => api.setMessageStatus(id, status, actor),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.messages })
+      qc.invalidateQueries({ queryKey: adminKeys.dashboard })
+    },
+  })
+}
+
+export function useDeleteMessage() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: (id: string) => api.deleteMessage(id, actor),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.messages })
+      qc.invalidateQueries({ queryKey: adminKeys.dashboard })
+    },
+  })
+}
+
+export function useSettings() {
+  return useQuery({ queryKey: adminKeys.settings, queryFn: api.fetchSettings })
+}
+
+export function useSaveSettings() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: (patch: Partial<SiteSettings>) => api.saveSettings(patch, actor),
+    onSuccess: () => qc.invalidateQueries({ queryKey: adminKeys.settings }),
+  })
+}
+
+export function useOrders() {
+  return useQuery({ queryKey: adminKeys.orders, queryFn: api.listOrders })
+}
+
+export function useAccess() {
+  return useQuery({ queryKey: adminKeys.access, queryFn: api.listAccess })
+}
+
+export function useGrantAccess() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: (row: Omit<AccessRow, 'id' | 'at' | 'by'>) => api.grantAccess({ ...row, by: actor }, actor),
+    onSuccess: () => qc.invalidateQueries({ queryKey: adminKeys.access }),
+  })
+}
+
+export function useSetCouponOverride() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: ({ code, expired }: { code: string; expired: boolean }) => api.setCouponOverride(code, expired, actor),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.orders })
+      qc.invalidateQueries({ queryKey: adminKeys.coupons })
+    },
+  })
+}
+
+export function useCouponOverrides() {
+  return useQuery({
+    queryKey: adminKeys.coupons,
+    queryFn: async () => (await import('./store')).readAdmin().couponOverrides,
+  })
+}
+
+/** Students list helper used by grade entry (keeps one cache for both modules). */
+export function useStudentRows(): StudentRow[] {
+  const q = useStudents()
+  return q.data ?? []
+}

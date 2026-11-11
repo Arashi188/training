@@ -1,3 +1,5 @@
+import { readAdmin } from '../lib/admin/store'
+
 export type CouponDef = { code: string; label: string; kind: 'percent' | 'flat' | 'free'; value: number; min?: number; expired?: boolean }
 
 export const coupons: CouponDef[] = [
@@ -12,7 +14,11 @@ export function validateCoupon(raw: string, subtotal: number) {
   if (!code) return { ok: false as const, error: 'Enter a coupon code.' }
   const def = coupons.find(c => c.code === code)
   if (!def) return { ok: false as const, error: 'Invalid coupon code.' }
-  if (def.expired) return { ok: false as const, error: 'This coupon has expired.' }
+  // Admin panel can deactivate/activate coupons (stored in the admin store);
+  // an explicit override takes precedence over the static `expired` flag.
+  const override = readAdmin().couponOverrides[code]
+  const isExpired = override ? !!override.expired : !!def.expired
+  if (isExpired) return { ok: false as const, error: 'This coupon has expired.' }
   if (def.min && subtotal < def.min) return { ok: false as const, error: `Minimum cart total is ₦${def.min.toLocaleString('en-NG')}.` }
   return { ok: true as const, coupon: { code: def.code, label: def.label, kind: def.kind, value: def.value } }
 }
