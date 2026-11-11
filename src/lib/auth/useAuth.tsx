@@ -9,7 +9,7 @@ export function AuthProvider({ children }: { children: any }) {
   useEffect(() => { init() }, [init])
   // Local backend: ensure the documented demo/admin accounts exist on first
   // load (fire-and-forget — the sign-in form awaits the same memoized run).
-  useEffect(() => { void ensureDemoAccount() }, [])
+  useEffect(() => { void ensureDemoAccount().catch(() => undefined) }, [])
   return <Ctx.Provider value={{ user: session.user, loading: session.loading }}>{children}</Ctx.Provider>
 }
 export function useAuth() { return useContext(Ctx) }
