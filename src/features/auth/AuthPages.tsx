@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Eye, EyeOff } from 'lucide-react'
 import { auth } from '../../lib/auth/AuthService'
+import { ensureDemoAccount } from '../../lib/auth/seedDemo'
 import { useLmsStore } from '../../store/useLmsStore'
 import { useTitle } from '../../lib/titles'
 import { authErrorMessages, isDuplicateEmailError } from '../../lib/auth/errors'
@@ -25,6 +26,9 @@ export function LoginPage() {
   const [show,setShow]=useState(false); const [err,setErr]=useState(''); const [loading,setLoading]=useState(false)
   const submit=async(e:React.FormEvent)=>{
     e.preventDefault(); setErr(''); setLoading(true)
+    // Make sure the seeded local accounts (incl. admin) exist before checking
+    // credentials — awaited so a first-ever visit can sign in immediately.
+    await ensureDemoAccount().catch(()=>undefined)
     const res=await auth.signIn({email,password})
     setLoading(false)
     if(!res.ok){ setErr(res.error || authErrorMessages.GENERIC); return }

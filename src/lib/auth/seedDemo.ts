@@ -1,5 +1,6 @@
 import { courses } from '../../data/courses'
 import type { User } from './AuthService'
+import { supabaseConfigured } from '../supabase/client'
 
 function b64(buf: ArrayBuffer | Uint8Array) { const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf); let s=''; bytes.forEach(b=>s+=String.fromCharCode(b)); return btoa(s) }
 async function hashPassword(password: string, saltB64?: string, iterations = 120000) {
@@ -11,15 +12,42 @@ async function hashPassword(password: string, saltB64?: string, iterations = 120
 function read<T>(k:string,f:T):T{ try{const r=localStorage.getItem(k); return r?JSON.parse(r):f}catch{return f} }
 function write(k:string,v:any){ try{localStorage.setItem(k,JSON.stringify(v))}catch{} }
 
-export async function ensureDemoAccount() {
+let inflight: Promise<User | null> | null = null
+
+/**
+ * Idempotent local-backend seed: creates the documented demo student and the
+ * /admin account in `lumen:v2:users` (no-op when Supabase is configured).
+ * Memoized while running so app-init and the sign-in form share one run.
+ */
+export function ensureDemoAccount(): Promise<User | null> {
+  if (supabaseConfigured) return Promise.resolve(null)
+  if (!inflight) inflight = seedLocalAccounts().finally(() => { inflight = null })
+  return inflight
+}
+
+const ADMIN_EMAIL = 'admin@cctsrc.test'
+const ADMIN_PASSWORD = 'Admin1234!'
+const ADMIN_CHECKED = 'lumen:v2:admin:pwcheck'
+
+async function seedLocalAccounts(): Promise<User | null> {
   const USERS_KEY='lumen:v2:users'
   const users = read<User[]>(USERS_KEY, [])
   // Admin account for the /admin panel (local backend). Email match in
-  // AuthService grants role='admin'. Created before the demo early-return.
-  if (!users.some(u=>u.email==='admin@cctsrc.test')) {
-    const a = await hashPassword('Admin1234!')
-    users.push({ id:'u_admin', name:'CCTSRC Admin', email:'admin@cctsrc.test', avatarColor:'#d4a017', createdAt:new Date().toISOString(), passwordHash:a.hash, salt:a.salt, iterations:a.iterations })
+  // AuthService grants role='admin'. Created before the demo early-return so
+  // it exists on first load — not only after the demo button is pressed.
+  let admin = users.find(u=>u.email===ADMIN_EMAIL)
+  if (!admin) {
+    const a = await hashPassword(ADMIN_PASSWORD)
+    admin = { id:'u_admin', name:'CCTSRC Admin', email:ADMIN_EMAIL, avatarColor:'#d4a017', createdAt:new Date().toISOString(), passwordHash:a.hash, salt:a.salt, iterations:a.iterations }
+    users.push(admin)
     write(USERS_KEY, users)
+  } else if (read<string>(ADMIN_CHECKED, '') !== '1') {
+    // One-time guarantee that the documented local credential works, e.g. when
+    // an account with this email was created earlier via sign-up. Skipped
+    // afterwards so a deliberately changed password is never reset again.
+    const { hash, salt, iterations } = await hashPassword(ADMIN_PASSWORD, admin.salt, admin.iterations)
+    if (hash !== admin.passwordHash) { admin.passwordHash = hash; admin.salt = salt; admin.iterations = iterations; write(USERS_KEY, users) }
+    write(ADMIN_CHECKED, '1')
   }
   if (users.some(u=>u.email==='demo@cctsrc.test')) return users.find(u=>u.email==='demo@cctsrc.test')!
   // migrate old demo if present
