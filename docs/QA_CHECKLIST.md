@@ -2,6 +2,8 @@
 
 Run with a configured Supabase project (or demo mode where applicable). Mark pass/fail and notes.
 
+**Without Supabase (browser-local backend):** everything below runs against `localStorage` — sign in as `admin@cctsrc.test` / `Admin1234!` for the admin modules and `demo@cctsrc.test` / `Demo1234!` as a student. Admin-side checks in scope: 10 modules at `/admin` (dashboard counts, applications workflow/admit, students, grade entry + publish, announcements/news, courses CMS, orders/access/coupons, inbox, settings, audit), public surfaces reflecting admin edits (announcement bar, `/news`, `/faq`, contact/partner/newsletter inbox, catalogue price/publish state), and admin changes visible after reload. DB-only checks (signed-URL documents, RLS, RPCs) require Supabase.
+
 ## Visitor (public)
 - [ ] Home and all public routes load without console errors; deep-link refresh works (BrowserRouter + SPA fallback).
 - [ ] Official Notice appears on all programme pages, `/official-notice`, footer, and in apply flow with required acknowledgement.
