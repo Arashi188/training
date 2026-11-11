@@ -6,14 +6,15 @@ import { ensureDemoAccount } from '../../lib/auth/seedDemo'
 import { useLmsStore } from '../../store/useLmsStore'
 import { useTitle } from '../../lib/titles'
 import { authErrorMessages, isDuplicateEmailError } from '../../lib/auth/errors'
+import { postAuthHome } from '../../lib/auth/redirect'
 
 function Field({label,error,children,htmlFor}:{label:string;error?:string;children:any;htmlFor?:string}){
   return <div><label htmlFor={htmlFor} className="block text-sm font-medium mb-1 text-slate-800">{label}</label>{children}{error && <p className="text-sm text-rose-700 mt-1">{error}</p>}</div>
 }
 function checkPw(pw:string){ const list=[{label:'At least 8 characters',ok:pw.length>=8},{label:'Contains a number',ok:/\d/.test(pw)},{label:'Contains uppercase and lowercase letters',ok:/[a-z]/.test(pw)&&/[A-Z]/.test(pw)},{label:'Contains a symbol',ok:/[^A-Za-z0-9]/.test(pw)}]; const score=list.filter(x=>x.ok).length; return {list,score,ok:score>=3 && pw.length>=8} }
 function homeFor(user: any, next: string | null) {
-  if (next) return next
-  return user?.role === 'admin' ? '/admin' : '/portal'
+  // Shared rule: admins land in /admin, everyone else honours `next`.
+  return postAuthHome(user, next)
 }
 
 export function LoginPage() {
