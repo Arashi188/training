@@ -2,17 +2,19 @@ import { describe, expect, it } from 'vitest'
 import { calcDiscount, canAccessCourse, computeGpa, computeTotal, generateApplicationRef, generateStudentId, letterAndPoints, nextStreak } from './logic'
 
 describe('grade and GPA calculation', () => {
-  it('computes total and letter/points', () => {
+  it('computes total and letter/points (prospectus 4.0 scale: A≥80, B≥70, C≥60, D≥50)', () => {
     expect(computeTotal(28, 45)).toBe(73)
-    expect(letterAndPoints(73)).toEqual({ letter: 'A', points: 5 })
-    expect(letterAndPoints(61)).toEqual({ letter: 'B', points: 4 })
-    expect(letterAndPoints(52)).toEqual({ letter: 'C', points: 3 })
-    expect(letterAndPoints(46)).toEqual({ letter: 'D', points: 2 })
-    expect(letterAndPoints(41)).toEqual({ letter: 'E', points: 1 })
+    expect(letterAndPoints(85)).toEqual({ letter: 'A', points: 4 })
+    expect(letterAndPoints(73)).toEqual({ letter: 'B', points: 3 })
+    expect(letterAndPoints(61)).toEqual({ letter: 'C', points: 2 })
+    expect(letterAndPoints(52)).toEqual({ letter: 'D', points: 1 })
+    expect(letterAndPoints(49)).toEqual({ letter: 'F', points: 0 })
     expect(letterAndPoints(20)).toEqual({ letter: 'F', points: 0 })
+    expect(letterAndPoints(150)).toEqual({ letter: 'A', points: 4 }) // clamped to 100
+    expect(letterAndPoints(-5)).toEqual({ letter: 'F', points: 0 }) // clamped to 0
   })
   it('computes GPA by weighted points/units', () => {
-    expect(computeGpa([{ units: 3, points: 5 }, { units: 2, points: 4 }])).toBe(4.6)
+    expect(computeGpa([{ units: 3, points: 4 }, { units: 2, points: 3 }])).toBe(3.6)
     expect(computeGpa([])).toBe(0)
   })
 })

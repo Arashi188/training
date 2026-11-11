@@ -126,7 +126,7 @@ update public.profiles set role = 'admin' where email = 'admin@example.com';
 
 ## Key routes
 
-- Public: `/`, `/courses`, `/courses/:slug`, `/about/*`, `/official-notice`, `/programmes/*`, `/departments/*`, `/admissions`, `/admissions/apply`, `/admissions/status`, `/research`, `/publications`, `/chaplain-corps`, `/partners`, `/news`, `/news/:slug`, `/contact`, `/faq`, `/terms`, `/privacy`
+- Public: `/`, `/courses`, `/courses/:slug`, `/about/*`, `/about/governance`, `/official-notice`, `/handbook`, `/academics`, `/fees`, `/programmes/*`, `/programmes/:slug`, `/departments/*`, `/admissions`, `/admissions/apply`, `/admissions/requirements`, `/admissions/status`, `/research`, `/publications`, `/chaplain-corps`, `/partners`, `/news`, `/news/:slug`, `/contact`, `/faq`, `/terms`, `/privacy` (`/admissions/entrance-exam` redirects to `/admissions/requirements`)
 - Auth: `/login`, `/signup`, `/forgot-password`, `/reset-password`
 - Portal (protected): `/portal`, `/my-courses`, `/orders`, `/orders/:id`, `/account`, `/certificates/:courseId` (`/dashboard` redirects to `/portal`)
 - Reader: `/learn/:courseSlug/:lessonId`
@@ -134,7 +134,8 @@ update public.profiles set role = 'admin' where email = 'admin@example.com';
 
 ## Assumptions
 
-- **Grading scale:** 5.0 default (A=5, B=4, C=3, D=2, E=1, F=0) kept configurable in logic/docs/SQL view; `// CONFIRM WITH CLIENT` remains in brand/config where applicable.
+- **Grading scale:** 4.0 per the client's CCTSRC Prospectus 2025–2030 §3.12 (A 80–100 = 4.0, B 70–79 = 3.0, C 60–69 = 2.0, D 50–59 = 1.0, F <50 = 0.0, no E) — implemented in `src/lib/logic.ts`, `brand.gradingScale`, portal UI and seed demo; kept configurable in logic/SQL view.
+- **Content source of truth:** page copy for accreditation, fees, admissions, academics, governance and the handbook is transcribed from the client-supplied prospectus PDF into `src/data/*` (see file headers for section references). Where the prospectus contradicts itself (e.g. credit totals), the discrepancy is recorded in the relevant `notes` field rather than silently resolved.
 - **Student ID format:** `CCT/<year>/<4-digit-seq>` (e.g. `CCT/2026/0001`) implemented in logic helper; admin “Admit” DB workflow must generate/assign via auditable backend logic when fully wired.
 - **Application reference:** `CCT-<year>-<5 chars>` (RPC and client helper aligned in spirit; ensure single source of truth in production).
 - **Demo mode:** `VITE_DEMO_MODE` controls demo affordances; existing browser-local demo data flows may coexist until fully replaced by Supabase-backed flows.

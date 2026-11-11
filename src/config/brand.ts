@@ -9,8 +9,9 @@ export const brand = {
   email: 'admission.cctsrc@gmail.com',
   whatsappNumbers: ['+2347017325091', '+2349036297195'],
   whatsappPrefill: 'Hello CCTSRC, I would like to learn more about admissions and programmes.',
-  rcNumber: '9562736', // CONFIRM WITH CLIENT: the client's pages disagree
-  leader: { name: 'Rev. S.O. Adelugba', role: 'Founder & President' }, // CONFIRM WITH CLIENT: role/title
+  rcNumber: '9562736', // Source: CCTSRC Prospectus 2025-2030 (RC.9562736 printed on every page)
+  founded: '2024', // Source: Prospectus 1.6 History of CCTSRC
+  leader: { name: 'Rev. S.O. Adelugba', role: 'President & Founder' }, // Source: Prospectus "Pioneers/Academic Directors" + 1.8 Administrative Leadership (President/Rector)
   socials: {
     facebook: '',
     x: '',
@@ -31,20 +32,18 @@ export const brand = {
     og: '',
   },
   accreditation: [
-    { name: 'IAATI (International Accrediting Association of Theological Institutions, India)', status: 'accredited' },
-    { name: 'Affiliated with Triumphant Christian University of America (TCUA), USA', status: 'affiliated' },
-    { name: 'Partnered with La Plage Meta Verse, Abuja', status: 'partnered' },
-    { name: 'National accreditation: ACHETS', status: 'in progress' },
-    { name: 'GATA accreditation', status: 'in progress' },
+    // Source: CCTSRC Prospectus 2025-2030, §1.9 Accreditation Status
+    { name: 'IAATI (International Accrediting Association of Theological Institutions)', status: 'accredited' },
+    { name: 'Triumphant Christian University of America (TCUA), USA', status: 'affiliated' },
+    { name: 'La Plage Meta Verse, Abuja (professional certificate partner)', status: 'partnered' },
+    { name: 'National Universities Commission (NUC) — registration', status: 'in progress' },
+    { name: 'Association of Christian Theological Schools (ACTS) — recognition', status: 'in progress' },
+    { name: 'Nigerian Chaplaincy Council — chaplaincy programme certification', status: 'in progress' },
   ],
-  affiliationsInProgress: [
-    'University of Winnipeg (in progress)',
-    'Selinus University (in progress)',
-    'Bethel Christian University (in progress)',
-  ],
-  gradingScale: { // CONFIRM WITH CLIENT
-    type: '5.0',
-    scale: { A: 5, B: 4, C: 3, D: 2, E: 1, F: 0 },
+  accreditationDisclosure: 'Degrees, diplomas, and certificates issued by CCTSRC are institutional credentials. Transferability to other universities, seminaries, or colleges is not guaranteed and is subject to the receiving institution\'s policies. CCTSRC is not currently accredited by any Nigerian Accreditors but accredited by international accrediting body. Students are informed of this before enrollment.',
+  gradingScale: { // Source: Prospectus §3.12 Grading Scale & GPA Calculation (4.0 scale)
+    type: '4.0',
+    scale: { A: 4, B: 3, C: 2, D: 1, F: 0 },
   },
 }
 

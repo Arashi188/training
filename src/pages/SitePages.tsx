@@ -5,25 +5,76 @@ import { useTitle } from '../lib/titles'
 import { SectionHeader } from '../components/ui/SectionHeader'
 import { OfficialNotice } from '../components/OfficialNotice'
 import { Img } from '../components/ui/Img'
+import { purpose, mission, vision, coreValues, interfaithStandards, history, historyPurposes, historyGrowth, pioneers, departmentalLecturers } from '../data/identity'
 
-export function AboutPage(){ useTitle('About'); return <Wrap title="About CCTSRC" lead={`${brand.name} (${brand.shortName}), formerly ${brand.formerName}, is committed to integrating faith, scholarship, and practical ministry.`}>
-  <div className="prose-custom space-y-4 text-slate-700"><p>CCTSRC serves learners seeking theological depth, research capacity, and practical ministry preparation. Our approach brings spiritual formation and academic study together to equip leaders for service in diverse contexts.</p><p><strong>Former name:</strong> {brand.formerName}</p><p><strong>Location:</strong> {brand.address}</p></div>
-  <OfficialNotice className="mt-6" />
+export function AboutPage(){ useTitle('About CCTSRC'); return <Wrap title="Who we are" lead="An interfaith college of theological studies, research and chaplaincy in Ado-Ekiti, Ekiti State.">
+  <div className="grid lg:grid-cols-3 gap-5 mb-5">
+    <div className="bg-white border border-slate-200 rounded-xl p-5"><p className="text-xs uppercase tracking-wide text-[#d4a017] font-semibold mb-1">Purpose</p><p className="text-slate-700 text-sm leading-relaxed">{purpose}</p></div>
+    <div className="bg-white border border-slate-200 rounded-xl p-5"><p className="text-xs uppercase tracking-wide text-[#d4a017] font-semibold mb-1">Mission</p><p className="text-slate-700 text-sm leading-relaxed">{mission}</p></div>
+    <div className="bg-white border border-slate-200 rounded-xl p-5"><p className="text-xs uppercase tracking-wide text-[#d4a017] font-semibold mb-1">Vision</p><p className="text-slate-700 text-sm leading-relaxed">{vision}</p></div>
+  </div>
+  <div className="grid lg:grid-cols-2 gap-5 mb-5">
+    <section className="bg-white border border-slate-200 rounded-xl p-5">
+      <h2 className="text-xl font-semibold mb-3">Core values</h2>
+      <div className="space-y-3">{coreValues.map(v => <div key={v.value} className="border-l-4 border-[#d4a017] pl-3"><p className="font-medium text-slate-900">{v.value}</p><p className="text-sm text-slate-600">{v.description}</p></div>)}</div>
+    </section>
+    <section className="bg-white border border-slate-200 rounded-xl p-5">
+      <h2 className="text-xl font-semibold mb-3">History</h2>
+      <p className="text-slate-700 text-sm leading-relaxed mb-3">{history}</p>
+      <ul className="list-disc pl-5 text-slate-700 text-sm space-y-1 mb-3">{historyPurposes.map((x,i) => <li key={i}>{x}</li>)}</ul>
+      <p className="text-slate-700 text-sm leading-relaxed">{historyGrowth}</p>
+      <p className="text-sm text-slate-600 mt-3"><strong>Former name:</strong> {brand.formerName} · <strong>Location:</strong> {brand.address}</p>
+    </section>
+  </div>
+  <section className="bg-white border border-slate-200 rounded-xl p-5 mb-5">
+    <h2 className="text-xl font-semibold mb-2">Interfaith ethics & standards</h2>
+    <p className="text-slate-700 mb-2">{interfaithStandards.intro}</p>
+    <ul className="list-disc pl-5 text-slate-700 text-sm space-y-1 mb-3">{interfaithStandards.rules.map((x,i) => <li key={i}>{x}</li>)}</ul>
+    <p className="text-sm font-medium text-slate-900 mb-1">Consequences of violations</p>
+    <ul className="list-disc pl-5 text-slate-700 text-sm space-y-1">{interfaithStandards.consequences.map((x,i) => <li key={i}>{x}</li>)}</ul>
+    <p className="text-sm mt-3"><Link to="/handbook" className="text-indigo-700 underline">Read the full Student Handbook →</Link></p>
+  </section>
+  <div className="grid sm:grid-cols-3 gap-3 mb-6">
+    <Link to="/about/governance" className="bg-white border border-slate-200 rounded-xl p-5 hover:shadow-sm"><p className="font-semibold">Governance & leadership</p><p className="text-sm text-slate-600 mt-1">Board, offices and institutional goals →</p></Link>
+    <Link to="/programmes" className="bg-white border border-slate-200 rounded-xl p-5 hover:shadow-sm"><p className="font-semibold">Programmes</p><p className="text-sm text-slate-600 mt-1">Browse all programmes and curricula →</p></Link>
+    <Link to="/about/accreditation" className="bg-white border border-slate-200 rounded-xl p-5 hover:shadow-sm"><p className="font-semibold">Accreditation status</p><p className="text-sm text-slate-600 mt-1">Recognitions, affiliations and disclosure →</p></Link>
+  </div>
+  <OfficialNotice className="mb-6" />
 </Wrap>}
 
-export function AccreditationPage(){ useTitle('Accreditation & Affiliations'); return <Wrap title="Accreditation & Affiliations" lead="Current recognitions, affiliations, and statuses as provided.">
-  <div className="grid md:grid-cols-2 gap-4 mb-6">{brand.accreditation.map(a=> <div key={a.name} className="bg-white border border-slate-200 rounded-xl p-4"><p className="font-medium text-slate-900">{a.name}</p><p className="text-sm mt-1 capitalize {a.status==='in progress'?'text-amber-700':'text-emerald-700'}">{a.status}</p></div>)}</div>
-  <h2 className="text-xl font-semibold mb-2">Other affiliations (in progress)</h2>
-  <ul className="list-disc pl-6 text-slate-700 mb-6">{brand.affiliationsInProgress.map(x=> <li key={x}>{x}</li>)}</ul>
-  <p className="text-slate-700 mb-4">Registered with the Corporate Affairs Commission · RC {brand.rcNumber} <span className="text-xs text-slate-500">(CONFIRM WITH CLIENT)</span></p>
+export function AccreditationPage(){ useTitle('Accreditation & Affiliations'); return <Wrap title="Accreditation & Affiliations" lead="Recognitions, affiliations and partnerships as stated in the CCTSRC Prospectus 2025–2030, together with the prospectus's own disclosure on transferability.">
+  <div className="grid md:grid-cols-2 gap-4 mb-6">
+    {brand.accreditation.map(a => (
+      <div key={a.name} className="bg-white border border-slate-200 rounded-xl p-4">
+        <p className="font-medium text-slate-900">{a.name}</p>
+        <p className={`text-sm mt-1 capitalize ${a.status === 'in progress' ? 'text-amber-700' : 'text-emerald-700'}`}>{a.status}</p>
+      </div>
+    ))}
+  </div>
+  <div className="bg-[#fffdf7] border border-[#d4a017]/40 rounded-xl p-5 mb-6">
+    <h2 className="text-xl font-semibold mb-2">Disclosure on transferability</h2>
+    <p className="text-slate-700 leading-relaxed">{brand.accreditationDisclosure}</p>
+  </div>
+  <p className="text-slate-700 mb-4">Registered with the Corporate Affairs Commission · RC {brand.rcNumber}</p>
   <OfficialNotice />
 </Wrap>}
 
 export function LeadershipPage(){ useTitle('Leadership'); return <Wrap title="Leadership" lead="Guiding the vision and mission of CCTSRC.">
-  <div className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col sm:flex-row gap-5 items-start">
+  <div className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col sm:flex-row gap-5 items-start mb-5">
     <Img alt={brand.leader.name} className="h-40 w-40 rounded-xl object-cover" fallbackText={brand.leader.name} variant="avatar" />
-    <div><h2 className="text-2xl font-semibold">{brand.leader.name}</h2><p className="text-slate-600 mb-3">{brand.leader.role} <span className="text-xs">(CONFIRM WITH CLIENT)</span></p><p className="text-slate-700 leading-relaxed">"{brand.shortName} is a center of academic excellence committed to raising sound scholars, visionary leaders, and professional chaplains through quality theological education, research, and leadership development."</p></div>
+    <div><h2 className="text-2xl font-semibold">{brand.leader.name}</h2><p className="text-slate-600 mb-3">{brand.leader.role}</p><p className="text-slate-700 leading-relaxed">"{brand.shortName} is a center of academic excellence committed to raising sound scholars, visionary leaders, and professional chaplains through quality theological education, research, and leadership development."</p></div>
   </div>
+  <div className="grid lg:grid-cols-2 gap-5 mb-5">
+    <section className="bg-white border border-slate-200 rounded-xl p-5">
+      <h2 className="text-xl font-semibold mb-3">Pioneers</h2>
+      <div className="space-y-2">{pioneers.map(x => <div key={x.name} className="flex items-baseline justify-between gap-3 border-b border-slate-100 pb-2 last:border-0"><div><p className="font-medium text-slate-900">{x.name}</p><p className="text-sm text-slate-600">{x.role}</p></div><a href={`tel:${x.phone.replace(/\s/g,'')}`} className="text-sm text-indigo-700 whitespace-nowrap">{x.phone}</a></div>)}</div>
+    </section>
+    <section className="bg-white border border-slate-200 rounded-xl p-5">
+      <h2 className="text-xl font-semibold mb-3">Departmental lecturers</h2>
+      <div className="space-y-2">{departmentalLecturers.map((x,i) => <div key={i} className="flex items-baseline justify-between gap-3 border-b border-slate-100 pb-2 last:border-0"><div><p className="font-medium text-slate-900">{x.name}</p><p className="text-sm text-slate-600">{x.department}</p></div>{x.qualification && <span className="text-sm text-slate-500 whitespace-nowrap">{x.qualification}</span>}</div>)}</div>
+    </section>
+  </div>
+  <p className="mb-6"><Link to="/about/governance" className="text-indigo-700 underline">Board of Trustees, offices and governance structure →</Link></p>
 </Wrap>}
 
 export function OfficialNoticePage(){ useTitle('Official Notice'); return <Wrap title="Official Notice" lead="Important information about qualifications conferred by CCTSRC."><OfficialNotice /></Wrap>}
@@ -60,7 +111,16 @@ export function NewsDetailPage(){ const {slug}=useParams(); const n=newsItems.fi
 
 export function ContactPage(){ useTitle('Contact'); const [sent,setSent]=useState(false); return <Wrap title="Contact CCTSRC" lead="Reach Admissions and the college office."><div className="grid md:grid-cols-2 gap-6"><div className="space-y-4"><div className="bg-white border border-slate-200 rounded-xl p-5"><h2 className="font-semibold mb-2">Contact details</h2><p><strong>Address:</strong> {brand.address}</p><p><strong>Email:</strong> <a className="text-indigo-700 underline" href={`mailto:${brand.email}`}>{brand.email}</a></p><div className="mt-2">{brand.whatsappNumbers.map(n=> <a key={n} href={waLink(n)} target="_blank" rel="noreferrer" className="inline-flex mr-2 mb-2 h-10 px-4 items-center rounded-lg bg-emerald-600 text-white">WhatsApp {n}</a>)}</div><a className="text-indigo-700 underline text-sm" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(brand.address)}`} target="_blank" rel="noreferrer">Open in Google Maps</a></div></div><form onSubmit={e=>{e.preventDefault(); setSent(true)}} className="bg-white border border-slate-200 rounded-xl p-5 space-y-3"><h2 className="font-semibold">Send a message (demo)</h2><input required placeholder="Your name" className="w-full h-11 border border-slate-300 rounded-lg px-3"/><input required type="email" placeholder="Email" className="w-full h-11 border border-slate-300 rounded-lg px-3"/><textarea required placeholder="Message" className="w-full border border-slate-300 rounded-lg p-3" rows={5}/>{sent? <p className="text-emerald-700 text-sm">Message received (demo). No data was sent to a server.</p>:<button className="h-11 px-5 rounded-lg bg-[#0b2a4a] text-white">Send</button>}</form></div></Wrap>}
 
-export function FaqPage(){ useTitle('FAQ'); const items=[['Is CCTSRC accredited?','Accredited by IAATI (International Accrediting Association of Theological Institutions, India). ACHETS and GATA accreditation are in progress.'],['Is it recognized by the Federal Government?','CCTSRC is registered with the Corporate Affairs Commission (see RC number). Please refer to the Official Notice for the nature of qualifications conferred.'],['Is it affiliated with any university?','Affiliated with Triumphant Christian University of America (TCUA), USA. Other affiliations (University of Winnipeg, Selinus University, Bethel Christian University) are in progress. Partnered with La Plage Meta Verse, Abuja.'],['Is the certificate recognized in academic institutions?','Recognized by institutions and organizations that value theological education.'],['Which denominations accept it?','Accepted by denominations that value theological education.'],['What other educational settings are offered?','Partner professional certificates in areas such as HSE, CPR and mental-health awareness; GAS Publisher (India) for publications.']]; const [open,setOpen]=useState<number|null>(0); return <Wrap title="Frequently Asked Questions"><div className="space-y-2 mb-6">{items.map(([q,a],i)=>(<div key={q} className="bg-white border border-slate-200 rounded-xl"><button onClick={()=>setOpen(open===i?null:i)} className="w-full flex items-center justify-between gap-4 p-4 text-left"><span className="font-medium">{q}</span><span>{open===i?'−':'+'}</span></button>{open===i && <div className="px-4 pb-4 text-slate-700">{a}</div>}</div>))}</div><OfficialNotice/></Wrap>}
+export function FaqPage(){ useTitle('FAQ'); const items=[
+['Is CCTSRC accredited?','CCTSRC is accredited by IAATI (International Accrediting Association of Theological Institutions). Registration with the National Universities Commission (NUC), recognition by the Association of Christian Theological Schools (ACTS), and certification of the chaplaincy programme by the Nigerian Chaplaincy Council are all in progress. Degrees, diplomas and certificates issued by CCTSRC are institutional credentials: transferability to other institutions is not guaranteed and is subject to the receiving institution\'s policies. Students are informed of this before enrolment. See the Official Notice for full wording.'],
+['Is it recognized by the Federal Government?','CCTSRC is registered with the Corporate Affairs Commission under the Companies and Allied Matters Act (CAMA) as a non-profit interfaith educational institution — RC '+brand.rcNumber+'. Nigerian national accreditation (NUC) is in progress. Please refer to the Official Notice for the nature of qualifications conferred.'],
+['Is it affiliated with any university?','Affiliated with Triumphant Christian University of America (TCUA), USA, and partnered with La Plage Meta Verse, Abuja, which delivers the professional certificate component of the Bachelor with Professional Certificates programme.'],
+['Is the certificate recognized in academic institutions?','Recognised by receiving institutions at their discretion. The prospectus is explicit that CCTSRC credentials are institutional and that transferability is subject to the receiving institution\'s policies — always confirm with the institution you intend to transfer to.'],
+['Which denominations accept it?','CCTSRC admits students of any religion or none — no doctrinal or religious test is required for admission. Its interfaith standing is built on academic study rather than denominational affiliation.'],
+['What does it cost?','Tuition is fully subsidised through donations, grants and institutional support — students pay only registration, handouts, library, portal, ID and other maintenance/service fees, plus graduation fees at the end. See the full fee schedule, payment plans and five scholarships on the Fees page.'],
+['How are programmes delivered — online or on campus?','Every programme is a mix of residential study at the Ado-Ekiti campus and distance study via live Zoom classes, with mandatory Campus/Online intensives in January, June and August (3–5 days). The residential/distance ratio varies by level: certificates are fully residential (or fully distance), PhD is 40% residential / 60% distance. Distance students check Eskooly at least every 48 hours.'],
+['Who can apply?','Students of any religion or none, male and female, without discrimination. Requirements vary by level — from a secondary school certificate (WAEC/NECO) for certificates, to a bachelor\'s degree for master\'s, to a master\'s degree plus a 3,000-word research proposal for PhD. Every applicant signs the Interfaith Ethics Pledge.'],
+]; const [open,setOpen]=useState<number|null>(0); return <Wrap title="Frequently Asked Questions"><div className="space-y-2 mb-6">{items.map(([q,a],i)=>(<div key={q} className="bg-white border border-slate-200 rounded-xl"><button onClick={()=>setOpen(open===i?null:i)} className="w-full flex items-center justify-between gap-4 p-4 text-left"><span className="font-medium">{q}</span><span>{open===i?'−':'+'}</span></button>{open===i && <div className="px-4 pb-4 text-slate-700">{a}</div>}</div>))}</div><p className="mb-6 text-sm"><Link to="/handbook" className="text-indigo-700 underline">Student Handbook</Link> · <Link to="/fees" className="text-indigo-700 underline">Fees & scholarships</Link> · <Link to="/admissions/requirements" className="text-indigo-700 underline">Admission requirements</Link></p><OfficialNotice/></Wrap>}
 
 export function TermsPage(){ useTitle('Terms'); return <Wrap title="Terms of Service" lead="Demo terms for the CCTSRC prototype."><div className="bg-white border border-slate-200 rounded-xl p-5 text-slate-700 space-y-3"><p>Use of this site is for informational and demonstration purposes. Programme details, fees, and processes should be confirmed with Admissions.</p><p>Application submissions and portal data in this demo are stored locally in your browser and are not transmitted to a production server.</p><p>Replace with reviewed legal terms before launch.</p></div></Wrap>}
 export function PrivacyPage(){ useTitle('Privacy'); return <Wrap title="Privacy Policy" lead="How this demo handles data."><div className="bg-white border border-slate-200 rounded-xl p-5 text-slate-700 space-y-3"><p>This demo stores account, application, learning, and preference data in your browser (localStorage/sessionStorage) and uses local cookies/consent preferences for site notices. No third-party tracking is included in this prototype.</p><p>Passwords are hashed client-side with PBKDF2 (WebCrypto) for demo purposes only; this is not a substitute for server-side authentication.</p><p>You can reset demo data from the footer. Replace with a reviewed privacy policy before launch.</p></div></Wrap>}

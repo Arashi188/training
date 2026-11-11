@@ -12,13 +12,22 @@ function ensureSample(){ const apps=readApps(); if(apps.some(a=>a.ref==='CCT-202
 
 export function AdmissionsPage(){
   useTitle('Admissions')
-  return <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10"><h1 className="font-display text-4xl font-semibold mb-2">Admissions</h1><p className="text-slate-600 mb-8">How to apply to CCTSRC programmes.</p>
+  return <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10"><h1 className="font-display text-4xl font-semibold mb-2">Admissions</h1><p className="text-slate-600 mb-8 max-w-3xl">How to apply to CCTSRC programmes. Students of any religion or none may apply — no doctrinal or religious test is required for admission to any programme.</p>
     <div className="grid md:grid-cols-3 gap-4 mb-8">
-      <div className="bg-white border border-slate-200 rounded-xl p-5"><h2 className="font-semibold mb-2">1. Choose a programme</h2><p className="text-sm text-slate-600">Review programme levels, modes, and areas of study that fit your calling and goals.</p></div>
-      <div className="bg-white border border-slate-200 rounded-xl p-5"><h2 className="font-semibold mb-2">2. Submit your application</h2><p className="text-sm text-slate-600">Complete the online application form and acknowledge the Official Notice.</p></div>
-      <div className="bg-white border border-slate-200 rounded-xl p-5"><h2 className="font-semibold mb-2">3. Check status & connect</h2><p className="text-sm text-slate-600">Use your reference to check status and contact Admissions for guidance.</p></div>
+      <div className="bg-white border border-slate-200 rounded-xl p-5"><h2 className="font-semibold mb-2">1. Choose a programme</h2><p className="text-sm text-slate-600">Review programme levels, durations, and curricula that fit your calling and goals.</p></div>
+      <div className="bg-white border border-slate-200 rounded-xl p-5"><h2 className="font-semibold mb-2">2. Submit your application</h2><p className="text-sm text-slate-600">Complete the online application form, upload your documents and acknowledge the Official Notice.</p></div>
+      <div className="bg-white border border-slate-200 rounded-xl p-5"><h2 className="font-semibold mb-2">3. Interview & enrolment</h2><p className="text-sm text-slate-600">Shortlisted applicants are interviewed (in person or virtually), then admitted — unconditionally, provisionally or conditionally. Applications remain valid for one year.</p></div>
     </div>
-    <div className="flex flex-wrap gap-3 mb-8"><Link to="/admissions/apply" className="h-11 px-5 inline-flex items-center rounded-lg bg-[#0b2a4a] text-white">Apply now</Link><Link to="/admissions/status" className="h-11 px-5 inline-flex items-center rounded-lg border border-slate-300">Check application status</Link><Link to="/admissions/entrance-exam" className="h-11 px-5 inline-flex items-center rounded-lg border border-slate-300">Entrance exam</Link></div>
+    <div className="bg-white border border-slate-200 rounded-xl p-5 mb-8">
+      <h2 className="font-semibold mb-2">What you need, by level</h2>
+      <p className="text-sm text-slate-600 mb-3">From a secondary school certificate for certificates, to a bachelor's degree for master's study, to a master's degree and a 3,000-word research proposal for PhD study — every applicant signs the Interfaith Ethics Pledge.</p>
+      <div className="flex flex-wrap gap-3">
+        <Link to="/admissions/requirements" className="text-sm text-indigo-700 underline">Full entry requirements →</Link>
+        <Link to="/fees" className="text-sm text-indigo-700 underline">Fees & scholarships →</Link>
+        <Link to="/academics" className="text-sm text-indigo-700 underline">Academic policies →</Link>
+      </div>
+    </div>
+    <div className="flex flex-wrap gap-3 mb-8"><Link to="/admissions/apply" className="h-11 px-5 inline-flex items-center rounded-lg bg-[#0b2a4a] text-white">Apply now</Link><Link to="/admissions/status" className="h-11 px-5 inline-flex items-center rounded-lg border border-slate-300">Check application status</Link><Link to="/admissions/requirements" className="h-11 px-5 inline-flex items-center rounded-lg border border-slate-300">Entry requirements</Link><Link to="/fees" className="h-11 px-5 inline-flex items-center rounded-lg border border-slate-300">Fees</Link></div>
     <OfficialNotice />
   </div>
 }

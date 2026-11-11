@@ -53,9 +53,9 @@ function MyLearning({ progress, purchases, enrollments }: any){
 }
 function Grades({ portal }: any){
   const rows = portal?.courses || []
-  const scale = (brand as any).gradingScale?.scale || {A:5,B:4,C:3,D:2,E:1,F:0}
+  const scale: Record<string, number> = brand.gradingScale.scale
   const gpa = useMemo(()=>{ let pts=0, units=0; rows.forEach((r:any)=>{ const gp=scale[r.grade]??0; pts+=gp*r.units; units+=r.units }); return units? (pts/units).toFixed(2):'0.00' },[rows])
-  return <div className="bg-white border border-slate-200 rounded-xl p-5"><h2 className="font-semibold mb-1">Grades & GPA</h2>{portal?.sample && <p className="text-xs text-amber-700 mb-3">Sample data (demo) · GPA scale {brand.gradingScale.type} (CONFIRM WITH CLIENT)</p>}
+  return <div className="bg-white border border-slate-200 rounded-xl p-5"><h2 className="font-semibold mb-1">Grades & GPA</h2>{portal?.sample && <p className="text-xs text-amber-700 mb-3">Sample data (demo) · GPA scale {brand.gradingScale.type} (A 80–100 = 4.0, per prospectus §3.12)</p>}
     <div className="overflow-auto"><table className="w-full text-sm"><thead><tr className="text-left border-b"><th className="py-2">Code</th><th>Course</th><th>Units</th><th>Score</th><th>Grade</th></tr></thead><tbody>{rows.map((r:any)=><tr key={r.code} className="border-b border-slate-100"><td className="py-2">{r.code}</td><td>{r.title}</td><td>{r.units}</td><td>{r.score}</td><td className="font-medium">{r.grade}</td></tr>)}</tbody></table></div>
     <p className="mt-4 font-semibold">Computed GPA: {gpa} / {brand.gradingScale.type}</p>
   </div>
@@ -67,12 +67,14 @@ function Attendance({ portal }: any){
   <div className="bg-white border border-slate-200 rounded-xl p-5"><h2 className="font-semibold mb-3">Month view (sample)</h2><div className="grid grid-cols-7 gap-2 text-xs">{['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=> <div key={d} className="font-medium text-slate-500 text-center">{d}</div>)}{days.map(d=> <div key={d} className={`h-10 rounded-lg border flex items-center justify-center ${[4,5,6,7,11,12,13,14].includes(d)?'bg-emerald-50 border-emerald-200':'border-slate-200'}`}>{d}</div>)}</div><p className="text-xs text-slate-500 mt-2">Highlighted days indicate sample attendance/activity.</p></div></div>
 }
 function Timetable(){
-  const rows=[{day:'Wednesday',mode:'Online',time:'Scheduled session',note:'Distance and working students'},{day:'Thursday',mode:'Online',time:'Scheduled session',note:'Distance and working students'},{day:'Friday',mode:'On-campus',time:'Scheduled session',note:'Lectures, practicum, spiritual formation'},{day:'Saturday',mode:'On-campus',time:'Scheduled session',note:'Lectures, practicum, spiritual formation'}]
-  return <div className="bg-white border border-slate-200 rounded-xl p-5"><h2 className="font-semibold mb-3">Weekly timetable</h2><div className="grid sm:grid-cols-2 gap-3">{rows.map(r=> <div key={r.day} className="border border-slate-200 rounded-xl p-4"><p className="font-medium">{r.day} <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 ml-1">{r.mode}</span></p><p className="text-sm text-slate-700">{r.time}</p><p className="text-sm text-slate-600">{r.note}</p></div>)}</div></div>
+  // Days/times are not fixed in the prospectus — exact dates are published annually
+  // on Eskooly and in the Academic Catalog (Prospectus §3.2).
+  const rows=[{day:'Live class session',mode:'Zoom (synchronous)',time:'As scheduled for your programme',note:'Distance and working students; video on required'},{day:'On-campus session',mode:'Campus',time:'As scheduled for your programme',note:'Residential students; lectures, practicum, spiritual formation'},{day:'Campus/Online intensive',mode:'Hybrid',time:'January, June & August (3–5 days)',note:'Lectures, exams, community worship/dialogue, networking'},{day:'Eskooly check-in',mode:'LMS',time:'At least every 48 hours',note:'Course materials, assignments, quizzes, grades'}]
+  return <div className="bg-white border border-slate-200 rounded-xl p-5"><h2 className="font-semibold mb-3">Weekly rhythm</h2><div className="grid sm:grid-cols-2 gap-3">{rows.map(r=> <div key={r.day} className="border border-slate-200 rounded-xl p-4"><p className="font-medium">{r.day} <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 ml-1">{r.mode}</span></p><p className="text-sm text-slate-700">{r.time}</p><p className="text-sm text-slate-600">{r.note}</p></div>)}</div><p className="text-xs text-slate-500 mt-3">Exact dates are published annually on Eskooly and in the Academic Catalog.</p></div>
 }
 function Results({ portal, user }: any){
   const rows = portal?.courses || []
-  const scale = (brand as any).gradingScale?.scale || {A:5,B:4,C:3,D:2,E:1,F:0}
+  const scale: Record<string, number> = brand.gradingScale.scale
   let pts=0, units=0; rows.forEach((r:any)=>{ const gp=scale[r.grade]??0; pts+=gp*r.units; units+=r.units }); const gpa = units? (pts/units).toFixed(2):'0.00'
   return <div className="space-y-4"><div className="bg-white border border-slate-200 rounded-xl p-6 print:shadow-none"><div className="flex justify-between items-start mb-4"><div><h2 className="text-xl font-semibold">Statement of Result</h2><p className="text-slate-600">{brand.shortName} · Sample data (demo)</p></div><span className="text-xs px-2 py-1 bg-slate-100 rounded">Demo</span></div><p className="text-sm mb-1"><strong>Student:</strong> {user?.name}</p><p className="text-sm mb-4"><strong>Programme:</strong> {portal?.programme || 'Bachelor of Theology (Year 1)'}</p>
     <table className="w-full text-sm mb-4"><thead><tr className="border-b text-left"><th className="py-2">Code</th><th>Course</th><th>Units</th><th>Grade</th></tr></thead><tbody>{rows.map((r:any)=><tr key={r.code} className="border-b border-slate-100"><td className="py-2">{r.code}</td><td>{r.title}</td><td>{r.units}</td><td>{r.grade}</td></tr>)}</tbody></table>

@@ -16,6 +16,7 @@ import { CertificatePage } from '../features/app/CertificatePage'
 import * as Site from '../pages/SitePages'
 import * as Prog from '../pages/ProgrammePages'
 import * as Adm from '../pages/AdmissionsPages'
+import * as Prospectus from '../pages/ProspectusPages'
 import * as Portal from '../pages/PortalPages'
 import * as Admin from '../pages/admin/AdminPages'
 import { NotFoundPage } from '../features/marketing/NotFoundPage'
@@ -30,18 +31,24 @@ export function App() {
         <Route path="/about" element={<Site.AboutPage />} />
         <Route path="/about/accreditation" element={<Site.AccreditationPage />} />
         <Route path="/about/leadership" element={<Site.LeadershipPage />} />
+        <Route path="/about/governance" element={<Prospectus.GovernancePage />} />
         <Route path="/official-notice" element={<Site.OfficialNoticePage />} />
         <Route path="/about/doctorate-professorial-policy" element={<Site.SimpleInfoPage title="Doctorate & Professorial Policy" />} />
+        <Route path="/handbook" element={<Prospectus.HandbookPage />} />
+        <Route path="/academics" element={<Prospectus.AcademicsPage />} />
+        <Route path="/fees" element={<Prospectus.FeesPage />} />
         <Route path="/programmes" element={<Prog.ProgrammesPage />} />
         <Route path="/programmes/certificate-diploma" element={<Prog.ProgrammeLevelPage level="certificate-diploma" />} />
         <Route path="/programmes/bachelor" element={<Prog.ProgrammeLevelPage level="bachelor" />} />
         <Route path="/programmes/graduate" element={<Prog.ProgrammeLevelPage level="graduate" />} />
         <Route path="/programmes/professional" element={<Prog.ProgrammeLevelPage level="professional" />} />
+        <Route path="/programmes/:slug" element={<Prog.ProgrammeDetailPage />} />
         <Route path="/departments" element={<Site.DepartmentsPage />} />
         <Route path="/departments/:slug" element={<Site.DepartmentDetailPage />} />
         <Route path="/admissions" element={<Adm.AdmissionsPage />} />
         <Route path="/admissions/apply" element={<Adm.ApplyPage />} />
-        <Route path="/admissions/entrance-exam" element={<Site.SimpleInfoPage title="Entrance Exam" />} />
+        <Route path="/admissions/requirements" element={<Prospectus.AdmissionsRequirementsPage />} />
+        <Route path="/admissions/entrance-exam" element={<Navigate to="/admissions/requirements" replace />} />
         <Route path="/admissions/status" element={<Adm.StatusPage />} />
         <Route path="/research" element={<Site.ResearchPage />} />
         <Route path="/publications" element={<Site.PublicationsPage />} />

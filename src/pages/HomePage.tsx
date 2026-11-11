@@ -35,12 +35,12 @@ export default function HomePage() {
   ]
 
   const programmeItems: ProgrammeInfo[] = [
-    { key: 'certificate', label: 'Certificate', semesters: '2 semesters', mode: 'Online / On-campus', forWhom: 'Learners seeking a strong foundation in theology, ministry, or chaplaincy studies.', points: ['Foundational biblical and theological concepts', 'Introduction to ministry practice and service', 'Study skills for faith and scholarship', 'Pathway into further study'], to: '/programmes/certificate-diploma' },
-    { key: 'diploma', label: 'Diploma', semesters: '4 semesters', mode: 'Online / On-campus', forWhom: 'Those ready to deepen knowledge and prepare for practical leadership and service roles.', points: ['Core theological and pastoral studies', 'Applied ministry and chaplaincy foundations', 'Research and communication skills', 'Preparation for advanced pathways'], to: '/programmes/certificate-diploma' },
-    { key: 'bachelor', label: 'Bachelor', semesters: '6 semesters', mode: 'Online / On-campus', forWhom: 'Students pursuing comprehensive academic and spiritual formation for ministry and leadership.', points: ['Broad study across theology and related disciplines', 'Critical thinking, research, and writing', 'Practical formation and supervised learning', 'Preparation for service or graduate study'], to: '/programmes/bachelor' },
-    { key: 'master', label: 'Master', semesters: '4 semesters', mode: '100% online', forWhom: 'Graduates and practitioners seeking advanced, research-informed expertise.', points: ['Advanced theological and ministerial inquiry', 'Specialized study aligned to your focus', 'Research methods and scholarly writing', 'Leadership for complex contexts'], to: '/programmes/graduate' },
-    { key: 'phd', label: 'PhD', semesters: 'Minimum 4 semesters', mode: '100% online', forWhom: 'Scholars committed to original research and contribution to knowledge and practice.', points: ['Independent, supervised research', 'Advanced theory and methodology', 'Original contribution in your area', 'Preparation for scholarship and leadership'], to: '/programmes/graduate' },
-    { key: 'professional', label: 'Professional', semesters: 'Short-term', mode: 'Online / On-campus', forWhom: 'Learners seeking focused, skill-based training for immediate application.', points: ['Practical, skills-oriented learning', 'Flexible short-course formats', 'Ministry and chaplaincy competencies', 'Certificates of participation/completion as applicable'], to: '/programmes/professional' },
+    { key: 'certificate', label: 'Certificate', semesters: '1 year (2 semesters)', mode: 'Fully residential or fully distance', forWhom: 'Learners seeking a strong foundation in theology, ministry, or chaplaincy studies.', points: ['Foundational biblical and theological concepts', 'Introduction to ministry practice and service', 'Study skills for faith and scholarship', 'Pathway into further study'], to: '/programmes/certificate-diploma' },
+    { key: 'diploma', label: 'Diploma', semesters: '2.5 years (5 semesters)', mode: '70% campus · 30% distance', forWhom: 'Those ready to deepen knowledge and prepare for practical leadership and service roles.', points: ['Core theological and pastoral studies', 'Applied ministry and chaplaincy foundations', 'Research and communication skills', 'Preparation for advanced pathways'], to: '/programmes/certificate-diploma' },
+    { key: 'bachelor', label: 'Bachelor', semesters: '3–4 years', mode: '60% campus · 40% distance', forWhom: 'Students pursuing comprehensive academic and spiritual formation for ministry and leadership.', points: ['Broad study across theology and related disciplines', 'Critical thinking, research, and writing', 'Practical formation and supervised learning', 'Preparation for service or graduate study'], to: '/programmes/bachelor' },
+    { key: 'master', label: 'Master', semesters: '2 years (4–6 semesters)', mode: '50% campus · 50% distance', forWhom: 'Graduates and practitioners seeking advanced, research-informed expertise.', points: ['Advanced theological and ministerial inquiry', 'Specialized study aligned to your focus', 'Research methods and scholarly writing', 'Thesis or capstone project'], to: '/programmes/graduate' },
+    { key: 'phd', label: 'PhD', semesters: '3 years (6 semesters)', mode: '40% campus · 60% distance', forWhom: 'Scholars committed to original research and contribution to knowledge and practice.', points: ['Coursework plus supervised dissertation', 'Advanced theory and methodology', 'Original contribution in your area', 'Preparation for scholarship and leadership'], to: '/programmes/graduate' },
+    { key: 'professional', label: 'Professional', semesters: '4 years (8 semesters)', mode: 'Degree + online certificate', forWhom: 'Learners combining a theology degree with an externally accredited professional certificate.', points: ['Full theology degree curriculum', 'La Plage Meta Verse professional certificate', 'PMP, HRM, HSE, MIS or EM specialisations', 'Two credentials on completion'], to: '/programmes/professional' },
   ]
 
   const news: HomeNewsItem[] = [
@@ -50,12 +50,12 @@ export default function HomePage() {
   ]
 
   const faqs = [
-    { q: 'Is CCTSRC accredited?', a: 'CCTSRC is accredited by IAATI (International Accrediting Association of Theological Institutions, India). National accreditation processes with ACHETS and GATA are in progress. Please review the Official Notice for the nature of qualifications awarded.' },
-    { q: 'Is it recognized by the Federal Government?', a: 'CCTSRC is registered with the Corporate Affairs Commission (CAC). Awards are theological and ministerial qualifications; see the Official Notice for important information on recognition and use.' },
-    { q: 'Is it affiliated with any university?', a: 'CCTSRC is affiliated with Triumphant Christian University of America (TCUA), USA, and partnered with La Plage Meta Verse, Abuja. Additional affiliations are in progress and are described as such.' },
-    { q: 'Is the certificate recognized in academic institutions?', a: 'Recognition varies by institution and context. CCTSRC qualifications are valued in settings that recognize theological education; applicants should confirm suitability for their intended purpose and review the Official Notice.' },
-    { q: 'Which denominations accept it?', a: 'CCTSRC serves learners across traditions and its studies are valued by many who seek theological education. Acceptance depends on the policies of specific denominations or organizations.' },
-    { q: 'What other educational settings are offered?', a: 'Alongside academic programmes, CCTSRC offers short courses and professional learning opportunities. Contact admissions for current details on available options and partnerships.' },
+    { q: 'Is CCTSRC accredited?', a: 'CCTSRC is accredited by IAATI (International Accrediting Association of Theological Institutions). Registration with the NUC, recognition by ACTS, and chaplaincy programme certification by the Nigerian Chaplaincy Council are in progress. Credentials are institutional — transferability is subject to the receiving institution\'s policies. Please review the Official Notice.' },
+    { q: 'Is it recognized by the Federal Government?', a: 'CCTSRC is registered with the Corporate Affairs Commission (CAC) under CAMA as a non-profit interfaith educational institution. National accreditation (NUC) is in progress; see the Official Notice for the nature of qualifications awarded.' },
+    { q: 'Is it affiliated with any university?', a: 'CCTSRC is affiliated with Triumphant Christian University of America (TCUA), USA, and partnered with La Plage Meta Verse, Abuja (professional certificates).' },
+    { q: 'Is the certificate recognized in academic institutions?', a: 'Recognition varies by institution. CCTSRC credentials are institutional and transferability is not guaranteed — confirm with the institution you intend to transfer to, and review the Official Notice.' },
+    { q: 'Which denominations accept it?', a: 'CCTSRC admits students of any religion or none — no doctrinal or religious test is required for admission to any programme.' },
+    { q: 'What does it cost?', a: 'Tuition is fully subsidised; students pay only maintenance and service fees (registration, handouts, library, portal, ID). Five scholarships cover 25%–100% of maintenance fees. See the Fees page for the full schedule.' },
   ]
 
   const [level, setLevel] = useState('certificate-diploma')
@@ -88,17 +88,17 @@ export default function HomePage() {
                 <Cred icon={<Users size={16} />} label="Partner" value="La Plage Meta Verse, Abuja" />
                 <Cred icon={<BadgeCheck size={16} />} label="Registered" value={`CAC RC ${brand.rcNumber}`} />
               </div>
-              <p className="mt-3 text-sm text-slate-300">National accreditation (ACHETS and GATA) in progress.</p>
+              <p className="mt-3 text-sm text-slate-300">National accreditation (NUC, ACTS) in progress — see <Link to="/about/accreditation" className="underline hover:text-white">accreditation details</Link>.</p>
             </div>
             <div className="lg:col-span-5 relative">
               <PhotoSlot alt="CCTSRC learning and community" filename="hero.webp" aspect="4/5" motif="arches" archTop className="shadow-2xl" width={1200} height={1500} priority />
               <div className="absolute -left-2 sm:-left-6 bottom-10 bg-white text-slate-900 rounded-xl shadow-lg p-4 border border-slate-100 max-w-[180px]">
-                <div className="flex items-center gap-2 text-[#0b2a4a] font-semibold mb-1"><Monitor size={16} /> Online</div>
-                <p className="text-sm text-slate-600">Wed & Thu · distance and working students</p>
+                <div className="flex items-center gap-2 text-[#0b2a4a] font-semibold mb-1"><Monitor size={16} /> Distance</div>
+                <p className="text-sm text-slate-600">Live classes on Zoom · check Eskooly every 48h</p>
               </div>
               <div className="absolute -right-2 sm:-right-4 top-8 bg-[#d4a017] text-[#0b2a4a] rounded-xl shadow-lg p-4 max-w-[170px]">
-                <div className="flex items-center gap-2 font-semibold mb-1"><MapPin size={16} /> On-campus</div>
-                <p className="text-sm">Fri & Sat · lectures & formation</p>
+                <div className="flex items-center gap-2 font-semibold mb-1"><MapPin size={16} /> On campus</div>
+                <p className="text-sm">Residential study &amp; intensives in Jan, Jun, Aug</p>
               </div>
             </div>
           </div>
@@ -205,15 +205,15 @@ export default function HomePage() {
       {/* 5. Programmes */}
       <section className="bg-slate-50 py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeader eyebrow="Programmes" title="Pathways from foundations to advanced research" lead="Choose the level that fits your calling, experience, and goals. Graduate programmes are offered 100% online." />
+          <SectionHeader eyebrow="Programmes" title="Pathways from foundations to advanced research" lead="Choose the level that fits your calling, experience, and goals. Every level blends on-campus study with distance learning on Zoom and Campus/Online intensives." />
           <ProgrammeTabs items={programmeItems} />
         </div>
       </section>
 
-      {/* 6. Class schedule */}
+      {/* 6. How study is delivered */}
       <section className="bg-white py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeader eyebrow="Class schedule" title="Learn online or on campus" lead="A weekly rhythm designed for distance and working students, with dedicated time for in-person formation." />
+          <SectionHeader eyebrow="How you'll study" title="Residential, distance and intensive study" lead="Every programme blends on-campus and distance study: live Zoom classes for those far from Ado-Ekiti, and 3–5 day intensives three times a year. Exact dates are published annually on Eskooly." />
           <WeekStrip />
         </div>
       </section>

@@ -36,11 +36,12 @@ export async function ensureDemoAccount() {
     sample: true,
     programme: 'Bachelor of Theology (Year 1)',
     courses: [
-      { code:'BTH 101', title:'Introduction to Theology', units:3, grade:'A', score:78 },
-      { code:'BTH 102', title:'Old Testament Survey', units:3, grade:'B', score:66 },
-      { code:'BTH 103', title:'New Testament Survey', units:3, grade:'A', score:74 },
-      { code:'BTH 104', title:'Pastoral Foundations', units:2, grade:'B', score:62 },
-      { code:'BTH 105', title:'Research & Writing Basics', units:2, grade:'C', score:55 },
+      // Grade letters follow the prospectus 4.0 scale (A≥80, B≥70, C≥60, D≥50)
+      { code:'BTH 101', title:'Introduction to Theology', units:3, grade:'B', score:78 },
+      { code:'BTH 102', title:'Old Testament Survey', units:3, grade:'C', score:66 },
+      { code:'BTH 103', title:'New Testament Survey', units:3, grade:'B', score:74 },
+      { code:'BTH 104', title:'Pastoral Foundations', units:2, grade:'C', score:62 },
+      { code:'BTH 105', title:'Research & Writing Basics', units:2, grade:'D', score:55 },
     ],
     attendance: [
       { code:'BTH 101', percent:92 },{ code:'BTH 102', percent:88 },{ code:'BTH 103', percent:95 },{ code:'BTH 104', percent:84 },{ code:'BTH 105', percent:90 },
@@ -48,7 +49,7 @@ export async function ensureDemoAccount() {
     announcements: [
       { id:'a1', title:'Welcome to the CCTSRC Student Portal', date: new Date(now.getTime()-86400000*6).toISOString(), body:'This is a sample announcement. Check this space for academic updates and notices.', read:false },
       { id:'a2', title:'Short courses now available', date: new Date(now.getTime()-86400000*4).toISOString(), body:'Sample: Explore new reading-first short courses in your learning area.', read:false },
-      { id:'a3', title:'Timetable reminder', date: new Date(now.getTime()-86400000*2).toISOString(), body:'Sample: Online classes hold Wed & Thu; on-campus sessions Fri & Sat.', read:true },
+      { id:'a3', title:'Timetable reminder', date: new Date(now.getTime()-86400000*2).toISOString(), body:'Sample: Class schedules for each semester are published on Eskooly and in the Academic Catalog.', read:true },
     ],
   }
 

@@ -1,15 +1,16 @@
 export type GradeScale = Record<string, number>
 
-export const defaultGradeScale: GradeScale = { A: 5, B: 4, C: 3, D: 2, E: 1, F: 0 }
+// Source: CCTSRC Prospectus 2025-2030 §3.12 — A 80-100 (4.0), B 70-79 (3.0),
+// C 60-69 (2.0), D 50-59 (1.0), F below 50 (0.0). No E grade.
+export const defaultGradeScale: GradeScale = { A: 4, B: 3, C: 2, D: 1, F: 0 }
 
 export function letterAndPoints(total: number, scale: GradeScale = defaultGradeScale) {
   const t = Math.max(0, Math.min(100, total))
   let letter = 'F'
-  if (t >= 70) letter = 'A'
-  else if (t >= 60) letter = 'B'
-  else if (t >= 50) letter = 'C'
-  else if (t >= 45) letter = 'D'
-  else if (t >= 40) letter = 'E'
+  if (t >= 80) letter = 'A'
+  else if (t >= 70) letter = 'B'
+  else if (t >= 60) letter = 'C'
+  else if (t >= 50) letter = 'D'
   return { letter, points: scale[letter] ?? 0 }
 }
 

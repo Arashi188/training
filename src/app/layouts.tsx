@@ -58,9 +58,9 @@ export function MarketingLayout() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <Link to="/" className="shrink-0 min-w-0" aria-label={`${brand.shortName} home`}><Logo /></Link>
           <nav className="hidden lg:flex items-center gap-1 text-[15px] whitespace-nowrap">
-            <MegaMenu label="About" items={[['/about','Who we are'],['/about/accreditation','Accreditation & affiliations'],['/about/leadership','Leadership'],['/official-notice','Official notice'],['/about/doctorate-professorial-policy','Doctorate & professorial policy']]} />
-            <MegaMenu label="Programmes" items={[['/programmes/certificate-diploma','Certificate & Diploma'],['/programmes/bachelor','Bachelor'],['/programmes/graduate','Graduate'],['/programmes/professional','Professional'],['/departments','Departments']]} />
-            <MegaMenu label="Admissions" items={[['/admissions','How to apply'],['/admissions/entrance-exam','Entrance exam'],['/admissions/status','Check status'],['/faq','FAQ']]} />
+            <MegaMenu label="About" items={[['/about','Who we are'],['/about/accreditation','Accreditation & affiliations'],['/about/leadership','Leadership'],['/about/governance','Governance'],['/handbook','Student handbook'],['/official-notice','Official notice'],['/about/doctorate-professorial-policy','Doctorate & professorial policy']]} />
+            <MegaMenu label="Programmes" items={[['/programmes','All programmes'],['/programmes/certificate-diploma','Certificate & Diploma'],['/programmes/bachelor','Bachelor'],['/programmes/graduate','Graduate'],['/programmes/professional','Professional'],['/academics','Academics & policies'],['/departments','Departments']]} />
+            <MegaMenu label="Admissions" items={[['/admissions','How to apply'],['/admissions/requirements','Entry requirements'],['/fees','Fees & scholarships'],['/admissions/status','Check status'],['/faq','FAQ']]} />
             <MegaMenu label="Research & Ministry" items={[['/research','Research areas'],['/publications','Publications'],['/chaplain-corps','Chaplain Corps']]} />
             <NavLink to="/courses" className={({isActive}) => navCls(isActive)}>Short Courses</NavLink>
           </nav>
@@ -101,9 +101,9 @@ function MegaMenu({ label, items }: { label: string; items: [string, string][] }
 
 function MobileMenu({ onClose, user, signOut }: any) {
   const groups = useMemo(() => ([
-    { label: 'About', items: [['/about','Who we are'],['/about/accreditation','Accreditation & affiliations'],['/about/leadership','Leadership'],['/official-notice','Official notice']] },
-    { label: 'Programmes', items: [['/programmes/certificate-diploma','Certificate & Diploma'],['/programmes/bachelor','Bachelor'],['/programmes/graduate','Graduate'],['/programmes/professional','Professional'],['/departments','Departments']] },
-    { label: 'Admissions', items: [['/admissions','How to apply'],['/admissions/entrance-exam','Entrance exam'],['/admissions/status','Check status'],['/faq','FAQ']] },
+    { label: 'About', items: [['/about','Who we are'],['/about/accreditation','Accreditation & affiliations'],['/about/leadership','Leadership'],['/about/governance','Governance'],['/handbook','Student handbook'],['/official-notice','Official notice']] },
+    { label: 'Programmes', items: [['/programmes','All programmes'],['/programmes/certificate-diploma','Certificate & Diploma'],['/programmes/bachelor','Bachelor'],['/programmes/graduate','Graduate'],['/programmes/professional','Professional'],['/academics','Academics & policies'],['/departments','Departments']] },
+    { label: 'Admissions', items: [['/admissions','How to apply'],['/admissions/requirements','Entry requirements'],['/fees','Fees & scholarships'],['/admissions/status','Check status'],['/faq','FAQ']] },
     { label: 'Research & Ministry', items: [['/research','Research areas'],['/publications','Publications'],['/chaplain-corps','Chaplain Corps']] },
   ]), [])
   const [open, setOpen] = useState<string | null>(null)
@@ -147,10 +147,12 @@ function Footer({ reset }: { reset: () => void }) {
         <div>
           <h3 className="font-semibold text-white mb-3">Programmes</h3>
           <ul className="space-y-2 text-slate-300">
+            <li><Link to="/programmes" className="hover:text-white">All programmes</Link></li>
             <li><Link to="/programmes/certificate-diploma" className="hover:text-white">Certificate & Diploma</Link></li>
             <li><Link to="/programmes/bachelor" className="hover:text-white">Bachelor</Link></li>
             <li><Link to="/programmes/graduate" className="hover:text-white">Graduate</Link></li>
             <li><Link to="/programmes/professional" className="hover:text-white">Professional</Link></li>
+            <li><Link to="/academics" className="hover:text-white">Academics & policies</Link></li>
             <li><Link to="/departments" className="hover:text-white">Departments</Link></li>
             <li><Link to="/courses" className="hover:text-white">Short Courses</Link></li>
           </ul>
@@ -159,8 +161,9 @@ function Footer({ reset }: { reset: () => void }) {
           <h3 className="font-semibold text-white mb-3">Admissions & Portal</h3>
           <ul className="space-y-2 text-slate-300">
             <li><Link to="/admissions" className="hover:text-white">How to apply</Link></li>
+            <li><Link to="/admissions/requirements" className="hover:text-white">Entry requirements</Link></li>
+            <li><Link to="/fees" className="hover:text-white">Fees & scholarships</Link></li>
             <li><Link to="/admissions/apply" className="hover:text-white">Apply now</Link></li>
-            <li><Link to="/admissions/entrance-exam" className="hover:text-white">Entrance exam</Link></li>
             <li><Link to="/admissions/status" className="hover:text-white">Check application status</Link></li>
             <li><Link to="/portal" className="hover:text-white">Student Portal</Link></li>
             <li><Link to="/faq" className="hover:text-white">FAQ</Link></li>
@@ -170,6 +173,9 @@ function Footer({ reset }: { reset: () => void }) {
           <h3 className="font-semibold text-white mb-3">Company</h3>
           <ul className="space-y-2 text-slate-300 mb-5">
             <li><Link to="/about" className="hover:text-white">About</Link></li>
+            <li><Link to="/about/governance" className="hover:text-white">Governance</Link></li>
+            <li><Link to="/about/accreditation" className="hover:text-white">Accreditation</Link></li>
+            <li><Link to="/handbook" className="hover:text-white">Student handbook</Link></li>
             <li><Link to="/research" className="hover:text-white">Research & Ministry</Link></li>
             <li><Link to="/news" className="hover:text-white">News</Link></li>
             <li><Link to="/contact" className="hover:text-white">Contact</Link></li>
@@ -188,7 +194,7 @@ function Footer({ reset }: { reset: () => void }) {
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 text-xs sm:text-sm text-slate-300 space-y-2">
-          <p>Accredited by IAATI · Affiliated with TCUA (USA) · Partnered with La Plage Meta Verse, Abuja · ACHETS & GATA in progress · Registered with CAC (RC {brand.rcNumber}) · <Link to="/official-notice" className="underline hover:text-white">Official Notice</Link></p>
+          <p>Accredited by IAATI · Affiliated with TCUA (USA) · Partnered with La Plage Meta Verse, Abuja · NUC, ACTS & Nigerian Chaplaincy Council recognition in progress · Registered with CAC (RC {brand.rcNumber}) · <Link to="/about/accreditation" className="underline hover:text-white">Accreditation details</Link> · <Link to="/official-notice" className="underline hover:text-white">Official Notice</Link></p>
           <p className="text-slate-400 leading-relaxed max-w-5xl">{officialNotice} <Link to="/official-notice" className="underline hover:text-white">Read full notice</Link></p>
           <div className="flex flex-col sm:flex-row gap-2 justify-between pt-1">
             <p>© {new Date().getFullYear()} {brand.name}. <Link to="/terms" className="underline hover:text-white">Terms</Link> · <Link to="/privacy" className="underline hover:text-white">Privacy</Link></p>
