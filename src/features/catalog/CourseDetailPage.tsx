@@ -1,0 +1,63 @@
+import { useState } from 'react'
+import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
+import { ChevronDown, Clock, BookOpen, CheckCircle2, Lock, Play } from 'lucide-react'
+import { courses } from '../../data/courses'
+import { courseLessonCount, courseMinutes, lessonMinutes } from '../../lib/readingTime'
+import { formatNGN } from '../../lib/format'
+import { useLmsStore } from '../../store/useLmsStore'
+import { CourseCover } from '../../components/ui/CourseCover'
+import { useTitle } from '../../lib/titles'
+import { useAuth } from '../../lib/auth/useAuth'
+
+export function CourseDetailPage() {
+  const { slug } = useParams()
+  const course = courses.find(c=>c.slug===slug)
+  const nav = useNavigate()
+  const { openCart, openCheckout } = (useOutletContext() as any) || { openCart:()=>{}, openCheckout:()=>{} }
+  const purchases = useLmsStore(s=>s.purchases)
+  const enrollments = useLmsStore(s=>s.enrollments)
+  const addToCart = useLmsStore(s=>s.addToCart)
+  const enrollFree = useLmsStore(s=>s.enrollFree)
+  const progress = useLmsStore(s=>s.progress)
+  const lastVisited = useLmsStore(s=>s.lastVisited)
+  const { user } = useAuth()
+  const [openCh, setOpenCh] = useState<string | null>(course?.chapters[0]?.id ?? null)
+  useTitle(course?course.title:'Course')
+  if (!course) return <div className="max-w-3xl mx-auto px-4 py-16"><h1 className="text-2xl font-semibold">Course not found</h1><Link to="/courses" className="text-indigo-700 underline">Back to courses</Link></div>
+  const purchased = purchases.includes(course.id)
+  const enrolled = enrollments.includes(course.id)
+  const entitled = purchased || enrolled
+  const totalL = courseLessonCount(course)
+  const done = (progress[course.id]?.completedLessonIds ?? []).length
+  const pct = totalL? Math.round((done/totalL)*100):0
+  const flat = course.chapters.flatMap(ch=>ch.lessons)
+  const resumeId = lastVisited[course.id] || (progress[course.id] as any)?.lastLessonId || flat.find(l=>l.isPreview || entitled)?.id || flat[0]?.id
+  const start = () => nav(`/learn/${course.slug}/${resumeId}`)
+  const doEnroll = () => {
+    if(!user){ nav(`/signup?next=${encodeURIComponent(`/courses/${course.slug}`)}`); return }
+    enrollFree(course.id, { id:`FREE-${Date.now().toString(36).toUpperCase()}`, date:new Date().toISOString(), items:[{courseId:course.id,title:course.title,priceNGN:0}], subtotal:0, discount:0, total:0, customer:{name:user.name,email:user.email}, method:'Card' })
+    start()
+  }
+  const related = courses.filter(c=>c.category===course.category && c.id!==course.id).slice(0,3)
+  const cta = () => {
+    if (entitled) return <button onClick={start} className="w-full h-11 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 font-medium">{done>0?'Continue':'Start'} learning</button>
+    if (course.priceNGN===0) return <button onClick={doEnroll} className="w-full h-11 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 font-medium">{user?'Enroll free':'Free · Start free'}</button>
+    return <><button onClick={()=>{addToCart(course.id); openCart()}} className="w-full h-11 rounded-lg bg-slate-900 text-white hover:bg-slate-800 font-medium">Add to cart</button><button onClick={()=>{addToCart(course.id); openCheckout()}} className="w-full h-11 rounded-lg border border-indigo-600 text-indigo-700 hover:bg-indigo-50 font-medium">Buy now</button></>
+  }
+  return (
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+      <div className="grid lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 space-y-6">
+          <div><CourseCover course={course} className="h-48 w-full mb-4"/><div className="flex flex-wrap gap-2 mb-2"><span className="text-xs px-2 py-1 rounded-full bg-slate-100">{course.category}</span><span className="text-xs px-2 py-1 rounded-full bg-slate-100">{course.level}</span>{purchased && <span className="text-xs px-2 py-1 rounded-full bg-emerald-50 text-emerald-700">Owned</span>}{enrolled && !purchased && <span className="text-xs px-2 py-1 rounded-full bg-sky-50 text-sky-700">Enrolled</span>}</div>
+          <h1 className="text-3xl font-semibold text-slate-900 mb-2">{course.title}</h1><p className="text-slate-700 mb-3">{course.description}</p>
+          <div className="flex flex-wrap gap-4 text-sm text-slate-600"><span className="inline-flex items-center gap-1"><BookOpen size={16}/>{totalL} lessons</span><span className="inline-flex items-center gap-1"><Clock size={16}/>{courseMinutes(course)} min</span><span>By {course.instructor}</span></div></div>
+          <section className="bg-white border border-slate-200 rounded-xl p-5"><h2 className="text-lg font-semibold mb-3">What you'll learn</h2><ul className="grid sm:grid-cols-2 gap-2">{course.outcomes.map(o=> <li key={o} className="flex gap-2 text-slate-700"><CheckCircle2 size={18} className="text-emerald-600 mt-0.5 shrink-0"/><span>{o}</span></li>)}</ul></section>
+          <section className="bg-white border border-slate-200 rounded-xl p-5"><h2 className="text-lg font-semibold mb-3">Curriculum</h2><div className="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">{course.chapters.map(ch=>{ const open=openCh===ch.id; return <div key={ch.id}><button onClick={()=>setOpenCh(open?null:ch.id)} className="w-full flex items-center justify-between gap-3 p-4 text-left hover:bg-slate-50" aria-expanded={open}><div><p className="font-medium">{ch.title}</p><p className="text-sm text-slate-600">{ch.lessons.length} lessons · {ch.lessons.reduce((s,l)=>s+lessonMinutes(l),0)} min</p></div><ChevronDown size={18} className={`text-slate-500 transition-transform ${open?'rotate-180':''}`}/></button>{open && <ul className="px-4 pb-3 space-y-1">{ch.lessons.map(l=>{ const canOpen=l.isPreview||entitled; return <li key={l.id} className="flex items-center justify-between gap-3 py-2 text-sm"><div className="flex items-center gap-2">{canOpen?<Play size={14} className="text-indigo-600"/>:<Lock size={14} className="text-slate-400"/>}{canOpen?<Link to={`/learn/${course.slug}/${l.id}`} className="hover:text-indigo-700 hover:underline">{l.title}</Link>:<span className="text-slate-700">{l.title}</span>}{l.isPreview && <span className="text-xs px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">Preview</span>}</div><span className="text-slate-500">{lessonMinutes(l)} min</span></li>})}</ul>}</div>})}</div></section>
+          <section className="bg-white border border-slate-200 rounded-xl p-5"><h2 className="text-lg font-semibold mb-2">Instructor</h2><div className="flex items-center gap-3"><div className="h-12 w-12 rounded-full bg-indigo-100 text-indigo-700 font-semibold flex items-center justify-center">{course.instructor.split(' ').map(p=>p[0]).slice(0,2).join('')}</div><div><p className="font-medium">{course.instructor}</p><p className="text-sm text-slate-600">Course author</p></div></div></section>
+          {related.length>0 && <section><h2 className="text-lg font-semibold mb-3">Related courses</h2><div className="grid sm:grid-cols-3 gap-3">{related.map(r=> <Link key={r.id} to={`/courses/${r.slug}`} className="bg-white border border-slate-200 rounded-xl overflow-hidden"><CourseCover course={r} className="h-24 w-full rounded-none"/><div className="p-3"><p className="font-medium text-sm">{r.title}</p></div></Link>)}</div></section>}
+        </div>
+        <aside><div className="sticky top-24 bg-white border border-slate-200 rounded-xl p-5 space-y-3"><p className="text-2xl font-semibold">{course.priceNGN===0?'Free':formatNGN(course.priceNGN)}</p>{entitled && done>0 && <div><div className="flex justify-between text-sm text-slate-600 mb-1"><span>Progress</span><span>{pct}%</span></div><div className="h-2 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-indigo-600" style={{width:`${pct}%`}}/></div></div>}{cta()}<div className="border-t border-slate-200 pt-3"><p className="font-medium mb-2">What's included</p><ul className="text-sm text-slate-700 space-y-1"><li>{totalL} lessons</li><li>{courseMinutes(course)} minutes of reading</li><li>Inline quizzes with explanations</li><li>Lifetime access</li><li>Certificate at 100% completion</li></ul></div></div></aside>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,27 @@
+import { useParams, Link } from 'react-router-dom'
+import { courses } from '../../data/courses'
+import { useAuth } from '../../lib/auth/useAuth'
+import { courseLessonCount } from '../../lib/readingTime'
+import { useLmsStore } from '../../store/useLmsStore'
+import { useTitle } from '../../lib/titles'
+
+export function CertificatePage(){
+  const { courseId } = useParams(); const course=courses.find(c=>c.id===courseId)
+  const { user } = useAuth(); const progress=useLmsStore(s=>s.progress)
+  useTitle(course?`Certificate: ${course.title}`:'Certificate')
+  if(!course || !user) return <div>Certificate not available.</div>
+  const done=(progress[course.id]?.completedLessonIds??[]).length; const total=courseLessonCount(course)
+  if(total===0 || done<total) return <div className="max-w-xl mx-auto bg-white border border-slate-200 rounded-xl p-6"><h1 className="text-xl font-semibold mb-2">Certificate locked</h1><p className="text-slate-600 mb-4">Complete 100% of the course to earn your certificate.</p><Link to={`/courses/${course.slug}`} className="text-indigo-700 underline">Back to course</Link></div>
+  const certId = `LUMEN-${course.id.slice(-4).toUpperCase()}-${user.id.slice(-4).toUpperCase()}`
+  const date = new Date().toLocaleDateString('en-NG',{year:'numeric',month:'long',day:'numeric'})
+  return <div className="max-w-3xl mx-auto"><div className="bg-white border-2 border-indigo-200 rounded-2xl p-8 sm:p-12 text-center print:border-4">
+    <p className="text-indigo-700 font-semibold tracking-wide uppercase mb-2">Certificate of Completion</p>
+    <h1 className="text-3xl sm:text-4xl font-semibold text-slate-900 mb-4">Lumen</h1>
+    <p className="text-slate-600 mb-2">This certifies that</p>
+    <p className="text-2xl font-semibold text-slate-900 mb-2">{user.name}</p>
+    <p className="text-slate-600 mb-2">has successfully completed</p>
+    <p className="text-xl font-semibold text-slate-900 mb-6">{course.title}</p>
+    <div className="flex flex-col sm:flex-row justify-center gap-6 text-sm text-slate-700"><p><strong>Date:</strong> {date}</p><p><strong>Certificate ID:</strong> {certId}</p></div>
+    <p className="text-xs text-slate-500 mt-8">Demo certificate for the Lumen prototype.</p>
+  </div><div className="mt-4 flex gap-2 print:hidden"><button onClick={()=>window.print()} className="h-10 px-4 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">Print certificate</button><Link to="/dashboard" className="h-10 px-4 inline-flex items-center rounded-lg border border-slate-300">Back to dashboard</Link></div></div>
+}

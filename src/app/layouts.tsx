@@ -1,0 +1,217 @@
+import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { ShoppingCart, Menu, X, ChevronDown, Mail, MapPin, Phone } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { useLmsStore } from '../store/useLmsStore'
+import { useAuth } from '../lib/auth/useAuth'
+import { CartDrawer } from '../features/cart/CartDrawer'
+import { CheckoutModal } from '../features/cart/CheckoutModal'
+import { Toasts } from '../components/ui/Toasts'
+import { brand, officialNotice, waLink } from '../config/brand'
+import { WhatsAppButton } from '../components/ui/WhatsAppButton'
+import { Logo } from '../components/ui/Logo'
+
+const demoMode = String(import.meta.env.VITE_DEMO_MODE ?? '').toLowerCase() === 'true'
+
+export function MarketingLayout() {
+  const cartCount = useLmsStore(s => s.cart.length)
+  const reset = useLmsStore(s => s.resetDemo)
+  const { user } = useAuth()
+  const signOut = useLmsStore(s => s.signOut)
+  const [cartOpen, setCartOpen] = useState(false)
+  const [checkoutOpen, setCheckoutOpen] = useState(false)
+  const [mobile, setMobile] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const [bar, setBar] = useState(() => localStorage.getItem('cct:bar') !== '1')
+  const [cookie, setCookie] = useState(() => localStorage.getItem('cct:cookie') !== '1')
+  const nav = useNavigate()
+  const loc = useLocation()
+  const [params, setParams] = useSearchParams()
+  const showCart = cartCount > 0 || loc.pathname.startsWith('/courses')
+
+  useEffect(() => { const on = () => setScrolled(window.scrollY > 4); on(); window.addEventListener('scroll', on, { passive: true }); return () => window.removeEventListener('scroll', on) }, [])
+  useEffect(() => { if (params.get('checkout') === '1' && user) { setCheckoutOpen(true); params.delete('checkout'); setParams(params, { replace: true }) } }, [params, user, setParams])
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#fffdf7] text-slate-900">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 bg-white border px-3 py-2 rounded z-50">Skip to content</a>
+      {bar && (
+        <div className="bg-[#0b2a4a] text-white text-sm">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3">
+            <p>Admissions open for Certificate, Diploma, Bachelor, Master, and PhD programmes. <Link to="/admissions/apply" className="underline text-[#f3d27a]">Apply now →</Link></p>
+            <button aria-label="Dismiss announcement" onClick={() => { localStorage.setItem('cct:bar', '1'); setBar(false) }} className="shrink-0"><X size={16} /></button>
+          </div>
+        </div>
+      )}
+      <div className="hidden md:block bg-slate-100 border-b border-slate-200 text-sm">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4 text-slate-700">
+          <div className="flex items-center gap-4 whitespace-nowrap">
+            <a href={`mailto:${brand.email}`} className="hover:text-slate-900 inline-flex items-center gap-1.5"><Mail size={14} /> {brand.email}</a>
+            <a href={waLink()} target="_blank" rel="noreferrer" className="hover:text-slate-900 inline-flex items-center gap-1.5"><Phone size={14} /> WhatsApp</a>
+          </div>
+          <div className="flex items-center gap-4 whitespace-nowrap">
+            <Link to={user ? '/portal' : '/login?next=/portal'} className="hover:text-slate-900">Student Portal</Link>
+            <Link to="/contact" className="hover:text-slate-900">Contact</Link>
+          </div>
+        </div>
+      </div>
+      <header className={`sticky top-0 z-30 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80 ${scrolled ? 'border-b border-slate-200 shadow-sm' : ''}`}>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          <Link to="/" className="shrink-0 min-w-0" aria-label={`${brand.shortName} home`}><Logo /></Link>
+          <nav className="hidden lg:flex items-center gap-1 text-[15px] whitespace-nowrap">
+            <MegaMenu label="About" items={[['/about','Who we are'],['/about/accreditation','Accreditation & affiliations'],['/about/leadership','Leadership'],['/official-notice','Official notice'],['/about/doctorate-professorial-policy','Doctorate & professorial policy']]} />
+            <MegaMenu label="Programmes" items={[['/programmes/certificate-diploma','Certificate & Diploma'],['/programmes/bachelor','Bachelor'],['/programmes/graduate','Graduate'],['/programmes/professional','Professional'],['/departments','Departments']]} />
+            <MegaMenu label="Admissions" items={[['/admissions','How to apply'],['/admissions/entrance-exam','Entrance exam'],['/admissions/status','Check status'],['/faq','FAQ']]} />
+            <MegaMenu label="Research & Ministry" items={[['/research','Research areas'],['/publications','Publications'],['/chaplain-corps','Chaplain Corps']]} />
+            <NavLink to="/courses" className={({isActive}) => navCls(isActive)}>Short Courses</NavLink>
+          </nav>
+          <div className="flex items-center gap-2 shrink-0">
+            {showCart && <button onClick={() => setCartOpen(true)} className="relative h-10 w-10 inline-flex items-center justify-center rounded-lg hover:bg-slate-100" aria-label="Open cart"><ShoppingCart size={20} />{cartCount > 0 && <span className="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-[#0b2a4a] text-white text-xs flex items-center justify-center">{cartCount}</span>}</button>}
+            <Link to="/admissions/apply" className="hidden lg:inline-flex h-10 px-4 items-center justify-center rounded-lg bg-[#d4a017] text-[#0b2a4a] text-sm font-semibold hover:brightness-110 whitespace-nowrap">Apply now</Link>
+            <button className="lg:hidden h-10 w-10 inline-flex items-center justify-center rounded-lg hover:bg-slate-100" onClick={() => setMobile(true)} aria-label="Open menu"><Menu size={20} /></button>
+          </div>
+        </div>
+      </header>
+      {mobile && <MobileMenu onClose={() => setMobile(false)} user={user} signOut={async () => { await signOut(); setMobile(false); nav('/') }} />}
+      <main id="main" className="flex-1 pb-20 lg:pb-0"><Outlet context={{ openCart: () => setCartOpen(true), openCheckout: () => setCheckoutOpen(true) }} /></main>
+      <Footer reset={reset} />
+      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} onCheckout={() => { setCartOpen(false); if (!user) { nav('/login?next=/courses?checkout=1'); return } setCheckoutOpen(true) }} />
+      <CheckoutModal open={checkoutOpen} onClose={() => setCheckoutOpen(false)} />
+      <Toasts />
+      <WhatsAppButton />
+      <div className="fixed bottom-0 inset-x-0 lg:hidden z-30 bg-white/95 backdrop-blur border-t border-slate-200 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex gap-2">
+        <Link to="/admissions/apply" className="flex-1 h-11 inline-flex items-center justify-center rounded-lg bg-[#d4a017] text-[#0b2a4a] font-semibold">Apply</Link>
+        <a href={waLink()} target="_blank" rel="noreferrer" className="flex-1 h-11 inline-flex items-center justify-center rounded-lg bg-[#0b2a4a] text-white font-medium">WhatsApp</a>
+      </div>
+      {cookie && <div className="fixed bottom-24 lg:bottom-6 left-4 right-4 lg:left-auto lg:max-w-md z-40 bg-white border border-slate-200 rounded-xl shadow-sm p-4 text-sm"><p className="text-slate-700 mb-2">This site uses local storage to keep you signed in and save your progress.</p><div className="flex gap-2"><button onClick={() => { localStorage.setItem('cct:cookie', '1'); setCookie(false) }} className="h-9 px-3 rounded-lg bg-[#0b2a4a] text-white">Accept</button><button onClick={() => setCookie(false)} className="h-9 px-3 rounded-lg border border-slate-300">Dismiss</button></div></div>}
+    </div>
+  )
+}
+
+function navCls(active: boolean) { return `px-3 py-2 rounded-lg ${active ? 'bg-slate-100 text-slate-900' : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'}` }
+
+function MegaMenu({ label, items }: { label: string; items: [string, string][] }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button onClick={() => setOpen(v => !v)} className="px-3 py-2 rounded-lg text-slate-700 hover:text-slate-900 hover:bg-slate-100 inline-flex items-center gap-1 whitespace-nowrap" aria-expanded={open}>{label}<ChevronDown size={14} /></button>
+      {open && <div className="absolute left-0 top-full pt-1"><div className="w-64 bg-white border border-slate-200 rounded-xl shadow-lg p-1">{items.map(([to, t]) => <Link key={to} to={to} className="block px-3 py-2 rounded-lg hover:bg-slate-50 text-slate-700" onClick={() => setOpen(false)}>{t}</Link>)}</div></div>}
+    </div>
+  )
+}
+
+function MobileMenu({ onClose, user, signOut }: any) {
+  const groups = useMemo(() => ([
+    { label: 'About', items: [['/about','Who we are'],['/about/accreditation','Accreditation & affiliations'],['/about/leadership','Leadership'],['/official-notice','Official notice']] },
+    { label: 'Programmes', items: [['/programmes/certificate-diploma','Certificate & Diploma'],['/programmes/bachelor','Bachelor'],['/programmes/graduate','Graduate'],['/programmes/professional','Professional'],['/departments','Departments']] },
+    { label: 'Admissions', items: [['/admissions','How to apply'],['/admissions/entrance-exam','Entrance exam'],['/admissions/status','Check status'],['/faq','FAQ']] },
+    { label: 'Research & Ministry', items: [['/research','Research areas'],['/publications','Publications'],['/chaplain-corps','Chaplain Corps']] },
+  ]), [])
+  const [open, setOpen] = useState<string | null>(null)
+  return (
+    <div className="fixed inset-0 z-40 lg:hidden">
+      <div className="absolute inset-0 bg-slate-900/40" onClick={onClose} />
+      <div className="absolute right-0 top-0 h-full w-full max-w-sm bg-white p-5 overflow-auto">
+        <div className="flex justify-between items-center mb-4"><Logo compact /><button onClick={onClose} className="h-10 w-10 inline-flex items-center justify-center rounded-lg hover:bg-slate-100" aria-label="Close menu"><X /></button></div>
+        <nav className="flex flex-col gap-1 text-sm">
+          <Link to="/" onClick={onClose} className="px-3 py-3 rounded-lg hover:bg-slate-50 font-medium">Home</Link>
+          {groups.map((g) => (
+            <div key={g.label} className="border border-slate-200 rounded-lg overflow-hidden">
+              <button onClick={() => setOpen(open === g.label ? null : g.label)} className="w-full flex items-center justify-between px-3 py-3 text-left font-medium"><span>{g.label}</span><ChevronDown size={16} className={`transition-transform ${open === g.label ? 'rotate-180' : ''}`} /></button>
+              {open === g.label && <div className="pb-2 px-2">{g.items.map(([to, l]) => <Link key={to} to={to} onClick={onClose} className="block px-3 py-2 rounded-lg hover:bg-slate-50 text-slate-700">{l}</Link>)}</div>}
+            </div>
+          ))}
+          <Link to="/courses" onClick={onClose} className="px-3 py-3 rounded-lg hover:bg-slate-50 font-medium">Short Courses</Link>
+          <Link to="/admissions/apply" onClick={onClose} className="px-3 py-3 rounded-lg bg-[#d4a017] text-[#0b2a4a] font-semibold text-center mt-2">Apply now</Link>
+          {user ? <><Link to="/portal" onClick={onClose} className="px-3 py-3 rounded-lg hover:bg-slate-50">Student Portal</Link><button onClick={signOut} className="text-left px-3 py-3 rounded-lg hover:bg-slate-50 text-rose-700">Sign out</button></> : <Link to="/login?next=/portal" onClick={onClose} className="px-3 py-3 rounded-lg hover:bg-slate-50">Student Portal</Link>}
+        </nav>
+      </div>
+    </div>
+  )
+}
+
+function Footer({ reset }: { reset: () => void }) {
+  const [email, setEmail] = useState('')
+  const [subscribed, setSubscribed] = useState(false)
+  return (
+    <footer id="site-footer" className="bg-[#0b2a4a] text-slate-200 mt-16">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 grid md:grid-cols-2 lg:grid-cols-4 gap-10 text-sm">
+        <div>
+          <div className="mb-4"><Logo compact light /></div>
+          <p className="text-slate-300 mb-3">{brand.tagline}</p>
+          <ul className="space-y-2 text-slate-300">
+            <li className="flex gap-2"><MapPin size={16} className="mt-0.5 text-[#d4a017] shrink-0" /><span>{brand.address}</span></li>
+            <li className="flex gap-2"><Mail size={16} className="mt-0.5 text-[#d4a017] shrink-0" /><a href={`mailto:${brand.email}`} className="hover:text-white break-all">{brand.email}</a></li>
+            <li className="flex gap-2"><Phone size={16} className="mt-0.5 text-[#d4a017] shrink-0" /><div>{brand.whatsappNumbers.map(n => <a key={n} href={waLink(n)} target="_blank" rel="noreferrer" className="block hover:text-white">WhatsApp: {n}</a>)}</div></li>
+          </ul>
+        </div>
+        <div>
+          <h3 className="font-semibold text-white mb-3">Programmes</h3>
+          <ul className="space-y-2 text-slate-300">
+            <li><Link to="/programmes/certificate-diploma" className="hover:text-white">Certificate & Diploma</Link></li>
+            <li><Link to="/programmes/bachelor" className="hover:text-white">Bachelor</Link></li>
+            <li><Link to="/programmes/graduate" className="hover:text-white">Graduate</Link></li>
+            <li><Link to="/programmes/professional" className="hover:text-white">Professional</Link></li>
+            <li><Link to="/departments" className="hover:text-white">Departments</Link></li>
+            <li><Link to="/courses" className="hover:text-white">Short Courses</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h3 className="font-semibold text-white mb-3">Admissions & Portal</h3>
+          <ul className="space-y-2 text-slate-300">
+            <li><Link to="/admissions" className="hover:text-white">How to apply</Link></li>
+            <li><Link to="/admissions/apply" className="hover:text-white">Apply now</Link></li>
+            <li><Link to="/admissions/entrance-exam" className="hover:text-white">Entrance exam</Link></li>
+            <li><Link to="/admissions/status" className="hover:text-white">Check application status</Link></li>
+            <li><Link to="/portal" className="hover:text-white">Student Portal</Link></li>
+            <li><Link to="/faq" className="hover:text-white">FAQ</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h3 className="font-semibold text-white mb-3">Company</h3>
+          <ul className="space-y-2 text-slate-300 mb-5">
+            <li><Link to="/about" className="hover:text-white">About</Link></li>
+            <li><Link to="/research" className="hover:text-white">Research & Ministry</Link></li>
+            <li><Link to="/news" className="hover:text-white">News</Link></li>
+            <li><Link to="/contact" className="hover:text-white">Contact</Link></li>
+            <li><Link to="/official-notice" className="hover:text-white">Official Notice</Link></li>
+          </ul>
+          <h4 className="font-medium text-white mb-2">Newsletter</h4>
+          <p className="text-slate-300 mb-2">Get updates from CCTSRC.</p>
+          <form onSubmit={(e) => { e.preventDefault(); setSubscribed(true) }} className="flex gap-2">
+            <label className="sr-only" htmlFor="footer-newsletter">Email address</label>
+            <input id="footer-newsletter" type="email" required value={email} onChange={(e)=>setEmail(e.target.value)} placeholder="Email address" className="flex-1 min-w-0 h-10 rounded-lg px-3 text-slate-900 bg-white" />
+            <button className="h-10 px-3 rounded-lg bg-[#d4a017] text-[#0b2a4a] font-medium">Join</button>
+          </form>
+          {subscribed && <p className="text-xs text-[#f3d27a] mt-2">Thanks for subscribing.</p>}
+          {demoMode && <p className="text-[11px] text-slate-400 mt-2">Demo mode: some features use sample data.</p>}
+        </div>
+      </div>
+      <div className="border-t border-white/10">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 text-xs sm:text-sm text-slate-300 space-y-2">
+          <p>Accredited by IAATI · Affiliated with TCUA (USA) · Partnered with La Plage Meta Verse, Abuja · ACHETS & GATA in progress · Registered with CAC (RC {brand.rcNumber}) · <Link to="/official-notice" className="underline hover:text-white">Official Notice</Link></p>
+          <p className="text-slate-400 leading-relaxed max-w-5xl">{officialNotice} <Link to="/official-notice" className="underline hover:text-white">Read full notice</Link></p>
+          <div className="flex flex-col sm:flex-row gap-2 justify-between pt-1">
+            <p>© {new Date().getFullYear()} {brand.name}. <Link to="/terms" className="underline hover:text-white">Terms</Link> · <Link to="/privacy" className="underline hover:text-white">Privacy</Link></p>
+            <p><button onClick={reset} className="underline hover:text-white">Reset demo data</button></p>
+          </div>
+        </div>
+      </div>
+    </footer>
+  )
+}
+
+export function AuthLayout() {
+  return <div className="min-h-screen grid lg:grid-cols-2 bg-[#fffdf7]"><div className="flex flex-col justify-center px-4 sm:px-8 py-10"><div className="w-full max-w-md mx-auto"><Link to="/" className="inline-flex items-center gap-2 mb-8"><Logo /></Link><Outlet/></div></div><div className="hidden lg:flex relative bg-gradient-to-br from-[#0b2a4a] via-[#123a63] to-slate-900 text-white p-10 items-center justify-center overflow-hidden"><div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(212,160,23,0.18),transparent_55%)]" /><div className="relative max-w-md"><p className="text-[#d4a017] font-semibold mb-2">{brand.tagline}</p><h2 className="font-display text-3xl font-semibold mb-3">{brand.heroTitle}</h2><p className="text-slate-200">{brand.heroSub}</p></div></div><Toasts/></div>
+}
+
+export function AppLayout() { // portal
+  const cartCount = useLmsStore(s => s.cart.length)
+  const { user } = useAuth()
+  const signOut = useLmsStore(s => s.signOut)
+  const [cartOpen, setCartOpen] = useState(false); const [checkoutOpen, setCheckoutOpen] = useState(false)
+  const nav = useNavigate()
+  const [params, setParams] = useSearchParams()
+  useEffect(() => { if (params.get('checkout') === '1' && user) { setCheckoutOpen(true); params.delete('checkout'); setParams(params, { replace: true }) } }, [params, user, setParams])
+  return <div className="min-h-screen bg-[#fffdf7]"><header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur"><div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between"><Link to="/" className="flex items-center gap-2"><Logo compact /><span className="text-sm text-slate-500 ml-1">Portal</span></Link><nav className="flex items-center gap-2 text-sm"><NavLink to="/portal" end className={({isActive})=>navCls(isActive)}>Overview</NavLink><NavLink to="/my-courses" className={({isActive})=>navCls(isActive)}>My learning</NavLink><NavLink to="/courses" className={({isActive})=>navCls(isActive)}>Short Courses</NavLink><button onClick={()=>setCartOpen(true)} className="relative h-10 w-10 inline-flex items-center justify-center rounded-lg hover:bg-slate-100"><ShoppingCart size={20}/>{cartCount>0 && <span className="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-[#0b2a4a] text-white text-xs flex items-center justify-center">{cartCount}</span>}</button>{user && <button onClick={async()=>{await signOut(); nav('/')}} className="text-slate-600 hover:text-slate-900 px-2">Sign out</button>}</nav></div></header><main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 pb-24 lg:pb-8"><Outlet context={{ openCart: () => setCartOpen(true), openCheckout: () => setCheckoutOpen(true) }} /></main><CartDrawer open={cartOpen} onClose={()=>setCartOpen(false)} onCheckout={()=>{setCartOpen(false); setCheckoutOpen(true)}} /><CheckoutModal open={checkoutOpen} onClose={()=>setCheckoutOpen(false)} /><Toasts/><WhatsAppButton/></div>
+}
+export function ReaderLayout(){ return <Outlet/> }

@@ -1,0 +1,80 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useTitle } from '../lib/titles'
+import { OfficialNotice } from '../components/OfficialNotice'
+import { brand, waLink } from '../config/brand'
+
+type AppData = { ref: string; status: string; programmeLevel: string; specialization: string; mode: string; name: string; email: string; phone: string; location: string; education: string; background: string; faith: string; docs: string[]; acknowledged: boolean; submittedAt: string }
+const KEY='cct:applications'; const DRAFT='cct:apply-draft'
+function readApps(): AppData[]{ try{ return JSON.parse(localStorage.getItem(KEY)||'[]') }catch{return []} }
+function writeApps(a:AppData[]){ localStorage.setItem(KEY, JSON.stringify(a)) }
+function ensureSample(){ const apps=readApps(); if(apps.some(a=>a.ref==='CCT-2026-SAMPLE')) return; apps.unshift({ ref:'CCT-2026-SAMPLE', status:'Received', programmeLevel:'Bachelor', specialization:'', mode:'Online', name:'Sample Applicant', email:'sample@applicant.test', phone:'+2340000000000', location:'Ekiti State, Nigeria', education:'Sample prior education', background:'Sample ministry background', faith:'', docs:[], acknowledged:true, submittedAt: new Date().toISOString() }); writeApps(apps) }
+
+export function AdmissionsPage(){
+  useTitle('Admissions')
+  return <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10"><h1 className="font-display text-4xl font-semibold mb-2">Admissions</h1><p className="text-slate-600 mb-8">How to apply to CCTSRC programmes.</p>
+    <div className="grid md:grid-cols-3 gap-4 mb-8">
+      <div className="bg-white border border-slate-200 rounded-xl p-5"><h2 className="font-semibold mb-2">1. Choose a programme</h2><p className="text-sm text-slate-600">Review programme levels, modes, and areas of study that fit your calling and goals.</p></div>
+      <div className="bg-white border border-slate-200 rounded-xl p-5"><h2 className="font-semibold mb-2">2. Submit your application</h2><p className="text-sm text-slate-600">Complete the online application form and acknowledge the Official Notice.</p></div>
+      <div className="bg-white border border-slate-200 rounded-xl p-5"><h2 className="font-semibold mb-2">3. Check status & connect</h2><p className="text-sm text-slate-600">Use your reference to check status and contact Admissions for guidance.</p></div>
+    </div>
+    <div className="flex flex-wrap gap-3 mb-8"><Link to="/admissions/apply" className="h-11 px-5 inline-flex items-center rounded-lg bg-[#0b2a4a] text-white">Apply now</Link><Link to="/admissions/status" className="h-11 px-5 inline-flex items-center rounded-lg border border-slate-300">Check application status</Link><Link to="/admissions/entrance-exam" className="h-11 px-5 inline-flex items-center rounded-lg border border-slate-300">Entrance exam</Link></div>
+    <OfficialNotice />
+  </div>
+}
+
+const steps=['Programme','Personal details','Education & background','Faith tradition','Documents','Review & submit']
+export function ApplyPage(){
+  useTitle('Apply')
+  useEffect(()=>ensureSample(),[])
+  const [step,setStep]=useState(0)
+  const [done,setDone]=useState<AppData|null>(null)
+  const [draft,setDraft]=useState<any>(()=>{ try{ return JSON.parse(localStorage.getItem(DRAFT)||'{}') }catch{return {}} })
+  const d = { programmeLevel:'Certificate', specialization:'', mode:'Online', name:'', email:'', phone:'', location:'', education:'', background:'', faith:'', docs:[] as string[], acknowledged:false, ...draft }
+  useEffect(()=>{ localStorage.setItem(DRAFT, JSON.stringify(d)) }, [JSON.stringify(d)])
+  const update=(p:any)=>setDraft((x:any)=>({ ...x, ...p }))
+  const canNext=()=>{
+    if(step===0) return !!d.programmeLevel && !!d.mode && (d.programmeLevel==='Master' || d.programmeLevel==='PhD' ? true : true)
+    if(step===1) return d.name.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email) && d.phone.trim() && d.location.trim()
+    if(step===2) return d.education.trim() && d.background.trim()
+    if(step===3) return true
+    if(step===4) return true
+    if(step===5) return d.acknowledged
+    return false
+  }
+  const submit=()=>{
+    const ref = `CCT-${new Date().getFullYear()}-${Math.random().toString(36).slice(2,7).toUpperCase()}`
+    const app: AppData = { ref, status:'Received', programmeLevel:d.programmeLevel, specialization:d.specialization||'', mode:d.mode, name:d.name, email:d.email.toLowerCase(), phone:d.phone, location:d.location, education:d.education, background:d.background, faith:d.fath||d.faith||'', docs:d.docs||[], acknowledged:!!d.acknowledged, submittedAt: new Date().toISOString() }
+    const apps=readApps(); apps.unshift(app); writeApps(apps); localStorage.removeItem(DRAFT); setDone(app)
+  }
+  if(done) return <div className="mx-auto max-w-2xl px-4 py-10"><div className="bg-white border border-slate-200 rounded-xl p-6 text-center"><h1 className="font-display text-3xl font-semibold mb-2">Application submitted</h1><p className="text-slate-700 mb-2">Your reference number:</p><p className="text-2xl font-mono font-semibold text-[#0b2a4a] mb-4">{done.ref}</p><div className="text-left bg-slate-50 border border-slate-200 rounded-xl p-4 mb-4 text-sm text-slate-700"><p className="font-medium mb-1">Next steps</p><ul className="list-disc pl-5 space-y-1"><li>Save your reference number for status checks.</li><li>Admissions may contact you via email or WhatsApp for guidance.</li><li>Use the status lookup page to view your application status (demo, stored in this browser).</li></ul></div><div className="flex flex-col sm:flex-row gap-2 justify-center"><a href={waLink(brand.whatsappNumbers[0], `Hello CCTSRC Admissions, I submitted application ${done.ref}.`)} target="_blank" rel="noreferrer" className="h-11 px-5 inline-flex items-center justify-center rounded-lg bg-emerald-600 text-white">Message Admissions on WhatsApp</a><Link to={`/admissions/status?ref=${encodeURIComponent(done.ref)}&email=${encodeURIComponent(done.email)}`} className="h-11 px-5 inline-flex items-center justify-center rounded-lg border border-slate-300">Check status</Link></div></div></div>
+  return <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-10"><h1 className="font-display text-3xl font-semibold mb-2">Application form</h1><p className="text-slate-600 mb-4">Demo application — data is saved in your browser only.</p>
+    <div className="mb-6"><div className="flex justify-between text-sm text-slate-600 mb-2"><span>Step {step+1} of {steps.length}: {steps[step]}</span><span>{Math.round(((step+1)/steps.length)*100)}%</span></div><div className="h-2 bg-slate-200 rounded-full"><div className="h-full bg-[#0b2a4a] rounded-full" style={{width:`${((step+1)/steps.length)*100}%`}}/></div></div>
+    <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+      {step===0 && <><div><label className="block text-sm font-medium mb-1">Programme level</label><select value={d.programmeLevel} onChange={e=>update({programmeLevel:e.target.value})} className="w-full h-11 border border-slate-300 rounded-lg px-3">{['Certificate','Diploma','Bachelor','Master','PhD','Professional'].map(x=><option key={x}>{x}</option>)}</select></div>
+        {(d.programmeLevel==='Master'||d.programmeLevel==='PhD') && <div><label className="block text-sm font-medium mb-1">Specialization (if applicable)</label><input value={d.specialization} onChange={e=>update({specialization:e.target.value})} className="w-full h-11 border border-slate-300 rounded-lg px-3" placeholder="e.g. Practical Theology"/></div>}
+        <div><label className="block text-sm font-medium mb-1">Mode</label><select value={d.mode} onChange={e=>update({mode:e.target.value})} className="w-full h-11 border border-slate-300 rounded-lg px-3">{['Online','On-campus'].map(x=><option key={x}>{x}</option>)}</select></div></>}
+      {step===1 && <div className="grid sm:grid-cols-2 gap-3"><Field label="Full name"><input value={d.name} onChange={e=>update({name:e.target.value})} className="w-full h-11 border border-slate-300 rounded-lg px-3"/></Field><Field label="Email"><input type="email" value={d.email} onChange={e=>update({email:e.target.value})} className="w-full h-11 border border-slate-300 rounded-lg px-3"/></Field><Field label="WhatsApp phone"><input value={d.phone} onChange={e=>update({phone:e.target.value})} className="w-full h-11 border border-slate-300 rounded-lg px-3"/></Field><Field label="State/Country"><input value={d.location} onChange={e=>update({location:e.target.value})} className="w-full h-11 border border-slate-300 rounded-lg px-3"/></Field></div>}
+      {step===2 && <><Field label="Education background"><textarea value={d.education} onChange={e=>update({education:e.target.value})} rows={4} className="w-full border border-slate-300 rounded-lg p-3"/></Field><Field label="Ministry/service background"><textarea value={d.background} onChange={e=>update({background:e.target.value})} rows={4} className="w-full border border-slate-300 rounded-lg p-3"/></Field></>}
+      {step===3 && <div><label className="block text-sm font-medium mb-1">Faith tradition (optional)</label><input value={d.faith} onChange={e=>update({faith:e.target.value})} className="w-full h-11 border border-slate-300 rounded-lg px-3" placeholder="Optional"/><p className="text-sm text-slate-600 mt-2">This is optional and used only to tailor guidance. It is never required.</p></div>}
+      {step===4 && <div><label className="block text-sm font-medium mb-1">Documents (simulated upload)</label><input type="file" multiple onChange={e=>{ const names=Array.from(e.target.files||[]).map(f=>f.name); update({docs:[...(d.docs||[]), ...names]}) }} className="block w-full text-sm"/><p className="text-sm text-slate-600 mt-2">Demo: file names are stored only; file contents are never stored or uploaded.</p>{(d.docs||[]).length>0 && <ul className="mt-2 text-sm list-disc pl-5">{d.docs.map((n:string,i:number)=><li key={i}>{n}</li>)}</ul>}</div>}
+      {step===5 && <div className="space-y-4"><div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm text-slate-700 space-y-1"><p><strong>Programme:</strong> {d.programmeLevel} {d.specialization?`(${d.specialization})`:''} · {d.mode}</p><p><strong>Name:</strong> {d.name}</p><p><strong>Email:</strong> {d.email}</p><p><strong>Phone:</strong> {d.phone}</p><p><strong>Location:</strong> {d.location}</p><p><strong>Documents:</strong> {(d.docs||[]).join(', ')||'None'}</p></div><OfficialNotice /><label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={!!d.acknowledged} onChange={e=>update({acknowledged:e.target.checked})} className="mt-1"/><span>I have read and acknowledge the Official Notice above. (Required)</span></label></div>}
+      <div className="flex justify-between pt-2"><button onClick={()=>setStep(s=>Math.max(0,s-1))} disabled={step===0} className="h-10 px-4 rounded-lg border border-slate-300 disabled:opacity-40">Back</button>{step<steps.length-1 ? <button onClick={()=>setStep(s=>s+1)} disabled={!canNext()} className="h-10 px-4 rounded-lg bg-[#0b2a4a] text-white disabled:opacity-50">Next</button> : <button onClick={submit} disabled={!canNext()} className="h-10 px-4 rounded-lg bg-[#0b2a4a] text-white disabled:opacity-50">Submit application</button>}</div>
+    </div>
+  </div>
+}
+
+export function StatusPage(){
+  useTitle('Check application status')
+  useEffect(()=>ensureSample(),[])
+  const params = new URLSearchParams(location.search)
+  const [ref,setRef]=useState(params.get('ref')||''); const [email,setEmail]=useState(params.get('email')||''); const [res,setRes]=useState<AppData|null|undefined>(undefined)
+  const lookup=(e?:any)=>{ e?.preventDefault(); const apps=readApps(); const f=apps.find(a=>a.ref.trim().toUpperCase()===ref.trim().toUpperCase() && a.email===email.trim().toLowerCase()); setRes(f||null) }
+  useEffect(()=>{ if(ref && email) lookup() },[])
+  return <div className="mx-auto max-w-xl px-4 py-10"><h1 className="font-display text-3xl font-semibold mb-2">Check application status</h1><p className="text-slate-600 mb-6">Demo lookup — application data is stored in this browser only. Try sample: <code>CCT-2026-SAMPLE</code> / <code>sample@applicant.test</code></p>
+    <form onSubmit={lookup} className="bg-white border border-slate-200 rounded-xl p-5 space-y-3"><Field label="Reference number"><input value={ref} onChange={e=>setRef(e.target.value)} className="w-full h-11 border border-slate-300 rounded-lg px-3"/></Field><Field label="Email"><input type="email" value={email} onChange={e=>setEmail(e.target.value)} className="w-full h-11 border border-slate-300 rounded-lg px-3"/></Field><button className="h-11 px-5 rounded-lg bg-[#0b2a4a] text-white">Check status</button></form>
+    {res===null && <p className="mt-4 text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-3">No application found for that reference and email in this browser.</p>}
+    {res && <div className="mt-4 bg-emerald-50 border border-emerald-200 rounded-xl p-4"><p><strong>Reference:</strong> {res.ref}</p><p><strong>Status:</strong> {res.status}</p><p><strong>Programme:</strong> {res.programmeLevel} {res.specialization?`(${res.specialization})`:''}</p><p className="text-sm text-slate-700 mt-2">This is a demo status record stored locally in your browser.</p></div>}
+  </div>
+}
+function Field({label,children}:{label:string;children:any}){ return <div><label className="block text-sm font-medium mb-1">{label}</label>{children}</div> }

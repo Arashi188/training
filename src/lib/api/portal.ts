@@ -1,0 +1,35 @@
+import { supabase } from '../supabase/client'
+
+export async function fetchMyProfile(userId: string) {
+  if (!supabase) return null
+  const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle()
+  if (error) throw error
+  return data
+}
+export async function fetchMyOrders(userId: string) {
+  if (!supabase) return []
+  const { data, error } = await supabase.from('orders').select('*, order_items(*)').eq('user_id', userId).order('created_at', { ascending: false })
+  if (error) throw error
+  return data ?? []
+}
+export async function fetchMyCourseAccess(userId: string) {
+  if (!supabase) return []
+  const { data, error } = await supabase.from('course_access').select('*').eq('user_id', userId)
+  if (error) throw error
+  return data ?? []
+}
+export async function upsertLessonProgress(row: { user_id: string; course_id: string; lesson_id: string; completed: boolean; last_position?: any }) {
+  if (!supabase) return
+  const { error } = await supabase.from('lesson_progress').upsert({ ...row, updated_at: new Date().toISOString() }, { onConflict: 'user_id,course_id,lesson_id' })
+  if (error) throw error
+}
+export async function upsertQuizAttempt(row: { user_id: string; quiz_id: string; selected_ids: any; checked: boolean; correct?: boolean | null }) {
+  if (!supabase) return
+  const { error } = await supabase.from('quiz_attempts').upsert({ ...row, updated_at: new Date().toISOString() }, { onConflict: 'user_id,quiz_id' })
+  if (error) throw error
+}
+export async function upsertStudyDay(row: { user_id: string; day: string; seconds: number; lessons_completed: number }) {
+  if (!supabase) return
+  const { error } = await supabase.from('study_days').upsert({ ...row, updated_at: new Date().toISOString() }, { onConflict: 'user_id,day' })
+  if (error) throw error
+}

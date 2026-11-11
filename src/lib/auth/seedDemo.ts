@@ -1,0 +1,68 @@
+import { courses } from '../../data/courses'
+import type { User } from './AuthService'
+
+function b64(buf: ArrayBuffer | Uint8Array) { const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf); let s=''; bytes.forEach(b=>s+=String.fromCharCode(b)); return btoa(s) }
+async function hashPassword(password: string, saltB64?: string, iterations = 120000) {
+  const salt = saltB64 ? Uint8Array.from(atob(saltB64), c=>c.charCodeAt(0)) : crypto.getRandomValues(new Uint8Array(16))
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits'])
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: salt as BufferSource, iterations, hash: 'SHA-256' }, key, 256)
+  return { hash: b64(bits), salt: b64(salt), iterations }
+}
+function read<T>(k:string,f:T):T{ try{const r=localStorage.getItem(k); return r?JSON.parse(r):f}catch{return f} }
+function write(k:string,v:any){ try{localStorage.setItem(k,JSON.stringify(v))}catch{} }
+
+export async function ensureDemoAccount() {
+  const USERS_KEY='lumen:v2:users'
+  const users = read<User[]>(USERS_KEY, [])
+  if (users.some(u=>u.email==='demo@cctsrc.test')) return users.find(u=>u.email==='demo@cctsrc.test')!
+  // migrate old demo if present
+  const old = users.find(u=>u.email==='demo@lumen.app')
+  if (old) { old.email='demo@cctsrc.test'; old.name='Demo Student'; write(USERS_KEY, users); return old }
+  const { hash, salt, iterations } = await hashPassword('Demo1234!')
+  const demo: User = { id:'u_demo', name:'Demo Student', email:'demo@cctsrc.test', avatarColor:'#0b2a4a', createdAt:'2026-04-01T09:00:00.000Z', passwordHash:hash, salt, iterations }
+  users.push(demo); write(USERS_KEY, users)
+
+  const shortCourse = courses.find(c=>c.priceNGN>0) || courses[0]
+  const freeCourse = courses.find(c=>c.priceNGN===0) || courses[1] || courses[0]
+  const paidLessons = shortCourse.chapters.flatMap(c=>c.lessons)
+  const completed = paidLessons.slice(0,3).map(l=>l.id)
+  const now = new Date()
+  const dayKey = (d:Date)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
+  const activity:any = {}
+  for(let i=0;i<4;i++){ const d=new Date(now); d.setDate(d.getDate()-i); activity[dayKey(d)]={ lessonsCompleted: 1, studySeconds: 600 + i*120 } }
+  const order = { id:'CCT-DEMO-ORDER', date: new Date(now.getTime()-86400000*3).toISOString(), items:[{courseId:shortCourse.id,title:shortCourse.title,priceNGN:shortCourse.priceNGN}], subtotal:shortCourse.priceNGN, discount: 0, total: shortCourse.priceNGN, customer:{name:'Demo Student',email:'demo@cctsrc.test'}, method:'Card' as const }
+
+  const portal = {
+    sample: true,
+    programme: 'Bachelor of Theology (Year 1)',
+    courses: [
+      { code:'BTH 101', title:'Introduction to Theology', units:3, grade:'A', score:78 },
+      { code:'BTH 102', title:'Old Testament Survey', units:3, grade:'B', score:66 },
+      { code:'BTH 103', title:'New Testament Survey', units:3, grade:'A', score:74 },
+      { code:'BTH 104', title:'Pastoral Foundations', units:2, grade:'B', score:62 },
+      { code:'BTH 105', title:'Research & Writing Basics', units:2, grade:'C', score:55 },
+    ],
+    attendance: [
+      { code:'BTH 101', percent:92 },{ code:'BTH 102', percent:88 },{ code:'BTH 103', percent:95 },{ code:'BTH 104', percent:84 },{ code:'BTH 105', percent:90 },
+    ],
+    announcements: [
+      { id:'a1', title:'Welcome to the CCTSRC Student Portal', date: new Date(now.getTime()-86400000*6).toISOString(), body:'This is a sample announcement. Check this space for academic updates and notices.', read:false },
+      { id:'a2', title:'Short courses now available', date: new Date(now.getTime()-86400000*4).toISOString(), body:'Sample: Explore new reading-first short courses in your learning area.', read:false },
+      { id:'a3', title:'Timetable reminder', date: new Date(now.getTime()-86400000*2).toISOString(), body:'Sample: Online classes hold Wed & Thu; on-campus sessions Fri & Sat.', read:true },
+    ],
+  }
+
+  const data = {
+    cart: [], coupon: null,
+    purchases: [shortCourse.id],
+    enrollments: [freeCourse.id],
+    orders: [order],
+    progress: { [shortCourse.id]: { completedLessonIds: completed, lastLessonId: paidLessons[2]?.id, scroll:{} }, [freeCourse.id]: { completedLessonIds: [freeCourse.chapters[0].lessons[0].id], lastLessonId: freeCourse.chapters[0].lessons[1]?.id || freeCourse.chapters[0].lessons[0].id, scroll:{} } },
+    quizAnswers: { },
+    lastVisited: { [shortCourse.id]: paidLessons[2]?.id, [freeCourse.id]: freeCourse.chapters[0].lessons[1]?.id || freeCourse.chapters[0].lessons[0].id },
+    activity,
+    preferences: { textSize:'m', focusMode:false, interests:['Biblical Studies','Practical Ministry'], dailyGoal:10, onboardingDone:true, saved:[], portal },
+  }
+  write(`lumen:v2:user:${demo.id}`, data)
+  return demo
+}

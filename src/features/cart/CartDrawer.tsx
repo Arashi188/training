@@ -1,0 +1,91 @@
+import { useEffect, useRef, useState } from 'react'
+import { X, Trash2 } from 'lucide-react'
+import { useLmsStore } from '../../store/useLmsStore'
+import { courses } from '../../data/courses'
+import { formatNGN } from '../../lib/format'
+import { validateCoupon } from '../../data/coupons'
+import { computeDiscount } from '../../store/useLmsStore'
+
+export function CartDrawer({ open, onClose, onCheckout }: { open: boolean; onClose: () => void; onCheckout: () => void }) {
+  const cart = useLmsStore(s => s.cart)
+  const remove = useLmsStore(s => s.removeFromCart)
+  const coupon = useLmsStore(s => s.coupon)
+  const setCoupon = useLmsStore(s => s.setCoupon)
+  const [code, setCode] = useState('')
+  const [msg, setMsg] = useState<{type:'error'|'success'; text:string}|null>(null)
+  const [applying, setApplying] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const items = cart.map(c => courses.find(x => x.id === c.courseId)).filter(Boolean) as any[]
+  const subtotal = items.reduce((s, c) => s + c.priceNGN, 0)
+  const { discount } = computeDiscount(subtotal, coupon)
+  const total = Math.max(0, subtotal - discount)
+
+  useEffect(() => {
+    if (!open) return
+    const prev = document.activeElement as HTMLElement | null
+    document.body.style.overflow = 'hidden'
+    ref.current?.focus()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+      if (e.key === 'Tab' && ref.current) {
+        const f = ref.current.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+        if (!f.length) return
+        const first = f[0], last = f[f.length-1]
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => { document.body.style.overflow=''; document.removeEventListener('keydown', onKey); prev?.focus() }
+  }, [open, onClose])
+
+  const apply = async () => {
+    setApplying(true); setMsg(null)
+    await new Promise(r=>setTimeout(r,400))
+    const res = validateCoupon(code, subtotal)
+    if (!res.ok) { setMsg({type:'error', text: res.error}); setCoupon(null) }
+    else { setCoupon(res.coupon); setMsg({type:'success', text:`Applied ${res.coupon.code}`}) }
+    setApplying(false)
+  }
+
+  if (!open) return null
+  return (
+    <div className="fixed inset-0 z-40">
+      <div className="absolute inset-0 bg-slate-900/40" onClick={onClose} aria-hidden="true" />
+      <aside ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Shopping cart" className="absolute right-0 top-0 h-full w-full sm:max-w-md bg-white shadow-xl border-l border-slate-200 flex flex-col outline-none">
+        <div className="p-4 border-b border-slate-200 flex items-center justify-between">
+          <h2 className="text-lg font-semibold">Your cart</h2>
+          <button onClick={onClose} className="h-10 w-10 inline-flex items-center justify-center rounded-lg hover:bg-slate-100" aria-label="Close cart"><X size={20}/></button>
+        </div>
+        <div className="flex-1 overflow-auto p-4 space-y-4">
+          {items.length === 0 ? <p className="text-slate-600">Your cart is empty.</p> : items.map(c => (
+            <div key={c.id} className="flex gap-3 items-start border border-slate-200 rounded-xl p-3">
+              <div className="flex-1">
+                <p className="font-medium text-slate-900">{c.title}</p>
+                <p className="text-sm text-slate-600">{c.priceNGN === 0 ? 'Free' : formatNGN(c.priceNGN)}</p>
+              </div>
+              <button onClick={()=>remove(c.id)} className="h-9 w-9 inline-flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-600" aria-label={`Remove ${c.title}`}><Trash2 size={16}/></button>
+            </div>
+          ))}
+          {items.length > 0 && (
+            <div className="border border-slate-200 rounded-xl p-3 space-y-2">
+              <label className="text-sm font-medium text-slate-700">Coupon code</label>
+              <div className="flex gap-2">
+                <input value={code} onChange={e=>setCode(e.target.value)} className="flex-1 border border-slate-300 rounded-lg px-3 h-10" placeholder="Enter code" />
+                <button onClick={apply} disabled={applying} className="px-3 h-10 rounded-lg bg-slate-900 text-white text-sm hover:bg-slate-800 disabled:opacity-50">{applying?'Applying…':'Apply'}</button>
+              </div>
+              {coupon && <div className="flex items-center justify-between text-sm text-emerald-700"><span>{coupon.code} applied</span><button className="underline" onClick={()=>{setCoupon(null); setMsg(null)}}>Remove</button></div>}
+              {msg && <p className={`text-sm ${msg.type==='error'?'text-rose-700':'text-emerald-700'}`}>{msg.text}</p>}
+            </div>
+          )}
+        </div>
+        <div className="border-t border-slate-200 p-4 space-y-2">
+          <div className="flex justify-between text-sm text-slate-700"><span>Subtotal</span><span>{formatNGN(subtotal)}</span></div>
+          {discount > 0 && <div className="flex justify-between text-sm text-emerald-700"><span>Discount</span><span>-{formatNGN(discount)}</span></div>}
+          <div className="flex justify-between font-semibold text-slate-900"><span>Total</span><span>{formatNGN(total)}</span></div>
+          <button disabled={items.length===0} onClick={onCheckout} className="w-full h-11 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium disabled:opacity-50">Checkout</button>
+        </div>
+      </aside>
+    </div>
+  )
+}

@@ -1,0 +1,59 @@
+export type Category = 'Programming' | 'Business' | 'Design' | 'Productivity' | 'Biblical Studies' | 'Pastoral Studies' | 'Comparative Studies' | 'Theological Studies' | 'Christian Education' | 'Mission Studies' | 'Religious Studies' | 'Church History' | 'Islamic Education' | 'African/Yoruba Traditional Education'
+export type Level = 'Beginner' | 'Intermediate' | 'Advanced'
+
+export type QuizOption = { id: string; text: string }
+export type Quiz = {
+  id: string
+  type: 'single' | 'multi' | 'truefalse'
+  question: string
+  options: QuizOption[]
+  correctIds: string[]
+  explanation: string
+}
+
+export type Block =
+  | { type: 'heading'; level: 2 | 3; text: string }
+  | { type: 'paragraph'; text: string }
+  | { type: 'list'; style: 'bullet' | 'numbered'; items: string[] }
+  | { type: 'takeaway'; text: string }
+  | { type: 'note'; variant: 'info' | 'warning' | 'tip'; title?: string; text: string }
+  | { type: 'code'; language: string; filename?: string; code: string }
+  | { type: 'quiz'; quiz: Quiz }
+  | { type: 'divider' }
+
+export type Lesson = { id: string; title: string; isPreview: boolean; blocks: Block[] }
+export type Chapter = { id: string; title: string; lessons: Lesson[] }
+export type Course = {
+  id: string
+  slug: string
+  title: string
+  subtitle: string
+  description: string
+  category: Category
+  level: Level
+  priceNGN: number
+  instructor: string
+  tags: string[]
+  outcomes: string[]
+  chapters: Chapter[]
+  createdAt: string
+  popularity: number
+}
+
+export type CartItem = { courseId: string }
+export type Order = {
+  id: string
+  date: string
+  items: { courseId: string; title: string; priceNGN: number }[]
+  subtotal: number
+  discount: number
+  total: number
+  couponCode?: string
+  customer: { name: string; email: string }
+  method: 'Card' | 'Bank transfer' | 'USSD'
+}
+
+export type Progress = Record<string, { completedLessonIds: string[]; lastLessonId?: string; scroll: Record<string, number> }>
+export type QuizAnswers = Record<string, { selectedIds: string[]; checked: boolean; correct?: boolean }>
+export type DayActivity = Record<string, { lessonsCompleted: number; studySeconds: number }>
+export type Preferences = { textSize: 's' | 'm' | 'l'; focusMode: boolean }
