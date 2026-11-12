@@ -1,3 +1,8 @@
+-- ======================================================================
+-- CCTSRC COMBINED SETUP - single idempotent script for SQL Editor
+-- = migrations/001_init.sql + migrations/002_admin_dashboard.sql
+-- Paste into Supabase SQL Editor. Safe to re-run.
+-- ======================================================================
 -- CCTSRC Phase 4 - Supabase setup (idempotent where practical)
 -- Paste into Supabase SQL Editor. Review before running in production.
 -- Requires: pgcrypto extension (usually enabled). Storage bucket created via Dashboard/SQL as noted.
@@ -390,8 +395,8 @@ create table if not exists public.audit_log (
   at timestamptz not null default now()
 );
 
--- GPA view (5.0 scale default; configurable logic can be adjusted)
-create or replace view public.student_gpa as
+-- GPA view (4.0 scale via published grades; security_invoker so RLS applies)
+create or replace view public.student_gpa with (security_invoker = on) as
 select g.user_id, g.session_id,
   sum(g.points * u.credit_units) / nullif(sum(u.credit_units),0) as gpa,
   sum(u.credit_units) as total_units
@@ -553,3 +558,1300 @@ drop policy if exists audit_admin_read on public.audit_log; create policy audit_
 
 -- Promote first admin (run manually):
 -- update public.profiles set role='admin' where email='you@example.com';
+
+-- ======================================================================
+-- END 001 / BEGIN 002
+-- ======================================================================
+
+-- CCTSRC 002 - Roles, helpers, admin-dashboard tables, per-role RLS
+-- Idempotent: safe to re-run (setup.sql = 001 + 002 combined).
+-- Prospectus citations: docs/source/prospectus.txt (sections noted inline).
+
+create extension if not exists pgcrypto;
+
+-- ============================================================
+-- 1. ROLES: enum -> text + CHECK (6 staff roles + student)
+--    ALTER TYPE ADD VALUE is unsafe in the SQL Editor's single
+--    transaction, so the role column becomes text with a CHECK.
+--    The 001 escalation trigger is dropped first: it would block
+--    the admin -> super_admin remap when run from SQL Editor
+--    (auth.uid() is null there). Section 4 recreates it hardened.
+-- ============================================================
+drop trigger if exists trg_profiles_no_escalation on public.profiles;
+alter table public.profiles alter column role drop default;
+alter table public.profiles alter column role type text using role::text;
+alter table public.profiles alter column role set default 'student';
+update public.profiles set role = 'super_admin' where role = 'admin';
+alter table public.profiles drop constraint if exists profiles_role_check;
+alter table public.profiles add constraint profiles_role_check
+  check (role in ('student','super_admin','admissions','registrar','lecturer','finance','content_editor'));
+drop type if exists public.user_role;
+
+-- Application status: add interview / offer accepted / waitlisted / denied
+-- (same enum-in-transaction problem -> text + CHECK)
+alter table public.applications alter column status drop default;
+alter table public.applications alter column status type text using status::text;
+alter table public.applications alter column status set default 'received';
+alter table public.applications drop constraint if exists applications_status_check;
+alter table public.applications add constraint applications_status_check
+  check (status in ('received','under_review','documents_needed','interview','offer_accepted','waitlisted','admitted','not_admitted','denied'));
+drop type if exists public.application_status;
+
+-- Attendance: add 'late' (counts as 0.5 absence - prospectus 3.9)
+alter table public.attendance_records alter column status type text using status::text;
+alter table public.attendance_records drop constraint if exists attendance_records_status_check;
+alter table public.attendance_records add constraint attendance_records_status_check
+  check (status in ('present','absent','excused','late'));
+drop type if exists public.attendance_status;
+
+-- ============================================================
+-- 2. PROFILE COLUMNS: track, advisor, study mode, academic status (3.4)
+-- ============================================================
+alter table public.profiles add column if not exists track text not null default 'residential';
+alter table public.profiles drop constraint if exists profiles_track_check;
+alter table public.profiles add constraint profiles_track_check check (track in ('residential','distance'));
+
+alter table public.profiles add column if not exists advisor text;
+alter table public.profiles add column if not exists study_mode text not null default 'full_time';
+alter table public.profiles drop constraint if exists profiles_study_mode_check;
+alter table public.profiles add constraint profiles_study_mode_check check (study_mode in ('full_time','part_time'));
+
+alter table public.profiles add column if not exists academic_status text not null default 'active';
+alter table public.profiles drop constraint if exists profiles_academic_status_check;
+alter table public.profiles add constraint profiles_academic_status_check
+  check (academic_status in ('active','interrupted','inactive','withdrawn','graduated','dismissed'));
+
+alter table public.profiles add column if not exists academic_status_reason text;
+
+-- ============================================================
+-- 3. ROLE HELPERS: has_role() / is_super_admin() / is_staff()
+-- ============================================================
+-- Single variadic signature: has_role('registrar') or has_role(ARRAY['a','b'])
+create or replace function public.has_role(variadic required text[]) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists(select 1 from public.profiles where id = auth.uid() and role = any(required));
+$$;
+
+create or replace function public.is_super_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists(select 1 from public.profiles where id = auth.uid() and role = 'super_admin');
+$$;
+
+-- Backward-compat: any staff (used by 001 read policies)
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.has_role(ARRAY['super_admin','admissions','registrar','lecturer','finance','content_editor']);
+$$;
+
+-- Lecturer scoping helper is created after unit_lecturers (section 7).
+
+-- ============================================================
+-- 4. PROTECTION TRIGGERS (roles cannot be self-assigned)
+-- ============================================================
+create or replace function public.prevent_profile_privilege_escalation() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  actor_role text;
+begin
+  if tg_op = 'UPDATE' then
+    select role into actor_role from public.profiles where id = auth.uid();
+    if new.role is distinct from old.role then
+      -- Only a super admin may change a role, and never their own (no self-assignment).
+      -- auth.uid() is null only in trusted contexts (SQL editor / service role);
+      -- anon/authenticated sessions always carry a uid and are blocked by RLS anyway.
+      if auth.uid() is not null and (actor_role is distinct from 'super_admin' or auth.uid() = new.id) then
+        raise exception 'Roles can only be assigned by a super admin (not by yourself)';
+      end if;
+    end if;
+    if (new.academic_status is distinct from old.academic_status
+        or new.academic_status_reason is distinct from old.academic_status_reason
+        or new.advisor is distinct from old.advisor
+        or new.study_mode is distinct from old.study_mode) then
+      if auth.uid() is not null and (actor_role is null or actor_role not in ('super_admin','registrar')) then
+        raise exception 'Not allowed to change protected profile fields';
+      end if;
+    end if;
+    if (new.student_id is distinct from old.student_id
+        or new.programme_id is distinct from old.programme_id
+        or new.track is distinct from old.track) then
+      -- admissions sets student_id/programme/track when admitting (2.2)
+      if auth.uid() is not null and (actor_role is null or actor_role not in ('super_admin','registrar','admissions')) then
+        raise exception 'Not allowed to change protected profile fields';
+      end if;
+    end if;
+  end if;
+  return new;
+end; $$;
+drop trigger if exists trg_profiles_no_escalation on public.profiles;
+create trigger trg_profiles_no_escalation before update on public.profiles for each row execute function public.prevent_profile_privilege_escalation();
+
+-- ============================================================
+-- 5. STATUS HISTORY (3.4 six statuses + reactivation notes)
+-- ============================================================
+create table if not exists public.student_status_history (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  from_status text,
+  to_status text not null check (to_status in ('active','interrupted','inactive','withdrawn','graduated','dismissed')),
+  note text,
+  actor_id uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+create index if not exists status_history_user_idx on public.student_status_history(user_id, created_at desc);
+
+-- Auto-record status changes (reactivation notes ride on academic_status_reason)
+create or replace function public.record_status_change() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.academic_status is distinct from old.academic_status then
+    insert into public.student_status_history(user_id, from_status, to_status, note, actor_id)
+    values (new.id, old.academic_status, new.academic_status, new.academic_status_reason, auth.uid());
+  end if;
+  return new;
+end; $$;
+drop trigger if exists trg_record_status_change on public.profiles;
+create trigger trg_record_status_change after update of academic_status on public.profiles
+  for each row execute function public.record_status_change();
+
+-- ============================================================
+-- 6. APPLICATIONS: checklist (2.1), classification (2.2), validity
+-- ============================================================
+alter table public.applications add column if not exists admission_classification text;
+alter table public.applications drop constraint if exists applications_classification_check;
+alter table public.applications add constraint applications_classification_check
+  check (admission_classification is null or admission_classification in ('unconditional','provisional','conditional','denied'));
+alter table public.applications add column if not exists classification_notes text;
+alter table public.applications add column if not exists decided_at timestamptz;
+alter table public.applications add column if not exists decided_by uuid references auth.users(id) on delete set null;
+alter table public.applications add column if not exists valid_until timestamptz;
+alter table public.applications add column if not exists denied_until date;
+alter table public.applications add column if not exists interview_at timestamptz;
+
+create table if not exists public.application_checklist (
+  id uuid primary key default gen_random_uuid(),
+  application_id uuid not null references public.applications(id) on delete cascade,
+  item_key text not null,
+  label text not null,
+  required boolean not null default true,
+  done boolean not null default false,
+  note text,
+  updated_at timestamptz not null default now(),
+  unique(application_id, item_key)
+);
+drop trigger if exists trg_app_checklist_updated on public.application_checklist;
+create trigger trg_app_checklist_updated before update on public.application_checklist
+  for each row execute function public.set_updated_at();
+
+-- ============================================================
+-- 7. LECTURER -> UNIT ASSIGNMENT
+-- ============================================================
+create table if not exists public.unit_lecturers (
+  id uuid primary key default gen_random_uuid(),
+  unit_id uuid not null references public.units(id) on delete cascade,
+  lecturer_id uuid not null references auth.users(id) on delete cascade,
+  session_id uuid references public.academic_sessions(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+create unique index if not exists unit_lecturers_uniq
+  on public.unit_lecturers(unit_id, lecturer_id, coalesce(session_id, '00000000-0000-0000-0000-000000000000'::uuid));
+create index if not exists unit_lecturers_lecturer_idx on public.unit_lecturers(lecturer_id);
+
+-- Lecturer scoping helper (used by RLS policies in section 17)
+create or replace function public.is_unit_lecturer(p_unit uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists(
+    select 1 from public.unit_lecturers ul
+    where ul.unit_id = p_unit and ul.lecturer_id = auth.uid()
+  );
+$$;
+
+-- ============================================================
+-- 8. REGISTRATION: credit loads (3.8), holds block registration (3.5)
+-- ============================================================
+create table if not exists public.registrations (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  unit_id uuid not null references public.units(id) on delete cascade,
+  session_id uuid not null references public.academic_sessions(id) on delete cascade,
+  status text not null default 'registered' check (status in ('registered','dropped','withdrawn')),
+  dean_approved boolean not null default false,
+  drop_refund_percent numeric,
+  dropped_at timestamptz,
+  registered_at timestamptz not null default now(),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique(user_id, unit_id, session_id)
+);
+drop trigger if exists trg_registrations_updated on public.registrations;
+create trigger trg_registrations_updated before update on public.registrations
+  for each row execute function public.set_updated_at();
+
+create table if not exists public.student_holds (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  reason text not null,
+  active boolean not null default true,
+  placed_by uuid references auth.users(id) on delete set null,
+  released_by uuid references auth.users(id) on delete set null,
+  released_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create unique index if not exists student_holds_one_active
+  on public.student_holds(user_id) where active;
+
+-- ============================================================
+-- 9. REQUESTS (Appendix forms; timelines from 3.15 / 3.14)
+-- ============================================================
+create table if not exists public.student_requests (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  request_type text not null check (request_type in ('add_drop','excused_absence','appeal','extension','transcript')),
+  unit_id uuid references public.units(id) on delete set null,
+  subject text,
+  details text,
+  status text not null default 'submitted' check (status in ('submitted','under_review','approved','denied','withdrawn')),
+  handler_id uuid references auth.users(id) on delete set null,
+  decision_notes text,
+  submitted_at timestamptz not null default now(),
+  due_at timestamptz,
+  decided_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists requests_user_idx on public.student_requests(user_id, submitted_at desc);
+create index if not exists requests_status_idx on public.student_requests(status, due_at);
+
+-- Hold blocks transcript requests (3.5: diplomas & transcripts withheld)
+create or replace function public.enforce_transcript_hold() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.request_type = 'transcript'
+     and exists(select 1 from public.student_holds h where h.user_id = new.user_id and h.active) then
+    raise exception 'Transcript request blocked: outstanding balance hold';
+  end if;
+  return new;
+end; $$;
+drop trigger if exists trg_transcript_hold on public.student_requests;
+create trigger trg_transcript_hold before insert on public.student_requests
+  for each row execute function public.enforce_transcript_hold();
+
+-- ============================================================
+-- 10. FINANCE (manual only - no gateway): fee schedule, invoices,
+--     ledger, payments, installments, scholarships (3.5)
+-- ============================================================
+create table if not exists public.fee_schedule (
+  id uuid primary key default gen_random_uuid(),
+  year int not null default 2025,
+  programme_level text not null check (programme_level in ('certificate','diploma','bachelor','master','phd')),
+  fee_type text not null,
+  amount_ngn int,
+  currency text not null default 'NGN',
+  campus_only boolean not null default false,
+  note text,
+  created_at timestamptz not null default now(),
+  unique(year, programme_level, fee_type)
+);
+
+create table if not exists public.invoices (
+  id uuid primary key default gen_random_uuid(),
+  number text unique not null,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  session_id uuid references public.academic_sessions(id) on delete set null,
+  title text not null,
+  subtotal numeric not null default 0,
+  discount numeric not null default 0,
+  total numeric not null default 0,
+  paid numeric not null default 0,
+  due_date date,
+  status text not null default 'unpaid' check (status in ('unpaid','partial','paid','void')),
+  notes text,
+  created_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+drop trigger if exists trg_invoices_updated on public.invoices;
+create trigger trg_invoices_updated before update on public.invoices
+  for each row execute function public.set_updated_at();
+create index if not exists invoices_user_idx on public.invoices(user_id, created_at desc);
+
+create table if not exists public.ledger_entries (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  invoice_id uuid references public.invoices(id) on delete set null,
+  payment_id uuid,
+  entry_type text not null check (entry_type in ('charge','payment','adjustment','refund','scholarship')),
+  -- positive = charged to student; negative = credit (payment/scholarship/refund)
+  amount numeric not null,
+  description text,
+  reference text,
+  receipt_number text,
+  created_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+create index if not exists ledger_user_idx on public.ledger_entries(user_id, created_at);
+
+create table if not exists public.payments (
+  id uuid primary key default gen_random_uuid(),
+  invoice_id uuid references public.invoices(id) on delete set null,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  amount numeric not null check (amount > 0),
+  paid_at date not null default current_date,
+  reference text,
+  receipt_number text unique,
+  method text not null default 'bank_transfer' check (method in ('bank_transfer','cash','pos','cheque','other')),
+  notes text,
+  recorded_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+create index if not exists payments_user_idx on public.payments(user_id, paid_at);
+
+-- FK added after payments exists (ledger is created before payments above)
+alter table public.ledger_entries drop constraint if exists ledger_entries_payment_id_fkey;
+alter table public.ledger_entries add constraint ledger_entries_payment_id_fkey
+  foreign key (payment_id) references public.payments(id) on delete cascade;
+
+create table if not exists public.installment_plans (
+  id uuid primary key default gen_random_uuid(),
+  invoice_id uuid not null references public.invoices(id) on delete cascade,
+  installments int not null default 3 check (installments between 3 and 4),
+  schedule jsonb not null default '[]'::jsonb,
+  created_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.scholarships (
+  id uuid primary key default gen_random_uuid(),
+  name text unique not null,
+  criteria text,
+  percent numeric not null check (percent > 0 and percent <= 100),
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.scholarship_awards (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  scholarship_id uuid not null references public.scholarships(id) on delete cascade,
+  session_id uuid references public.academic_sessions(id) on delete set null,
+  percent numeric not null check (percent > 0 and percent <= 100),
+  reason text,
+  awarded_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
+-- Payment side effects: ledger entry + invoice paid recompute
+create or replace function public.on_payment_insert() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.ledger_entries(user_id, invoice_id, payment_id, entry_type, amount, description, reference, receipt_number, created_by)
+  values (new.user_id, new.invoice_id, new.id, 'payment', -new.amount,
+          'Manual payment (' || new.method || ')', new.reference, new.receipt_number, new.recorded_by);
+  if new.invoice_id is not null then
+    update public.invoices i set
+      paid = coalesce((select sum(p.amount) from public.payments p where p.invoice_id = i.id), 0),
+      status = case
+        when i.status = 'void' then 'void'
+        when i.total > 0 and coalesce((select sum(p.amount) from public.payments p where p.invoice_id = i.id), 0) >= i.total then 'paid'
+        when coalesce((select sum(p.amount) from public.payments p where p.invoice_id = i.id), 0) > 0 then 'partial'
+        else 'unpaid' end
+    where i.id = new.invoice_id;
+  end if;
+  return new;
+end; $$;
+drop trigger if exists trg_payments_insert on public.payments;
+create trigger trg_payments_insert after insert on public.payments
+  for each row execute function public.on_payment_insert();
+
+-- Invoice charge lands in the ledger when the invoice is created
+create or replace function public.on_invoice_insert() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.total <> 0 then
+    insert into public.ledger_entries(user_id, invoice_id, entry_type, amount, description, created_by)
+    values (new.user_id, new.id, 'charge', new.total, new.title, new.created_by);
+  end if;
+  perform public.sync_balance_hold(new.user_id, new.created_by);
+  return new;
+end; $$;
+drop trigger if exists trg_invoices_insert on public.invoices;
+create trigger trg_invoices_insert after insert on public.invoices
+  for each row execute function public.on_invoice_insert();
+
+-- Outstanding balance sets the hold flag; clearing it releases the hold (3.5)
+create or replace function public.sync_balance_hold(p_user uuid, p_by uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare v_out numeric; v_has boolean;
+begin
+  if p_user is null then return; end if;
+  select coalesce((select sum(total) from public.invoices where user_id = p_user and status <> 'void'), 0)
+       - coalesce((select sum(amount) from public.payments where user_id = p_user), 0)
+    into v_out;
+  if v_out > 0 then
+    select exists(select 1 from public.student_holds where user_id = p_user and active) into v_has;
+    if not v_has then
+      insert into public.student_holds(user_id, reason, placed_by)
+      values (p_user, 'Outstanding balance', p_by);
+    end if;
+  else
+    update public.student_holds
+      set active = false, released_at = now(), released_by = p_by
+    where user_id = p_user and active and reason = 'Outstanding balance';
+  end if;
+end; $$;
+
+-- Payments keep invoice.paid/status in sync and resync the balance hold
+create or replace function public.recompute_invoice_and_hold() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare v_invoice uuid; v_user uuid; v_by uuid;
+begin
+  v_invoice := coalesce(new.invoice_id, old.invoice_id);
+  v_user := coalesce(new.user_id, old.user_id);
+  v_by := coalesce(new.recorded_by, old.recorded_by);
+  if v_invoice is not null then
+    update public.invoices i set
+      paid = coalesce((select sum(p.amount) from public.payments p where p.invoice_id = i.id), 0),
+      status = case
+        when i.status = 'void' then 'void'
+        when i.total > 0 and coalesce((select sum(p.amount) from public.payments p where p.invoice_id = i.id), 0) >= i.total then 'paid'
+        when coalesce((select sum(p.amount) from public.payments p where p.invoice_id = i.id), 0) > 0 then 'partial'
+        else 'unpaid' end
+    where i.id = v_invoice;
+  end if;
+  perform public.sync_balance_hold(v_user, v_by);
+  return coalesce(new, old);
+end; $$;
+drop trigger if exists trg_payments_recompute on public.payments;
+create trigger trg_payments_recompute after insert or update or delete on public.payments
+  for each row execute function public.recompute_invoice_and_hold();
+
+-- Invoice void/delete also resyncs the hold
+create or replace function public.on_invoice_change_hold() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public.sync_balance_hold(coalesce(new.user_id, old.user_id), coalesce(new.created_by, old.created_by));
+  return coalesce(new, old);
+end; $$;
+drop trigger if exists trg_invoices_hold on public.invoices;
+create trigger trg_invoices_hold after update or delete on public.invoices
+  for each row execute function public.on_invoice_change_hold();
+
+-- ============================================================
+-- 11. GRADING (3.12 4.0 scale; W/I/AU = 0 points)
+-- ============================================================
+alter table public.grades add column if not exists incomplete_deadline date;
+alter table public.grades add column if not exists attempt int not null default 1;
+
+-- Points always derived from the letter; letter derived from total when the
+-- row isn't a manual W/I/AU. Recomputes when the score (total) changes.
+create or replace function public.compute_grade_points() returns trigger
+language plpgsql as $$
+begin
+  if new.letter in ('W','I','AU') then
+    new.points := 0.0; -- 3.12: W/I/AU = 0.0 points
+    if new.letter = 'I' and new.incomplete_deadline is null then
+      new.incomplete_deadline := current_date + 30; -- app overrides with semester end + 30d
+    end if;
+  elsif new.total is not null then
+    new.letter := case when new.total >= 80 then 'A' when new.total >= 70 then 'B'
+                       when new.total >= 60 then 'C' when new.total >= 50 then 'D' else 'F' end;
+    new.points := case new.letter when 'A' then 4.0 when 'B' then 3.0 when 'C' then 2.0
+                                  when 'D' then 1.0 else 0.0 end;
+  elsif new.letter is not null then
+    new.points := case new.letter when 'A' then 4.0 when 'B' then 3.0 when 'C' then 2.0
+                                  when 'D' then 1.0 else 0.0 end;
+  end if;
+  return new;
+end; $$;
+drop trigger if exists trg_compute_grade_points on public.grades;
+create trigger trg_compute_grade_points before insert or update on public.grades
+  for each row execute function public.compute_grade_points();
+
+-- Grade attempts view: retake rules from 3.14.
+--  * W / AU never count toward GPA.
+--  * Retake after F (or I): both attempts count.
+--  * Retake after a passing grade: only the original counts.
+--  * Retake after W: W excluded, new grade counts normally.
+-- Views use security_invoker so students can only aggregate their own rows
+-- (without it the view owner bypasses RLS on the underlying tables).
+drop view if exists public.student_gpa;
+drop view if exists public.student_cgpa;
+drop view if exists public.grade_attempts;
+create view public.grade_attempts
+with (security_invoker = on) as
+with seq as (
+  select g.id, g.user_id, g.session_id, g.unit_id, g.letter, g.points, u.credit_units,
+    row_number() over (partition by g.user_id, g.unit_id order by g.created_at, g.id) as rn,
+    first_value(coalesce(g.letter,'')) over (partition by g.user_id, g.unit_id order by g.created_at, g.id) as first_letter
+  from public.grades g
+  join public.units u on u.id = g.unit_id
+  where g.status = 'published'
+)
+select id, user_id, session_id, unit_id, letter, points, credit_units, rn, first_letter,
+  (letter not in ('W','AU'))
+  and (rn = 1 or first_letter in ('F','I','W','AU')) as counts_toward_gpa
+from seq;
+
+-- Semester GPA (4.0 scale) - same column shape as 001's view
+create view public.student_gpa with (security_invoker = on) as
+select user_id, session_id,
+  sum(credit_units * points) / nullif(sum(credit_units), 0) as gpa,
+  sum(credit_units) as total_units
+from public.grade_attempts
+where counts_toward_gpa
+group by user_id, session_id;
+
+drop view if exists public.student_cgpa;
+create view public.student_cgpa with (security_invoker = on) as
+select user_id,
+  sum(credit_units * points) / nullif(sum(credit_units), 0) as cgpa,
+  sum(credit_units) as total_units
+from public.grade_attempts
+where counts_toward_gpa
+group by user_id;
+
+-- ============================================================
+-- 12. ATTENDANCE SUMMARY (3.7 penalties, 3.9 late = 0.5)
+-- ============================================================
+drop view if exists public.attendance_summary;
+create view public.attendance_summary with (security_invoker = on) as
+select unit_id, user_id, session_id,
+  count(*) filter (where status = 'present') as present_count,
+  count(*) filter (where status = 'absent') as absent_count,
+  count(*) filter (where status = 'excused') as excused_count,
+  count(*) filter (where status = 'late') as late_count,
+  (count(*) filter (where status = 'absent') + 0.5 * count(*) filter (where status = 'late')) as unexcused_equivalent,
+  case
+    when (count(*) filter (where status = 'absent') + 0.5 * count(*) filter (where status = 'late')) >= 3
+      then 'F (3 unexcused absences) - staff must apply'
+    when (count(*) filter (where status = 'absent') + 0.5 * count(*) filter (where status = 'late')) >= 1
+      then 'Letter-drop warning (1-2 unexcused) - staff must apply'
+    else 'ok'
+  end as policy_warning
+from public.attendance_records
+group by unit_id, user_id, session_id;
+
+-- ============================================================
+-- 13. HELPERS: student ID, invoice number, credit-load check
+-- ============================================================
+create or replace function public.generate_student_id() returns text
+language plpgsql security definer set search_path = public as $$
+declare fmt text; seq int; y text;
+begin
+  if not public.has_role(ARRAY['super_admin','registrar','admissions']) then
+    raise exception 'Not authorized to issue student IDs';
+  end if;
+  -- coalesce wraps the subselect: with no settings row, SELECT INTO would
+  -- otherwise leave fmt NULL and return a NULL student ID.
+  select coalesce(
+    (select value->>'format' from public.site_settings where key = 'student_id_format'),
+    'CCT/{YYYY}/{SEQ}') into fmt;
+  insert into public.site_settings(key, value) values ('student_id_seq', '{"seq":1}'::jsonb)
+  on conflict (key) do update set value =
+    jsonb_set(public.site_settings.value, '{seq}',
+      to_jsonb(coalesce((public.site_settings.value->>'seq')::int, 0) + 1))
+  returning (value->>'seq') into seq;
+  y := to_char(current_date, 'YYYY');
+  return replace(replace(fmt, '{YYYY}', y), '{SEQ}', lpad(seq::text, 4, '0'));
+end; $$;
+
+create or replace function public.generate_invoice_number() returns text
+language plpgsql security definer set search_path = public as $$
+declare seq int; y text;
+begin
+  if not public.has_role(ARRAY['super_admin','finance']) then
+    raise exception 'Not authorized to issue invoice numbers';
+  end if;
+  insert into public.site_settings(key, value) values ('invoice_seq', '{"seq":1}'::jsonb)
+  on conflict (key) do update set value =
+    jsonb_set(public.site_settings.value, '{seq}',
+      to_jsonb(coalesce((public.site_settings.value->>'seq')::int, 0) + 1))
+  returning (value->>'seq') into seq;
+  y := to_char(current_date, 'YYYY');
+  return 'INV-' || y || '-' || lpad(seq::text, 4, '0');
+end; $$;
+
+-- Credit-load check for UI/RPC (3.8): min/max by level+mode, overload 21/15
+-- requires CGPA 3.5+ AND Dean approval (enforced on insert by trigger too).
+create or replace function public.check_credit_load(p_user uuid, p_session uuid)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_grad boolean; v_mode text; v_cur int; v_new_total int; v_min int; v_max int;
+  v_cgpa numeric; v_result jsonb;
+begin
+  if auth.uid() is null or (p_user <> auth.uid()
+     and not public.has_role(ARRAY['super_admin','registrar','lecturer','finance'])) then
+    raise exception 'Not authorized';
+  end if;
+  select coalesce(p.study_mode,'full_time'),
+         exists(select 1 from public.programmes pr where pr.id = p.programme_id and pr.level in ('master','phd'))
+    into v_mode, v_grad
+    from public.profiles p where p.id = p_user;
+  if not found then return jsonb_build_object('ok', false, 'error', 'Student not found'); end if;
+
+  select coalesce(sum(u.credit_units), 0) into v_cur
+    from public.registrations r join public.units u on u.id = r.unit_id
+    where r.user_id = p_user and r.session_id = p_session and r.status = 'registered';
+
+  v_min := case when v_grad then (case when v_mode = 'full_time' then 9 else 3 end)
+                else (case when v_mode = 'full_time' then 12 else 3 end) end;
+  v_max := case when v_grad then (case when v_mode = 'full_time' then 12 else 6 end)
+                else (case when v_mode = 'full_time' then 18 else 9 end) end;
+  select coalesce(cgpa, 0) into v_cgpa from public.student_cgpa where user_id = p_user;
+
+  return jsonb_build_object(
+    'ok', true,
+    'current', v_cur, 'min', v_min, 'max', v_max,
+    'overload_max', case when v_grad then 15 else 21 end,
+    'cgpa', v_cgpa,
+    'graduate', v_grad, 'study_mode', v_mode,
+    'overload_requires', jsonb_build_object('cgpa', 3.5, 'dean_approval', true)
+  );
+end; $$;
+grant execute on function public.check_credit_load(uuid, uuid) to authenticated;
+grant execute on function public.generate_student_id() to authenticated;
+grant execute on function public.generate_invoice_number() to authenticated;
+
+-- Registration guard: hold blocks registration (3.5); overload needs CGPA 3.5+ + Dean (3.8)
+create or replace function public.enforce_registration_rules() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  v_cur int; v_new int; v_grad boolean; v_mode text; v_max int; v_cgpa numeric; v_unit int;
+begin
+  if new.status <> 'registered' then return new; end if;
+
+  if exists(select 1 from public.student_holds h where h.user_id = new.user_id and h.active) then
+    raise exception 'Registration blocked: outstanding balance hold';
+  end if;
+
+  select coalesce(u.credit_units, 0) into v_unit from public.units u where u.id = new.unit_id;
+
+  select coalesce(sum(u.credit_units), 0) into v_cur
+    from public.registrations r join public.units u on u.id = r.unit_id
+    where r.user_id = new.user_id and r.session_id = new.session_id
+      and r.status = 'registered' and (tg_op = 'INSERT' or r.id <> new.id);
+  v_new := v_cur + v_unit;
+
+  select coalesce(p.study_mode,'full_time'),
+         exists(select 1 from public.programmes pr where pr.id = p.programme_id and pr.level in ('master','phd'))
+    into v_mode, v_grad from public.profiles p where p.id = new.user_id;
+
+  v_max := case when v_grad then (case when v_mode = 'full_time' then 12 else 6 end)
+                else (case when v_mode = 'full_time' then 18 else 9 end) end;
+
+  if v_new > v_max then
+    v_max := case when v_grad then 15 else 21 end; -- overload ceiling
+    if v_new > v_max then
+      raise exception 'Registration blocked: exceeds maximum overload (% credits)', v_max;
+    end if;
+    select coalesce(cgpa, 0) into v_cgpa from public.student_cgpa where user_id = new.user_id;
+    if coalesce(v_cgpa, 0) < 3.5 then
+      raise exception 'Registration blocked: overload requires CGPA 3.5+ (current %)', coalesce(v_cgpa,0);
+    end if;
+    if not new.dean_approved then
+      raise exception 'Registration blocked: overload requires Dean approval (dean_approved=true)';
+    end if;
+  end if;
+  return new;
+end; $$;
+drop trigger if exists trg_registration_rules on public.registrations;
+create trigger trg_registration_rules before insert or update on public.registrations
+  for each row execute function public.enforce_registration_rules();
+
+-- ============================================================
+-- 14. AUDIT: payments, requests, holds, status changes (13)
+-- ============================================================
+drop trigger if exists trg_audit_payments on public.payments;
+create trigger trg_audit_payments after insert or update or delete on public.payments
+  for each row execute function public.log_audit();
+drop trigger if exists trg_audit_requests on public.student_requests;
+create trigger trg_audit_requests after update on public.student_requests
+  for each row execute function public.log_audit();
+drop trigger if exists trg_audit_holds on public.student_holds;
+create trigger trg_audit_holds after insert or update or delete on public.student_holds
+  for each row execute function public.log_audit();
+drop trigger if exists trg_audit_profiles_status on public.profiles;
+create trigger trg_audit_profiles_status after update of academic_status on public.profiles
+  for each row execute function public.log_audit();
+
+-- ============================================================
+-- 15. AUDIT-FRIENDLY INDEXES
+-- ============================================================
+create index if not exists audit_entity_idx on public.audit_log(entity, at desc);
+create index if not exists audit_action_idx on public.audit_log(action, at desc);
+create index if not exists audit_actor_idx on public.audit_log(actor, at desc);
+
+-- ============================================================
+-- 16. RLS ENABLE (new tables)
+-- ============================================================
+alter table public.student_status_history enable row level security;
+alter table public.application_checklist enable row level security;
+alter table public.unit_lecturers enable row level security;
+alter table public.registrations enable row level security;
+alter table public.student_holds enable row level security;
+alter table public.student_requests enable row level security;
+alter table public.fee_schedule enable row level security;
+alter table public.invoices enable row level security;
+alter table public.ledger_entries enable row level security;
+alter table public.payments enable row level security;
+alter table public.installment_plans enable row level security;
+alter table public.scholarships enable row level security;
+alter table public.scholarship_awards enable row level security;
+
+-- ============================================================
+-- 17. PER-ROLE RLS: replace 001's blanket is_admin() policies
+-- ============================================================
+
+-- Profiles: directory readable by staff; writes guarded by trigger
+drop policy if exists profiles_select_own_or_admin on public.profiles;
+create policy profiles_select on public.profiles for select
+  using (id = auth.uid() or public.has_role(ARRAY['super_admin','admissions','registrar','lecturer','finance','content_editor']));
+drop policy if exists profiles_update_own_or_admin on public.profiles;
+create policy profiles_update on public.profiles for update
+  using (id = auth.uid() or public.has_role(ARRAY['super_admin','registrar']))
+  with check (id = auth.uid() or public.has_role(ARRAY['super_admin','registrar']));
+
+-- Staff directory (for role assignment by email)
+drop policy if exists profiles_staff_directory on public.profiles;
+create policy profiles_staff_directory on public.profiles for select
+  using (public.is_admin() and role <> 'student');
+
+-- Applications: admissions + super_admin only (this also scopes
+-- faith_tradition to admissions + super_admin, per security rules)
+drop policy if exists applications_admin_all on public.applications;
+create policy applications_admissions on public.applications for all
+  using (public.has_role(ARRAY['super_admin','admissions']))
+  with check (public.has_role(ARRAY['super_admin','admissions']));
+drop policy if exists application_events_admin on public.application_events;
+create policy application_events_admissions on public.application_events for all
+  using (public.has_role(ARRAY['super_admin','admissions']))
+  with check (public.has_role(ARRAY['super_admin','admissions']));
+
+drop policy if exists app_checklist_admissions on public.application_checklist;
+create policy app_checklist_admissions on public.application_checklist for all
+  using (public.has_role(ARRAY['super_admin','admissions']))
+  with check (public.has_role(ARRAY['super_admin','admissions']));
+
+-- Status history: staff read; registrar/super_admin write (trigger also writes)
+drop policy if exists status_history_staff on public.student_status_history;
+create policy status_history_staff on public.student_status_history for select using (public.is_admin());
+drop policy if exists status_history_write on public.student_status_history;
+create policy status_history_write on public.student_status_history for insert
+  with check (public.has_role(ARRAY['super_admin','registrar']));
+
+-- Unit lecturers: staff read, registrar writes
+drop policy if exists unit_lecturers_staff_read on public.unit_lecturers;
+create policy unit_lecturers_staff_read on public.unit_lecturers for select using (public.is_admin());
+drop policy if exists unit_lecturers_registrar_write on public.unit_lecturers;
+create policy unit_lecturers_registrar_write on public.unit_lecturers for all
+  using (public.has_role(ARRAY['super_admin','registrar']))
+  with check (public.has_role(ARRAY['super_admin','registrar']));
+
+-- Registrations: student own read; lecturer assigned units read; registrar writes
+drop policy if exists registrations_read on public.registrations;
+create policy registrations_read on public.registrations for select
+  using (user_id = auth.uid()
+      or public.has_role(ARRAY['super_admin','registrar'])
+      or (public.has_role(ARRAY['lecturer']) and public.is_unit_lecturer(unit_id)));
+drop policy if exists registrations_write on public.registrations;
+create policy registrations_write on public.registrations for all
+  using (public.has_role(ARRAY['super_admin','registrar']))
+  with check (public.has_role(ARRAY['super_admin','registrar']));
+
+-- Holds: finance + super_admin manage; student sees own holds
+drop policy if exists holds_finance_all on public.student_holds;
+create policy holds_finance_all on public.student_holds for all
+  using (public.has_role(ARRAY['super_admin','finance']))
+  with check (public.has_role(ARRAY['super_admin','finance']));
+drop policy if exists holds_own_read on public.student_holds;
+create policy holds_own_read on public.student_holds for select using (user_id = auth.uid());
+
+-- Requests: students submit/read own; registrar (+super_admin) handles;
+-- students may withdraw their own submitted request
+drop policy if exists requests_own_read on public.student_requests;
+create policy requests_own_read on public.student_requests for select
+  using (user_id = auth.uid()
+      or public.has_role(ARRAY['super_admin','registrar'])
+      or (public.has_role(ARRAY['lecturer']) and unit_id is not null and public.is_unit_lecturer(unit_id)));
+drop policy if exists requests_student_insert on public.student_requests;
+create policy requests_student_insert on public.student_requests for insert
+  with check (user_id = auth.uid() and status = 'submitted'
+      and handler_id is null and decision_notes is null and decided_at is null);
+drop policy if exists requests_student_withdraw on public.student_requests;
+create policy requests_student_withdraw on public.student_requests for update
+  using (user_id = auth.uid() and status = 'submitted')
+  with check (user_id = auth.uid() and status = 'withdrawn'
+      and handler_id is null and decision_notes is null and decided_at is null);
+drop policy if exists requests_registrar_update on public.student_requests;
+create policy requests_registrar_update on public.student_requests for update
+  using (public.has_role(ARRAY['super_admin','registrar']))
+  with check (public.has_role(ARRAY['super_admin','registrar']));
+
+-- Fee schedule: staff read; finance + super_admin write
+drop policy if exists fee_schedule_staff_read on public.fee_schedule;
+create policy fee_schedule_staff_read on public.fee_schedule for select using (public.is_admin());
+drop policy if exists fee_schedule_finance_write on public.fee_schedule;
+create policy fee_schedule_finance_write on public.fee_schedule for all
+  using (public.has_role(ARRAY['super_admin','finance']))
+  with check (public.has_role(ARRAY['super_admin','finance']));
+
+-- Money: finance + super_admin manage; students read their own statement
+drop policy if exists invoices_read on public.invoices;
+create policy invoices_read on public.invoices for select
+  using (user_id = auth.uid() or public.has_role(ARRAY['super_admin','finance']));
+drop policy if exists invoices_write on public.invoices;
+create policy invoices_write on public.invoices for all
+  using (public.has_role(ARRAY['super_admin','finance']))
+  with check (public.has_role(ARRAY['super_admin','finance']));
+
+drop policy if exists ledger_read on public.ledger_entries;
+create policy ledger_read on public.ledger_entries for select
+  using (user_id = auth.uid() or public.has_role(ARRAY['super_admin','finance']));
+drop policy if exists ledger_write on public.ledger_entries;
+create policy ledger_write on public.ledger_entries for all
+  using (public.has_role(ARRAY['super_admin','finance']))
+  with check (public.has_role(ARRAY['super_admin','finance']));
+
+drop policy if exists payments_read on public.payments;
+create policy payments_read on public.payments for select
+  using (user_id = auth.uid() or public.has_role(ARRAY['super_admin','finance']));
+drop policy if exists payments_write on public.payments;
+create policy payments_write on public.payments for all
+  using (public.has_role(ARRAY['super_admin','finance']))
+  with check (public.has_role(ARRAY['super_admin','finance']));
+
+drop policy if exists installments_read on public.installment_plans;
+create policy installments_read on public.installment_plans for select
+  using (public.has_role(ARRAY['super_admin','finance'])
+      or exists(select 1 from public.invoices i where i.id = invoice_id and i.user_id = auth.uid()));
+drop policy if exists installments_write on public.installment_plans;
+create policy installments_write on public.installment_plans for all
+  using (public.has_role(ARRAY['super_admin','finance']))
+  with check (public.has_role(ARRAY['super_admin','finance']));
+
+drop policy if exists scholarships_staff_read on public.scholarships;
+create policy scholarships_staff_read on public.scholarships for select using (public.is_admin());
+drop policy if exists scholarships_finance_write on public.scholarships;
+create policy scholarships_finance_write on public.scholarships for all
+  using (public.has_role(ARRAY['super_admin','finance']))
+  with check (public.has_role(ARRAY['super_admin','finance']));
+
+drop policy if exists awards_read on public.scholarship_awards;
+create policy awards_read on public.scholarship_awards for select
+  using (user_id = auth.uid() or public.has_role(ARRAY['super_admin','finance']));
+drop policy if exists awards_write on public.scholarship_awards;
+create policy awards_write on public.scholarship_awards for all
+  using (public.has_role(ARRAY['super_admin','finance']))
+  with check (public.has_role(ARRAY['super_admin','finance']));
+
+-- Grades: students see own published; lecturers their assigned units
+-- (draft only - cannot publish); registrar/super_admin everything.
+drop policy if exists grades_read_published_own_or_admin on public.grades;
+create policy grades_select on public.grades for select
+  using ((user_id = auth.uid() and status = 'published')
+      or public.has_role(ARRAY['super_admin','registrar'])
+      or (public.has_role(ARRAY['lecturer']) and public.is_unit_lecturer(unit_id)));
+drop policy if exists grades_admin_write on public.grades;
+create policy grades_registrar_write on public.grades for all
+  using (public.has_role(ARRAY['super_admin','registrar']))
+  with check (public.has_role(ARRAY['super_admin','registrar']));
+create policy grades_lecturer_draft_insert on public.grades for insert
+  with check (public.has_role(ARRAY['lecturer'])
+      and public.is_unit_lecturer(unit_id) and status = 'draft');
+create policy grades_lecturer_draft_update on public.grades for update
+  using (public.has_role(ARRAY['lecturer'])
+      and public.is_unit_lecturer(unit_id) and status = 'draft')
+  with check (public.has_role(ARRAY['lecturer'])
+      and public.is_unit_lecturer(unit_id) and status = 'draft');
+
+-- Attendance: students own read; lecturers assigned units manage;
+-- registrar/super_admin everything
+drop policy if exists attendance_own_or_admin on public.attendance_records;
+create policy attendance_select on public.attendance_records for select
+  using (user_id = auth.uid()
+      or public.has_role(ARRAY['super_admin','registrar'])
+      or (public.has_role(ARRAY['lecturer']) and public.is_unit_lecturer(unit_id)));
+drop policy if exists attendance_admin_write on public.attendance_records;
+create policy attendance_registrar_write on public.attendance_records for all
+  using (public.has_role(ARRAY['super_admin','registrar']))
+  with check (public.has_role(ARRAY['super_admin','registrar']));
+create policy attendance_lecturer_write on public.attendance_records for all
+  using (public.has_role(ARRAY['lecturer']) and public.is_unit_lecturer(unit_id))
+  with check (public.has_role(ARRAY['lecturer']) and public.is_unit_lecturer(unit_id));
+
+-- Announcements: scheduled publish visible to everyone when due; students only
+-- see rows targeted at them (audience all / their programme / their level);
+-- staff read all. content_editor + super_admin write.
+drop policy if exists announcements_read on public.announcements;
+create policy announcements_read on public.announcements for select
+  using (
+    public.is_admin()
+    or (published_at is not null and published_at <= now() and (
+      audience = 'all'
+      or exists (
+        select 1 from public.profiles p
+        where p.id = auth.uid()
+          and ((audience = 'programme' and p.programme_id is not null and p.programme_id = announcements.programme_id)
+            or (audience = 'level' and p.level is not null and p.level = announcements.level))
+      )
+    ))
+  );
+drop policy if exists announcements_admin_write on public.announcements;
+create policy announcements_write on public.announcements for all
+  using (public.has_role(ARRAY['super_admin','content_editor']))
+  with check (public.has_role(ARRAY['super_admin','content_editor']));
+drop policy if exists announcement_reads_own on public.announcement_reads;
+create policy announcement_reads_own on public.announcement_reads for all
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- News: scheduled publish visible when published_at <= now
+drop policy if exists news_public_read on public.news_posts;
+create policy news_public_read on public.news_posts for select
+  using ((is_published and (published_at is null or published_at <= now())) or public.is_admin());
+drop policy if exists admin_write_news on public.news_posts;
+create policy news_write on public.news_posts for all
+  using (public.has_role(ARRAY['super_admin','content_editor']))
+  with check (public.has_role(ARRAY['super_admin','content_editor']));
+
+-- Messages (Inbox): anon insert stays; content_editor/admissions/super_admin manage
+drop policy if exists messages_admin_read on public.messages;
+create policy messages_staff_read on public.messages for select using (public.is_admin());
+drop policy if exists messages_admin_update on public.messages;
+create policy messages_manage on public.messages for all
+  using (public.has_role(ARRAY['super_admin','content_editor','admissions']))
+  with check (public.has_role(ARRAY['super_admin','content_editor','admissions']));
+
+-- Courses CMS: content_editor + super_admin write (read stays public/staff)
+drop policy if exists admin_write_courses on public.courses;
+create policy courses_write on public.courses for all
+  using (public.has_role(ARRAY['super_admin','content_editor']))
+  with check (public.has_role(ARRAY['super_admin','content_editor']));
+drop policy if exists admin_write_chapters on public.chapters;
+create policy chapters_write on public.chapters for all
+  using (public.has_role(ARRAY['super_admin','content_editor']))
+  with check (public.has_role(ARRAY['super_admin','content_editor']));
+drop policy if exists admin_write_lessons on public.lessons;
+create policy lessons_write on public.lessons for all
+  using (public.has_role(ARRAY['super_admin','content_editor']))
+  with check (public.has_role(ARRAY['super_admin','content_editor']));
+
+-- Money-adjacent commerce: finance + super_admin
+drop policy if exists orders_own_or_admin on public.orders;
+create policy orders_read on public.orders for select
+  using (user_id = auth.uid() or public.has_role(ARRAY['super_admin','finance']));
+drop policy if exists orders_insert_own on public.orders;
+create policy orders_insert on public.orders for insert
+  with check (user_id = auth.uid() or public.has_role(ARRAY['super_admin','finance']));
+drop policy if exists order_items_own_or_admin on public.order_items;
+create policy order_items_read on public.order_items for select
+  using (exists(select 1 from public.orders o where o.id = order_id
+        and (o.user_id = auth.uid() or public.has_role(ARRAY['super_admin','finance']))));
+drop policy if exists order_items_insert_own on public.order_items;
+create policy order_items_insert on public.order_items for insert
+  with check (exists(select 1 from public.orders o where o.id = order_id
+        and (o.user_id = auth.uid() or public.has_role(ARRAY['super_admin','finance']))));
+drop policy if exists course_access_own_or_admin on public.course_access;
+create policy course_access_read on public.course_access for select
+  using (user_id = auth.uid() or public.has_role(ARRAY['super_admin','finance']));
+drop policy if exists course_access_admin_write on public.course_access;
+create policy course_access_write on public.course_access for all
+  using (public.has_role(ARRAY['super_admin','finance']))
+  with check (public.has_role(ARRAY['super_admin','finance']));
+drop policy if exists admin_write_coupons on public.coupons;
+create policy coupons_write on public.coupons for all
+  using (public.has_role(ARRAY['super_admin','finance']))
+  with check (public.has_role(ARRAY['super_admin','finance']));
+
+-- Registrar-managed academics content
+drop policy if exists admin_write_programmes on public.programmes;
+create policy programmes_write on public.programmes for all
+  using (public.has_role(ARRAY['super_admin','registrar']))
+  with check (public.has_role(ARRAY['super_admin','registrar']));
+drop policy if exists admin_write_sessions on public.academic_sessions;
+create policy sessions_write on public.academic_sessions for all
+  using (public.has_role(ARRAY['super_admin','registrar']))
+  with check (public.has_role(ARRAY['super_admin','registrar']));
+drop policy if exists admin_write_units on public.units;
+create policy units_write on public.units for all
+  using (public.has_role(ARRAY['super_admin','registrar']))
+  with check (public.has_role(ARRAY['super_admin','registrar']));
+drop policy if exists admin_write_unit_enrollments on public.unit_enrollments;
+create policy enrollments_write on public.unit_enrollments for all
+  using (public.has_role(ARRAY['super_admin','registrar']))
+  with check (public.has_role(ARRAY['super_admin','registrar']));
+drop policy if exists admin_write_timetable on public.timetable_slots;
+create policy timetable_write on public.timetable_slots for all
+  using (public.has_role(ARRAY['super_admin','registrar']))
+  with check (public.has_role(ARRAY['super_admin','registrar']));
+
+-- Settings: super_admin + content_editor write; no internal counters publicly
+drop policy if exists site_settings_public_read on public.site_settings;
+create policy site_settings_public_read on public.site_settings for select
+  using (key not in ('student_id_seq','invoice_seq') or public.is_admin());
+drop policy if exists admin_write_settings on public.site_settings;
+create policy site_settings_write on public.site_settings for all
+  using (public.has_role(ARRAY['super_admin','content_editor']))
+  with check (public.has_role(ARRAY['super_admin','content_editor']));
+
+-- Audit log: super_admin sees everything; other staff see non-finance rows
+-- (finance entities carry amounts -> finance + super_admin only, per security
+-- rules); finance sees all rows too.
+drop policy if exists audit_admin_read on public.audit_log;
+drop policy if exists audit_super_admin_read on public.audit_log;
+create policy audit_read on public.audit_log for select using (
+  public.is_super_admin()
+  or (public.is_admin() and entity not in (
+        'payments','invoices','ledger_entries','installment_plans','scholarships',
+        'scholarship_awards','student_holds','fee_schedule','coupons',
+        'orders','order_items','course_access'))
+  or public.has_role(ARRAY['finance'])
+);
+
+-- Own-row data stays strictly own (drop 001's is_admin() variants)
+drop policy if exists lesson_progress_own on public.lesson_progress;
+create policy lesson_progress_own on public.lesson_progress for all
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+drop policy if exists quiz_attempts_own on public.quiz_attempts;
+create policy quiz_attempts_own on public.quiz_attempts for all
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+drop policy if exists study_days_own on public.study_days;
+create policy study_days_own on public.study_days for all
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- ============================================================
+-- 18. APPLICATION FLOW: validity, checklist seeding, admit RPC
+-- ============================================================
+create or replace function public.submit_application(payload jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare ref text; app_id uuid; items jsonb; lvl text;
+begin
+  if coalesce(payload->>'acknowledged','false') <> 'true' then
+    raise exception 'Official Notice acknowledgement required';
+  end if;
+  ref := 'CCT-' || to_char(now(),'YYYY') || '-' || upper(substr(replace(gen_random_uuid()::text,'-',''),1,5));
+  lvl := lower(coalesce(payload->>'programmeLevel',''));
+  insert into public.applications(reference, status, programme_level, specialization, mode, name, email, phone, location, faith_tradition, education, background, document_paths, notice_acknowledged_at, valid_until)
+  values (
+    ref,'received',payload->>'programmeLevel',payload->>'specialization',payload->>'mode',payload->>'name',lower(coalesce(payload->>'email','')),payload->>'phone',payload->>'location',nullif(payload->>'faith',''),payload->'education',payload->>'background',coalesce(payload->'docs','[]'::jsonb), now(), now() + interval '1 year'
+  ) returning id into app_id;
+  insert into public.application_events(application_id, to_status, note) values (app_id,'received','Application submitted');
+
+  -- Level-specific checklist (prospectus 2.1)
+  items := case
+    when lvl like 'cert%' then '[
+      {"key":"form","label":"Completed application form"},
+      {"key":"secondary_certificate","label":"Secondary school certificate (WAEC/NECO) or equivalent"},
+      {"key":"recommendation","label":"Letter of recommendation (any responsible individual)"},
+      {"key":"interview","label":"Interview (in-person or virtual)"},
+      {"key":"pledge","label":"Signed Interfaith Ethics Pledge"}]'::jsonb
+    when lvl like 'dip%' then '[
+      {"key":"form","label":"Completed application form"},
+      {"key":"secondary_certificate","label":"WAEC/NECO with minimum 5 credits including English"},
+      {"key":"recommendation","label":"Letter of recommendation"},
+      {"key":"interview","label":"Interview"},
+      {"key":"pledge","label":"Signed Interfaith Ethics Pledge"}]'::jsonb
+    when lvl like 'bach%' then '[
+      {"key":"form","label":"Completed application form"},
+      {"key":"secondary_certificate","label":"WAEC/NECO with 5 credits including English and Mathematics"},
+      {"key":"recommendation","label":"Letter of recommendation (religious leader, teacher, or employer preferred)"},
+      {"key":"personal_statement","label":"Personal statement (500 words on motivation for interfaith study)"},
+      {"key":"interview","label":"Interview"},
+      {"key":"pledge","label":"Signed Interfaith Ethics Pledge"}]'::jsonb
+    when lvl like 'mast%' or lvl like '%master%' then '[
+      {"key":"form","label":"Completed application form"},
+      {"key":"bachelor_degree","label":"Recognized bachelor degree (minimum 3rd class or equivalent)"},
+      {"key":"transcript","label":"Official transcript from previous institution(s)"},
+      {"key":"recommendation","label":"Two letters of recommendation (academic or professional)"},
+      {"key":"personal_statement","label":"Personal statement (1000 words)"},
+      {"key":"research_proposal","label":"Research proposal (for thesis track)"},
+      {"key":"interview","label":"Interview"},
+      {"key":"pledge","label":"Signed Interfaith Ethics Pledge"}]'::jsonb
+    when lvl like 'phd%' or lvl like 'doctor%' then '[
+      {"key":"form","label":"Completed application form"},
+      {"key":"masters_degree","label":"Recognized master degree in relevant field"},
+      {"key":"transcript","label":"Official transcripts (bachelor and master)"},
+      {"key":"recommendation","label":"Three letters of recommendation (academic)"},
+      {"key":"research_proposal","label":"Research proposal (3000 words)"},
+      {"key":"writing_sample","label":"Writing sample (published paper or thesis chapter)"},
+      {"key":"interview","label":"Interview (may include examination)"},
+      {"key":"pledge","label":"Signed Interfaith Ethics Pledge"}]'::jsonb
+    else '[
+      {"key":"form","label":"Completed application form"},
+      {"key":"recommendation","label":"Letter of recommendation"},
+      {"key":"interview","label":"Interview"},
+      {"key":"pledge","label":"Signed Interfaith Ethics Pledge"}]'::jsonb
+  end;
+  insert into public.application_checklist(application_id, item_key, label)
+  select app_id, it->>'key', it->>'label' from jsonb_array_elements(items) it
+  on conflict do nothing;
+
+  return jsonb_build_object('reference', ref, 'status', 'received');
+end; $$;
+
+-- Admit: classification + student ID + link existing profile (2.2)
+create or replace function public.admit_application(p_app_id uuid, p_classification text default 'unconditional', p_notes text default null)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_rec record; v_sid text; v_uid uuid;
+begin
+  if not public.has_role(ARRAY['super_admin','admissions']) then
+    raise exception 'Not authorized';
+  end if;
+  if p_classification not in ('unconditional','provisional','conditional') then
+    raise exception 'Invalid classification';
+  end if;
+  select * into v_rec from public.applications where id = p_app_id for update;
+  if not found then raise exception 'Application not found'; end if;
+
+  v_sid := public.generate_student_id();
+  update public.applications set
+    status = 'admitted',
+    admission_classification = p_classification,
+    classification_notes = p_notes,
+    decided_at = now(),
+    decided_by = auth.uid(),
+    updated_at = now()
+  where id = p_app_id;
+
+  select id into v_uid from public.profiles where lower(email) = lower(v_rec.email) limit 1;
+  if v_uid is not null then
+    update public.applications set linked_user_id = v_uid where id = p_app_id;
+    update public.profiles set student_id = coalesce(student_id, v_sid) where id = v_uid and student_id is null;
+  end if;
+
+  insert into public.application_events(application_id, from_status, to_status, note, actor_id)
+  values (p_app_id, v_rec.status, 'admitted', p_classification || coalesce(': ' || p_notes, ''), auth.uid());
+
+  return jsonb_build_object('student_id', v_sid, 'linked', v_uid is not null,
+                            'classification', p_classification, 'reference', v_rec.reference);
+end; $$;
+grant execute on function public.admit_application(uuid, text, text) to authenticated;
+
+-- ============================================================
+-- 19. SEED: fee schedule (3.5) and scholarships (3.5)
+-- ============================================================
+insert into public.fee_schedule(year, programme_level, fee_type, amount_ngn, campus_only)
+select * from (values
+  (2025,'certificate','Registration Fee (non-refundable)',5000,false),
+  (2025,'diploma','Registration Fee (non-refundable)',5000,false),
+  (2025,'bachelor','Registration Fee (non-refundable)',10000,false),
+  (2025,'master','Registration Fee (non-refundable)',10000,false),
+  (2025,'phd','Registration Fee (non-refundable)',20000,false),
+  (2025,'certificate','Tuition (per semester)',0,false),
+  (2025,'diploma','Tuition (per semester)',0,false),
+  (2025,'bachelor','Tuition (per semester)',0,false),
+  (2025,'master','Tuition (per semester)',0,false),
+  (2025,'phd','Tuition (per semester)',0,false),
+  (2025,'certificate','Handout per semester',5000,true),
+  (2025,'diploma','Handout per semester',5000,true),
+  (2025,'bachelor','Handout per semester',7000,true),
+  (2025,'master','Handout per semester',7000,true),
+  (2025,'phd','Handout per semester',10000,true),
+  (2025,'certificate','Library Fee (per semester)',1000,true),
+  (2025,'diploma','Library Fee (per semester)',1000,true),
+  (2025,'bachelor','Library Fee (per semester)',2000,true),
+  (2025,'master','Library Fee (per semester)',2000,true),
+  (2025,'phd','Library Fee (per semester)',3000,true),
+  (2025,'certificate','Portal Fee (per semester)',5000,false),
+  (2025,'diploma','Portal Fee (per semester)',5000,false),
+  (2025,'bachelor','Portal Fee (per semester)',5000,false),
+  (2025,'master','Portal Fee (per semester)',5000,false),
+  (2025,'phd','Portal Fee (per semester)',5000,false),
+  (2025,'certificate','ID Card',5000,false),
+  (2025,'diploma','ID Card',5000,false),
+  (2025,'bachelor','ID Card',5000,false),
+  (2025,'master','ID Card',5000,false),
+  (2025,'phd','ID Card',5000,false),
+  (2025,'certificate','Graduation Fee',20000,false),
+  (2025,'diploma','Graduation Fee',20000,false),
+  (2025,'bachelor','Graduation Fee',30000,false),
+  (2025,'master','Graduation Fee',40000,false),
+  (2025,'phd','Graduation Fee',50000,false),
+  (2025,'certificate','Graduation Gown',5000,true),
+  (2025,'diploma','Graduation Gown',5000,true),
+  (2025,'bachelor','Graduation Gown',5000,true),
+  (2025,'master','Graduation Gown',15000,true),
+  (2025,'phd','Graduation Gown',70000,true),
+  (2025,'certificate','Matriculation (with vest extra)',15000,false),
+  (2025,'diploma','Matriculation (with vest extra)',15000,false),
+  (2025,'bachelor','Matriculation (with vest extra)',15000,false),
+  (2025,'master','Matriculation (with vest extra)',15000,false),
+  (2025,'phd','Matriculation (with vest extra)',25000,false),
+  (2025,'certificate','Course Materials - online',10000,false),
+  (2025,'diploma','Course Materials - online',10000,false),
+  (2025,'bachelor','Course Materials - online',10000,false),
+  (2025,'master','Course Materials - online',15000,false),
+  (2025,'phd','Course Materials - online',20000,false),
+  (2025,'certificate','Centre Maintenance (per semester)',5000,true),
+  (2025,'diploma','Centre Maintenance (per semester)',5000,true),
+  (2025,'bachelor','Centre Maintenance (per semester)',5000,true),
+  (2025,'master','Centre Maintenance (per semester)',10000,true),
+  (2025,'phd','Centre Maintenance (per semester)',10000,true),
+  (2025,'diploma','Thesis/Project Supervision',10000,false),
+  (2025,'bachelor','Thesis/Project Supervision',15000,false),
+  (2025,'master','Thesis/Project Supervision',20000,false),
+  (2025,'phd','Thesis/Project Supervision',30000,false),
+  (2025,'bachelor','Internship/Practicum',10000,false),
+  (2025,'master','Internship/Practicum',15000,false),
+  (2025,'phd','Internship/Practicum',25000,false),
+  (2025,'certificate','Orientation to Ministry',5000,false),
+  (2025,'diploma','Orientation to Ministry',5000,false),
+  (2025,'certificate','Exam Fee (per semester)',1000,true),
+  (2025,'diploma','Exam Fee (per semester)',1000,true),
+  (2025,'bachelor','Exam Fee (per semester)',1500,true),
+  (2025,'master','Exam Fee (per semester)',2000,true),
+  (2025,'phd','Exam Fee (per semester)',3000,true),
+  (2025,'certificate','Professional Certificates',10000,false),
+  (2025,'diploma','Professional Certificates',10000,false),
+  (2025,'bachelor','Professional Certificates',10000,false),
+  (2025,'master','Professional Certificates',10000,false),
+  (2025,'phd','Professional Certificates',10000,false),
+  (2025,'certificate','License (Chaplain/Ordination)',20000,false),
+  (2025,'diploma','License (Chaplain/Ordination)',20000,false),
+  (2025,'bachelor','License (Chaplain/Ordination)',20000,false),
+  (2025,'master','License (Chaplain/Ordination)',40000,false),
+  (2025,'phd','License (Chaplain/Ordination)',60000,false),
+  (2025,'certificate','Affiliate Certificate (optional)',50,false),
+  (2025,'diploma','Affiliate Certificate (optional)',80,false),
+  (2025,'bachelor','Affiliate Certificate (optional)',100,false),
+  (2025,'master','Affiliate Certificate (optional)',120,false),
+  (2025,'phd','Affiliate Certificate (optional)',200,false)
+) as v(year, programme_level, fee_type, amount_ngn, campus_only)
+on conflict (year, programme_level, fee_type) do nothing;
+
+update public.fee_schedule set currency = 'USD' where fee_type like 'Affiliate%';
+
+insert into public.scholarships(name, criteria, percent) values
+  ('Interfaith Leadership Scholarship','Demonstrated commitment to interfaith work - 50% of maintenance fees', 50),
+  ('Ekiti State Resident Scholarship','Resident of Ekiti State - 25% of maintenance fees', 25),
+  ('Women in Religious Leadership','Female student in any program - 50% of maintenance fees', 50),
+  ('Chaplaincy Service Scholarship','Currently serving as chaplain - 75% of maintenance fees', 75),
+  ('Merit Scholarship','CGPA 3.5+ after first year (subsequent years) - 100% of maintenance fees', 100)
+on conflict (name) do nothing;
+
+-- ============================================================
+-- 20. STORAGE: application document policies (signed URLs for
+--     admissions/super_admin; anon upload to pending/ only)
+-- ============================================================
+do $$
+begin
+  create policy "anon upload pending" on storage.objects for insert to anon
+    with check (bucket_id = 'application-documents' and (storage.foldername(name))[1] = 'pending');
+exception when duplicate_object then null; when undefined_table then null;
+  when insufficient_privilege then null; when others then null; end $$;
+do $$
+begin
+  create policy "staff read docs" on storage.objects for select to authenticated
+    using (bucket_id = 'application-documents' and public.has_role(ARRAY['super_admin','admissions']));
+exception when duplicate_object then null; when undefined_table then null;
+  when insufficient_privilege then null; when others then null; end $$;
+do $$
+begin
+  create policy "staff manage docs" on storage.objects for all to authenticated
+    using (bucket_id = 'application-documents' and public.has_role(ARRAY['super_admin','admissions']))
+    with check (bucket_id = 'application-documents' and public.has_role(ARRAY['super_admin','admissions']));
+exception when duplicate_object then null; when undefined_table then null;
+  when insufficient_privilege then null; when others then null; end $$;
+
+-- ============================================================
+-- 21. FIRST SUPER ADMIN (run manually - see docs/SETUP.md):
+--   update public.profiles set role='super_admin' where lower(email)='you@example.com';
+-- ============================================================
+

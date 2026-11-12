@@ -390,8 +390,8 @@ create table if not exists public.audit_log (
   at timestamptz not null default now()
 );
 
--- GPA view (5.0 scale default; configurable logic can be adjusted)
-create or replace view public.student_gpa as
+-- GPA view (4.0 scale via published grades; security_invoker so RLS applies)
+create or replace view public.student_gpa with (security_invoker = on) as
 select g.user_id, g.session_id,
   sum(g.points * u.credit_units) / nullif(sum(u.credit_units),0) as gpa,
   sum(u.credit_units) as total_units

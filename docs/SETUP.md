@@ -35,10 +35,7 @@ This project cannot run SQL against your Supabase project automatically. Follow 
 2. Name: `application-documents`, **Public bucket: OFF** (private).
 3. Save.
 4. Configure allowed MIME types (PDF, JPG/JPEG, PNG) and file size limit **5 MB** in bucket settings if available.
-5. Apply storage policies (SQL Editor) as needed for your project (examples included as comments in `setup.sql`):
-   - Allow anon upload only under `pending/<uuid>/...`
-   - No anon read/update/delete
-   - Admin (authenticated + `is_admin()`) can read/manage via signed URLs
+5. Storage policies are created by `setup.sql` (section 20 of migration 002): anon may only upload under `pending/<uuid>/...`; only `super_admin`/`admissions` can read/manage documents (signed URLs). Re-running setup.sql is safe.
 
 ## 5) Configure Auth
 1. Dashboard → **Authentication** → **Providers**: ensure Email is enabled.
@@ -48,12 +45,30 @@ This project cannot run SQL against your Supabase project automatically. Follow 
 3. **Disable email confirmation for instant sign-in:** Authentication → **Providers** → **Email** → turn **off** "Confirm email" (and save). The app signs users in immediately after sign-up; if confirmation remains enabled, sign-up will show: "Account created. Please contact admissions to activate it." (no automatic sign-in).
 4. **Before launch:** configure custom SMTP (Project Settings → Auth/SMTP) because built-in email is rate-limited.
 
-## 6) Promote the first real admin
-After the admin user signs up (or you create them), run in SQL Editor:
+## 6) Promote the first super admin
+Roles: `super_admin`, `admissions`, `registrar`, `lecturer`, `finance`, `content_editor` (plus `student`).
+After the first staff account signs up, run in SQL Editor:
 ```sql
-update public.profiles set role='admin' where email='admin@example.com';
+update public.profiles set role='super_admin' where lower(email)='you@example.com';
 ```
-Replace with the real admin email. Roles must not be changed from the UI.
+Replace with the real email. This SQL run is the **only** way to create the first super admin
+(the role-change trigger allows it because the SQL Editor has no `auth.uid()`).
+
+From then on:
+- The super admin assigns roles to staff **by email in Admin → Settings → Staff**.
+- Roles **cannot be self-assigned** — a DB trigger rejects any role change that isn't
+  performed by a super admin, and rejects a super admin changing their own row.
+- Enforcement is by **RLS + `has_role()`**, not just the UI: each module's data is
+  scoped per role in `supabase/migrations/002_admin_dashboard.sql`.
+
+| Role | Sees in `/admin` |
+|---|---|
+| `super_admin` | All 13 modules + Staff + Audit log |
+| `admissions` | Overview, Applications, Students (read), Announcements |
+| `registrar` | Overview, Students, Academics, Grades, Attendance, Requests |
+| `lecturer` | Overview, Academics (own units), Grades (drafts, own units), Attendance, Requests (own units) |
+| `finance` | Overview, Finance, Announcements (read) |
+| `content_editor` | Overview, Announcements & News, Short Courses CMS, Inbox, Settings |
 
 ## 7) Seed content and demo users (optional)
 - Content seed (programmes, units, short courses, coupons, news, settings):
