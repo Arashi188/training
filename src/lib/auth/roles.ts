@@ -88,6 +88,8 @@ export const CAPABILITIES = {
   canAdmit: ['super_admin', 'admissions'],
   canWriteContent: ['super_admin', 'content_editor'],
   canEditSettings: ['super_admin', 'content_editor'],
+  /** profiles updates (name, level, status, advisor, study mode) — RLS + escalation trigger */
+  canEditStudentRecords: ['super_admin', 'registrar'],
 } satisfies Record<string, readonly StaffRole[]>
 
 export type Capability = keyof typeof CAPABILITIES

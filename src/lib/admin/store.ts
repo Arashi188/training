@@ -8,18 +8,28 @@
 
 import { readJSON, writeJSON, storage } from '../storage'
 import type { Course } from '../../types'
+import type { AdmissionClassification } from '../admissions'
 
 export type AuditRow = { id: string; at: string; actor: string; action: string; entity: string; entityId: string; detail?: string }
+export type StatusHistoryEntry = { at: string; from: string | null; to: string; note?: string }
 export type StudentRow = {
-  id: string; name: string; email: string; programme: string; level: string
-  status: 'active' | 'interrupted' | 'graduated' | 'withdrawn'; admittedAt: string; sourceRef?: string
+  id: string; code?: string; name: string; email: string; programme: string; level: string
+  status: 'active' | 'interrupted' | 'inactive' | 'withdrawn' | 'graduated' | 'dismissed'
+  admittedAt: string; sourceRef?: string
+  track?: 'residential' | 'distance'; advisor?: string; studyMode?: 'full_time' | 'part_time'
+  history?: StatusHistoryEntry[]
 }
 export type GradeRow = { id: string; studentId: string; session: string; unitCode: string; unitTitle: string; units: number; ca: number; exam: number; published: boolean }
 export type AnnouncementRow = { id: string; title: string; body: string; target: 'all' | string; pinned: boolean; published: boolean; at: string }
 export type NewsRow = { id: string; slug: string; title: string; body: string; category: string; published: boolean; pinned: boolean; at: string; isSample: boolean }
 export type MessageRow = { id: string; type: 'contact' | 'partner' | 'newsletter'; name?: string; email: string; subject?: string; body: string; status: 'new' | 'archived'; at: string }
 export type AccessRow = { id: string; email: string; courseId: string; courseTitle: string; granted: boolean; reason: string; at: string; by: string }
-export type SiteSettings = { announcementBar: string; contactEmail: string; feeScheduleYear: number; faq: { q: string; a: string }[] }
+export type SiteSettings = {
+  announcementBar: string; contactEmail: string; feeScheduleYear: number
+  /** Student id pattern used by Admit — {YYYY} year, {SEQ} zero-padded sequence. */
+  studentIdFormat: string
+  faq: { q: string; a: string }[]
+}
 // Admin edits applied on top of the static short-course catalogue (src/data/courses.ts)
 export type CourseEdit = Partial<Pick<Course, 'title' | 'subtitle' | 'description' | 'category' | 'level' | 'priceNGN' | 'isPublished'>>
 export type CouponOverride = { expired?: boolean }
@@ -44,9 +54,18 @@ export type ApplicationRow = {
   ref: string; status: string; programmeLevel: string; specialization: string; mode: string
   name: string; email: string; phone: string; location: string; education: string
   background: string; faith: string; docs: string[]; acknowledged: boolean; submittedAt: string
+  /** Supabase-backed extras (§2.2) — optional in the browser-local store. */
+  id?: string
+  classification?: AdmissionClassification | null
+  classificationNotes?: string | null
+  decidedAt?: string | null
+  validUntil?: string | null
+  deniedUntil?: string | null
+  /** Local-backend checklist tick-off, keyed by §2.1 item key. */
+  checklistDone?: Record<string, boolean>
 }
 
-const APPLICATION_STATUSES = ['Received', 'Under review', 'Interview', 'Admitted', 'Offer accepted', 'Waitlisted', 'Denied'] as const
+const APPLICATION_STATUSES = ['Received', 'Under review', 'Documents needed', 'Interview', 'Admitted', 'Offer accepted', 'Waitlisted', 'Not admitted', 'Denied'] as const
 export { APPLICATION_STATUSES }
 
 const uid = () => Math.random().toString(36).slice(2, 10)
@@ -54,10 +73,10 @@ const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toISOString()
 
 function seed(): AdminData {
   const students: StudentRow[] = [
-    { id: 'stu-demo', name: 'Demo Student', email: 'demo@cctsrc.test', programme: 'Bachelor in Theology & Interreligious Studies', level: 'Bachelor', status: 'active', admittedAt: daysAgo(210) },
-    { id: uid(), name: 'Grace Oluwaseun', email: 'grace@example.test', programme: 'Advanced Diploma in Theology & Religious Studies', level: 'Diploma', status: 'active', admittedAt: daysAgo(150), sourceRef: 'CCT-2026-SAMPLE' },
-    { id: uid(), name: 'Musa Ibrahim', email: 'musa@example.test', programme: 'Master in Chaplaincy (M.Cha.)', level: 'Master', status: 'active', admittedAt: daysAgo(95) },
-    { id: uid(), name: 'Chidinma Eze', email: 'chidinma@example.test', programme: 'Certificate in Interfaith Studies', level: 'Certificate', status: 'interrupted', admittedAt: daysAgo(320) },
+    { id: 'stu-demo', name: 'Demo Student', email: 'demo@cctsrc.test', programme: 'Bachelor in Theology & Interreligious Studies', level: 'Bachelor', status: 'active', admittedAt: daysAgo(210), track: 'residential', studyMode: 'full_time', advisor: 'Dr. O. Adeyemi', history: [{ at: daysAgo(210), from: null, to: 'active', note: 'Admitted' }] },
+    { id: uid(), name: 'Grace Oluwaseun', email: 'grace@example.test', programme: 'Advanced Diploma in Theology & Religious Studies', level: 'Diploma', status: 'active', admittedAt: daysAgo(150), sourceRef: 'CCT-2026-SAMPLE', track: 'distance', studyMode: 'part_time', advisor: 'Rev. Dr. J. Okonkwo', history: [{ at: daysAgo(150), from: null, to: 'active', note: 'Admitted' }] },
+    { id: uid(), name: 'Musa Ibrahim', email: 'musa@example.test', programme: 'Master in Chaplaincy (M.Cha.)', level: 'Master', status: 'active', admittedAt: daysAgo(95), track: 'residential', studyMode: 'full_time', advisor: 'Dr. O. Adeyemi', history: [{ at: daysAgo(95), from: null, to: 'active', note: 'Admitted' }] },
+    { id: uid(), name: 'Chidinma Eze', email: 'chidinma@example.test', programme: 'Certificate in Interfaith Studies', level: 'Certificate', status: 'interrupted', admittedAt: daysAgo(320), track: 'distance', studyMode: 'part_time', advisor: 'Rev. Dr. J. Okonkwo', history: [{ at: daysAgo(320), from: null, to: 'active', note: 'Admitted' }, { at: daysAgo(40), from: 'active', to: 'interrupted', note: 'Approved leave of absence (§3.4) — return planned next semester' }] },
   ]
 
   const grades: GradeRow[] = [
@@ -95,6 +114,7 @@ function seed(): AdminData {
     announcementBar: 'Admissions open for Certificate, Diploma, Bachelor, Master, and PhD programmes.',
     contactEmail: 'admission.cctsrc@gmail.com',
     feeScheduleYear: new Date().getFullYear(),
+    studentIdFormat: 'CCT/{YYYY}/{SEQ}',
     faq: [
       { q: 'Is CCTSRC accredited?', a: 'CCTSRC is accredited by IAATI (International Accrediting Association of Theological Institutions). Registration with the NUC, recognition by ACTS, and chaplaincy programme certification by the Nigerian Chaplaincy Council are in progress. Credentials are institutional — transferability is subject to the receiving institution\'s policies. Please review the Official Notice.' },
       { q: 'Is it recognized by the Federal Government?', a: 'CCTSRC is registered with the Corporate Affairs Commission (CAC) under CAMA as a non-profit interfaith educational institution. National accreditation (NUC) is in progress; see the Official Notice for the nature of qualifications awarded.' },
