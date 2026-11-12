@@ -12,6 +12,13 @@ export type StaffRole =
 
 export type UserRole = StaffRole | 'student'
 
+/**
+ * Every value the auth layer may report. 'admin' is the legacy flag the
+ * browser-local backend uses for the seeded admin account; it means
+ * super_admin everywhere (see normalizeRole).
+ */
+export type AuthRole = UserRole | 'admin'
+
 /** The 13 admin modules (routes live under /admin). */
 export type AdminModuleId =
   | 'overview'
@@ -45,13 +52,31 @@ export const MODULE_ROLES: Record<AdminModuleId, readonly StaffRole[]> = {
   audit: ['super_admin'],
 }
 
-export const ROLE_LABELS: Record<StaffRole, string> = {
+export const ROLE_LABELS: Record<UserRole, string> = {
   super_admin: 'Super admin',
   admissions: 'Admissions',
   registrar: 'Registrar',
   lecturer: 'Lecturer',
   finance: 'Finance',
   content_editor: 'Content editor',
+  student: 'Student',
+}
+
+/** Human labels for the 13 admin modules (nav, legends, breadcrumbs). */
+export const MODULE_LABELS: Record<AdminModuleId, string> = {
+  overview: 'Overview',
+  applications: 'Applications',
+  students: 'Students',
+  academics: 'Academics',
+  grades: 'Grades',
+  attendance: 'Attendance',
+  requests: 'Requests',
+  finance: 'Finance',
+  announcements: 'Announcements & News',
+  courses: 'Short Courses CMS',
+  inbox: 'Inbox',
+  settings: 'Settings',
+  audit: 'Audit log',
 }
 
 /** Capability flags used by pages/actions that span several modules. */
@@ -81,8 +106,29 @@ const PATH_MODULES: Array<[string, AdminModuleId]> = [
   ['/admin/courses', 'courses'],
   ['/admin/inbox', 'inbox'],
   ['/admin/settings', 'settings'],
+  ['/admin/staff', 'settings'],
   ['/admin/audit', 'audit'],
 ]
+
+/**
+ * Audit entities that carry money. Mirrors the audit_read policy in
+ * migration 002: finance + super_admin see every row; other staff only see
+ * non-finance rows. Used to scope the dashboard's activity feed in the
+ * browser-local backend (Supabase applies the same rule via RLS).
+ */
+const FINANCE_AUDIT_ENTITIES = [
+  'payments', 'invoices', 'ledger_entries', 'installment_plans', 'scholarships',
+  'scholarship_awards', 'student_holds', 'fee_schedule', 'coupons',
+  'orders', 'order_items', 'course_access',
+]
+
+/** True when the role may see an audit row for the given entity. */
+export function auditVisibleTo(role: string | null | undefined, entity: string | null | undefined): boolean {
+  const r = normalizeRole(role)
+  if (r === 'super_admin' || r === 'finance') return true
+  if (r === 'student') return false
+  return !FINANCE_AUDIT_ENTITIES.includes(entity || '')
+}
 
 /**
  * Map any auth role string to a canonical role. The local (no-Supabase)

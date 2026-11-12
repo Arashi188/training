@@ -4,9 +4,10 @@ import { readJSON, writeJSON } from '../lib/storage'
 import { todayKey } from '../lib/streak'
 import { auth } from '../lib/auth/AuthService'
 import { ensureDemoAccount } from '../lib/auth/seedDemo'
+import type { AuthRole } from '../lib/auth/roles'
 
 type CouponState = { code: string; label: string; kind: 'percent' | 'flat' | 'free'; value: number } | null
-export type SessionUser = { id: string; name: string; email: string; avatarColor: string; createdAt: string; role?: 'student' | 'admin' }
+export type SessionUser = { id: string; name: string; email: string; avatarColor: string; createdAt: string; role?: AuthRole }
 export type UserPrefs = Preferences & { interests?: string[]; dailyGoal?: number; onboardingDone?: boolean; saved?: string[] }
 export type UserData = {
   cart: CartItem[]; coupon: CouponState; purchases: string[]; enrollments: string[]; orders: Order[];
@@ -27,7 +28,7 @@ function saveData(user: SessionUser | null, data: UserData) {
 }
 
 interface State {
-  session: { loading: boolean; user: SessionUser | null; role?: 'student' | 'admin' }
+  session: { loading: boolean; user: SessionUser | null; role?: AuthRole }
   data: UserData
   toasts: { id: string; message: string; type?: 'success' | 'error' | 'info' }[]
   // derived helpers in components: cart etc from data

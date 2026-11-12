@@ -9,10 +9,12 @@ import type {
   AnnouncementRow, GradeRow, MessageRow, SiteSettings, StudentRow, AccessRow,
 } from './store'
 import type { ApplicationStatus } from '../api/admin'
+import type { StaffRole } from '../auth/roles'
 
 export const adminKeys = {
   dashboard: ['admin', 'dashboard'] as const,
   audit: ['admin', 'audit'] as const,
+  staff: ['admin', 'staff'] as const,
   applications: ['admin', 'applications'] as const,
   students: ['admin', 'students'] as const,
   grades: (session?: string) => ['admin', 'grades', session ?? 'all'] as const,
@@ -37,6 +39,25 @@ export function useDashboardCounts() {
 
 export function useAuditLog(limit = 100) {
   return useQuery({ queryKey: [...adminKeys.audit, limit], queryFn: () => api.fetchAuditLog(limit) })
+}
+
+export function useStaffAccounts() {
+  return useQuery({ queryKey: adminKeys.staff, queryFn: api.fetchStaffAccounts })
+}
+
+/** Assign/revoke a staff role by email (super admin only — page + RLS gated). */
+export function useAssignStaffRole() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: ({ email, role }: { email: string; role: StaffRole | 'student' }) =>
+      api.assignStaffRole({ email, role }, actor),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.staff })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+      qc.invalidateQueries({ queryKey: adminKeys.dashboard })
+    },
+  })
 }
 
 export function useApplications() {

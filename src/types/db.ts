@@ -1,5 +1,8 @@
 // Hand-written DB types (do not depend on Supabase CLI). Keep in sync with supabase/setup.sql.
-export type UserRole = 'student' | 'admin'
+// Roles are defined once in src/lib/auth/roles.ts (the map RLS enforces);
+// the database's user_role set is the same six staff roles + 'student'.
+import type { UserRole } from '../lib/auth/roles'
+export type { UserRole }
 export type ProgrammeLevel = 'certificate' | 'diploma' | 'bachelor' | 'master' | 'phd' | 'professional'
 export type GradeStatus = 'draft' | 'published'
 export type ApplicationStatus = 'received' | 'under_review' | 'documents_needed' | 'admitted' | 'not_admitted'

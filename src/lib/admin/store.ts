@@ -19,7 +19,7 @@ export type AnnouncementRow = { id: string; title: string; body: string; target:
 export type NewsRow = { id: string; slug: string; title: string; body: string; category: string; published: boolean; pinned: boolean; at: string; isSample: boolean }
 export type MessageRow = { id: string; type: 'contact' | 'partner' | 'newsletter'; name?: string; email: string; subject?: string; body: string; status: 'new' | 'archived'; at: string }
 export type AccessRow = { id: string; email: string; courseId: string; courseTitle: string; granted: boolean; reason: string; at: string; by: string }
-export type SiteSettings = { announcementBar: string; contactEmail: string; faq: { q: string; a: string }[] }
+export type SiteSettings = { announcementBar: string; contactEmail: string; feeScheduleYear: number; faq: { q: string; a: string }[] }
 // Admin edits applied on top of the static short-course catalogue (src/data/courses.ts)
 export type CourseEdit = Partial<Pick<Course, 'title' | 'subtitle' | 'description' | 'category' | 'level' | 'priceNGN' | 'isPublished'>>
 export type CouponOverride = { expired?: boolean }
@@ -94,6 +94,7 @@ function seed(): AdminData {
   const settings: SiteSettings = {
     announcementBar: 'Admissions open for Certificate, Diploma, Bachelor, Master, and PhD programmes.',
     contactEmail: 'admission.cctsrc@gmail.com',
+    feeScheduleYear: new Date().getFullYear(),
     faq: [
       { q: 'Is CCTSRC accredited?', a: 'CCTSRC is accredited by IAATI (International Accrediting Association of Theological Institutions). Registration with the NUC, recognition by ACTS, and chaplaincy programme certification by the Nigerian Chaplaincy Council are in progress. Credentials are institutional — transferability is subject to the receiving institution\'s policies. Please review the Official Notice.' },
       { q: 'Is it recognized by the Federal Government?', a: 'CCTSRC is registered with the Corporate Affairs Commission (CAC) under CAMA as a non-profit interfaith educational institution. National accreditation (NUC) is in progress; see the Official Notice for the nature of qualifications awarded.' },

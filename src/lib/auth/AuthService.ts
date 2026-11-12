@@ -1,3 +1,6 @@
+import type { AuthRole } from './roles'
+import { localRoleFor } from './localRoles'
+
 export type User = {
   id: string
   name: string
@@ -10,7 +13,7 @@ export type User = {
 }
 
 export type Session = { userId: string; remember: boolean; createdAt: string }
-export type PublicUser = Pick<User, 'id' | 'name' | 'email' | 'avatarColor' | 'createdAt'> & { role?: 'student' | 'admin' }
+export type PublicUser = Pick<User, 'id' | 'name' | 'email' | 'avatarColor' | 'createdAt'> & { role?: AuthRole }
 export type AuthResult = { ok: true; user: PublicUser } | { ok: false; error: string }
 
 export interface AuthService {
@@ -81,14 +84,14 @@ export class LocalAuthService implements AuthService {
     const { hash } = await hashPassword(data.password, user.salt, user.iterations)
     if (hash !== user.passwordHash) return { ok: false, error: 'Incorrect email or password.' }
     this.setSession({ userId: user.id, remember: true, createdAt: new Date().toISOString() }, true)
-    return { ok: true, user: { ...pub(user), role: user.email === 'admin@cctsrc.test' ? 'admin' : 'student' } }
+    return { ok: true, user: { ...pub(user), role: localRoleFor(user.email) } }
   }
   async signOut(): Promise<void> { await delay(); remove(SESSION_PERSIST); remove(SESSION_TEMP) }
   async getSession(): Promise<{ user: PublicUser | null }> {
     const s = read<Session|null>(SESSION_PERSIST, null) || read<Session|null>(SESSION_TEMP, null)
     if (!s) return { user: null }
     const user = this.users().find(u => u.id === s.userId)
-    return { user: user ? { ...pub(user), role: user.email === 'admin@cctsrc.test' ? 'admin' : 'student' } : null }
+    return { user: user ? { ...pub(user), role: localRoleFor(user.email) } : null }
   }
   async requestPasswordReset(email: string): Promise<{ ok: true } | { ok: false; error: string }> {
     await delay()

@@ -1,5 +1,10 @@
 import { supabase } from '../supabase/client'
 import { z } from 'zod'
+import { readJSON } from '../storage'
+import { ensureDemoAccount } from '../auth/seedDemo'
+import { localRoleFor, setLocalRole } from '../auth/localRoles'
+import { normalizeRole } from '../auth/roles'
+import type { StaffRole, UserRole } from '../auth/roles'
 import {
   readAdmin, writeAdmin, logAudit, readApplications, writeApplications, listAllOrders,
   APPLICATION_STATUSES,
@@ -12,20 +17,22 @@ const uid = () => Math.random().toString(36).slice(2, 10)
 
 // ─────────────────────────────────────────────────────── dashboard ────────
 export async function fetchDashboardCounts(): Promise<{
-  newApplications: number; students: number; publishedCourses: number; unreadMessages: number
+  newApplications: number; students: number; publishedCourses: number; unreadMessages: number; orders: number
 }> {
   if (supabase) {
-    const [apps, students, courses, messages] = await Promise.all([
+    const [apps, students, courses, messages, orders] = await Promise.all([
       supabase.from('applications').select('id', { count: 'exact', head: true }).eq('status', 'received'),
       supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'student'),
       supabase.from('courses').select('id', { count: 'exact', head: true }).eq('is_published', true),
       supabase.from('messages').select('id', { count: 'exact', head: true }).eq('status', 'new'),
+      supabase.from('orders').select('id', { count: 'exact', head: true }),
     ])
     return {
       newApplications: apps.count ?? 0,
       students: students.count ?? 0,
       publishedCourses: courses.count ?? 0,
       unreadMessages: messages.count ?? 0,
+      orders: orders.count ?? 0,
     }
   }
   const data = readAdmin()
@@ -37,6 +44,7 @@ export async function fetchDashboardCounts(): Promise<{
     students: data.students.length,
     publishedCourses: catalogCourses(courses).filter(c => c.isPublished !== false).length,
     unreadMessages: data.messages.filter(m => m.status === 'new').length,
+    orders: listAllOrders().length,
   }
 }
 
@@ -308,6 +316,87 @@ export function saveMessageLocal(payload: Pick<MessageRow, 'type'> & Partial<Omi
   return row
 }
 
+// ────────────────────────────────────────────────────────── staff ─────────
+export type StaffAccount = {
+  id: string; name: string; email: string; role: UserRole; createdAt?: string
+}
+
+const STAFF_ROLE_SCHEMA = z.enum(['super_admin', 'admissions', 'registrar', 'lecturer', 'finance', 'content_editor', 'student'])
+const assignRoleSchema = z.object({ email: z.string().trim().toLowerCase().email(), role: STAFF_ROLE_SCHEMA })
+
+/**
+ * Every account with its effective role — the Staff page lets the super
+ * admin promote/demote by email (roles cannot be self-assigned; the DB
+ * trigger enforces the same rule under Supabase).
+ */
+export async function fetchStaffAccounts(): Promise<StaffAccount[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('id, email, full_name, role, created_at')
+      .order('created_at', { ascending: true })
+    if (error) throw error
+    return (data ?? []).map((r: any) => ({
+      id: r.id,
+      name: r.full_name || (r.email || '').split('@')[0] || 'User',
+      email: r.email || '',
+      role: normalizeRole(r.role),
+      createdAt: r.created_at,
+    }))
+  }
+  // Local backend: make sure the seeded accounts exist, then read them all.
+  await ensureDemoAccount()
+  const users = readJSON<Array<{ id: string; name: string; email: string; createdAt: string }>>('lumen:v2:users', [])
+  return users.map((u) => ({
+    id: u.id,
+    name: u.name || (u.email || '').split('@')[0] || 'User',
+    email: u.email,
+    role: normalizeRole(localRoleFor(u.email)),
+    createdAt: u.createdAt,
+  }))
+}
+
+/**
+ * Assign (or revoke, with role 'student') a staff role for an email.
+ * Throws on invalid input, unknown accounts and self-assignment; the
+ * Supabase branch additionally relies on the escalation trigger in
+ * migration 002 (super admin only, never yourself).
+ */
+export async function assignStaffRole(
+  input: { email: string; role: StaffRole | 'student' },
+  actor: string,
+): Promise<void> {
+  const parsed = assignRoleSchema.safeParse({ email: input.email, role: input.role })
+  if (!parsed.success) throw new Error('Enter a valid email address and a known role')
+  const { email, role } = parsed.data
+  if (actor.trim().toLowerCase() === email) {
+    throw new Error('Roles can only be assigned by a super admin (not by yourself)')
+  }
+
+  if (supabase) {
+    const { data: profile, error: findError } = await supabase
+      .from('profiles')
+      .select('id, email, role')
+      .ilike('email', email)
+      .maybeSingle()
+    if (findError) throw findError
+    if (!profile) throw new Error(`No account found for ${email}`)
+    const from = normalizeRole(profile.role)
+    const { error } = await supabase.from('profiles').update({ role }).eq('id', profile.id)
+    if (error) throw error
+    recordAudit(actor, 'role.assign', 'profiles', email, `${from} → ${role}`)
+    return
+  }
+
+  const from = normalizeRole(localRoleFor(email))
+  const known = readJSON<Array<{ email: string }>>('lumen:v2:users', []).some(
+    (u) => (u.email || '').trim().toLowerCase() === email,
+  )
+  if (!known) throw new Error(`No account found for ${email}`)
+  setLocalRole(email, role)
+  recordAudit(actor, 'role.assign', 'profiles', email, `${from} → ${role}`)
+}
+
 // ─────────────────────────────────────────────────────── settings ─────────
 export async function fetchSettings(): Promise<SiteSettings> {
   if (supabase) {
@@ -318,16 +407,18 @@ export async function fetchSettings(): Promise<SiteSettings> {
     return {
       announcementBar: map.announcement_bar ?? readAdmin().settings.announcementBar,
       contactEmail: map.contact_email ?? readAdmin().settings.contactEmail,
+      feeScheduleYear: map.fee_schedule_year ? Number(map.fee_schedule_year) : settingsLocal().feeScheduleYear,
       faq: map.faq ? JSON.parse(map.faq) : readAdmin().settings.faq,
     }
   }
-  return readAdmin().settings
+  return settingsLocal()
 }
 
 export async function saveSettings(patch: Partial<SiteSettings>, actor: string) {
   if (supabase) {
     const rows = Object.entries({
       announcement_bar: patch.announcementBar, contact_email: patch.contactEmail,
+      fee_schedule_year: patch.feeScheduleYear !== undefined ? String(patch.feeScheduleYear) : undefined,
       faq: patch.faq ? JSON.stringify(patch.faq) : undefined,
     }).filter(([, v]) => v !== undefined).map(([key, value]) => ({ key, value }))
     if (rows.length) {
@@ -343,7 +434,9 @@ export async function saveSettings(patch: Partial<SiteSettings>, actor: string) 
 
 /** Local settings for public pages (announcement bar, FAQ) when Supabase is off. */
 export function settingsLocal(): SiteSettings {
-  return readAdmin().settings
+  const s = readAdmin().settings
+  // Backfill keys added after a store was first written.
+  return { ...s, feeScheduleYear: s.feeScheduleYear ?? new Date().getFullYear() }
 }
 
 // ──────────────────────────────────────────────────────── orders ──────────

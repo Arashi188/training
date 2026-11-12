@@ -1,48 +1,258 @@
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { useMemo, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { ChevronRight, LogOut, Menu, Search, ShieldAlert, X } from 'lucide-react'
 import { brand } from '../../config/brand'
+import { useLmsStore } from '../../store/useLmsStore'
+import { MODULE_LABELS, ROLE_LABELS, can, moduleForPath, normalizeRole } from '../../lib/auth/roles'
+import { crumbFor, searchNav, visibleNav } from './nav'
+import { Toasts } from '../../components/ui/Toasts'
 
-const items = [
-  ['Dashboard', '/admin'],
-  ['Applications', '/admin/applications'],
-  ['Students', '/admin/students'],
-  ['Academics', '/admin/academics'],
-  ['Announcements & News', '/admin/content'],
-  ['Short Courses CMS', '/admin/courses'],
-  ['Orders & Access', '/admin/orders'],
-  ['Inbox', '/admin/inbox'],
-  ['Settings', '/admin/settings'],
-  ['Audit log', '/admin/audit'],
-] as const
+/** Shown when a staff member opens a module URL their role can't access. */
+function DeniedModule({ role, module }: { role: string; module: keyof typeof MODULE_LABELS }) {
+  return (
+    <div className="bg-white border border-slate-200 rounded-xl p-8 shadow-sm max-w-lg mx-auto text-center space-y-3">
+      <ShieldAlert size={28} className="mx-auto text-amber-600" />
+      <h1 className="text-lg font-semibold text-slate-900">No access to {MODULE_LABELS[module]}</h1>
+      <p className="text-sm text-slate-600">
+        Your role ({ROLE_LABELS[normalizeRole(role)]}) cannot open this module. Ask a super admin if you
+        think this is wrong — access is enforced by the database, not just this menu.
+      </p>
+      <Link to="/admin" className="inline-block text-sm text-indigo-700 underline">← Back to dashboard</Link>
+    </div>
+  )
+}
+
+function SidebarNav({ role, onNavigate }: { role: string; onNavigate?: () => void }) {
+  const groups = visibleNav(role)
+  return (
+    <nav className="p-3 space-y-4 overflow-auto">
+      {groups.map((group) => (
+        <div key={group.label}>
+          <div className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-white/50">
+            {group.label}
+          </div>
+          <div className="space-y-1">
+            {group.items.map((item) => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                end={item.path === '/admin'}
+                onClick={onNavigate}
+                className={({ isActive }) =>
+                  `flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors ${
+                    isActive
+                      ? 'bg-white/15 text-white font-medium'
+                      : 'text-white/75 hover:bg-white/10 hover:text-white'
+                  }`
+                }
+              >
+                <item.icon size={16} className="shrink-0" />
+                <span className="truncate">{item.label}</span>
+              </NavLink>
+            ))}
+          </div>
+        </div>
+      ))}
+    </nav>
+  )
+}
+
+function RoleBadge({ role, tone = 'light' }: { role: string; tone?: 'light' | 'dark' }) {
+  const skin =
+    tone === 'dark'
+      ? 'bg-white/10 border-white/15 text-white'
+      : 'bg-slate-100 border-slate-200 text-slate-700'
+  return (
+    <span
+      className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium ${skin}`}
+      title={`Signed in as ${ROLE_LABELS[normalizeRole(role)]}`}
+    >
+      {ROLE_LABELS[normalizeRole(role)]}
+    </span>
+  )
+}
 
 export function AdminLayout() {
+  const loc = useLocation()
+  const nav = useNavigate()
+  const user = useLmsStore((s) => s.session.user)
+  const sessionRole = useLmsStore((s) => s.session.role || s.session.user?.role)
+  const signOut = useLmsStore((s) => s.signOut)
+  const pushToast = useLmsStore((s) => s.pushToast)
+
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const [searchOpen, setSearchOpen] = useState(false)
+
+  const role = normalizeRole(sessionRole)
+  const crumb = crumbFor(loc.pathname)
+  const results = useMemo(() => searchNav(role, query), [role, query])
+  // Direct URLs are gated the same way the sidebar is hidden: a role that
+  // can't see the module gets an explanation instead of the page.
+  const currentModule = moduleForPath(loc.pathname)
+  const moduleAllowed = can(role, currentModule)
+
+  const closeMobile = () => setMobileOpen(false)
+  const closeSearch = () => { setSearchOpen(false); setQuery('') }
+
+  const pickResult = (path: string) => {
+    closeSearch()
+    nav(path)
+  }
+
+  const doSignOut = async () => {
+    await signOut()
+    pushToast('Signed out', 'info')
+    nav('/login')
+  }
+
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
       <div className="flex">
+        {/* Click-away layer for the module search dropdown */}
+      {searchOpen && query.trim() && (
+        <div className="fixed inset-0 z-20" aria-hidden onClick={() => setSearchOpen(false)} />
+      )}
+
+      {/* Desktop sidebar */}
         <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-[#0b2a4a] text-white">
           <div className="px-4 py-5 border-b border-white/10">
-            <div className="font-semibold">{brand.shortName} Admin</div>
+            <Link to="/" className="block font-semibold">{brand.shortName} Admin</Link>
             <div className="text-xs text-white/70">Role-gated panel (RLS enforced)</div>
           </div>
-          <nav className="p-3 space-y-1 overflow-auto">
-            {items.map(([label, to]) => (
-              <NavLink key={to} to={to} end={to==='/admin'} className={({isActive})=>`block rounded-lg px-3 py-2 text-sm ${isActive?'bg-white/15 text-white':'text-white/80 hover:bg-white/10'}`}>{label}</NavLink>
-            ))}
-          </nav>
-          <div className="mt-auto p-3 text-xs text-white/60 border-t border-white/10"><Link to="/" className="underline">Back to site</Link></div>
+          <SidebarNav role={role} />
+          <div className="mt-auto p-3 border-t border-white/10 space-y-1">
+            <Link
+              to="/portal"
+              className="block rounded-lg px-3 py-2 text-sm text-white/75 hover:bg-white/10 hover:text-white"
+            >
+              Student portal
+            </Link>
+            <button
+              onClick={() => void doSignOut()}
+              className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-white/75 hover:bg-white/10 hover:text-white"
+            >
+              <LogOut size={16} /> Sign out
+            </button>
+          </div>
         </aside>
-        <div className="md:pl-64 flex-1 min-w-0">
-          <header className="sticky top-0 z-10 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
-            <div className="text-sm text-slate-600">Admin panel · client guards are UX only; RLS is enforcement</div>
-            <Link to="/portal" className="text-sm text-indigo-700 hover:underline">Student portal</Link>
+
+        {/* Mobile drawer */}
+        {mobileOpen && (
+          <div className="fixed inset-0 z-40 md:hidden">
+            <div className="absolute inset-0 bg-black/50" onClick={closeMobile} />
+            <div className="absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-[#0b2a4a] text-white flex flex-col">
+              <div className="flex items-center justify-between px-4 py-4 border-b border-white/10">
+                <span className="font-semibold">{brand.shortName} Admin</span>
+                <button onClick={closeMobile} aria-label="Close menu" className="p-1 rounded hover:bg-white/10">
+                  <X size={18} />
+                </button>
+              </div>
+              <div className="px-4 pb-2 flex items-center gap-2 border-b border-white/10">
+                <RoleBadge role={role} tone="dark" />
+                <span className="text-xs text-white/60 truncate" title={user?.email}>{user?.email}</span>
+              </div>
+              <SidebarNav role={role} onNavigate={closeMobile} />
+              <div className="mt-auto p-3 border-t border-white/10 space-y-1">
+                <Link to="/portal" onClick={closeMobile} className="block rounded-lg px-3 py-2 text-sm text-white/75 hover:bg-white/10">
+                  Student portal
+                </Link>
+                <button
+                  onClick={() => { closeMobile(); void doSignOut() }}
+                  className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-white/75 hover:bg-white/10"
+                >
+                  <LogOut size={16} /> Sign out
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Main column */}
+        <div className="flex-1 md:ml-64 min-w-0">
+          {/* Top bar: menu + breadcrumbs, search, role badge */}
+          <header className="sticky top-0 z-30 bg-white border-b border-slate-200">
+            <div className="flex items-center gap-3 px-4 py-2.5">
+              <button
+                onClick={() => setMobileOpen(true)}
+                aria-label="Open menu"
+                className="md:hidden p-2 -ml-2 rounded-lg hover:bg-slate-100"
+              >
+                <Menu size={18} />
+              </button>
+
+              {/* Breadcrumbs */}
+              <nav aria-label="Breadcrumb" className="hidden sm:flex items-center gap-1 text-sm text-slate-500 min-w-0">
+                <Link to="/admin" className="hover:text-slate-800 shrink-0">Admin</Link>
+                <ChevronRight size={14} className="shrink-0 text-slate-400" />
+                <span className="shrink-0 hover:text-slate-800">{crumb.group}</span>
+                <ChevronRight size={14} className="shrink-0 text-slate-400" />
+                <span className="truncate font-medium text-slate-800">{crumb.label}</span>
+              </nav>
+
+              <div className="flex-1" />
+
+              {/* Search */}
+              <div className="relative">
+                <div className="relative">
+                  <Search size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <input
+                    value={query}
+                    onChange={(e) => { setQuery(e.target.value); setSearchOpen(true) }}
+                    onFocus={() => setSearchOpen(true)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && results[0]) pickResult(results[0].path)
+                      if (e.key === 'Escape') closeSearch()
+                    }}
+                    placeholder="Search modules…"
+                    aria-label="Search admin modules"
+                    className="w-40 sm:w-56 rounded-lg border border-slate-200 bg-slate-50 pl-8 pr-3 py-1.5 text-sm focus:bg-white focus:border-slate-400 focus:outline-none"
+                  />
+                </div>
+                {searchOpen && query.trim() && (
+                  <div className="absolute right-0 mt-1 w-60 rounded-lg border border-slate-200 bg-white shadow-lg overflow-hidden z-40">
+                    {results.length === 0 ? (
+                      <div className="px-3 py-2.5 text-sm text-slate-500">No matching modules</div>
+                    ) : (
+                      results.map((r) => (
+                        <button
+                          key={r.path}
+                          onClick={() => pickResult(r.path)}
+                          className="w-full flex items-center gap-2 px-3 py-2 text-sm text-left hover:bg-slate-50"
+                        >
+                          <r.icon size={15} className="text-slate-400" />
+                          {r.label}
+                        </button>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <RoleBadge role={role} />
+              <span
+                className="hidden lg:inline text-xs text-slate-500 max-w-[180px] truncate"
+                title={user?.email}
+              >
+                {user?.email}
+              </span>
+              <button
+                onClick={() => void doSignOut()}
+                title="Sign out"
+                aria-label="Sign out"
+                className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+              >
+                <LogOut size={17} />
+              </button>
+            </div>
           </header>
-          <nav className="md:hidden flex gap-1 overflow-x-auto px-4 py-2 bg-white border-b border-slate-200">
-            {items.map(([label, to]) => (
-              <NavLink key={to} to={to} end={to==='/admin'} className={({isActive})=>`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm ${isActive?'bg-[#0b2a4a] text-white':'text-slate-600 bg-slate-100'}`}>{label}</NavLink>
-            ))}
-          </nav>
-          <main className="p-4 md:p-6"><Outlet /></main>
+
+          <main className="p-4 sm:p-6 max-w-7xl">
+            {moduleAllowed ? <Outlet /> : <DeniedModule role={role} module={currentModule} />}
+          </main>
         </div>
       </div>
+      <Toasts />
     </div>
   )
 }

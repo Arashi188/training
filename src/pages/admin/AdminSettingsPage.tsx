@@ -9,30 +9,41 @@ export function AdminSettingsPage() {
 
   const [bar, setBar] = useState('')
   const [email, setEmail] = useState('')
+  const [feeYear, setFeeYear] = useState('')
+  const [yearError, setYearError] = useState('')
   const [faq, setFaq] = useState<SiteSettings['faq']>([])
 
   useEffect(() => {
     if (settings.data) {
       setBar(settings.data.announcementBar)
       setEmail(settings.data.contactEmail)
+      setFeeYear(String(settings.data.feeScheduleYear))
       setFaq(settings.data.faq)
     }
   }, [settings.data])
 
-  const saveGeneral = () => save.mutate({ announcementBar: bar.trim(), contactEmail: email.trim() })
+  const saveGeneral = () => {
+    const year = Number(feeYear)
+    if (!Number.isInteger(year) || year < 2000 || year > 2100) {
+      setYearError('Enter a valid fee-schedule year (e.g. 2026).')
+      return
+    }
+    setYearError('')
+    save.mutate({ announcementBar: bar.trim(), contactEmail: email.trim(), feeScheduleYear: year })
+  }
   const saveFaq = () => save.mutate({ faq })
 
   return (
     <div className="space-y-4">
       <PageTitle
         title="Settings"
-        sub="Site-wide content: the announcement bar shown at the top of every public page, the contact email, and the FAQ entries used on /faq."
+        sub="Site-wide content: the announcement bar, contact email, the fee-schedule year, and the FAQ entries used on /faq."
       />
       {settings.isLoading && <Loading />}
       {save.isError && <p className="text-xs text-red-600">Save failed.</p>}
 
       <Card
-        title="Announcement bar & contact"
+        title="General"
         actions={<Btn onClick={saveGeneral} disabled={save.isPending || !settings.data}>{save.isPending ? 'Saving…' : 'Save'}</Btn>}
       >
         <div className="space-y-3">
@@ -40,9 +51,20 @@ export function AdminSettingsPage() {
             <Textarea value={bar} onChange={e => setBar(e.target.value)} rows={2}
               placeholder="Admissions open for Certificate, Diploma, Bachelor, Master, and PhD programmes." />
           </Field>
-          <Field label="Contact email (shown on the contact page and footer)">
-            <Input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="admission.cctsrc@gmail.com" />
-          </Field>
+          <div className="grid sm:grid-cols-2 gap-3">
+            <Field label="Contact email (shown on the contact page and footer)">
+              <Input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="admission.cctsrc@gmail.com" />
+            </Field>
+            <Field label="Fee-schedule year (labels the §3.5 fees table)">
+              <Input
+                inputMode="numeric"
+                value={feeYear}
+                onChange={(e) => { setFeeYear(e.target.value); setYearError('') }}
+                placeholder="2026"
+              />
+            </Field>
+          </div>
+          {yearError && <p className="text-xs text-red-600">{yearError}</p>}
         </div>
       </Card>
 
