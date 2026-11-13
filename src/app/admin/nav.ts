@@ -6,6 +6,8 @@
 import {
   BellRing,
   BookOpen,
+  CalendarCheck,
+  ClipboardList,
   FileText,
   GraduationCap,
   LayoutDashboard,
@@ -53,6 +55,8 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'Academics',
     items: [
       { module: 'academics', label: 'Programmes & sessions', path: '/admin/academics', icon: GraduationCap },
+      { module: 'grades', label: 'Grades & GPA', path: '/admin/grades', icon: ClipboardList },
+      { module: 'attendance', label: 'Attendance', path: '/admin/attendance', icon: CalendarCheck },
     ],
   },
   {

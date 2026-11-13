@@ -22,11 +22,31 @@ export type StudentRow = {
   track?: 'residential' | 'distance'; advisor?: string; studyMode?: 'full_time' | 'part_time'
   history?: StatusHistoryEntry[]
 }
-export type GradeRow = { id: string; studentId: string; session: string; unitCode: string; unitTitle: string; units: number; ca: number; exam: number; published: boolean }
+export type GradeRow = {
+  id: string; studentId: string; session: string; unitCode: string; unitTitle: string; units: number
+  ca: number; exam: number; published: boolean
+  /** Special grades (W / I / AU) override the computed letter; §3.12. */
+  letter?: string
+  /** When the grade was posted — drives the 30-day I → F window (§3.12). */
+  gradedAt?: string
+}
 export type AnnouncementRow = { id: string; title: string; body: string; target: 'all' | string; pinned: boolean; published: boolean; at: string }
 export type NewsRow = { id: string; slug: string; title: string; body: string; category: string; published: boolean; pinned: boolean; at: string; isSample: boolean }
 export type MessageRow = { id: string; type: 'contact' | 'partner' | 'newsletter'; name?: string; email: string; subject?: string; body: string; status: 'new' | 'archived'; at: string }
 export type AccessRow = { id: string; email: string; courseId: string; courseTitle: string; granted: boolean; reason: string; at: string; by: string }
+
+// ── Academics: sessions, lecturer assignment, attendance ──────────────────
+export type SessionRow = {
+  id: string; name: string; semester: 1 | 2; startDate: string; endDate: string; isCurrent: boolean
+}
+export type LecturerAssignment = {
+  /** Catalogue key `${programmeSlug}:${unitCode}` (local) or the unit uuid. */
+  unitKey: string; code: string; title: string; programmeSlug: string; lecturerEmail: string
+}
+export type AttendanceRow = {
+  id: string; studentId: string; unitCode: string; date: string
+  status: 'present' | 'absent' | 'excused' | 'late'
+}
 export type SiteSettings = {
   announcementBar: string; contactEmail: string; feeScheduleYear: number
   /** Student id pattern used by Admit — {YYYY} year, {SEQ} zero-padded sequence. */
@@ -44,6 +64,9 @@ export type AdminData = {
   news: NewsRow[]
   messages: MessageRow[]
   access: AccessRow[]
+  sessions: SessionRow[]
+  unitLecturers: LecturerAssignment[]
+  attendance: AttendanceRow[]
   courseEdits: Record<string, CourseEdit>
   couponOverrides: Record<string, CouponOverride>
   settings: SiteSettings
@@ -110,6 +133,23 @@ function seed(): AdminData {
     { id: uid(), type: 'contact', name: 'Aisha Bello', email: 'aisha@example.test', subject: 'Fees question', body: 'Is the library fee paid every semester for distance students?', status: 'archived', at: daysAgo(11) },
   ]
 
+  const sessions: SessionRow[] = [
+    { id: 'sess-2025-1', name: '2025/2026 First Semester', semester: 1, startDate: '2025-09-01', endDate: '2025-12-31', isCurrent: false },
+    { id: 'sess-2025-2', name: '2025/2026 Second Semester', semester: 2, startDate: '2026-01-01', endDate: '2026-06-30', isCurrent: false },
+    { id: 'sess-2026-1', name: '2026/2027 First Semester', semester: 1, startDate: '2026-09-01', endDate: '2026-12-31', isCurrent: true },
+    { id: 'sess-2026-2', name: '2026/2027 Second Semester', semester: 2, startDate: '2027-01-01', endDate: '2027-06-30', isCurrent: false },
+  ]
+
+  const unitLecturers: LecturerAssignment[] = [
+    { unitKey: 'bachelor-theology:BTH 101', code: 'BTH 101', title: 'Foundations of Practical Theology', programmeSlug: 'bachelor-theology', lecturerEmail: 'registrar@cctsrc.test' },
+  ]
+
+  const attendance: AttendanceRow[] = [
+    { id: uid(), studentId: students[0].id, unitCode: 'BTH 101', date: daysAgo(7), status: 'present' },
+    { id: uid(), studentId: students[0].id, unitCode: 'BTH 101', date: daysAgo(5), status: 'late' },
+    { id: uid(), studentId: students[1].id, unitCode: 'BTH 101', date: daysAgo(7), status: 'absent' },
+  ]
+
   const settings: SiteSettings = {
     announcementBar: 'Admissions open for Certificate, Diploma, Bachelor, Master, and PhD programmes.',
     contactEmail: 'admission.cctsrc@gmail.com',
@@ -131,14 +171,18 @@ function seed(): AdminData {
     { id: uid(), at: daysAgo(30), actor: 'system', action: 'seed', entity: 'store', entityId: 'cct:admin:v1', detail: 'Demo admin data initialised' },
   ]
 
-  return { students, grades, announcements, news, messages, access: [], courseEdits: {}, couponOverrides: {}, settings, audit }
+  return { students, grades, announcements, news, messages, access: [], sessions, unitLecturers, attendance, courseEdits: {}, couponOverrides: {}, settings, audit }
 }
 
 export function readAdmin(): AdminData {
   const data = readJSON<Partial<AdminData> | null>(ADMIN_KEY, null)
   if (data && data.students && data.settings && data.audit) {
     // Backfill fields added after earlier seeds
-    return { courseEdits: {}, couponOverrides: {}, ...data } as AdminData
+    return {
+      courseEdits: {}, couponOverrides: {},
+      sessions: [], unitLecturers: [], attendance: [],
+      ...data,
+    } as AdminData
   }
   const fresh = seed()
   writeJSON(ADMIN_KEY, fresh)

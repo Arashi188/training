@@ -7,6 +7,7 @@ import { useAuth } from '../auth/useAuth'
 import * as api from '../api/admin'
 import type {
   AnnouncementRow, ApplicationRow, GradeRow, MessageRow, SiteSettings, StudentRow, AccessRow,
+  SessionRow,
 } from './store'
 import type { ApplicationStatus } from '../api/admin'
 import type { StaffRole } from '../auth/roles'
@@ -144,7 +145,12 @@ export function useSaveGrade() {
   const actor = useActor()
   return useMutation({
     mutationFn: (row: Omit<GradeRow, 'id'> & { id?: string }) => api.saveGrade(row, actor),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'grades'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin', 'grades'] })
+      qc.invalidateQueries({ queryKey: adminKeys.students })
+      qc.invalidateQueries({ queryKey: adminKeys.dashboard })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+    },
   })
 }
 
@@ -154,7 +160,11 @@ export function usePublishGrades() {
   return useMutation({
     mutationFn: ({ ids, published }: { ids: string[]; published: boolean }) =>
       api.publishGrades(ids, published, actor),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'grades'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin', 'grades'] })
+      qc.invalidateQueries({ queryKey: adminKeys.students })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+    },
   })
 }
 
@@ -163,7 +173,88 @@ export function useDeleteGrade() {
   const actor = useActor()
   return useMutation({
     mutationFn: (id: string) => api.deleteGrade(id, actor),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'grades'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin', 'grades'] })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+    },
+  })
+}
+
+// ────────────────────────────── academics: sessions ────────────────────────
+export function useSessions() {
+  return useQuery({ queryKey: ['admin', 'sessions'] as const, queryFn: api.listSessions })
+}
+
+export function useSaveSession() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: (row: Omit<SessionRow, 'id'> & { id?: string }) => api.saveSession(row, actor),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin', 'sessions'] })
+      qc.invalidateQueries({ queryKey: adminKeys.grades() })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+    },
+  })
+}
+
+// ─────────────────────────── units & lecturer assignment ───────────────────
+export function useUnits(programmeSlug?: string) {
+  return useQuery({
+    queryKey: ['admin', 'units', programmeSlug ?? 'all'] as const,
+    queryFn: () => api.listUnits(programmeSlug),
+  })
+}
+
+export function useLecturerAssignments() {
+  return useQuery({ queryKey: ['admin', 'unit-lecturers'] as const, queryFn: api.listLecturerAssignments })
+}
+
+export function useAssignLecturer() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: (row: { unitKey: string; code: string; title: string; programmeSlug: string; lecturerEmail: string }) =>
+      api.assignLecturer(row, actor),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin', 'unit-lecturers'] })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+    },
+  })
+}
+
+export function useRemoveLecturer() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: ({ unitKey, code }: { unitKey: string; code: string }) =>
+      api.removeLecturer(unitKey, code, actor),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin', 'unit-lecturers'] })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+    },
+  })
+}
+
+// ───────────────────────────────────── attendance ──────────────────────────
+export function useAttendance(filter?: { unitCode?: string; date?: string }) {
+  return useQuery({
+    queryKey: ['admin', 'attendance', filter?.unitCode ?? 'all', filter?.date ?? 'all'] as const,
+    queryFn: () => api.listAttendance(filter),
+  })
+}
+
+export function useSaveAttendance() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: ({ rows, sessionId }: { rows: Parameters<typeof api.saveAttendance>[0]; sessionId?: string }) =>
+      api.saveAttendance(rows, actor, sessionId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin', 'attendance'] })
+      qc.invalidateQueries({ queryKey: adminKeys.students })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+    },
   })
 }
 
