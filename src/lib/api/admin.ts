@@ -5,11 +5,13 @@ import { ensureDemoAccount } from '../auth/seedDemo'
 import { localRoleFor, setLocalRole } from '../auth/localRoles'
 import { normalizeRole } from '../auth/roles'
 import type { StaffRole, UserRole } from '../auth/roles'
+import { checklistForLevel, dbStatusToLabel, formatStudentId, nextStudentSeq, reapplyAfter } from '../admissions'
+import type { AdmissionClassification } from '../admissions'
 import {
   readAdmin, writeAdmin, logAudit, readApplications, writeApplications, listAllOrders,
   APPLICATION_STATUSES,
   type AnnouncementRow, type AuditRow, type GradeRow, type MessageRow,
-  type NewsRow, type SiteSettings, type StudentRow, type ApplicationRow, type AdminOrder, type AccessRow,
+  type NewsRow, type SiteSettings, type StatusHistoryEntry, type StudentRow, type ApplicationRow, type AdminOrder, type AccessRow,
 } from '../admin/store'
 
 // ───────────────────────────────────────────────────────── helpers ────────
@@ -51,17 +53,40 @@ export async function fetchDashboardCounts(): Promise<{
 // ────────────────────────────────────────────────────────── audit ─────────
 export async function fetchAuditLog(limit = 100): Promise<AuditRow[]> {
   if (supabase) {
-    const { data, error } = await supabase.from('audit_log').select('*').order('at', { ascending: false }).limit(limit)
+    const { data, error } = await supabase.from('audit_log')
+      .select('id, actor, actor_email, action, entity, entity_id, detail, at')
+      .order('at', { ascending: false }).limit(limit)
     if (error) throw error
-    return (data ?? []) as AuditRow[]
+    return (data ?? []).map((r: any): AuditRow => ({
+      id: String(r.id),
+      at: r.at,
+      actor: r.actor_email || r.actor || 'system',
+      action: r.action,
+      entity: r.entity,
+      entityId: r.entity_id ?? '',
+      detail: r.detail ?? undefined,
+    }))
   }
   return readAdmin().audit.slice(0, limit)
 }
 
 export function recordAudit(actor: string, action: string, entity: string, entityId: string, detail?: string) {
   if (supabase) {
-    // Fire-and-forget; RLS restricts writes to admins.
-    supabase.from('audit_log').insert({ actor, action, entity, entity_id: entityId, detail: detail ?? null, at: new Date().toISOString() }).then(() => undefined)
+    // Fire-and-forget. audit_log.actor is the auth uid; actor_email keeps the
+    // human address the dashboard displays. The insert policy admits staff only.
+    void (async () => {
+      try {
+        const { data } = await supabase.auth.getSession()
+        const { error } = await supabase.from('audit_log').insert({
+          actor: data.session?.user.id ?? null,
+          actor_email: actor,
+          action, entity, entity_id: entityId,
+          detail: detail ?? null,
+          at: new Date().toISOString(),
+        })
+        if (error) console.warn('audit_log insert skipped:', error.message)
+      } catch { /* never break the user action on an audit failure */ }
+    })()
     return
   }
   logAudit(actor, action, entity, entityId, detail)
@@ -70,11 +95,38 @@ export function recordAudit(actor: string, action: string, entity: string, entit
 // ───────────────────────────────────────────────────── applications ───────
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number]
 
+/** Supabase row → ApplicationRow (display labels, §2.2 fields). */
+function mapApplicationRow(r: any): ApplicationRow {
+  return {
+    id: r.id,
+    ref: r.reference,
+    status: dbStatusToLabel(r.status),
+    programmeLevel: r.programme_level ?? '',
+    specialization: r.specialization ?? '',
+    mode: r.mode ?? '',
+    name: r.name ?? '',
+    email: r.email ?? '',
+    phone: r.phone ?? '',
+    location: r.location ?? '',
+    education: typeof r.education === 'string' ? r.education : r.education ? JSON.stringify(r.education) : '',
+    background: r.background ?? '',
+    faith: r.faith_tradition ?? '',
+    docs: Array.isArray(r.document_paths) ? r.document_paths.map(String) : [],
+    acknowledged: !!r.notice_acknowledged_at,
+    submittedAt: r.submitted_at,
+    classification: (r.admission_classification as AdmissionClassification | null) ?? null,
+    classificationNotes: r.classification_notes ?? null,
+    decidedAt: r.decided_at ?? null,
+    validUntil: r.valid_until ?? null,
+    deniedUntil: r.denied_until ?? null,
+  }
+}
+
 export async function listApplications(): Promise<ApplicationRow[]> {
   if (supabase) {
     const { data, error } = await supabase.from('applications').select('*').order('submitted_at', { ascending: false })
     if (error) throw error
-    return (data ?? []) as unknown as ApplicationRow[]
+    return (data ?? []).map(mapApplicationRow)
   }
   return readApplications()
 }
@@ -90,6 +142,12 @@ export async function updateApplicationStatus(ref: string, status: ApplicationSt
   if (!row) throw new Error(`Application ${ref} not found`)
   const prev = row.status
   row.status = status
+  // §2.2 denial: classified as denied, reapply allowed after one year.
+  if (status === 'Denied') {
+    row.classification = 'denied'
+    row.deniedUntil = reapplyAfter(row.submittedAt)
+    row.decidedAt = new Date().toISOString()
+  }
   writeApplications(rows)
   logAudit(actor, 'application.status', 'application', ref, `${prev} → ${status}${note ? ` · ${note}` : ''}`)
   return row
@@ -97,44 +155,196 @@ export async function updateApplicationStatus(ref: string, status: ApplicationSt
 
 export const statusSchema = z.object({ ref: z.string().min(1), status: z.enum(APPLICATION_STATUSES), note: z.string().optional() })
 
-/** Admit: mark the application admitted and create the student record with a generated ID. */
-export async function admitApplication(ref: string, actor: string, programme?: string) {
+/**
+ * Resolve uploaded document paths for display: signed URLs from the
+ * `application-documents` bucket under Supabase, plain names in the
+ * browser-local backend (files were never uploaded there).
+ */
+export async function documentUrls(paths: string[]): Promise<{ name: string; url: string | null }[]> {
+  if (!paths.length) return []
+  if (supabase) {
+    const { data, error } = await supabase.storage.from('application-documents').createSignedUrls(paths, 600)
+    if (error) return paths.map((p) => ({ name: p.split('/').pop() ?? p, url: null }))
+    return paths.map((p, i) => ({ name: p.split('/').pop() ?? p, url: data?.[i]?.signedUrl ?? null }))
+  }
+  return paths.map((p) => ({ name: p, url: null }))
+}
+
+// ───────────────────────────────────── §2.1 checklist (per level) ─────────
+export type ChecklistEntry = { key: string; label: string; done: boolean }
+
+/** The §2.1 checklist for an application (Supabase persists ticks; local overlays them). */
+export async function fetchChecklist(app: ApplicationRow): Promise<ChecklistEntry[]> {
+  const base = checklistForLevel(app.programmeLevel)
+  if (supabase) {
+    if (!app.id) return base.map((i) => ({ ...i, done: false }))
+    const { data, error } = await supabase.from('application_checklist').select('item_key, label, done').eq('application_id', app.id)
+    if (error) throw error
+    const byKey = new Map<string, ChecklistEntry>(
+      (data ?? []).map((r: any) => [r.item_key, { key: r.item_key, label: r.label, done: !!r.done }]),
+    )
+    const merged = base.map((i) => byKey.get(i.key) ?? { ...i, done: false })
+    // Keep any server-seeded items that aren't in the local level list.
+    for (const row of (data ?? [])) {
+      if (!base.some((i) => i.key === row.item_key)) {
+        merged.push({ key: row.item_key, label: row.label, done: !!row.done })
+      }
+    }
+    return merged
+  }
+  return base.map((i) => ({ ...i, done: !!app.checklistDone?.[i.key] }))
+}
+
+/** Tick/untick one §2.1 requirement. */
+export async function setChecklistDone(app: ApplicationRow, item: ChecklistEntry, done: boolean, actor: string): Promise<void> {
+  if (supabase) {
+    if (!app.id) throw new Error(`Application ${app.ref} not found`)
+    const { error } = await supabase
+      .from('application_checklist')
+      .upsert({ application_id: app.id, item_key: item.key, label: item.label, done }, { onConflict: 'application_id,item_key' })
+    if (error) throw error
+  } else {
+    const rows = readApplications()
+    const row = rows.find((r) => r.ref === app.ref)
+    if (!row) throw new Error(`Application ${app.ref} not found`)
+    row.checklistDone = { ...(row.checklistDone ?? {}), [item.key]: done }
+    writeApplications(rows)
+  }
+  recordAudit(actor, 'application.checklist', 'application', app.ref, `${item.key}: ${done ? 'satisfied' : 'not satisfied'}`)
+}
+
+export type AdmitOptions = { programme?: string; classification?: AdmissionClassification; notes?: string }
+
+/** Admit: mark the application admitted (§2.2 classification) and create the student record with a generated ID. */
+export async function admitApplication(ref: string, actor: string, opts: AdmitOptions = {}): Promise<StudentRow> {
+  const classification: AdmissionClassification =
+    opts.classification && opts.classification !== 'denied' ? opts.classification : 'unconditional'
+  const notes = opts.notes?.trim() || null
+
+  if (supabase) {
+    const { data: app, error: findError } = await supabase
+      .from('applications')
+      .select('id, reference, name, email, programme_level, specialization')
+      .eq('reference', ref)
+      .maybeSingle()
+    if (findError) throw findError
+    if (!app) throw new Error(`Application ${ref} not found`)
+    const { data, error } = await supabase.rpc('admit_application', {
+      p_app_id: app.id, p_classification: classification, p_notes: notes,
+    })
+    if (error) throw error
+    const studentId = String((data as any)?.student_id ?? '')
+    return {
+      id: studentId, code: studentId,
+      name: app.name ?? '', email: app.email ?? '',
+      programme: opts.programme || `${app.programme_level ?? ''} programme${app.specialization ? ` — ${app.specialization}` : ''}`,
+      level: app.programme_level ?? '', status: 'active',
+      admittedAt: new Date().toISOString(), sourceRef: ref,
+      track: 'residential', studyMode: 'full_time',
+      history: [{ at: new Date().toISOString(), from: null, to: 'active', note: `Admitted (${classification})` }],
+    }
+  }
+
   const rows = readApplications()
   const app = rows.find(r => r.ref === ref)
   if (!app) throw new Error(`Application ${ref} not found`)
   const data = readAdmin()
-  const studentId = `CCT/${new Date().getFullYear()}/${String(data.students.length + 1).padStart(4, '0')}`
+  const now = new Date().toISOString()
+  const studentId = formatStudentId(data.settings.studentIdFormat, nextStudentSeq(data.students.map((s) => s.id)))
   const student: StudentRow = {
     id: studentId, name: app.name, email: app.email,
-    programme: programme || `${app.programmeLevel} programme${app.specialization ? ` — ${app.specialization}` : ''}`,
-    level: app.programmeLevel, status: 'active', admittedAt: new Date().toISOString(), sourceRef: app.ref,
+    programme: opts.programme || `${app.programmeLevel} programme${app.specialization ? ` — ${app.specialization}` : ''}`,
+    level: app.programmeLevel, status: 'active', admittedAt: now, sourceRef: app.ref,
+    track: 'residential', studyMode: 'full_time',
+    history: [{ at: now, from: null, to: 'active', note: `Admitted (${classification})` }],
   }
   writeAdmin({ students: [student, ...data.students] })
-  const updated = rows.map(r => (r.ref === ref ? { ...r, status: 'Admitted' } : r))
+  const updated = rows.map(r => (r.ref === ref
+    ? { ...r, status: 'Admitted', classification, classificationNotes: notes ?? r.classificationNotes ?? null, decidedAt: now }
+    : r))
   writeApplications(updated)
-  logAudit(actor, 'application.admit', 'student', studentId, `${app.name} admitted from ${ref}`)
+  logAudit(actor, 'application.admit', 'student', studentId,
+    `${app.name} admitted from ${ref} (${classification}${notes ? `: ${notes}` : ''})`)
   return student
 }
 
 // ──────────────────────────────────────────────────────── students ────────
-export type StudentPatch = Partial<Pick<StudentRow, 'programme' | 'level' | 'status' | 'name' | 'email'>>
+export type StudentPatch = Partial<Pick<StudentRow, 'programme' | 'level' | 'status' | 'name' | 'email' | 'track' | 'advisor' | 'studyMode'>> & {
+  /** Note recorded with a status change (reactivation / leave of absence, §3.4). */
+  statusNote?: string
+}
 
 export async function listStudents(): Promise<StudentRow[]> {
   if (supabase) {
-    const { data, error } = await supabase.from('profiles').select('*').eq('role', 'student').order('created_at', { ascending: false })
-    if (error) throw error
-    return (data ?? []) as unknown as StudentRow[]
+    const [profilesRes, programmesRes, historyRes] = await Promise.all([
+      supabase.from('profiles').select('*').eq('role', 'student').order('created_at', { ascending: false }),
+      supabase.from('programmes').select('id, name'),
+      supabase.from('student_status_history').select('user_id, from_status, to_status, note, created_at').order('created_at', { ascending: true }),
+    ])
+    if (profilesRes.error) throw profilesRes.error
+    if (programmesRes.error) throw programmesRes.error
+    if (historyRes.error) throw historyRes.error
+    const progNames = new Map<string, string>((programmesRes.data ?? []).map((p: any) => [p.id, p.name]))
+    const historyByUser = new Map<string, StatusHistoryEntry[]>()
+    for (const h of (historyRes.data ?? [])) {
+      const list = historyByUser.get(h.user_id) ?? []
+      list.push({ at: h.created_at, from: h.from_status, to: h.to_status, note: h.note ?? undefined })
+      historyByUser.set(h.user_id, list)
+    }
+    return (profilesRes.data ?? []).map((p: any): StudentRow => ({
+      id: p.id,
+      code: p.student_id ?? undefined,
+      name: p.full_name || (p.email || '').split('@')[0] || 'Student',
+      email: p.email ?? '',
+      programme: p.programme_id ? progNames.get(p.programme_id) ?? '' : '',
+      level: p.level ?? '',
+      status: (p.academic_status ?? 'active') as StudentRow['status'],
+      admittedAt: p.created_at,
+      track: (p.track ?? 'residential') as StudentRow['track'],
+      advisor: p.advisor ?? '',
+      studyMode: (p.study_mode ?? 'full_time') as StudentRow['studyMode'],
+      history: historyByUser.get(p.id) ?? [],
+    }))
   }
   return readAdmin().students
 }
 
 export async function updateStudent(id: string, patch: StudentPatch, actor: string) {
+  const { statusNote, ...rest } = patch
   if (supabase) {
-    const { error } = await supabase.from('profiles').update(patch).eq('id', id)
+    const row: Record<string, unknown> = {}
+    if (rest.name !== undefined) row.full_name = rest.name
+    if (rest.email !== undefined) row.email = rest.email
+    if (rest.level !== undefined) row.level = rest.level
+    if (rest.track !== undefined) row.track = rest.track
+    if (rest.advisor !== undefined) row.advisor = rest.advisor
+    if (rest.studyMode !== undefined) row.study_mode = rest.studyMode
+    if (rest.status !== undefined) {
+      row.academic_status = rest.status
+      row.academic_status_reason = statusNote ?? null // trigger writes the history row (§3.4)
+    }
+    if (rest.programme !== undefined) {
+      const { data: progs, error: pErr } = await supabase.from('programmes').select('id, name')
+      if (pErr) throw pErr
+      const match = (progs ?? []).find((p: any) => (p.name || '').trim().toLowerCase() === rest.programme!.trim().toLowerCase())
+      if (!match) throw new Error(`Unknown programme “${rest.programme}” — add it in Academics first`)
+      row.programme_id = match.id
+    }
+    if (!Object.keys(row).length) return
+    const { error } = await supabase.from('profiles').update(row).eq('id', id)
     if (error) throw error
   } else {
     const data = readAdmin()
-    writeAdmin({ students: data.students.map(s => (s.id === id ? { ...s, ...patch } : s)) })
+    const now = new Date().toISOString()
+    writeAdmin({ students: data.students.map(s => {
+      if (s.id !== id) return s
+      const next: StudentRow = { ...s, ...rest }
+      if (rest.status && rest.status !== s.status) {
+        // §3.4 history — chronological, newest appended.
+        next.history = [...(s.history ?? []), { at: now, from: s.status, to: rest.status, note: statusNote }]
+      }
+      return next
+    }) })
   }
   const parts = Object.entries(patch).map(([k, v]) => `${k}=${v}`).join(', ')
   recordAudit(actor, 'student.update', 'student', id, parts)
@@ -402,12 +612,17 @@ export async function fetchSettings(): Promise<SiteSettings> {
   if (supabase) {
     const { data, error } = await supabase.from('site_settings').select('*')
     if (error) throw error
-    const map: Record<string, string> = {}
+    const map: Record<string, any> = {}
     ;(data ?? []).forEach((r: any) => { map[r.key] = r.value })
+    // student_id_format is stored as {"format": "CCT/{YYYY}/{SEQ}"} (see generate_student_id).
+    const idFmt = typeof map.student_id_format === 'string'
+      ? map.student_id_format
+      : map.student_id_format?.format
     return {
       announcementBar: map.announcement_bar ?? readAdmin().settings.announcementBar,
       contactEmail: map.contact_email ?? readAdmin().settings.contactEmail,
       feeScheduleYear: map.fee_schedule_year ? Number(map.fee_schedule_year) : settingsLocal().feeScheduleYear,
+      studentIdFormat: idFmt || settingsLocal().studentIdFormat,
       faq: map.faq ? JSON.parse(map.faq) : readAdmin().settings.faq,
     }
   }
@@ -421,6 +636,10 @@ export async function saveSettings(patch: Partial<SiteSettings>, actor: string) 
       fee_schedule_year: patch.feeScheduleYear !== undefined ? String(patch.feeScheduleYear) : undefined,
       faq: patch.faq ? JSON.stringify(patch.faq) : undefined,
     }).filter(([, v]) => v !== undefined).map(([key, value]) => ({ key, value }))
+    // Student id format lives in a jsonb object — generate_student_id reads ->>'format'.
+    if (patch.studentIdFormat !== undefined) {
+      rows.push({ key: 'student_id_format', value: { format: patch.studentIdFormat } as unknown as string })
+    }
     if (rows.length) {
       const { error } = await supabase.from('site_settings').upsert(rows, { onConflict: 'key' })
       if (error) throw error
@@ -436,7 +655,11 @@ export async function saveSettings(patch: Partial<SiteSettings>, actor: string) 
 export function settingsLocal(): SiteSettings {
   const s = readAdmin().settings
   // Backfill keys added after a store was first written.
-  return { ...s, feeScheduleYear: s.feeScheduleYear ?? new Date().getFullYear() }
+  return {
+    ...s,
+    feeScheduleYear: s.feeScheduleYear ?? new Date().getFullYear(),
+    studentIdFormat: s.studentIdFormat || 'CCT/{YYYY}/{SEQ}',
+  }
 }
 
 // ──────────────────────────────────────────────────────── orders ──────────

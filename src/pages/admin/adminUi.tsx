@@ -45,7 +45,9 @@ export function Badge({ tone = 'slate', children }: { tone?: keyof typeof toneCl
 const statusTone: Record<string, string> = {
   Received: 'slate', 'Under review': 'amber', Interview: 'navy', Admitted: 'green',
   'Offer accepted': 'green', Waitlisted: 'gold', Denied: 'red',
-  active: 'green', graduated: 'green', interrupted: 'amber', withdrawn: 'red',
+  'Documents needed': 'amber', 'Not admitted': 'red',
+  active: 'green', graduated: 'green', interrupted: 'amber', inactive: 'amber',
+  withdrawn: 'red', dismissed: 'red',
   new: 'amber', archived: 'slate',
   demo: 'gold',
 }

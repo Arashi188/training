@@ -8,7 +8,10 @@
 
 import { readJSON, writeJSON, storage } from '../storage'
 import type { Course } from '../../types'
+import { APPLICATION_STATUSES } from '../admissions'
 import type { AdmissionClassification } from '../admissions'
+
+export { APPLICATION_STATUSES }
 
 export type AuditRow = { id: string; at: string; actor: string; action: string; entity: string; entityId: string; detail?: string }
 export type StatusHistoryEntry = { at: string; from: string | null; to: string; note?: string }
@@ -64,9 +67,6 @@ export type ApplicationRow = {
   /** Local-backend checklist tick-off, keyed by §2.1 item key. */
   checklistDone?: Record<string, boolean>
 }
-
-const APPLICATION_STATUSES = ['Received', 'Under review', 'Documents needed', 'Interview', 'Admitted', 'Offer accepted', 'Waitlisted', 'Not admitted', 'Denied'] as const
-export { APPLICATION_STATUSES }
 
 const uid = () => Math.random().toString(36).slice(2, 10)
 const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toISOString()

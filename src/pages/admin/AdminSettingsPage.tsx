@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSaveSettings, useSettings } from '../../lib/admin/hooks'
 import type { SiteSettings } from '../../lib/admin/store'
+import { formatStudentId } from '../../lib/admissions'
 import { Btn, Card, Empty, Field, Input, Loading, PageTitle, Textarea } from './adminUi'
 
 export function AdminSettingsPage() {
@@ -11,6 +12,8 @@ export function AdminSettingsPage() {
   const [email, setEmail] = useState('')
   const [feeYear, setFeeYear] = useState('')
   const [yearError, setYearError] = useState('')
+  const [idFormat, setIdFormat] = useState('CCT/{YYYY}/{SEQ}')
+  const [idError, setIdError] = useState('')
   const [faq, setFaq] = useState<SiteSettings['faq']>([])
 
   useEffect(() => {
@@ -18,6 +21,7 @@ export function AdminSettingsPage() {
       setBar(settings.data.announcementBar)
       setEmail(settings.data.contactEmail)
       setFeeYear(String(settings.data.feeScheduleYear))
+      setIdFormat(settings.data.studentIdFormat || 'CCT/{YYYY}/{SEQ}')
       setFaq(settings.data.faq)
     }
   }, [settings.data])
@@ -29,7 +33,20 @@ export function AdminSettingsPage() {
       return
     }
     setYearError('')
-    save.mutate({ announcementBar: bar.trim(), contactEmail: email.trim(), feeScheduleYear: year })
+    const fmt = idFormat.trim()
+    if (!fmt) {
+      setIdError('Enter a student ID format — use {YYYY} for the year and {SEQ} for the sequence number.')
+      return
+    }
+    if (!fmt.includes('{SEQ}')) {
+      setIdError('The format must include {SEQ} so IDs never repeat.')
+      return
+    }
+    setIdError('')
+    save.mutate({
+      announcementBar: bar.trim(), contactEmail: email.trim(),
+      feeScheduleYear: year, studentIdFormat: fmt,
+    })
   }
   const saveFaq = () => save.mutate({ faq })
 
@@ -65,6 +82,22 @@ export function AdminSettingsPage() {
             </Field>
           </div>
           {yearError && <p className="text-xs text-red-600">{yearError}</p>}
+          <div className="grid sm:grid-cols-2 gap-3">
+            <Field label="Student ID format (used by Admit)">
+              <Input
+                value={idFormat}
+                onChange={(e) => { setIdFormat(e.target.value); setIdError('') }}
+                placeholder="CCT/{YYYY}/{SEQ}"
+              />
+            </Field>
+            <div className="self-end">
+              <p className="text-xs text-slate-500">
+                Preview: <span className="font-mono text-slate-700">{formatStudentId(idFormat, 7)}</span>
+                {' '}— {'{YYYY}'} is the admission year, {'{SEQ}'} the next sequence number.
+              </p>
+            </div>
+          </div>
+          {idError && <p className="text-xs text-red-600">{idError}</p>}
         </div>
       </Card>
 

@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../auth/useAuth'
 import * as api from '../api/admin'
 import type {
-  AnnouncementRow, GradeRow, MessageRow, SiteSettings, StudentRow, AccessRow,
+  AnnouncementRow, ApplicationRow, GradeRow, MessageRow, SiteSettings, StudentRow, AccessRow,
 } from './store'
 import type { ApplicationStatus } from '../api/admin'
 import type { StaffRole } from '../auth/roles'
@@ -16,6 +16,7 @@ export const adminKeys = {
   audit: ['admin', 'audit'] as const,
   staff: ['admin', 'staff'] as const,
   applications: ['admin', 'applications'] as const,
+  checklist: (ref: string) => ['admin', 'checklist', ref] as const,
   students: ['admin', 'students'] as const,
   grades: (session?: string) => ['admin', 'grades', session ?? 'all'] as const,
   announcements: ['admin', 'announcements'] as const,
@@ -70,7 +71,35 @@ export function useUpdateApplicationStatus() {
   return useMutation({
     mutationFn: ({ ref, status, note }: { ref: string; status: ApplicationStatus; note?: string }) =>
       api.updateApplicationStatus(ref, status, actor, note),
-    onSuccess: () => qc.invalidateQueries({ queryKey: adminKeys.applications }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.applications })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+    },
+  })
+}
+
+/** §2.1 checklist for one application (per programme level). */
+export function useChecklist(app: ApplicationRow | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: adminKeys.checklist(app?.ref ?? 'none'),
+    queryFn: () => api.fetchChecklist(app!),
+    enabled: enabled && !!app,
+  })
+}
+
+export function useSetChecklist(app: ApplicationRow | undefined) {
+  const qc = useQueryClient()
+  const actor = useActor()
+  const ref = app?.ref ?? 'none'
+  return useMutation({
+    mutationFn: ({ item, done }: { item: api.ChecklistEntry; done: boolean }) =>
+      api.setChecklistDone(app!, item, done, actor),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.checklist(ref) })
+      // Local backend stores ticks on the application row itself.
+      qc.invalidateQueries({ queryKey: adminKeys.applications })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+    },
   })
 }
 
@@ -78,11 +107,13 @@ export function useAdmitApplication() {
   const qc = useQueryClient()
   const actor = useActor()
   return useMutation({
-    mutationFn: (ref: string) => api.admitApplication(ref, actor),
+    mutationFn: ({ ref, opts }: { ref: string; opts?: api.AdmitOptions }) =>
+      api.admitApplication(ref, actor, opts),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: adminKeys.applications })
       qc.invalidateQueries({ queryKey: adminKeys.students })
       qc.invalidateQueries({ queryKey: adminKeys.dashboard })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
     },
   })
 }
@@ -99,6 +130,7 @@ export function useUpdateStudent() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: adminKeys.students })
       qc.invalidateQueries({ queryKey: adminKeys.dashboard })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
     },
   })
 }

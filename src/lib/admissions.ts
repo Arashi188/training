@@ -123,7 +123,17 @@ export function reapplyAfter(iso: string | null | undefined): string | null {
 }
 
 // ─────────────────────────────────── status label ⇄ database value ───────
-/** Local store / UI labels (keep in sync with APPLICATION_STATUSES). */
+/**
+ * Local store / UI display labels — the single source of truth.
+ * snake_case equivalents live in DB_STATUSES (applications.status CHECK).
+ */
+export const APPLICATION_STATUSES = [
+  'Received', 'Under review', 'Documents needed', 'Interview', 'Admitted',
+  'Offer accepted', 'Waitlisted', 'Not admitted', 'Denied',
+] as const
+export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number]
+
+/** All database status values (applications.status CHECK). */
 export const DB_STATUSES = [
   'received', 'under_review', 'documents_needed', 'interview', 'offer_accepted',
   'waitlisted', 'admitted', 'not_admitted', 'denied',
@@ -136,12 +146,17 @@ export function labelToDbStatus(label: string): DbStatus | null {
   return (DB_STATUSES as readonly string[]).includes(v) ? (v as DbStatus) : null
 }
 
-/** 'under_review' → 'Under review' for display. */
+/** Reverse map so round-trips return the exact display label ('Under review'). */
+const LABEL_BY_DB = new Map<string, string>()
+for (const label of APPLICATION_STATUSES) {
+  const db = labelToDbStatus(label)
+  if (db) LABEL_BY_DB.set(db, label)
+}
+
+/** 'under_review' → 'Under review' for display (unknown values pass through). */
 export function dbStatusToLabel(value: string): string {
   const v = (value || '').trim().toLowerCase()
-  const match = (DB_STATUSES as readonly string[]).find((s) => s === v)
-  if (!match) return value
-  return match.split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
+  return LABEL_BY_DB.get(v) ?? value
 }
 
 // ─────────────────────────────────────── student ID format ───────────────

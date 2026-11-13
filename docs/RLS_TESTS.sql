@@ -382,6 +382,37 @@ begin
   select count(*) into n from public.applications where status = 'interview';
   perform public.rls_test('admissions runs status workflow', n = 1);
 
+  -- set_application_status RPC (003): display label -> stored value
+  j := public.set_application_status('RLS-TEST-001', 'Documents needed', 'missing transcript');
+  perform public.rls_test('set_application_status normalises display label (003)',
+    (j->>'status') = 'documents_needed' and (j->>'from_status') = 'interview');
+  select count(*) into n from public.applications
+   where id = '77777777-7777-7777-7777-777777777701' and status = 'documents_needed';
+  perform public.rls_test('status persisted by set_application_status', n = 1);
+  select count(*) into n from public.application_events
+   where application_id = '77777777-7777-7777-7777-777777777701' and to_status = 'documents_needed';
+  perform public.rls_test('status change writes application_events', n >= 1);
+
+  -- admitting must go through admit_application (it creates the student record)
+  ok := false;
+  begin
+    j := public.set_application_status('RLS-TEST-001', 'admitted', null);
+  exception when others then
+    ok := sqlerrm like 'Use admit_application%';
+  end;
+  perform public.rls_test('set_application_status refuses admitted (003)', ok);
+
+  -- denial (2.2): classification + one-year re-application bar
+  j := public.set_application_status('RLS-TEST-001', 'Denied', 'requirements not met');
+  perform public.rls_test('set_application_status accepts Denied (003)', (j->>'status') = 'denied');
+  select count(*) into n from public.applications
+   where id = '77777777-7777-7777-7777-777777777701'
+     and status = 'denied' and admission_classification = 'denied'
+     and denied_until > now() + interval '300 days' and decided_at is not null;
+  perform public.rls_test('denial records classification + 1-year bar (2.2)', n = 1);
+  j := public.set_application_status('RLS-TEST-001', 'Under review', null);
+  perform public.rls_test('status can move back after denial (003)', (j->>'status') = 'under_review');
+
   -- Admit -> student ID with configurable format (default CCT/{YYYY}/{SEQ})
   j := public.admit_application('77777777-7777-7777-7777-777777777701','unconditional','RLS test admit');
   perform public.rls_test('admit_application issues student id (2.2)',
@@ -416,7 +447,7 @@ set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111103';
 set request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111103","role":"authenticated"}';
 set role authenticated;
 do $$
-declare n int; v numeric; ok boolean; vr text;
+declare n int; v numeric; ok boolean; vr text; j jsonb;
 begin
   select count(*) into n from public.grades;
   perform public.rls_test('registrar sees all grades incl. drafts (3)', n = 3);
@@ -477,6 +508,15 @@ begin
   perform public.rls_test('registrar cannot see payments', n = 0);
   select count(*) into n from public.applications;
   perform public.rls_test('registrar cannot see applications (faith isolation)', n = 0);
+
+  -- registrar cannot drive the admissions workflow either (003)
+  ok := false;
+  begin
+    j := public.set_application_status('RLS-TEST-001', 'Interview', null);
+  exception when others then
+    ok := sqlerrm like 'Not authorized%';
+  end;
+  perform public.rls_test('registrar cannot call set_application_status (003)', ok);
 
   -- registrar cannot assign roles (only super_admin; trigger blocks)
   ok := false;
