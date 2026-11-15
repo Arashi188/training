@@ -164,7 +164,7 @@ Sign in as `demo@cctsrc.test` / `Demo1234!` (local mode; Supabase: any admitted 
 - [ ] **Requests** — file a request (appeal/extension/transcript/…) → appears in admin → decision + note visible here with due-date countdown; withdraw works. *(2026-11-15 partial: transcript request submitted from portal and seen in admin after submit fix; decision/note reflection and withdraw flow not yet fully verified.)*
 - [ ] **Fees & receipts** — invoices, balance, hold reason, receipts; fee statement and receipt print correctly.
 - [ ] **Announcements** — published only, read/unread marks.
-- [x] **Missing record** — an account with no linked student row sees a clear notice (not a crash). *(2026-11-15: demo student (linked, enriched) showed no missing-record notice and portal rendered without crash; negative case with an unlinked account not separately exercised in this pass.)*
+- [x] **Missing record** — an account with no linked student row sees a clear notice (not a crash). *(2026-11-15: verified on a non-student-linked account in portal (Grades & GPA tab) — clear "No student record is linked..." notice shown, no crash.)*
 - [ ] Portal reads **what admin writes**: publish a grade / record a payment / post an announcement as staff, then refresh the portal — each appears without any manual sync. *(2026-11-15 partial: verified for announcement (published announcement visible in portal) and grade (draft hidden, published grade visible in portal). Payment→receipt/hold reflection not yet verified.)*
 
 ## Public site
