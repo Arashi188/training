@@ -1016,8 +1016,9 @@ export async function recordPayment(input: z.infer<typeof paymentSchema>, actor:
     description: `Manual payment (${parsed.method})`, reference: parsed.reference,
     receiptNumber: rcpt, at: payment.paidAt,
   }, ...data.ledger]
-  const holds = syncLocalHold({ ...data, invoices, ledger }, parsed.studentId, actor)
-  writeAdmin({ payments: [payment, ...data.payments], invoices, ledger, holds })
+  const payments = [payment, ...data.payments]
+  const holds = syncLocalHold({ ...data, invoices, ledger, payments }, parsed.studentId, actor)
+  writeAdmin({ payments, invoices, ledger, holds })
   recordAudit(actor, 'payment.record', 'payments', rcpt, `₦${parsed.amount.toLocaleString()} via ${parsed.method}`)
   return payment
 }
