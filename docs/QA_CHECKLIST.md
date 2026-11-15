@@ -106,7 +106,7 @@ Sign in as each role (assign via *Staff & roles* by email, then sign in fresh) a
 
 ## 8. Requests (§3.15 + §3.7/§3.8)
 
-- [ ] Five types: add/drop, excused absence, appeal, extension, transcript — portal form submits and appears in the admin list instantly.
+- [ ] Five types: add/drop, excused absence, appeal, extension, transcript — portal form submits and appears in the admin list instantly. *(2026-11-15 partial: **fixed** portal submit (missing `user_id` in Supabase insert, deployed) and verified transcript request submitted from demo student portal appeared in UI and in `/admin/requests` for registrar; other request types not individually exercised.)*
 - [ ] Deadlines enforced/displayed: appeal filed within **30 days**, Dean decision **15 business days**, Provost **10 business days**, extension **10 business days** and capped **4 weeks UG / 8 weeks grad**, excused-absence appeal **48 hours**.
 - [ ] Overdue rows highlighted red with days-left; open-only filter works.
 - [ ] Decision modal requires a note to approve/deny; lecturer sees the module but **cannot decide** (registrar/super_admin only).
@@ -161,7 +161,7 @@ Sign in as `demo@cctsrc.test` / `Demo1234!` (local mode; Supabase: any admitted 
 - [ ] **Grades & GPA** — only **published** rows; per-session GPA + overall CGPA + projected class; `I` shown as `F` once 30 days past; statement prints.
 - [ ] **Attendance** — per-unit bars (late counted 0.5, §3.7 warning text) + current-month calendar with present/late/absent/excused marks.
 - [ ] **Registration** — §3.8 windows with open/closed state and days left; add/drop refund tiers.
-- [ ] **Requests** — file a request (appeal/extension/transcript/…) → appears in admin → decision + note visible here with due-date countdown; withdraw works.
+- [ ] **Requests** — file a request (appeal/extension/transcript/…) → appears in admin → decision + note visible here with due-date countdown; withdraw works. *(2026-11-15 partial: transcript request submitted from portal and seen in admin after submit fix; decision/note reflection and withdraw flow not yet fully verified.)*
 - [ ] **Fees & receipts** — invoices, balance, hold reason, receipts; fee statement and receipt print correctly.
 - [ ] **Announcements** — published only, read/unread marks.
 - [x] **Missing record** — an account with no linked student row sees a clear notice (not a crash). *(2026-11-15: demo student (linked, enriched) showed no missing-record notice and portal rendered without crash; negative case with an unlinked account not separately exercised in this pass.)*
@@ -170,7 +170,7 @@ Sign in as `demo@cctsrc.test` / `Demo1234!` (local mode; Supabase: any admitted 
 ## Public site
 
 - [x] All public routes load, deep links refresh (SPA fallback), no console errors. *(2026-11-15: spot-swept `/`, `/about`, `/programmes`, `/admissions`, `/admissions/apply`, `/admissions/status`, `/fees`, `/news`, `/contact`, `/faq`, `/terms`, `/privacy`, `/official-notice`, `/academics`, `/handbook`, `/courses` — all loaded, no 404, 0 console/page errors; deep-link refresh verified for `/programmes/certificate-interfaith-studies`.)*
-- [ ] Official Notice appears on programme pages, `/official-notice`, footer and the apply flow (acknowledgement required). *(2026-11-15: apply flow requires acknowledgement checkbox; other placements not yet fully verified.)*
+- [x] Official Notice appears on programme pages, `/official-notice`, footer and the apply flow (acknowledgement required). *(2026-11-15: verified presence on `/official-notice`, a programme detail page, `/admissions/apply`, and home/footer context; apply flow includes required acknowledgement.)*
 - [ ] No invented fees/dates/accreditations; no public "Sample"/"simulated" copy.
 - [x] Contact/partner/newsletter forms create inbox messages; announcement bar and FAQ reflect Settings. *(2026-11-15 partial: contact form submission landed in inbox; partner/newsletter forms and Settings→announcement bar/FAQ reflection on public site not fully verified.)*
 - [x] `/admin` and `/portal` are robots-disallowed; student cannot reach `/admin`. *(2026-11-15: `robots.txt` disallows `/admin` and `/portal`; student `/admin` attempt redirected to `/portal`.)*
