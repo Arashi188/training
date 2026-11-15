@@ -17,11 +17,11 @@ Staff sign up normally at `/signup`; the **super admin assigns roles by email** 
 
 ## 0. Gates (must pass before any manual pass)
 
-- [ ] `npx tsc --noEmit -p tsconfig.app.json` → 0 errors.
-- [ ] `npm test` → all tests pass (120+ across 12 files: logic, admissions, academics, requests, finance, roles, nav, store, auth, seed).
-- [ ] `npm run build` → clean production build.
-- [ ] `docs/RLS_TESTS.sql` runs green against Supabase (client-run).
-- [ ] `grep -ri "sample\|simulated" src/` → only admin-only `is_sample` flags and prospectus curriculum wording (e.g. "simulated dialogue" as a course activity) remain; **no public sample/simulated copy**.
+- [x] `npx tsc --noEmit -p tsconfig.app.json` → 0 errors. *(verified 2026-11-15)*
+- [x] `npm test` → all tests pass (**125 across 13 files**: logic, admissions, academics, requests, finance, roles, nav, store, auth, seed, qa-acceptance). *(verified 2026-11-15 — 4 consecutive green runs; `vitest.config.ts` forces `VITE_SUPABASE_*` empty so a local `.env.local` cannot flip the local-branch tests)*
+- [x] `npm run build` → clean production build. *(verified 2026-11-15)*
+- [x] `docs/RLS_TESTS.sql` runs green against Supabase (client-run). *(verified 2026-11-15 — `ALL RLS TESTS PASSED` against live project `qhadntzjzzgnfwktcbpq` after fixing 3 SQL bugs + 11 fixture UUIDs; `scripts/test-supabase.ts` also passes end-to-end)*
+- [x] `grep -ri "sample\|simulated" src/` → only admin-only `is_sample` flags and prospectus curriculum wording (e.g. "simulated dialogue" as a course activity) remain; **no public sample/simulated copy**. *(verified 2026-11-15 — 40 hits, all admin-only flags, prospectus copy, test fixtures, or local-demo seeds that never load when Supabase is configured)*
 
 ---
 
