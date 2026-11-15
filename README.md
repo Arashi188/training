@@ -62,6 +62,8 @@ VITE_DEMO_MODE=true
 - `VITE_DEMO_MODE=true`: enables the browser-local backend (admin store, applications, local accounts). Without it and without Supabase keys, the app builds fine but nobody can sign in.
 - `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`: switch auth, admin data and the public application flow to Supabase (RLS enforced). Both must be present — partial configuration falls back to the fail-closed path.
 
+**Current production (Vercel):** runs **Supabase-only** — Production env holds `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` and **no** `VITE_DEMO_MODE`. Local dev keeps the browser-local backend (`npm run dev` works without any env; add `.env.local` to develop against Supabase instead).
+
 ### Server/scripts (`.env`, **never** in `src/` or client bundle)
 
 ```env

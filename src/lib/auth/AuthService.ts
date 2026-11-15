@@ -60,7 +60,7 @@ function read<T>(key: string, fallback: T): T {
 }
 function write(key: string, val: any) { try { localStorage.setItem(key, JSON.stringify(val)) } catch {} }
 function remove(key: string) { try { localStorage.removeItem(key) } catch {} }
-function pub(u: User): PublicUser { const { passwordHash, salt, iterations, ...rest } = u; return rest }
+function pub(u: User): PublicUser { const { passwordHash: _passwordHash, salt: _salt, iterations: _iterations, ...rest } = u; return rest }
 
 export class LocalAuthService implements AuthService {
   private users(): User[] { return read<User[]>(USERS_KEY, []) }

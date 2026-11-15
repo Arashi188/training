@@ -4,7 +4,6 @@ import {
   ADMIN_KEY,
   APPLICATIONS_KEY,
   readAdmin,
-  writeAdmin,
   readApplications,
   writeApplications,
   type ApplicationRow,
@@ -13,16 +12,12 @@ import {
   ADMIN_EMAIL,
   STAFF_ROLES_KEY,
   localRoleFor,
-  readLocalRoles,
-  setLocalRole,
 } from './auth/localRoles'
 import {
-  CAPABILITIES,
-  ROLE_LABELS,
   canDo,
   type StaffRole,
 } from './auth/roles'
-import { visibleItems, visibleNav } from '../app/admin/nav'
+import { visibleItems } from '../app/admin/nav'
 import {
   admitApplication,
   assignStaffRole,
@@ -30,18 +25,14 @@ import {
   saveInvoice,
   saveGrade,
   fetchAuditLog,
-  decideRequest,
 } from './api/admin'
 import { gpaOf, degreeClass } from './academics'
-import { balanceFor, shouldHold, receiptNumber } from './finance'
+import { balanceFor, shouldHold } from './finance'
 import {
   REQUEST_TYPES,
-  addBusinessDays,
-  canDecide,
   daysLeft,
   dueAt,
   isOverdue,
-  requestLabel,
 } from './requests'
 
 beforeEach(() => {
@@ -241,7 +232,6 @@ describe('Acceptance Workflow 3: Grade drafting by lecturer, publishing by regis
 describe('Acceptance Workflow 4: Record payment, receipt generation, & balance/hold update', () => {
   it('records a payment against an invoice, generates a receipt number, updates balance, and releases hold', async () => {
     const studentId = 'stu-demo'
-    const admin = readAdmin()
 
     // 1. Issue a new invoice to trigger an outstanding balance and automatic hold
     const invoiceNumberStr = `CCT/INV/${new Date().getFullYear()}/0099`
