@@ -803,7 +803,8 @@ export async function submitRequest(
 export async function withdrawRequest(id: string, actor: string) {
   if (supabase) {
     const { error } = await supabase.from('student_requests')
-      .update({ status: 'withdrawn', decided_at: new Date().toISOString() }).eq('id', id)
+      .update({ status: 'withdrawn', decided_at: null, decision_notes: null, handler_id: null })
+      .eq('id', id)
     if (error) throw error
   } else {
     const data = readAdmin()
