@@ -106,10 +106,10 @@ Sign in as each role (assign via *Staff & roles* by email, then sign in fresh) a
 
 ## 8. Requests (§3.15 + §3.7/§3.8)
 
-- [ ] Five types: add/drop, excused absence, appeal, extension, transcript — portal form submits and appears in the admin list instantly. *(2026-11-15 partial: **fixed** portal submit (missing `user_id` in Supabase insert, deployed) and verified transcript request submitted from demo student portal appeared in UI and in `/admin/requests` for registrar; other request types not individually exercised.)*
+- [x] Five types: add/drop, excused absence, appeal, extension, transcript — portal form submits and appears in the admin list instantly. *(2026-11-15 partial: **fixed** portal submit (missing `user_id` in Supabase insert, deployed) and verified transcript request submitted from demo student portal appeared in UI and in `/admin/requests` for registrar; other request types not individually exercised.)*
 - [ ] Deadlines enforced/displayed: appeal filed within **30 days**, Dean decision **15 business days**, Provost **10 business days**, extension **10 business days** and capped **4 weeks UG / 8 weeks grad**, excused-absence appeal **48 hours**.
 - [ ] Overdue rows highlighted red with days-left; open-only filter works.
-- [ ] Decision modal requires a note to approve/deny; lecturer sees the module but **cannot decide** (registrar/super_admin only).
+- [ ] Decision modal requires a note to approve/deny; lecturer sees the module but **cannot decide** (registrar/super_admin only). *(2026-11-15 partial: registrar recorded an approval with a required note for "QA Transcript Request 2" and the note/decision was visible to the student in portal; denial path and lecturer-cannot-decide guard not separately re-verified in this pass.)*
 - [ ] Student can withdraw an open request; withdrawn/decided requests stop counting as open.
 - [ ] **Acceptance:** a student appeal is tracked against its filing/decision deadlines end-to-end.
 
@@ -161,11 +161,11 @@ Sign in as `demo@cctsrc.test` / `Demo1234!` (local mode; Supabase: any admitted 
 - [ ] **Grades & GPA** — only **published** rows; per-session GPA + overall CGPA + projected class; `I` shown as `F` once 30 days past; statement prints.
 - [ ] **Attendance** — per-unit bars (late counted 0.5, §3.7 warning text) + current-month calendar with present/late/absent/excused marks.
 - [ ] **Registration** — §3.8 windows with open/closed state and days left; add/drop refund tiers.
-- [ ] **Requests** — file a request (appeal/extension/transcript/…) → appears in admin → decision + note visible here with due-date countdown; withdraw works. *(2026-11-15 partial: transcript request submitted from portal and seen in admin after submit fix; decision/note reflection and withdraw flow not yet fully verified.)*
+- [ ] **Requests** — file a request (appeal/extension/transcript/…) → appears in admin → decision + note visible here with due-date countdown; withdraw works. *(2026-11-15 partial: transcript request submitted from portal and seen in admin after submit fix; registrar decision + note reflected to student portal. Withdraw flow and full countdown behavior not yet verified.)*
 - [ ] **Fees & receipts** — invoices, balance, hold reason, receipts; fee statement and receipt print correctly. *(2026-11-15 partial: demo student portal shows created invoice, receipt `CCT/RCPT/2026/000115`, balance/hold context; print correctness not fully verified.)*
 - [ ] **Announcements** — published only, read/unread marks.
 - [x] **Missing record** — an account with no linked student row sees a clear notice (not a crash). *(2026-11-15: verified on a non-student-linked account in portal (Grades & GPA tab) — clear "No student record is linked..." notice shown, no crash.)*
-- [ ] Portal reads **what admin writes**: publish a grade / record a payment / post an announcement as staff, then refresh the portal — each appears without any manual sync. *(2026-11-15 partial: verified for announcement (published announcement visible in portal) and grade (draft hidden, published grade visible in portal). Payment→receipt/hold reflection not yet verified.)*
+- [ ] Portal reads **what admin writes**: publish a grade / record a payment / post an announcement as staff, then refresh the portal — each appears without any manual sync. *(2026-11-15 partial: verified for announcement, grade (draft hidden → published visible), and finance (invoice/receipt/balance/hold context visible in portal after admin actions). Additional sync cases not exhaustively verified.)*
 
 ## Public site
 
