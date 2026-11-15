@@ -90,12 +90,12 @@ Sign in as each role (assign via *Staff & roles* by email, then sign in fresh) a
 ## 6. Grades (§3.12/§3.14–3.17)
 
 - [ ] 4.0 grid: A 80–100, B 70–79, C 60–69, D 50–59, F <50, **no E**; W/I/AU = 0.0 points and show as special grades.
-- [ ] **Lecturer drafts only for assigned units; draft→publish requires registrar/super_admin** (lecturer's publish control hidden/disabled).
+- [ ] **Lecturer drafts only for assigned units; draft→publish requires registrar/super_admin** (lecturer's publish control hidden/disabled). *(2026-11-15 partial: lecturer assigned to ARE 101; full UI role/assignment/publish-control restrictions not exhaustively verified in this pass.)*
 - [ ] `I` becomes `F` automatically **30 days** after the semester ends (reminder surfaced to staff); portal shows the resolved letter.
 - [ ] Retakes per §3.14: F → both attempts count; passing retake → only original counts; W → new grade counts; max 2 attempts.
 - [ ] Semester GPA and CGPA compute automatically; bachelor classification shown (First 3.50+, 2nd Upper 3.00, 2nd Lower 2.50, Third 2.00, Pass 1.50, Fail <1.50).
 - [ ] Probation/dismissal/graduation **flags appear as advisory indicators for staff — nothing changes automatically** (§3.16/§3.17 thresholds: probation <2.0 UG / <2.5 grad or 2+ F; graduation ≥1.5 UG / ≥2.5 grad).
-- [ ] Draft grades are **invisible to the student portal**; published grades appear immediately after publish.
+- [x] Draft grades are **invisible to the student portal**; published grades appear immediately after publish. *(2026-11-15: inserted draft grade for demo student (ARE 101) — not visible in portal; after publishing, grade appeared in portal Grades & GPA.)*
 
 ## 7. Attendance (§3.7)
 
@@ -165,7 +165,7 @@ Sign in as `demo@cctsrc.test` / `Demo1234!` (local mode; Supabase: any admitted 
 - [ ] **Fees & receipts** — invoices, balance, hold reason, receipts; fee statement and receipt print correctly.
 - [ ] **Announcements** — published only, read/unread marks.
 - [x] **Missing record** — an account with no linked student row sees a clear notice (not a crash). *(2026-11-15: demo student (linked, enriched) showed no missing-record notice and portal rendered without crash; negative case with an unlinked account not separately exercised in this pass.)*
-- [ ] Portal reads **what admin writes**: publish a grade / record a payment / post an announcement as staff, then refresh the portal — each appears without any manual sync.
+- [ ] Portal reads **what admin writes**: publish a grade / record a payment / post an announcement as staff, then refresh the portal — each appears without any manual sync. *(2026-11-15 partial: verified for announcement (published announcement visible in portal) and grade (draft hidden, published grade visible in portal). Payment→receipt/hold reflection not yet verified.)*
 
 ## Public site
 
