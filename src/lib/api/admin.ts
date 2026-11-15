@@ -371,13 +371,13 @@ export const gradeSchema = z.object({
 })
 
 const GRADE_SELECT =
-  'id, ca_score, exam_score, total, letter, incomplete_deadline, status, updated_at, ' +
-  'units:unit_id(code,title,credit_units), academic_sessions:session_id(name), profiles:user_id(id)'
+  'id, user_id, ca_score, exam_score, total, letter, incomplete_deadline, status, updated_at, ' +
+  'units:unit_id(code,title,credit_units), academic_sessions:session_id(name)'
 
 function mapGradeRow(r: any): GradeRow {
   return {
     id: r.id,
-    studentId: r.profiles?.id ?? '',
+    studentId: r.user_id ?? '',
     session: r.academic_sessions?.name ?? '',
     unitCode: r.units?.code ?? '',
     unitTitle: r.units?.title ?? '',
@@ -576,13 +576,15 @@ export async function listUnits(programmeSlug?: string): Promise<UnitRow[]> {
 
 export async function listLecturerAssignments(): Promise<LecturerAssignment[]> {
   if (supabase) {
-    const { data, error } = await supabase
-      .from('unit_lecturers')
-      .select('unit_id, lecturer_id, units:unit_id(code,title,programme_id), profiles:lecturer_id(email)')
+    const [{ data: ul, error }, { data: profiles }] = await Promise.all([
+      supabase.from('unit_lecturers').select('unit_id, lecturer_id, units:unit_id(code,title,programme_id)'),
+      supabase.from('profiles').select('id, email'),
+    ])
     if (error) throw error
-    return (data ?? []).map((r: any): LecturerAssignment => ({
+    const profMap = new Map((profiles ?? []).map(p => [p.id, p.email]))
+    return (ul ?? []).map((r: any): LecturerAssignment => ({
       unitKey: r.unit_id, code: r.units?.code ?? '', title: r.units?.title ?? '',
-      programmeSlug: '', lecturerEmail: r.profiles?.email ?? '',
+      programmeSlug: '', lecturerEmail: profMap.get(r.lecturer_id) ?? '',
     }))
   }
   return readAdmin().unitLecturers
@@ -1157,12 +1159,12 @@ export async function listScholarshipAwards(): Promise<ScholarshipAwardRow[]> {
   if (supabase) {
     const { data, error } = await supabase
       .from('scholarship_awards')
-      .select('id, user_id, scholarship_id, percent, reason, session_id, sessions:name')
+      .select('id, user_id, scholarship_id, percent, reason, session_id, academic_sessions:session_id(name)')
       .order('created_at', { ascending: false })
     if (error) throw error
     return (data ?? []).map((r: any): ScholarshipAwardRow => ({
       id: String(r.id), studentId: r.user_id, scholarshipId: r.scholarship_id,
-      session: r.sessions?.name ?? '', percent: Number(r.percent), reason: r.reason ?? '',
+      session: r.academic_sessions?.name ?? '', percent: Number(r.percent), reason: r.reason ?? '',
     }))
   }
   return readAdmin().scholarshipAwards
@@ -1213,12 +1215,24 @@ export async function awardScholarship(
     `${input.percent}% — ${input.reason || 'no note'}`)
 }
 
+function mapAnnouncementRow(r: any): AnnouncementRow {
+  return {
+    id: String(r.id),
+    title: r.title,
+    body: r.body,
+    target: r.audience ?? r.target ?? 'all',
+    pinned: Boolean(r.pinned),
+    published: Boolean(r.published_at != null || r.published),
+    at: r.published_at ?? r.created_at ?? r.at ?? '',
+  }
+}
+
 // ─────────────────────────────────────────────── announcements & news ─────
 export async function listAnnouncements(): Promise<AnnouncementRow[]> {
   if (supabase) {
-    const { data, error } = await supabase.from('announcements').select('*').order('at', { ascending: false })
+    const { data, error } = await supabase.from('announcements').select('*').order('created_at', { ascending: false })
     if (error) throw error
-    return (data ?? []) as unknown as AnnouncementRow[]
+    return (data ?? []).map(mapAnnouncementRow)
   }
   return readAdmin().announcements
 }
@@ -1226,7 +1240,15 @@ export async function listAnnouncements(): Promise<AnnouncementRow[]> {
 export async function saveAnnouncement(row: Omit<AnnouncementRow, 'id'> & { id?: string }, actor: string) {
   const id = row.id ?? uid()
   if (supabase) {
-    const { error } = await supabase.from('announcements').upsert({ ...row, id })
+    const payload = {
+      id,
+      title: row.title,
+      body: row.body,
+      audience: (row.target === 'all' || row.target === 'students' || row.target === 'lecturers') ? row.target : 'all',
+      pinned: Boolean(row.pinned),
+      published_at: row.published ? (row.at || new Date().toISOString()) : null,
+    }
+    const { error } = await supabase.from('announcements').upsert(payload)
     if (error) throw error
   } else {
     const data = readAdmin()
@@ -1249,11 +1271,25 @@ export async function deleteAnnouncement(id: string, actor: string) {
 
 export type NewsInput = Omit<NewsRow, 'id' | 'slug'> & { id?: string; slug?: string }
 
+function mapNewsRow(r: any): NewsRow {
+  return {
+    id: String(r.id),
+    slug: r.slug,
+    title: r.title,
+    body: r.body ?? '',
+    category: r.category ?? 'General',
+    published: Boolean(r.is_published || r.published_at != null || r.published),
+    pinned: Boolean(r.pinned),
+    at: r.published_at ?? r.created_at ?? r.at ?? '',
+    isSample: false,
+  }
+}
+
 export async function listNews(): Promise<NewsRow[]> {
   if (supabase) {
-    const { data, error } = await supabase.from('news_posts').select('*').order('at', { ascending: false })
+    const { data, error } = await supabase.from('news_posts').select('*').order('created_at', { ascending: false })
     if (error) throw error
-    return (data ?? []) as unknown as NewsRow[]
+    return (data ?? []).map(mapNewsRow)
   }
   return readAdmin().news
 }
@@ -1263,7 +1299,16 @@ export async function saveNews(row: NewsInput, actor: string): Promise<NewsRow> 
   const slug = row.slug || row.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60)
   const next: NewsRow = { ...row, id, slug }
   if (supabase) {
-    const { error } = await supabase.from('news_posts').upsert(next as any)
+    const payload = {
+      id,
+      slug,
+      title: row.title,
+      body: row.body ?? '',
+      excerpt: (row.body || '').slice(0, 160),
+      is_published: Boolean(row.published),
+      published_at: row.published ? (row.at || new Date().toISOString()) : null,
+    }
+    const { error } = await supabase.from('news_posts').upsert(payload)
     if (error) throw error
   } else {
     const data = readAdmin()
@@ -1289,12 +1334,25 @@ export function publishedNewsLocal(): NewsRow[] {
   return readAdmin().news.filter(n => n.published).sort((a, b) => (b.at || '').localeCompare(a.at || ''))
 }
 
+function mapMessageRow(r: any): MessageRow {
+  return {
+    id: String(r.id),
+    type: r.type,
+    name: r.name ?? undefined,
+    email: r.email ?? '',
+    subject: r.subject ?? undefined,
+    body: r.body ?? '',
+    status: r.status,
+    at: r.created_at ?? r.at ?? '',
+  }
+}
+
 // ─────────────────────────────────────────────────────── messages ─────────
 export async function listMessages(): Promise<MessageRow[]> {
   if (supabase) {
-    const { data, error } = await supabase.from('messages').select('*').order('at', { ascending: false })
+    const { data, error } = await supabase.from('messages').select('*').order('created_at', { ascending: false })
     if (error) throw error
-    return (data ?? []) as unknown as MessageRow[]
+    return (data ?? []).map(mapMessageRow)
   }
   return readAdmin().messages
 }
@@ -1478,9 +1536,18 @@ export async function listOrders(): Promise<AdminOrder[]> {
 // ─────────────────────────────────────────────── course access grants ─────
 export async function listAccess(): Promise<AccessRow[]> {
   if (supabase) {
-    const { data, error } = await supabase.from('course_access').select('*').order('at', { ascending: false })
+    const { data, error } = await supabase.from('course_access').select('*').order('created_at', { ascending: false })
     if (error) throw error
-    return (data ?? []) as unknown as AccessRow[]
+    return (data ?? []).map((r: any): AccessRow => ({
+      id: String(r.id),
+      email: r.user_id,
+      courseId: r.course_id,
+      courseTitle: '',
+      granted: true,
+      reason: r.reason ?? '',
+      at: r.created_at ?? '',
+      by: r.granted_by ?? '',
+    }))
   }
   return readAdmin().access
 }
