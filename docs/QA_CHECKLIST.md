@@ -115,13 +115,13 @@ Sign in as each role (assign via *Staff & roles* by email, then sign in fresh) a
 
 ## 9. Finance (§3.5) — finance + super_admin only
 
-- [ ] Invoices: fee-schedule lines by level (§3.5), discount, totals, CSV; charge posted to ledger on create, adjustment on total change.
-- [ ] Record payment capped at outstanding balance; auto receipt number `CCT/RCPT/<year>/<0001>`; **receipt prints** (print window) with amount, method, reference, invoice.
+- [ ] Invoices: fee-schedule lines by level (§3.5), discount, totals, CSV; charge posted to ledger on create, adjustment on total change. *(2026-11-15 partial: finance role created "QA Test Invoice" for demo student from §3.5 fee items; detailed ledger/adjustment/CSV behavior not fully verified.)*
+- [ ] Record payment capped at outstanding balance; auto receipt number `CCT/RCPT/<year>/<0001>`; **receipt prints** (print window) with amount, method, reference, invoice. *(2026-11-15 partial: recorded payment (₦1000, bank transfer, ref QA-REF-1) against demo invoice; auto receipt `CCT/RCPT/2026/000115` generated and receipt UI available. Print window content/behavior not fully verified headlessly.)*
 - [ ] Ledger shows charge/payment/adjustment/refund/scholarship entries with filters + CSV.
-- [ ] Balance = Σ non-void invoices − Σ payments; **outstanding balance places an automatic hold**; clearing releases it. Hold blocks transcript issuance (§3.5).
+- [ ] Balance = Σ non-void invoices − Σ payments; **outstanding balance places an automatic hold**; clearing releases it. Hold blocks transcript issuance (§3.5). *(2026-11-15 partial: after partial payment, demo student portal Fees & receipts showed outstanding balance/hold context; full release-on-clear and transcript-block enforcement not fully exercised.)*
 - [ ] Installments: **3–4 interest-free parts** with preview; scholarships: **25/50/75/100%** award gate.
 - [ ] Fee schedule tab matches §3.5 tables (tuition, additional fees, payment schedule, refund tiers, scholarship copy).
-- [ ] **Acceptance:** finance records a payment → receipt prints → balance updates → hold appears/releases correctly.
+- [ ] **Acceptance:** finance records a payment → receipt prints → balance updates → hold appears/releases correctly. *(2026-11-15 partial: payment recorded with receipt generated; invoice/receipt/balance/hold visible in portal. Full print output and hold release on full settlement not yet verified.)*
 
 ## 10. Announcements & News (content_editor / admissions / finance / super_admin)
 
@@ -162,7 +162,7 @@ Sign in as `demo@cctsrc.test` / `Demo1234!` (local mode; Supabase: any admitted 
 - [ ] **Attendance** — per-unit bars (late counted 0.5, §3.7 warning text) + current-month calendar with present/late/absent/excused marks.
 - [ ] **Registration** — §3.8 windows with open/closed state and days left; add/drop refund tiers.
 - [ ] **Requests** — file a request (appeal/extension/transcript/…) → appears in admin → decision + note visible here with due-date countdown; withdraw works. *(2026-11-15 partial: transcript request submitted from portal and seen in admin after submit fix; decision/note reflection and withdraw flow not yet fully verified.)*
-- [ ] **Fees & receipts** — invoices, balance, hold reason, receipts; fee statement and receipt print correctly.
+- [ ] **Fees & receipts** — invoices, balance, hold reason, receipts; fee statement and receipt print correctly. *(2026-11-15 partial: demo student portal shows created invoice, receipt `CCT/RCPT/2026/000115`, balance/hold context; print correctness not fully verified.)*
 - [ ] **Announcements** — published only, read/unread marks.
 - [x] **Missing record** — an account with no linked student row sees a clear notice (not a crash). *(2026-11-15: verified on a non-student-linked account in portal (Grades & GPA tab) — clear "No student record is linked..." notice shown, no crash.)*
 - [ ] Portal reads **what admin writes**: publish a grade / record a payment / post an announcement as staff, then refresh the portal — each appears without any manual sync. *(2026-11-15 partial: verified for announcement (published announcement visible in portal) and grade (draft hidden, published grade visible in portal). Payment→receipt/hold reflection not yet verified.)*
