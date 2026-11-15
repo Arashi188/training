@@ -192,7 +192,7 @@ function Footer({ reset }: { reset: () => void }) {
             <button className="h-10 px-3 rounded-lg bg-[#d4a017] text-[#0b2a4a] font-medium">Join</button>
           </form>
           {subscribed && <p className="text-xs text-[#f3d27a] mt-2">Thanks for subscribing.</p>}
-          {demoMode && <p className="text-[11px] text-slate-400 mt-2">Demo mode: some features use sample data.</p>}
+          {demoMode && <p className="text-[11px] text-slate-400 mt-2">Demo mode: data is stored in this browser.</p>}
         </div>
       </div>
       <div className="border-t border-white/10">

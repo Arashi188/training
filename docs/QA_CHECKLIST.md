@@ -1,52 +1,184 @@
-# QA Checklist (Visitor / Student / Admin)
+# QA Checklist — CCTSRC Admin Dashboard, Portal & Public Site
 
-Run with a configured Supabase project (or demo mode where applicable). Mark pass/fail and notes.
+Run the checks below in order. Mark pass/fail and note anything that deviates.
 
-**Without Supabase (browser-local backend):** everything below runs against `localStorage` — sign in as `admin@cctsrc.test` / `Admin1234!` for the admin modules and `demo@cctsrc.test` / `Demo1234!` as a student. Admin-side checks in scope: 10 modules at `/admin` (dashboard counts, applications workflow/admit, students, grade entry + publish, announcements/news, courses CMS, orders/access/coupons, inbox, settings, audit), public surfaces reflecting admin edits (announcement bar, `/news`, `/faq`, contact/partner/newsletter inbox, catalogue price/publish state), and admin changes visible after reload. DB-only checks (signed-URL documents, RLS, RPCs) require Supabase.
+## How to run
 
-## Visitor (public)
-- [ ] Home and all public routes load without console errors; deep-link refresh works (BrowserRouter + SPA fallback).
-- [ ] Official Notice appears on all programme pages, `/official-notice`, footer, and in apply flow with required acknowledgement.
-- [ ] No invented fees/dates/accreditations; "in progress" labels intact.
-- [ ] Published news, programmes, site settings, and published short courses load from DB (or seeded content).
-- [ ] Contact/partner/newsletter forms submit and create `messages` records (DB) with success feedback; honeypot present.
-- [ ] `/admin` and `/portal` have noindex/robots disallow (if implemented) and are not publicly exposed.
+| Mode | What you need | What it proves |
+|---|---|---|
+| **Browser-local backend** | `npm run dev` (no `.env`). Sign in as `admin@cctsrc.test` / `Admin1234!` (staff) and `demo@cctsrc.test` / `Demo1234!` (student). | All UI, role gating, rules and workflows. Every admin API function branches to `localStorage` (`cct:admin:v1`). |
+| **Supabase backend** | `.env.local` with `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY`, `supabase/setup.sql` run, storage bucket created (see `docs/SETUP.md`). | RLS, RPCs, signed URLs. Run `docs/RLS_TESTS.sql` in the SQL editor — every line must print `ok`. |
+| **Production build** | `npm run build` then deploy. **Vercel needs `VITE_DEMO_MODE=true` (or Supabase env vars) — auth fails closed otherwise** (see README). | The deployed bundle behaves like the mode configured. |
 
-## Application flow
-- [ ] Submit application with document upload (PDF/JPG/PNG <=5MB, names/paths stored; contents in private bucket under `pending/`).
-- [ ] Receive reference `CCT-<year>-<5 chars>` and success page with next steps + prefilled WhatsApp/mailto.
-- [ ] Status lookup returns status only for matching reference+email; no direct table access leak.
-- [ ] Admin sees application in list/detail, can preview documents via signed URL, change status with note (event history), export CSV, and contact applicant.
+Roles: `super_admin`, `admissions`, `registrar`, `lecturer`, `finance`, `content_editor`.
+Staff sign up normally at `/signup`; the **super admin assigns roles by email** at *Staff & roles* (roles cannot be self-assigned).
 
-## Student (authenticated)
-- [ ] Sign up/in/out, password reset flows work (Supabase Auth + custom SMTP noted for production).
-- [ ] Profile auto-created; cannot change own `role`, `student_id`, `programme_id` (UI and RLS/trigger enforced).
-- [ ] Portal shows DB-backed overview, grades/GPA (published only), attendance, timetable, announcements with read/unread, results/printable statement.
-- [ ] Short-course catalog/access from DB; free enrollment creates `course_access`; guest cart merges on login.
-- [ ] Lesson progress, quiz answers, study time sync to DB with debounce; offline writes queued and retried without losing completed lessons.
-- [ ] Orders saved with `payment_status='demo'`; checkout clearly labeled Demo (no gateway).
-- [ ] Student cannot access `/admin` (redirect/guard) and direct API calls are blocked by RLS.
+---
 
-## Admin (role-gated)
-- [ ] Admin login and `/admin` access (sidebar/top bar/breadcrumbs, distinct layout).
-- [ ] Dashboard: counts, recent audit activity, quick actions.
-- [ ] Applications: search/filter/sort/paginate, detail, status changes + events, WhatsApp/mailto, CSV export, admit creates/links student profile and generates student ID; auto-link on later signup.
-- [ ] Students: list/profile, edit programme/level, CSV export.
-- [ ] Academics: programmes, sessions (current), units, bulk enrollment, grade entry grid (CA+exam, auto total/letter/points, draft then publish), attendance sheet bulk mark, timetable slots.
-- [ ] Announcements/News: create/edit/schedule/pin/publish, audience targeting, public news visibility.
-- [ ] Short Courses CMS: courses/chapters/lessons CRUD, Markdown+block/quiz builder (stored in existing blocks format), reorder, preview flags, price/category/level, publish/unpublish, preview as student.
-- [ ] Orders & Access: demo orders list, coupon management, grant/revoke course access with reason (audited).
-- [ ] Inbox: contact/partner/newsletter messages with status/filters, newsletter CSV export.
-- [ ] Settings: announcement bar, contact details, FAQ entries reflected on public site.
-- [ ] Audit log: read-only, filterable (grades/app status/access/role changes recorded).
+## 0. Gates (must pass before any manual pass)
 
-## Security & data
-- [ ] No service-role key in `src/` or built bundle.
-- [ ] RLS blocks cross-user reads/writes and privilege escalation (see `docs/RLS_TESTS.sql`).
-- [ ] Faith-tradition data admin-only and not exposed to other students/logs/exports unless explicitly included.
-- [ ] Validation via zod (client) and DB constraints/enums; sanitized rendering (no unsanitized `dangerouslySetInnerHTML`).
+- [ ] `npx tsc --noEmit -p tsconfig.app.json` → 0 errors.
+- [ ] `npm test` → all tests pass (120+ across 12 files: logic, admissions, academics, requests, finance, roles, nav, store, auth, seed).
+- [ ] `npm run build` → clean production build.
+- [ ] `docs/RLS_TESTS.sql` runs green against Supabase (client-run).
+- [ ] `grep -ri "sample\|simulated" src/` → only admin-only `is_sample` flags and prospectus curriculum wording (e.g. "simulated dialogue" as a course activity) remain; **no public sample/simulated copy**.
 
-## Build & tests
-- [ ] `npm run build` passes with zero TypeScript errors.
-- [ ] Vitest passes for pure logic (GPA, reference/student ID, access checks, coupon, streak).
-- [ ] Demo mode (`VITE_DEMO_MODE=true`) behavior and "Use demo account" visibility as specified.
+---
+
+## 1. Role access (super admin promotes staff; each role sees only its modules)
+
+Sign in as each role (assign via *Staff & roles* by email, then sign in fresh) and check the sidebar + direct URL access:
+
+| Module (route) | super_admin | admissions | registrar | lecturer | finance | content_editor |
+|---|---|---|---|---|---|---|
+| Dashboard `/admin` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Applications `/admin/applications` | ✅ | ✅ | — | — | — | — |
+| Students `/admin/students` | ✅ | ✅ | ✅ | — | — | — |
+| Programmes & sessions `/admin/academics` | ✅ | — | ✅ | ✅ | — | — |
+| Grades & GPA `/admin/grades` | ✅ | — | ✅ | ✅ | — | — |
+| Attendance `/admin/attendance` | ✅ | — | ✅ | ✅ | — | — |
+| Requests `/admin/requests` | ✅ | — | ✅ | ✅ | — | — |
+| Fees & billing `/admin/finance` | ✅ | — | — | — | ✅ | — |
+| Orders & access `/admin/orders` | ✅ | — | — | — | ✅ | — |
+| Announcements & News `/admin/content` | ✅ | ✅ | — | — | ✅ | ✅ |
+| Short Courses CMS `/admin/courses` | ✅ | — | — | — | — | ✅ |
+| Inbox `/admin/inbox` | ✅ | ✅ | — | — | — | ✅ |
+| Settings `/admin/settings` | ✅ | — | — | — | — | ✅ |
+| Staff & roles `/admin/staff` | ✅ | — | — | — | — | — |
+| Audit log `/admin/audit` | ✅ | — | — | — | — | — |
+
+- [ ] Sidebar groups with no access are hidden entirely (no empty group headings).
+- [ ] Typing a forbidden URL (e.g. `/admin/finance` as lecturer) redirects away with a "no access" state — never renders data.
+- [ ] Top-bar search only returns modules the role can open; breadcrumbs show group → label.
+- [ ] Role badge in the top bar matches the signed-in role.
+- [ ] **Staff & roles:** super admin assigns a role by typing an email; the change persists after reload; a non–super admin never sees the page; self-assignment attempt is refused.
+- [ ] **Supabase:** with a student session, direct `supabase.from(...)` calls in the console are blocked by RLS for every table (finance rows, other students' rows, faith-tradition column).
+
+## 2. Overview (role-varied)
+
+- [ ] Counts differ per role (e.g. admissions sees applications awaiting review; finance sees outstanding balances; lecturer sees assigned units/grade drafts).
+- [ ] Recent audit activity renders; quick actions link to modules the role may open.
+- [ ] Loading, empty and error states are shown (not a blank screen).
+
+## 3. Applications (§2.1/§2.2)
+
+- [ ] Public form at `/admissions/apply` submits (localStorage locally; `submit_application` RPC under Supabase) and returns reference `CCT-<year>-<5 chars>` + WhatsApp link.
+- [ ] Status lookup at `/admissions/status` finds it by ref+email only; wrong email → not found.
+- [ ] List: search, status filter, level filter, sort, pagination, CSV export, empty/loading/error states.
+- [ ] Detail shows the **per-level §2.1 checklist**, documents (signed URLs under Supabase, names locally), and status history.
+- [ ] Status workflow transitions are audited; denial records `deniedUntil` = reapply after **1 year**; admitted records are valid **1 year**.
+- [ ] WhatsApp / mailto buttons prefill the applicant's reference.
+- [ ] **Admit → student ID:** Admitting generates the configured student ID (`site_settings.student_id_format`, default `CCT/<year>/<0001>`), creates the student row, and the new student appears in *Students*.
+- [ ] Admission classification shown: unconditional / provisional (≤9 credits) / conditional (GPA 2.5) / denied.
+- [ ] **Acceptance:** application → Admitted generates a student ID and the student can sign in / be matched in the portal.
+
+## 4. Students
+
+- [ ] Six §3.4 statuses (active, probation, suspended, withdrawn, graduated, interrupted) with **history + reactivation notes**; Dean-reactivation rule (≥60 days) respected.
+- [ ] Filters (level, status, track, study mode), search, sort, pagination, CSV.
+- [ ] Profile shows programme, track, advisor; editing is limited to `super_admin`/`registrar` (admissions read-only).
+- [ ] Faith tradition visible only to admissions/super_admin (Supabase: column-level via RLS).
+
+## 5. Academics (§3.8)
+
+- [ ] Programmes, sessions and units listed; current session identifiable.
+- [ ] Registration windows shown: **Jul 1–Aug 31** (First) and **Nov 1–Dec 31** (Second); open/closed state correct for today's date.
+- [ ] Lecturer assignment: assign a lecturer to a unit; that lecturer's *Grades* module only offers that unit.
+- [ ] Credit-load checks block: UG FT ≠ 12–18, UG PT ≠ 3–9, Grad FT ≠ 9–12, Grad PT ≠ 3–6; overload 21/15 rejected unless **CGPA ≥ 3.5 + Dean approval** recorded.
+- [ ] Add/drop policy copy matches §3.8: add within first 7 days; refunds **100% (0–7d) / 20% (8–21d) / none (22d+)**.
+
+## 6. Grades (§3.12/§3.14–3.17)
+
+- [ ] 4.0 grid: A 80–100, B 70–79, C 60–69, D 50–59, F <50, **no E**; W/I/AU = 0.0 points and show as special grades.
+- [ ] **Lecturer drafts only for assigned units; draft→publish requires registrar/super_admin** (lecturer's publish control hidden/disabled).
+- [ ] `I` becomes `F` automatically **30 days** after the semester ends (reminder surfaced to staff); portal shows the resolved letter.
+- [ ] Retakes per §3.14: F → both attempts count; passing retake → only original counts; W → new grade counts; max 2 attempts.
+- [ ] Semester GPA and CGPA compute automatically; bachelor classification shown (First 3.50+, 2nd Upper 3.00, 2nd Lower 2.50, Third 2.00, Pass 1.50, Fail <1.50).
+- [ ] Probation/dismissal/graduation **flags appear as advisory indicators for staff — nothing changes automatically** (§3.16/§3.17 thresholds: probation <2.0 UG / <2.5 grad or 2+ F; graduation ≥1.5 UG / ≥2.5 grad).
+- [ ] Draft grades are **invisible to the student portal**; published grades appear immediately after publish.
+
+## 7. Attendance (§3.7)
+
+- [ ] Mark per unit/date: present / absent / excused / **late = 0.5** unexcused.
+- [ ] Policy warnings shown: **1–2 unexcused → one letter drop; 3 → F**; chronic → Dean referral prompt.
+- [ ] Penalties are **staff-applied only** (no automatic grade writes).
+- [ ] Student's own attendance renders in the portal (month calendar + per-unit bars).
+
+## 8. Requests (§3.15 + §3.7/§3.8)
+
+- [ ] Five types: add/drop, excused absence, appeal, extension, transcript — portal form submits and appears in the admin list instantly.
+- [ ] Deadlines enforced/displayed: appeal filed within **30 days**, Dean decision **15 business days**, Provost **10 business days**, extension **10 business days** and capped **4 weeks UG / 8 weeks grad**, excused-absence appeal **48 hours**.
+- [ ] Overdue rows highlighted red with days-left; open-only filter works.
+- [ ] Decision modal requires a note to approve/deny; lecturer sees the module but **cannot decide** (registrar/super_admin only).
+- [ ] Student can withdraw an open request; withdrawn/decided requests stop counting as open.
+- [ ] **Acceptance:** a student appeal is tracked against its filing/decision deadlines end-to-end.
+
+## 9. Finance (§3.5) — finance + super_admin only
+
+- [ ] Invoices: fee-schedule lines by level (§3.5), discount, totals, CSV; charge posted to ledger on create, adjustment on total change.
+- [ ] Record payment capped at outstanding balance; auto receipt number `CCT/RCPT/<year>/<0001>`; **receipt prints** (print window) with amount, method, reference, invoice.
+- [ ] Ledger shows charge/payment/adjustment/refund/scholarship entries with filters + CSV.
+- [ ] Balance = Σ non-void invoices − Σ payments; **outstanding balance places an automatic hold**; clearing releases it. Hold blocks transcript issuance (§3.5).
+- [ ] Installments: **3–4 interest-free parts** with preview; scholarships: **25/50/75/100%** award gate.
+- [ ] Fee schedule tab matches §3.5 tables (tuition, additional fees, payment schedule, refund tiers, scholarship copy).
+- [ ] **Acceptance:** finance records a payment → receipt prints → balance updates → hold appears/releases correctly.
+
+## 10. Announcements & News (content_editor / admissions / finance / super_admin)
+
+- [ ] Create/edit/pin/publish announcements and news; admin-only **Sample** flag never renders publicly.
+- [ ] Published announcements appear on the **student portal** (Announcements tab + Overview) and published news on `/news` + `/news/:slug`; unpublished never do.
+- [ ] Search, state filter, sort, pagination, CSV per tab.
+
+## 11. Short Courses CMS (content_editor / super_admin)
+
+- [ ] Category/state filters, sortable columns, pagination, CSV.
+- [ ] Price/publish edits reflect on `/courses` and `/courses/:slug`; unpublished courses disappear from the public catalogue.
+- [ ] Grant/revoke short-course access from Orders & access (audited, reason required).
+
+## 12. Inbox (content_editor / admissions / super_admin)
+
+- [ ] Contact/partner/newsletter messages from the public forms land here.
+- [ ] Sort, pagination, status filter, full CSV export.
+
+## 13. Settings & Staff (super_admin for roles; content_editor for content)
+
+- [ ] Announcement bar, contact details, FAQ edits appear on the public site after save.
+- [ ] Fee-schedule year, student ID format saved and used by the next Admit.
+- [ ] Staff & roles: assign by email (see §1); changes audited.
+
+## 14. Audit log (super_admin, read-only)
+
+- [ ] Filter by entity, sort, pagination, expandable **before/after** detail, CSV; limit 500 rows.
+- [ ] Status changes, admits, role assignments, payments, holds, grade publishes and request decisions all appear.
+
+---
+
+## Student portal (acceptance walkthrough)
+
+Sign in as `demo@cctsrc.test` / `Demo1234!` (local mode; Supabase: any admitted student).
+
+- [ ] **Overview** — programme, CGPA, fee balance, open-request count, latest announcements; no sample/placeholder content anywhere.
+- [ ] **Grades & GPA** — only **published** rows; per-session GPA + overall CGPA + projected class; `I` shown as `F` once 30 days past; statement prints.
+- [ ] **Attendance** — per-unit bars (late counted 0.5, §3.7 warning text) + current-month calendar with present/late/absent/excused marks.
+- [ ] **Registration** — §3.8 windows with open/closed state and days left; add/drop refund tiers.
+- [ ] **Requests** — file a request (appeal/extension/transcript/…) → appears in admin → decision + note visible here with due-date countdown; withdraw works.
+- [ ] **Fees & receipts** — invoices, balance, hold reason, receipts; fee statement and receipt print correctly.
+- [ ] **Announcements** — published only, read/unread marks.
+- [ ] **Missing record** — an account with no linked student row sees a clear notice (not a crash).
+- [ ] Portal reads **what admin writes**: publish a grade / record a payment / post an announcement as staff, then refresh the portal — each appears without any manual sync.
+
+## Public site
+
+- [ ] All public routes load, deep links refresh (SPA fallback), no console errors.
+- [ ] Official Notice appears on programme pages, `/official-notice`, footer and the apply flow (acknowledgement required).
+- [ ] No invented fees/dates/accreditations; no public "Sample"/"simulated" copy.
+- [ ] Contact/partner/newsletter forms create inbox messages; announcement bar and FAQ reflect Settings.
+- [ ] `/admin` and `/portal` are robots-disallowed; student cannot reach `/admin`.
+
+## Security
+
+- [ ] `SUPABASE_SERVICE_ROLE_KEY` never appears in `src/` or the built bundle (`grep -r "service_role" src/ dist/`).
+- [ ] Roles cannot be self-assigned; first super admin is created via SQL per `docs/SETUP.md`.
+- [ ] zod validation on client writes; DB constraints/enums back them; no unsanitized `dangerouslySetInnerHTML`.
+- [ ] Public RPCs (`submit_application`, `application_status`, contact submit) keep their guard/honeypot behaviour and are granted only to `anon`/`authenticated`.
+- [ ] Every table has RLS with role policies; students see own rows only; lecturers see assigned units only; finance data is finance+super_admin only.

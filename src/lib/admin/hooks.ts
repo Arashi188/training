@@ -412,6 +412,33 @@ export function useDecideRequest() {
   })
 }
 
+/** Portal: student files a new request (§3.7/§3.8/§3.15 forms). */
+export function useSubmitRequest() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: (input: { type: string; subject: string; details: string; studentId?: string }) =>
+      api.submitRequest(input as Parameters<typeof api.submitRequest>[0], actor, input.studentId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.requests })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+    },
+  })
+}
+
+/** Portal: student withdraws their own open request. */
+export function useWithdrawRequest() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: (id: string) => api.withdrawRequest(id, actor),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.requests })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+    },
+  })
+}
+
 // ──────────────────────────────────────────────────── finance ─────────────
 export function useInvoices() {
   return useQuery({ queryKey: adminKeys.invoices, queryFn: api.listInvoices })
