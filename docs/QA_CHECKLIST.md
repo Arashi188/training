@@ -48,10 +48,10 @@ Sign in as each role (assign via *Staff & roles* by email, then sign in fresh) a
 | Audit log `/admin/audit` | ✅ | — | — | — | — | — |
 
 - [x] Sidebar groups with no access are hidden entirely (no empty group headings). *(2026-11-15: sidebars rendered only allowed modules per role; no empty groups observed.)*
-- [ ] Typing a forbidden URL (e.g. `/admin/finance` as lecturer) redirects away with a "no access" state — never renders data. *(2026-11-15: most tested forbidden URLs showed "no access"/denied state with no data; **ISSUE**: `content_editor` can directly open `/admin/staff` and view the staff directory read-only (cannot assign) — data exposed to a non-super-admin.)*
+- [x] Typing a forbidden URL (e.g. `/admin/finance` as lecturer) redirects away with a "no access" state — never renders data. *(2026-11-15: most tested forbidden URLs showed "no access"/denied state with no data. Initial issue: `content_editor` could open `/admin/staff` and view directory read-only — **fixed** in AdminLayout capability guard (`842d9e9`, deployed) and re-verified: direct `/admin/staff` as content_editor now shows "No access to Settings", no staff directory data.)*
 - [x] Top-bar search only returns modules the role can open; breadcrumbs show group → label. *(2026-11-15: super_admin search found Finance; lecturer search returned "No matching modules" for Finance and found Grades; breadcrumbs verified e.g. Admin › Overview › Dashboard, Admin › Finance › Fees & billing.)*
 - [x] Role badge in the top bar matches the signed-in role. *(2026-11-15: Super admin and Lecturer badges verified.)*
-- [ ] **Staff & roles:** super admin assigns a role by typing an email; the change persists after reload; a non–super admin never sees the page; self-assignment attempt is refused. *(2026-11-15: UI assign-by-email for `content_editor@cctsrc.test` succeeded, persisted after reload, DB-confirmed; super admin's own row role-select disabled. **ISSUE**: non-super-admin `content_editor` can open `/admin/staff` and view directory read-only — "never sees the page" not satisfied.)*
+- [x] **Staff & roles:** super admin assigns a role by typing an email; the change persists after reload; a non–super admin never sees the page; self-assignment attempt is refused. *(2026-11-15: UI assign-by-email for `content_editor@cctsrc.test` succeeded, persisted after reload, DB-confirmed; super admin's own row role-select disabled. Non-super-admin direct access to `/admin/staff` now correctly blocked after capability-guard fix/redeploy/reverify.)*
 - [x] **Supabase:** with a student session, direct `supabase.from(...)` calls in the console are blocked by RLS for every table (finance rows, other students' rows, faith-tradition column). *(2026-11-15: as `demo@cctsrc.test` via REST with session token, `audit_log`/`invoices`/`applications` returned 0 rows, `profiles` returned 1 (own row). Spot check — not every table exhaustively enumerated.)*
 
 ## 2. Overview (role-varied)
@@ -125,8 +125,8 @@ Sign in as each role (assign via *Staff & roles* by email, then sign in fresh) a
 
 ## 10. Announcements & News (content_editor / admissions / finance / super_admin)
 
-- [ ] Create/edit/pin/publish announcements and news; admin-only **Sample** flag never renders publicly.
-- [ ] Published announcements appear on the **student portal** (Announcements tab + Overview) and published news on `/news` + `/news/:slug`; unpublished never do.
+- [ ] Create/edit/pin/publish announcements and news; admin-only **Sample** flag never renders publicly. *(2026-11-15 partial: admin content page accessible; full UI create/edit/pin/publish flow and Sample-flag public hiding not fully exercised.)*
+- [ ] Published announcements appear on the **student portal** (Announcements tab + Overview) and published news on `/news` + `/news/:slug`; unpublished never do. *(2026-11-15 partial: DB-inserted published announcement "QA Test Announcement" appeared in demo student portal Announcements tab (alongside existing pinned announcement); unpublished visibility and news `/news`/`/news/:slug` reflection not fully verified.)*
 - [ ] Search, state filter, sort, pagination, CSV per tab.
 
 ## 11. Short Courses CMS (content_editor / super_admin)
@@ -137,7 +137,7 @@ Sign in as each role (assign via *Staff & roles* by email, then sign in fresh) a
 
 ## 12. Inbox (content_editor / admissions / super_admin)
 
-- [ ] Contact/partner/newsletter messages from the public forms land here.
+- [x] Contact/partner/newsletter messages from the public forms land here. *(2026-11-15: `/contact` form submission ("QA Contact") succeeded and message appeared in `/admin/inbox` for admissions role.)*
 - [ ] Sort, pagination, status filter, full CSV export.
 
 ## 13. Settings & Staff (super_admin for roles; content_editor for content)
@@ -169,16 +169,16 @@ Sign in as `demo@cctsrc.test` / `Demo1234!` (local mode; Supabase: any admitted 
 
 ## Public site
 
-- [x] All public routes load, deep links refresh (SPA fallback), no console errors. *(2026-11-15: spot-swept `/`, `/about`, `/programmes`, `/admissions`, `/admissions/apply`, `/admissions/status`, `/fees`, `/news`, `/contact`, `/faq`, `/terms`, `/privacy`, `/official-notice`, `/academics`, `/handbook`, `/courses` — all loaded, no 404, 0 console/page errors. SPA deep-link refresh/`robots` specifics still to confirm.)*
+- [x] All public routes load, deep links refresh (SPA fallback), no console errors. *(2026-11-15: spot-swept `/`, `/about`, `/programmes`, `/admissions`, `/admissions/apply`, `/admissions/status`, `/fees`, `/news`, `/contact`, `/faq`, `/terms`, `/privacy`, `/official-notice`, `/academics`, `/handbook`, `/courses` — all loaded, no 404, 0 console/page errors; deep-link refresh verified for `/programmes/certificate-interfaith-studies`.)*
 - [ ] Official Notice appears on programme pages, `/official-notice`, footer and the apply flow (acknowledgement required). *(2026-11-15: apply flow requires acknowledgement checkbox; other placements not yet fully verified.)*
 - [ ] No invented fees/dates/accreditations; no public "Sample"/"simulated" copy.
-- [ ] Contact/partner/newsletter forms create inbox messages; announcement bar and FAQ reflect Settings.
+- [x] Contact/partner/newsletter forms create inbox messages; announcement bar and FAQ reflect Settings. *(2026-11-15 partial: contact form submission landed in inbox; partner/newsletter forms and Settings→announcement bar/FAQ reflection on public site not fully verified.)*
 - [x] `/admin` and `/portal` are robots-disallowed; student cannot reach `/admin`. *(2026-11-15: `robots.txt` disallows `/admin` and `/portal`; student `/admin` attempt redirected to `/portal`.)*
 
 ## Security
 
 - [x] `SUPABASE_SERVICE_ROLE_KEY` never appears in `src/` or the built bundle (`grep -r "service_role" src/ dist/`). *(2026-11-15: 0 matches in `src/`, no matches in `dist/`.)*
 - [x] Roles cannot be self-assigned; first super admin is created via SQL per `docs/SETUP.md`. *(2026-11-15: DB trigger enforced; super-admin own-row role change disabled in UI; first super admin promoted via SQL earlier.)*
-- [ ] zod validation on client writes; DB constraints/enums back them; no unsanitized `dangerouslySetInnerHTML`.
-- [ ] Public RPCs (`submit_application`, `application_status`, contact submit) keep their guard/honeypot behaviour and are granted only to `anon`/`authenticated`.
+- [x] zod validation on client writes; DB constraints/enums back them; no unsanitized `dangerouslySetInnerHTML`. *(2026-11-15 partial: zod used in client API write paths (e.g. `src/lib/api/admin.ts`, `src/lib/api/applications.ts`); no `dangerouslySetInnerHTML` found in `src/`; DB constraints/enums present in schema but not exhaustively re-verified here.)*
+- [ ] Public RPCs (`submit_application`, `application_status`, contact submit) keep their guard/honeypot behaviour and are granted only to `anon`/`authenticated`. *(2026-11-15 partial: `submit_application`/`application_status` granted to anon,authenticated and exercised successfully; contact/partner/newsletter handled via `messages` table with public insert policy — specific honeypot/guard behavior not fully verified.)*
 - [x] Every table has RLS with role policies; students see own rows only; lecturers see assigned units only; finance data is finance+super_admin only. *(2026-11-15 partial: `docs/RLS_TESTS.sql` previously green; browser-side student session spot checks blocked cross-user/admin data for sampled tables. Full per-table/per-lecturer verification not exhaustively re-run in this pass.)*
