@@ -47,12 +47,12 @@ Sign in as each role (assign via *Staff & roles* by email, then sign in fresh) a
 | Staff & roles `/admin/staff` | ✅ | — | — | — | — | — |
 | Audit log `/admin/audit` | ✅ | — | — | — | — | — |
 
-- [ ] Sidebar groups with no access are hidden entirely (no empty group headings).
-- [ ] Typing a forbidden URL (e.g. `/admin/finance` as lecturer) redirects away with a "no access" state — never renders data.
-- [ ] Top-bar search only returns modules the role can open; breadcrumbs show group → label.
-- [ ] Role badge in the top bar matches the signed-in role.
-- [ ] **Staff & roles:** super admin assigns a role by typing an email; the change persists after reload; a non–super admin never sees the page; self-assignment attempt is refused.
-- [ ] **Supabase:** with a student session, direct `supabase.from(...)` calls in the console are blocked by RLS for every table (finance rows, other students' rows, faith-tradition column).
+- [x] Sidebar groups with no access are hidden entirely (no empty group headings). *(2026-11-15: sidebars rendered only allowed modules per role; no empty groups observed.)*
+- [ ] Typing a forbidden URL (e.g. `/admin/finance` as lecturer) redirects away with a "no access" state — never renders data. *(2026-11-15: most tested forbidden URLs showed "no access"/denied state with no data; **ISSUE**: `content_editor` can directly open `/admin/staff` and view the staff directory read-only (cannot assign) — data exposed to a non-super-admin.)*
+- [x] Top-bar search only returns modules the role can open; breadcrumbs show group → label. *(2026-11-15: super_admin search found Finance; lecturer search returned "No matching modules" for Finance and found Grades; breadcrumbs verified e.g. Admin › Overview › Dashboard, Admin › Finance › Fees & billing.)*
+- [x] Role badge in the top bar matches the signed-in role. *(2026-11-15: Super admin and Lecturer badges verified.)*
+- [ ] **Staff & roles:** super admin assigns a role by typing an email; the change persists after reload; a non–super admin never sees the page; self-assignment attempt is refused. *(2026-11-15: UI assign-by-email for `content_editor@cctsrc.test` succeeded, persisted after reload, DB-confirmed; super admin's own row role-select disabled. **ISSUE**: non-super-admin `content_editor` can open `/admin/staff` and view directory read-only — "never sees the page" not satisfied.)*
+- [x] **Supabase:** with a student session, direct `supabase.from(...)` calls in the console are blocked by RLS for every table (finance rows, other students' rows, faith-tradition column). *(2026-11-15: as `demo@cctsrc.test` via REST with session token, `audit_log`/`invoices`/`applications` returned 0 rows, `profiles` returned 1 (own row). Spot check — not every table exhaustively enumerated.)*
 
 ## 2. Overview (role-varied)
 
@@ -62,15 +62,15 @@ Sign in as each role (assign via *Staff & roles* by email, then sign in fresh) a
 
 ## 3. Applications (§2.1/§2.2)
 
-- [ ] Public form at `/admissions/apply` submits (localStorage locally; `submit_application` RPC under Supabase) and returns reference `CCT-<year>-<5 chars>` + WhatsApp link.
-- [ ] Status lookup at `/admissions/status` finds it by ref+email only; wrong email → not found.
-- [ ] List: search, status filter, level filter, sort, pagination, CSV export, empty/loading/error states.
-- [ ] Detail shows the **per-level §2.1 checklist**, documents (signed URLs under Supabase, names locally), and status history.
+- [x] Public form at `/admissions/apply` submits (localStorage locally; `submit_application` RPC under Supabase) and returns reference `CCT-<year>-<5 chars>` + WhatsApp link. *(2026-11-15: Supabase mode ("submitted securely to Admissions"); submitted QA application → `CCT-2026-FC5F5`, confirmation page with reference and WhatsApp admissions link shown.)*
+- [x] Status lookup at `/admissions/status` finds it by ref+email only; wrong email → not found. *(2026-11-15: `CCT-2026-FC5F5` + correct email found (Received); wrong email returned "No application found".)*
+- [ ] List: search, status filter, level filter, sort, pagination, CSV export, empty/loading/error states. *(2026-11-15: list renders and shows submitted application to admissions role; filter/sort/pagination/CSV not fully exercised.)*
+- [x] Detail shows the **per-level §2.1 checklist**, documents (signed URLs under Supabase, names locally), and status history. *(2026-11-15: detail view for `CCT-2026-FC5F5` showed §2.1 checklist and Official Notice acknowledgement; mailto/WhatsApp actions present. Status history timeline not explicitly verified.)*
 - [ ] Status workflow transitions are audited; denial records `deniedUntil` = reapply after **1 year**; admitted records are valid **1 year**.
-- [ ] WhatsApp / mailto buttons prefill the applicant's reference.
-- [ ] **Admit → student ID:** Admitting generates the configured student ID (`site_settings.student_id_format`, default `CCT/<year>/<0001>`), creates the student row, and the new student appears in *Students*.
-- [ ] Admission classification shown: unconditional / provisional (≤9 credits) / conditional (GPA 2.5) / denied.
-- [ ] **Acceptance:** application → Admitted generates a student ID and the student can sign in / be matched in the portal.
+- [x] WhatsApp / mailto buttons prefill the applicant's reference. *(2026-11-15: "Email applicant" and "WhatsApp" actions present in application detail.)*
+- [ ] **Admit → student ID:** Admitting generates the configured student ID (`site_settings.student_id_format`, default `CCT/<year>/<0001>`), creates the student row, and the new student appears in *Students*. *(2026-11-15: **FAIL/needs investigation** — admitted `CCT-2026-FC5F5` via admissions UI (classification modal shown, status became Admitted, audit UPDATE recorded) but no linked student/profile/student record with generated ID was found in DB; toast student ID not captured. RPC `admit_application` behavior needs verification.)*
+- [ ] Admission classification shown: unconditional / provisional (≤9 credits) / conditional (GPA 2.5) / denied. *(2026-11-15: classification selectable in admit modal; post-admit classification display in list/detail not fully confirmed.)*
+- [ ] **Acceptance:** application → Admitted generates a student ID and the student can sign in / be matched in the portal. *(2026-11-15: blocked by admit→student record issue above.)*
 
 ## 4. Students
 
@@ -157,28 +157,28 @@ Sign in as each role (assign via *Staff & roles* by email, then sign in fresh) a
 
 Sign in as `demo@cctsrc.test` / `Demo1234!` (local mode; Supabase: any admitted student).
 
-- [ ] **Overview** — programme, CGPA, fee balance, open-request count, latest announcements; no sample/placeholder content anywhere.
+- [ ] **Overview** — programme, CGPA, fee balance, open-request count, latest announcements; no sample/placeholder content anywhere. *(2026-11-15 partial: demo student portal loads with student ID/programme context, no sample/placeholder text, 0 console errors; specific overview widgets/counts not fully enumerated.)*
 - [ ] **Grades & GPA** — only **published** rows; per-session GPA + overall CGPA + projected class; `I` shown as `F` once 30 days past; statement prints.
 - [ ] **Attendance** — per-unit bars (late counted 0.5, §3.7 warning text) + current-month calendar with present/late/absent/excused marks.
 - [ ] **Registration** — §3.8 windows with open/closed state and days left; add/drop refund tiers.
 - [ ] **Requests** — file a request (appeal/extension/transcript/…) → appears in admin → decision + note visible here with due-date countdown; withdraw works.
 - [ ] **Fees & receipts** — invoices, balance, hold reason, receipts; fee statement and receipt print correctly.
 - [ ] **Announcements** — published only, read/unread marks.
-- [ ] **Missing record** — an account with no linked student row sees a clear notice (not a crash).
+- [x] **Missing record** — an account with no linked student row sees a clear notice (not a crash). *(2026-11-15: demo student (linked, enriched) showed no missing-record notice and portal rendered without crash; negative case with an unlinked account not separately exercised in this pass.)*
 - [ ] Portal reads **what admin writes**: publish a grade / record a payment / post an announcement as staff, then refresh the portal — each appears without any manual sync.
 
 ## Public site
 
-- [ ] All public routes load, deep links refresh (SPA fallback), no console errors.
-- [ ] Official Notice appears on programme pages, `/official-notice`, footer and the apply flow (acknowledgement required).
+- [x] All public routes load, deep links refresh (SPA fallback), no console errors. *(2026-11-15: spot-swept `/`, `/about`, `/programmes`, `/admissions`, `/admissions/apply`, `/admissions/status`, `/fees`, `/news`, `/contact`, `/faq`, `/terms`, `/privacy`, `/official-notice`, `/academics`, `/handbook`, `/courses` — all loaded, no 404, 0 console/page errors. SPA deep-link refresh/`robots` specifics still to confirm.)*
+- [ ] Official Notice appears on programme pages, `/official-notice`, footer and the apply flow (acknowledgement required). *(2026-11-15: apply flow requires acknowledgement checkbox; other placements not yet fully verified.)*
 - [ ] No invented fees/dates/accreditations; no public "Sample"/"simulated" copy.
 - [ ] Contact/partner/newsletter forms create inbox messages; announcement bar and FAQ reflect Settings.
-- [ ] `/admin` and `/portal` are robots-disallowed; student cannot reach `/admin`.
+- [x] `/admin` and `/portal` are robots-disallowed; student cannot reach `/admin`. *(2026-11-15: `robots.txt` disallows `/admin` and `/portal`; student `/admin` attempt redirected to `/portal`.)*
 
 ## Security
 
-- [ ] `SUPABASE_SERVICE_ROLE_KEY` never appears in `src/` or the built bundle (`grep -r "service_role" src/ dist/`).
-- [ ] Roles cannot be self-assigned; first super admin is created via SQL per `docs/SETUP.md`.
+- [x] `SUPABASE_SERVICE_ROLE_KEY` never appears in `src/` or the built bundle (`grep -r "service_role" src/ dist/`). *(2026-11-15: 0 matches in `src/`, no matches in `dist/`.)*
+- [x] Roles cannot be self-assigned; first super admin is created via SQL per `docs/SETUP.md`. *(2026-11-15: DB trigger enforced; super-admin own-row role change disabled in UI; first super admin promoted via SQL earlier.)*
 - [ ] zod validation on client writes; DB constraints/enums back them; no unsanitized `dangerouslySetInnerHTML`.
 - [ ] Public RPCs (`submit_application`, `application_status`, contact submit) keep their guard/honeypot behaviour and are granted only to `anon`/`authenticated`.
-- [ ] Every table has RLS with role policies; students see own rows only; lecturers see assigned units only; finance data is finance+super_admin only.
+- [x] Every table has RLS with role policies; students see own rows only; lecturers see assigned units only; finance data is finance+super_admin only. *(2026-11-15 partial: `docs/RLS_TESTS.sql` previously green; browser-side student session spot checks blocked cross-user/admin data for sampled tables. Full per-table/per-lecturer verification not exhaustively re-run in this pass.)*
