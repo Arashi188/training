@@ -1482,12 +1482,23 @@ export async function fetchSettings(): Promise<SiteSettings> {
     const idFmt = typeof map.student_id_format === 'string'
       ? map.student_id_format
       : map.student_id_format?.format
+    const ab = map.announcement_bar
+    const announcementBar = typeof ab === 'string' ? ab : (ab?.text ?? '')
+    const contact = map.contact
+    const contactEmail = map.contact_email ?? (typeof contact === 'string' ? contact : contact?.email) ?? readAdmin().settings.contactEmail
+    const faqVal = map.faq
+    let faq: SiteSettings['faq'] = readAdmin().settings.faq
+    if (Array.isArray(faqVal)) faq = faqVal
+    else if (faqVal && Array.isArray(faqVal.items)) faq = faqVal.items
+    else if (typeof faqVal === 'string') { try { const p = JSON.parse(faqVal); faq = Array.isArray(p) ? p : (p?.items ?? faq) } catch { /* keep fallback */ } }
+    const fsy = map.fee_schedule_year
+    const feeScheduleYear = typeof fsy === 'number' ? fsy : (typeof fsy === 'string' ? Number(fsy) : (fsy?.year ?? NaN))
     return {
-      announcementBar: map.announcement_bar ?? readAdmin().settings.announcementBar,
-      contactEmail: map.contact_email ?? readAdmin().settings.contactEmail,
-      feeScheduleYear: map.fee_schedule_year ? Number(map.fee_schedule_year) : settingsLocal().feeScheduleYear,
+      announcementBar,
+      contactEmail,
+      feeScheduleYear: Number.isFinite(feeScheduleYear) ? feeScheduleYear : settingsLocal().feeScheduleYear,
       studentIdFormat: idFmt || settingsLocal().studentIdFormat,
-      faq: map.faq ? JSON.parse(map.faq) : readAdmin().settings.faq,
+      faq,
     }
   }
   return settingsLocal()
@@ -1495,14 +1506,23 @@ export async function fetchSettings(): Promise<SiteSettings> {
 
 export async function saveSettings(patch: Partial<SiteSettings>, actor: string) {
   if (supabase) {
-    const rows = Object.entries({
-      announcement_bar: patch.announcementBar, contact_email: patch.contactEmail,
-      fee_schedule_year: patch.feeScheduleYear !== undefined ? String(patch.feeScheduleYear) : undefined,
-      faq: patch.faq ? JSON.stringify(patch.faq) : undefined,
-    }).filter(([, v]) => v !== undefined).map(([key, value]) => ({ key, value }))
+    const rows: { key: string; value: unknown }[] = []
+    if (patch.announcementBar !== undefined) {
+      rows.push({ key: 'announcement_bar', value: { text: patch.announcementBar, enabled: patch.announcementBar.trim().length > 0 } })
+    }
+    if (patch.contactEmail !== undefined) {
+      rows.push({ key: 'contact_email', value: patch.contactEmail })
+      rows.push({ key: 'contact', value: { email: patch.contactEmail, phone: '', whatsapp: '' } })
+    }
+    if (patch.feeScheduleYear !== undefined) {
+      rows.push({ key: 'fee_schedule_year', value: patch.feeScheduleYear })
+    }
+    if (patch.faq !== undefined) {
+      rows.push({ key: 'faq', value: { items: patch.faq } })
+    }
     // Student id format lives in a jsonb object — generate_student_id reads ->>'format'.
     if (patch.studentIdFormat !== undefined) {
-      rows.push({ key: 'student_id_format', value: { format: patch.studentIdFormat } as unknown as string })
+      rows.push({ key: 'student_id_format', value: { format: patch.studentIdFormat } })
     }
     if (rows.length) {
       const { error } = await supabase.from('site_settings').upsert(rows, { onConflict: 'key' })
@@ -1542,7 +1562,7 @@ export async function fetchPublicSettings(): Promise<Pick<SiteSettings, 'announc
     else if (faqVal && Array.isArray(faqVal.items)) faq = faqVal.items
     else if (typeof faqVal === 'string') { try { const p = JSON.parse(faqVal); faq = Array.isArray(p) ? p : (p?.items ?? []) } catch { faq = [] } }
     const contact = map.contact
-    const contactEmail = typeof contact === 'string' ? contact : (contact?.email ?? settingsLocal().contactEmail)
+    const contactEmail = map.contact_email ?? (typeof contact === 'string' ? contact : contact?.email) ?? settingsLocal().contactEmail
     return { announcementBar: enabled ? announcementBar : '', faq, contactEmail }
   }
   const s = settingsLocal()
