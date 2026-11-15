@@ -1526,6 +1526,43 @@ export function settingsLocal(): SiteSettings {
   }
 }
 
+/** Public site settings (announcement bar, FAQ) — Supabase-aware with local fallback. */
+export async function fetchPublicSettings(): Promise<Pick<SiteSettings, 'announcementBar' | 'faq' | 'contactEmail'>> {
+  if (supabase) {
+    const { data, error } = await supabase.from('site_settings').select('key,value')
+    if (error) throw error
+    const map: Record<string, any> = {}
+    ;(data ?? []).forEach((r: any) => { map[r.key] = r.value })
+    const ab = map.announcement_bar
+    const announcementBar = typeof ab === 'string' ? ab : (ab?.text ?? '')
+    const enabled = typeof ab === 'object' && ab ? ab.enabled !== false : true
+    const faqVal = map.faq
+    let faq: SiteSettings['faq'] = []
+    if (Array.isArray(faqVal)) faq = faqVal
+    else if (faqVal && Array.isArray(faqVal.items)) faq = faqVal.items
+    else if (typeof faqVal === 'string') { try { const p = JSON.parse(faqVal); faq = Array.isArray(p) ? p : (p?.items ?? []) } catch { faq = [] } }
+    const contact = map.contact
+    const contactEmail = typeof contact === 'string' ? contact : (contact?.email ?? settingsLocal().contactEmail)
+    return { announcementBar: enabled ? announcementBar : '', faq, contactEmail }
+  }
+  const s = settingsLocal()
+  return { announcementBar: s.announcementBar, faq: s.faq, contactEmail: s.contactEmail }
+}
+
+/** Published news for the public site — Supabase-aware with local fallback. */
+export async function fetchPublishedNews(): Promise<NewsRow[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('news_posts')
+      .select('*')
+      .eq('is_published', true)
+      .order('published_at', { ascending: false })
+    if (error) throw error
+    return (data ?? []).map(mapNewsRow)
+  }
+  return publishedNewsLocal()
+}
+
 // ──────────────────────────────────────────────────────── orders ──────────
 export async function listOrders(): Promise<AdminOrder[]> {
   if (supabase) {

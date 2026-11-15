@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { BookOpen, Check, ChevronRight, GraduationCap, Landmark, MapPin, Scale, Shield, Sparkles, Stethoscope, School, Briefcase, Users, Globe2, HeartHandshake, Clock, Monitor, BadgeCheck } from 'lucide-react'
 import { brand, officialNotice } from '../config/brand'
@@ -16,7 +16,7 @@ import { NewsCard, type HomeNewsItem } from '../components/home/NewsCard'
 import { FaqAccordion } from '../components/home/FaqAccordion'
 import { CtaBand } from '../components/home/CtaBand'
 import { useTitle } from '../lib/titles'
-import { publishedNewsLocal, settingsLocal } from '../lib/api/admin'
+import { fetchPublicSettings, fetchPublishedNews, publishedNewsLocal, settingsLocal } from '../lib/api/admin'
 import { fmtDate } from './admin/adminUi'
 
 const demoMode = String(import.meta.env.VITE_DEMO_MODE ?? '').toLowerCase() === 'true'
@@ -45,7 +45,11 @@ export default function HomePage() {
     { key: 'professional', label: 'Professional', semesters: '4 years (8 semesters)', mode: 'Degree + online certificate', forWhom: 'Learners combining a theology degree with an externally accredited professional certificate.', points: ['Full theology degree curriculum', 'La Plage Meta Verse professional certificate', 'PMP, HRM, HSE, MIS or EM specialisations', 'Two credentials on completion'], to: '/programmes/professional' },
   ]
 
-  const news: HomeNewsItem[] = publishedNewsLocal().slice(0, 3).map(n => ({
+  const [newsRows, setNewsRows] = useState(() => publishedNewsLocal())
+  const [faqRows, setFaqRows] = useState(() => settingsLocal().faq)
+  useEffect(() => { fetchPublishedNews().then(setNewsRows).catch(() => {}) }, [])
+  useEffect(() => { fetchPublicSettings().then(s => setFaqRows(s.faq)).catch(() => {}) }, [])
+  const news: HomeNewsItem[] = newsRows.slice(0, 3).map(n => ({
     title: n.title,
     to: `/news/${n.slug}`,
     date: fmtDate(n.at),
@@ -54,7 +58,7 @@ export default function HomePage() {
     is_sample: n.isSample,
   }))
 
-  const faqs = settingsLocal().faq.slice(0, 6)
+  const faqs = faqRows.slice(0, 6)
 
   const [level, setLevel] = useState('certificate-diploma')
   const [mode, setMode] = useState('any')

@@ -9,7 +9,7 @@ import { Toasts } from '../components/ui/Toasts'
 import { brand, officialNotice, waLink } from '../config/brand'
 import { WhatsAppButton } from '../components/ui/WhatsAppButton'
 import { Logo } from '../components/ui/Logo'
-import { settingsLocal } from '../lib/api/admin'
+import { fetchPublicSettings, settingsLocal } from '../lib/api/admin'
 import { submitMessage } from '../lib/api/content'
 
 const demoMode = String(import.meta.env.VITE_DEMO_MODE ?? '').toLowerCase() === 'true'
@@ -25,7 +25,8 @@ export function MarketingLayout() {
   const [scrolled, setScrolled] = useState(false)
   const [bar, setBar] = useState(() => localStorage.getItem('cct:bar') !== '1')
   const [cookie, setCookie] = useState(() => localStorage.getItem('cct:cookie') !== '1')
-  const barText = settingsLocal().announcementBar
+  const [barText, setBarText] = useState(() => settingsLocal().announcementBar)
+  useEffect(() => { fetchPublicSettings().then(s => setBarText(s.announcementBar)).catch(() => {}) }, [])
   const nav = useNavigate()
   const loc = useLocation()
   const [params, setParams] = useSearchParams()
@@ -85,7 +86,7 @@ export function MarketingLayout() {
         <Link to="/admissions/apply" className="flex-1 h-11 inline-flex items-center justify-center rounded-lg bg-[#d4a017] text-[#0b2a4a] font-semibold">Apply</Link>
         <a href={waLink()} target="_blank" rel="noreferrer" className="flex-1 h-11 inline-flex items-center justify-center rounded-lg bg-[#0b2a4a] text-white font-medium">WhatsApp</a>
       </div>
-      {cookie && <div className="fixed bottom-24 lg:bottom-6 left-4 right-4 lg:left-auto lg:max-w-md z-40 bg-white border border-slate-200 rounded-xl shadow-sm p-4 text-sm"><p className="text-slate-700 mb-2">This site uses local storage to keep you signed in and save your progress.</p><div className="flex gap-2"><button onClick={() => { localStorage.setItem('cct:cookie', '1'); setCookie(false) }} className="h-9 px-3 rounded-lg bg-[#0b2a4a] text-white">Accept</button><button onClick={() => setCookie(false)} className="h-9 px-3 rounded-lg border border-slate-300">Dismiss</button></div></div>}
+      {cookie && <div className="fixed bottom-24 lg:bottom-6 left-4 right-4 lg:left-auto lg:max-w-md z-40 bg-white border border-slate-200 rounded-xl shadow-sm p-4 text-sm"><p className="text-slate-700 mb-2">This site uses essential storage and cookies to keep you signed in and save your progress.</p><div className="flex gap-2"><button onClick={() => { localStorage.setItem('cct:cookie', '1'); setCookie(false) }} className="h-9 px-3 rounded-lg bg-[#0b2a4a] text-white">Accept</button><button onClick={() => setCookie(false)} className="h-9 px-3 rounded-lg border border-slate-300">Dismiss</button></div></div>}
     </div>
   )
 }
