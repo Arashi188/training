@@ -573,8 +573,11 @@ create extension if not exists pgcrypto;
 --    The 001 escalation trigger is dropped first: it would block
 --    the admin -> super_admin remap when run from SQL Editor
 --    (auth.uid() is null there). Section 4 recreates it hardened.
+--    The 001 audit trigger (UPDATE OF role) also blocks the type
+--    change, so it is dropped here and recreated below.
 -- ============================================================
 drop trigger if exists trg_profiles_no_escalation on public.profiles;
+drop trigger if exists trg_audit_profiles_role on public.profiles;
 alter table public.profiles alter column role drop default;
 alter table public.profiles alter column role type text using role::text;
 alter table public.profiles alter column role set default 'student';
@@ -583,6 +586,8 @@ alter table public.profiles drop constraint if exists profiles_role_check;
 alter table public.profiles add constraint profiles_role_check
   check (role in ('student','super_admin','admissions','registrar','lecturer','finance','content_editor'));
 drop type if exists public.user_role;
+drop trigger if exists trg_audit_profiles_role on public.profiles;
+create trigger trg_audit_profiles_role after update of role on public.profiles for each row execute function public.log_audit();
 
 -- Application status: add interview / offer accepted / waitlisted / denied
 -- (same enum-in-transaction problem -> text + CHECK)
@@ -623,7 +628,7 @@ alter table public.profiles add column if not exists academic_status_reason text
 -- ============================================================
 -- 3. ROLE HELPERS: has_role() / is_super_admin() / is_staff()
 -- ============================================================
--- Single variadic signature: has_role('registrar') or has_role(ARRAY['a','b'])
+-- Single variadic signature: has_role('registrar') or has_role(VARIADIC ARRAY['a','b'])
 create or replace function public.has_role(variadic required text[]) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists(select 1 from public.profiles where id = auth.uid() and role = any(required));
@@ -637,7 +642,7 @@ $$;
 -- Backward-compat: any staff (used by 001 read policies)
 create or replace function public.is_admin() returns boolean
 language sql stable security definer set search_path = public as $$
-  select public.has_role(ARRAY['super_admin','admissions','registrar','lecturer','finance','content_editor']);
+  select public.has_role(VARIADIC ARRAY['super_admin','admissions','registrar','lecturer','finance','content_editor']);
 $$;
 
 -- Lecturer scoping helper is created after unit_lecturers (section 7).
@@ -1133,7 +1138,7 @@ create or replace function public.generate_student_id() returns text
 language plpgsql security definer set search_path = public as $$
 declare fmt text; seq int; y text;
 begin
-  if not public.has_role(ARRAY['super_admin','registrar','admissions']) then
+  if not public.has_role(VARIADIC ARRAY['super_admin','registrar','admissions']) then
     raise exception 'Not authorized to issue student IDs';
   end if;
   -- coalesce wraps the subselect: with no settings row, SELECT INTO would
@@ -1154,7 +1159,7 @@ create or replace function public.generate_invoice_number() returns text
 language plpgsql security definer set search_path = public as $$
 declare seq int; y text;
 begin
-  if not public.has_role(ARRAY['super_admin','finance']) then
+  if not public.has_role(VARIADIC ARRAY['super_admin','finance']) then
     raise exception 'Not authorized to issue invoice numbers';
   end if;
   insert into public.site_settings(key, value) values ('invoice_seq', '{"seq":1}'::jsonb)
@@ -1175,7 +1180,7 @@ declare
   v_cgpa numeric; v_result jsonb;
 begin
   if auth.uid() is null or (p_user <> auth.uid()
-     and not public.has_role(ARRAY['super_admin','registrar','lecturer','finance'])) then
+     and not public.has_role(VARIADIC ARRAY['super_admin','registrar','lecturer','finance'])) then
     raise exception 'Not authorized';
   end if;
   select coalesce(p.study_mode,'full_time'),
@@ -1300,11 +1305,11 @@ alter table public.scholarship_awards enable row level security;
 -- Profiles: directory readable by staff; writes guarded by trigger
 drop policy if exists profiles_select_own_or_admin on public.profiles;
 create policy profiles_select on public.profiles for select
-  using (id = auth.uid() or public.has_role(ARRAY['super_admin','admissions','registrar','lecturer','finance','content_editor']));
+  using (id = auth.uid() or public.has_role(VARIADIC ARRAY['super_admin','admissions','registrar','lecturer','finance','content_editor']));
 drop policy if exists profiles_update_own_or_admin on public.profiles;
 create policy profiles_update on public.profiles for update
-  using (id = auth.uid() or public.has_role(ARRAY['super_admin','registrar']))
-  with check (id = auth.uid() or public.has_role(ARRAY['super_admin','registrar']));
+  using (id = auth.uid() or public.has_role(VARIADIC ARRAY['super_admin','registrar']))
+  with check (id = auth.uid() or public.has_role(VARIADIC ARRAY['super_admin','registrar']));
 
 -- Staff directory (for role assignment by email)
 drop policy if exists profiles_staff_directory on public.profiles;
@@ -1315,49 +1320,49 @@ create policy profiles_staff_directory on public.profiles for select
 -- faith_tradition to admissions + super_admin, per security rules)
 drop policy if exists applications_admin_all on public.applications;
 create policy applications_admissions on public.applications for all
-  using (public.has_role(ARRAY['super_admin','admissions']))
-  with check (public.has_role(ARRAY['super_admin','admissions']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','admissions']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','admissions']));
 drop policy if exists application_events_admin on public.application_events;
 create policy application_events_admissions on public.application_events for all
-  using (public.has_role(ARRAY['super_admin','admissions']))
-  with check (public.has_role(ARRAY['super_admin','admissions']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','admissions']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','admissions']));
 
 drop policy if exists app_checklist_admissions on public.application_checklist;
 create policy app_checklist_admissions on public.application_checklist for all
-  using (public.has_role(ARRAY['super_admin','admissions']))
-  with check (public.has_role(ARRAY['super_admin','admissions']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','admissions']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','admissions']));
 
 -- Status history: staff read; registrar/super_admin write (trigger also writes)
 drop policy if exists status_history_staff on public.student_status_history;
 create policy status_history_staff on public.student_status_history for select using (public.is_admin());
 drop policy if exists status_history_write on public.student_status_history;
 create policy status_history_write on public.student_status_history for insert
-  with check (public.has_role(ARRAY['super_admin','registrar']));
+  with check (public.has_role(VARIADIC ARRAY['super_admin','registrar']));
 
 -- Unit lecturers: staff read, registrar writes
 drop policy if exists unit_lecturers_staff_read on public.unit_lecturers;
 create policy unit_lecturers_staff_read on public.unit_lecturers for select using (public.is_admin());
 drop policy if exists unit_lecturers_registrar_write on public.unit_lecturers;
 create policy unit_lecturers_registrar_write on public.unit_lecturers for all
-  using (public.has_role(ARRAY['super_admin','registrar']))
-  with check (public.has_role(ARRAY['super_admin','registrar']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','registrar']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','registrar']));
 
 -- Registrations: student own read; lecturer assigned units read; registrar writes
 drop policy if exists registrations_read on public.registrations;
 create policy registrations_read on public.registrations for select
   using (user_id = auth.uid()
-      or public.has_role(ARRAY['super_admin','registrar'])
-      or (public.has_role(ARRAY['lecturer']) and public.is_unit_lecturer(unit_id)));
+      or public.has_role(VARIADIC ARRAY['super_admin','registrar'])
+      or (public.has_role(VARIADIC ARRAY['lecturer']) and public.is_unit_lecturer(unit_id)));
 drop policy if exists registrations_write on public.registrations;
 create policy registrations_write on public.registrations for all
-  using (public.has_role(ARRAY['super_admin','registrar']))
-  with check (public.has_role(ARRAY['super_admin','registrar']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','registrar']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','registrar']));
 
 -- Holds: finance + super_admin manage; student sees own holds
 drop policy if exists holds_finance_all on public.student_holds;
 create policy holds_finance_all on public.student_holds for all
-  using (public.has_role(ARRAY['super_admin','finance']))
-  with check (public.has_role(ARRAY['super_admin','finance']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','finance']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','finance']));
 drop policy if exists holds_own_read on public.student_holds;
 create policy holds_own_read on public.student_holds for select using (user_id = auth.uid());
 
@@ -1366,8 +1371,8 @@ create policy holds_own_read on public.student_holds for select using (user_id =
 drop policy if exists requests_own_read on public.student_requests;
 create policy requests_own_read on public.student_requests for select
   using (user_id = auth.uid()
-      or public.has_role(ARRAY['super_admin','registrar'])
-      or (public.has_role(ARRAY['lecturer']) and unit_id is not null and public.is_unit_lecturer(unit_id)));
+      or public.has_role(VARIADIC ARRAY['super_admin','registrar'])
+      or (public.has_role(VARIADIC ARRAY['lecturer']) and unit_id is not null and public.is_unit_lecturer(unit_id)));
 drop policy if exists requests_student_insert on public.student_requests;
 create policy requests_student_insert on public.student_requests for insert
   with check (user_id = auth.uid() and status = 'submitted'
@@ -1379,84 +1384,84 @@ create policy requests_student_withdraw on public.student_requests for update
       and handler_id is null and decision_notes is null and decided_at is null);
 drop policy if exists requests_registrar_update on public.student_requests;
 create policy requests_registrar_update on public.student_requests for update
-  using (public.has_role(ARRAY['super_admin','registrar']))
-  with check (public.has_role(ARRAY['super_admin','registrar']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','registrar']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','registrar']));
 
 -- Fee schedule: staff read; finance + super_admin write
 drop policy if exists fee_schedule_staff_read on public.fee_schedule;
 create policy fee_schedule_staff_read on public.fee_schedule for select using (public.is_admin());
 drop policy if exists fee_schedule_finance_write on public.fee_schedule;
 create policy fee_schedule_finance_write on public.fee_schedule for all
-  using (public.has_role(ARRAY['super_admin','finance']))
-  with check (public.has_role(ARRAY['super_admin','finance']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','finance']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','finance']));
 
 -- Money: finance + super_admin manage; students read their own statement
 drop policy if exists invoices_read on public.invoices;
 create policy invoices_read on public.invoices for select
-  using (user_id = auth.uid() or public.has_role(ARRAY['super_admin','finance']));
+  using (user_id = auth.uid() or public.has_role(VARIADIC ARRAY['super_admin','finance']));
 drop policy if exists invoices_write on public.invoices;
 create policy invoices_write on public.invoices for all
-  using (public.has_role(ARRAY['super_admin','finance']))
-  with check (public.has_role(ARRAY['super_admin','finance']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','finance']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','finance']));
 
 drop policy if exists ledger_read on public.ledger_entries;
 create policy ledger_read on public.ledger_entries for select
-  using (user_id = auth.uid() or public.has_role(ARRAY['super_admin','finance']));
+  using (user_id = auth.uid() or public.has_role(VARIADIC ARRAY['super_admin','finance']));
 drop policy if exists ledger_write on public.ledger_entries;
 create policy ledger_write on public.ledger_entries for all
-  using (public.has_role(ARRAY['super_admin','finance']))
-  with check (public.has_role(ARRAY['super_admin','finance']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','finance']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','finance']));
 
 drop policy if exists payments_read on public.payments;
 create policy payments_read on public.payments for select
-  using (user_id = auth.uid() or public.has_role(ARRAY['super_admin','finance']));
+  using (user_id = auth.uid() or public.has_role(VARIADIC ARRAY['super_admin','finance']));
 drop policy if exists payments_write on public.payments;
 create policy payments_write on public.payments for all
-  using (public.has_role(ARRAY['super_admin','finance']))
-  with check (public.has_role(ARRAY['super_admin','finance']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','finance']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','finance']));
 
 drop policy if exists installments_read on public.installment_plans;
 create policy installments_read on public.installment_plans for select
-  using (public.has_role(ARRAY['super_admin','finance'])
+  using (public.has_role(VARIADIC ARRAY['super_admin','finance'])
       or exists(select 1 from public.invoices i where i.id = invoice_id and i.user_id = auth.uid()));
 drop policy if exists installments_write on public.installment_plans;
 create policy installments_write on public.installment_plans for all
-  using (public.has_role(ARRAY['super_admin','finance']))
-  with check (public.has_role(ARRAY['super_admin','finance']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','finance']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','finance']));
 
 drop policy if exists scholarships_staff_read on public.scholarships;
 create policy scholarships_staff_read on public.scholarships for select using (public.is_admin());
 drop policy if exists scholarships_finance_write on public.scholarships;
 create policy scholarships_finance_write on public.scholarships for all
-  using (public.has_role(ARRAY['super_admin','finance']))
-  with check (public.has_role(ARRAY['super_admin','finance']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','finance']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','finance']));
 
 drop policy if exists awards_read on public.scholarship_awards;
 create policy awards_read on public.scholarship_awards for select
-  using (user_id = auth.uid() or public.has_role(ARRAY['super_admin','finance']));
+  using (user_id = auth.uid() or public.has_role(VARIADIC ARRAY['super_admin','finance']));
 drop policy if exists awards_write on public.scholarship_awards;
 create policy awards_write on public.scholarship_awards for all
-  using (public.has_role(ARRAY['super_admin','finance']))
-  with check (public.has_role(ARRAY['super_admin','finance']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','finance']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','finance']));
 
 -- Grades: students see own published; lecturers their assigned units
 -- (draft only - cannot publish); registrar/super_admin everything.
 drop policy if exists grades_read_published_own_or_admin on public.grades;
 create policy grades_select on public.grades for select
   using ((user_id = auth.uid() and status = 'published')
-      or public.has_role(ARRAY['super_admin','registrar'])
-      or (public.has_role(ARRAY['lecturer']) and public.is_unit_lecturer(unit_id)));
+      or public.has_role(VARIADIC ARRAY['super_admin','registrar'])
+      or (public.has_role(VARIADIC ARRAY['lecturer']) and public.is_unit_lecturer(unit_id)));
 drop policy if exists grades_admin_write on public.grades;
 create policy grades_registrar_write on public.grades for all
-  using (public.has_role(ARRAY['super_admin','registrar']))
-  with check (public.has_role(ARRAY['super_admin','registrar']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','registrar']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','registrar']));
 create policy grades_lecturer_draft_insert on public.grades for insert
-  with check (public.has_role(ARRAY['lecturer'])
+  with check (public.has_role(VARIADIC ARRAY['lecturer'])
       and public.is_unit_lecturer(unit_id) and status = 'draft');
 create policy grades_lecturer_draft_update on public.grades for update
-  using (public.has_role(ARRAY['lecturer'])
+  using (public.has_role(VARIADIC ARRAY['lecturer'])
       and public.is_unit_lecturer(unit_id) and status = 'draft')
-  with check (public.has_role(ARRAY['lecturer'])
+  with check (public.has_role(VARIADIC ARRAY['lecturer'])
       and public.is_unit_lecturer(unit_id) and status = 'draft');
 
 -- Attendance: students own read; lecturers assigned units manage;
@@ -1464,15 +1469,15 @@ create policy grades_lecturer_draft_update on public.grades for update
 drop policy if exists attendance_own_or_admin on public.attendance_records;
 create policy attendance_select on public.attendance_records for select
   using (user_id = auth.uid()
-      or public.has_role(ARRAY['super_admin','registrar'])
-      or (public.has_role(ARRAY['lecturer']) and public.is_unit_lecturer(unit_id)));
+      or public.has_role(VARIADIC ARRAY['super_admin','registrar'])
+      or (public.has_role(VARIADIC ARRAY['lecturer']) and public.is_unit_lecturer(unit_id)));
 drop policy if exists attendance_admin_write on public.attendance_records;
 create policy attendance_registrar_write on public.attendance_records for all
-  using (public.has_role(ARRAY['super_admin','registrar']))
-  with check (public.has_role(ARRAY['super_admin','registrar']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','registrar']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','registrar']));
 create policy attendance_lecturer_write on public.attendance_records for all
-  using (public.has_role(ARRAY['lecturer']) and public.is_unit_lecturer(unit_id))
-  with check (public.has_role(ARRAY['lecturer']) and public.is_unit_lecturer(unit_id));
+  using (public.has_role(VARIADIC ARRAY['lecturer']) and public.is_unit_lecturer(unit_id))
+  with check (public.has_role(VARIADIC ARRAY['lecturer']) and public.is_unit_lecturer(unit_id));
 
 -- Announcements: scheduled publish visible to everyone when due; students only
 -- see rows targeted at them (audience all / their programme / their level);
@@ -1493,8 +1498,8 @@ create policy announcements_read on public.announcements for select
   );
 drop policy if exists announcements_admin_write on public.announcements;
 create policy announcements_write on public.announcements for all
-  using (public.has_role(ARRAY['super_admin','content_editor']))
-  with check (public.has_role(ARRAY['super_admin','content_editor']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','content_editor']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','content_editor']));
 drop policy if exists announcement_reads_own on public.announcement_reads;
 create policy announcement_reads_own on public.announcement_reads for all
   using (user_id = auth.uid()) with check (user_id = auth.uid());
@@ -1505,79 +1510,79 @@ create policy news_public_read on public.news_posts for select
   using ((is_published and (published_at is null or published_at <= now())) or public.is_admin());
 drop policy if exists admin_write_news on public.news_posts;
 create policy news_write on public.news_posts for all
-  using (public.has_role(ARRAY['super_admin','content_editor']))
-  with check (public.has_role(ARRAY['super_admin','content_editor']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','content_editor']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','content_editor']));
 
 -- Messages (Inbox): anon insert stays; content_editor/admissions/super_admin manage
 drop policy if exists messages_admin_read on public.messages;
 create policy messages_staff_read on public.messages for select using (public.is_admin());
 drop policy if exists messages_admin_update on public.messages;
 create policy messages_manage on public.messages for all
-  using (public.has_role(ARRAY['super_admin','content_editor','admissions']))
-  with check (public.has_role(ARRAY['super_admin','content_editor','admissions']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','content_editor','admissions']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','content_editor','admissions']));
 
 -- Courses CMS: content_editor + super_admin write (read stays public/staff)
 drop policy if exists admin_write_courses on public.courses;
 create policy courses_write on public.courses for all
-  using (public.has_role(ARRAY['super_admin','content_editor']))
-  with check (public.has_role(ARRAY['super_admin','content_editor']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','content_editor']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','content_editor']));
 drop policy if exists admin_write_chapters on public.chapters;
 create policy chapters_write on public.chapters for all
-  using (public.has_role(ARRAY['super_admin','content_editor']))
-  with check (public.has_role(ARRAY['super_admin','content_editor']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','content_editor']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','content_editor']));
 drop policy if exists admin_write_lessons on public.lessons;
 create policy lessons_write on public.lessons for all
-  using (public.has_role(ARRAY['super_admin','content_editor']))
-  with check (public.has_role(ARRAY['super_admin','content_editor']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','content_editor']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','content_editor']));
 
 -- Money-adjacent commerce: finance + super_admin
 drop policy if exists orders_own_or_admin on public.orders;
 create policy orders_read on public.orders for select
-  using (user_id = auth.uid() or public.has_role(ARRAY['super_admin','finance']));
+  using (user_id = auth.uid() or public.has_role(VARIADIC ARRAY['super_admin','finance']));
 drop policy if exists orders_insert_own on public.orders;
 create policy orders_insert on public.orders for insert
-  with check (user_id = auth.uid() or public.has_role(ARRAY['super_admin','finance']));
+  with check (user_id = auth.uid() or public.has_role(VARIADIC ARRAY['super_admin','finance']));
 drop policy if exists order_items_own_or_admin on public.order_items;
 create policy order_items_read on public.order_items for select
   using (exists(select 1 from public.orders o where o.id = order_id
-        and (o.user_id = auth.uid() or public.has_role(ARRAY['super_admin','finance']))));
+        and (o.user_id = auth.uid() or public.has_role(VARIADIC ARRAY['super_admin','finance']))));
 drop policy if exists order_items_insert_own on public.order_items;
 create policy order_items_insert on public.order_items for insert
   with check (exists(select 1 from public.orders o where o.id = order_id
-        and (o.user_id = auth.uid() or public.has_role(ARRAY['super_admin','finance']))));
+        and (o.user_id = auth.uid() or public.has_role(VARIADIC ARRAY['super_admin','finance']))));
 drop policy if exists course_access_own_or_admin on public.course_access;
 create policy course_access_read on public.course_access for select
-  using (user_id = auth.uid() or public.has_role(ARRAY['super_admin','finance']));
+  using (user_id = auth.uid() or public.has_role(VARIADIC ARRAY['super_admin','finance']));
 drop policy if exists course_access_admin_write on public.course_access;
 create policy course_access_write on public.course_access for all
-  using (public.has_role(ARRAY['super_admin','finance']))
-  with check (public.has_role(ARRAY['super_admin','finance']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','finance']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','finance']));
 drop policy if exists admin_write_coupons on public.coupons;
 create policy coupons_write on public.coupons for all
-  using (public.has_role(ARRAY['super_admin','finance']))
-  with check (public.has_role(ARRAY['super_admin','finance']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','finance']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','finance']));
 
 -- Registrar-managed academics content
 drop policy if exists admin_write_programmes on public.programmes;
 create policy programmes_write on public.programmes for all
-  using (public.has_role(ARRAY['super_admin','registrar']))
-  with check (public.has_role(ARRAY['super_admin','registrar']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','registrar']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','registrar']));
 drop policy if exists admin_write_sessions on public.academic_sessions;
 create policy sessions_write on public.academic_sessions for all
-  using (public.has_role(ARRAY['super_admin','registrar']))
-  with check (public.has_role(ARRAY['super_admin','registrar']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','registrar']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','registrar']));
 drop policy if exists admin_write_units on public.units;
 create policy units_write on public.units for all
-  using (public.has_role(ARRAY['super_admin','registrar']))
-  with check (public.has_role(ARRAY['super_admin','registrar']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','registrar']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','registrar']));
 drop policy if exists admin_write_unit_enrollments on public.unit_enrollments;
 create policy enrollments_write on public.unit_enrollments for all
-  using (public.has_role(ARRAY['super_admin','registrar']))
-  with check (public.has_role(ARRAY['super_admin','registrar']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','registrar']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','registrar']));
 drop policy if exists admin_write_timetable on public.timetable_slots;
 create policy timetable_write on public.timetable_slots for all
-  using (public.has_role(ARRAY['super_admin','registrar']))
-  with check (public.has_role(ARRAY['super_admin','registrar']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','registrar']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','registrar']));
 
 -- Settings: super_admin + content_editor write; no internal counters publicly
 drop policy if exists site_settings_public_read on public.site_settings;
@@ -1585,8 +1590,8 @@ create policy site_settings_public_read on public.site_settings for select
   using (key not in ('student_id_seq','invoice_seq') or public.is_admin());
 drop policy if exists admin_write_settings on public.site_settings;
 create policy site_settings_write on public.site_settings for all
-  using (public.has_role(ARRAY['super_admin','content_editor']))
-  with check (public.has_role(ARRAY['super_admin','content_editor']));
+  using (public.has_role(VARIADIC ARRAY['super_admin','content_editor']))
+  with check (public.has_role(VARIADIC ARRAY['super_admin','content_editor']));
 
 -- Audit log: super_admin sees everything; other staff see non-finance rows
 -- (finance entities carry amounts -> finance + super_admin only, per security
@@ -1599,7 +1604,7 @@ create policy audit_read on public.audit_log for select using (
         'payments','invoices','ledger_entries','installment_plans','scholarships',
         'scholarship_awards','student_holds','fee_schedule','coupons',
         'orders','order_items','course_access'))
-  or public.has_role(ARRAY['finance'])
+  or public.has_role(VARIADIC ARRAY['finance'])
 );
 
 -- Own-row data stays strictly own (drop 001's is_admin() variants)
@@ -1688,7 +1693,7 @@ create or replace function public.admit_application(p_app_id uuid, p_classificat
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare v_rec record; v_sid text; v_uid uuid;
 begin
-  if not public.has_role(ARRAY['super_admin','admissions']) then
+  if not public.has_role(VARIADIC ARRAY['super_admin','admissions']) then
     raise exception 'Not authorized';
   end if;
   if p_classification not in ('unconditional','provisional','conditional') then
@@ -1836,14 +1841,14 @@ exception when duplicate_object then null; when undefined_table then null;
 do $$
 begin
   create policy "staff read docs" on storage.objects for select to authenticated
-    using (bucket_id = 'application-documents' and public.has_role(ARRAY['super_admin','admissions']));
+    using (bucket_id = 'application-documents' and public.has_role(VARIADIC ARRAY['super_admin','admissions']));
 exception when duplicate_object then null; when undefined_table then null;
   when insufficient_privilege then null; when others then null; end $$;
 do $$
 begin
   create policy "staff manage docs" on storage.objects for all to authenticated
-    using (bucket_id = 'application-documents' and public.has_role(ARRAY['super_admin','admissions']))
-    with check (bucket_id = 'application-documents' and public.has_role(ARRAY['super_admin','admissions']));
+    using (bucket_id = 'application-documents' and public.has_role(VARIADIC ARRAY['super_admin','admissions']))
+    with check (bucket_id = 'application-documents' and public.has_role(VARIADIC ARRAY['super_admin','admissions']));
 exception when duplicate_object then null; when undefined_table then null;
   when insufficient_privilege then null; when others then null; end $$;
 
@@ -1897,7 +1902,7 @@ declare
   v_rec record;
   v_app_id uuid;
 begin
-  if not public.has_role(ARRAY['super_admin','admissions']) then
+  if not public.has_role(VARIADIC ARRAY['super_admin','admissions']) then
     raise exception 'Not authorized';
   end if;
 
@@ -1956,3 +1961,73 @@ grant execute on function public.set_application_status(text, text, text) to aut
 insert into public.site_settings(key, value)
 values ('student_id_format', '{"format":"CCT/{YYYY}/{SEQ}"}'::jsonb)
 on conflict (key) do nothing;
+
+-- ============================================================
+-- CCTSRC 004 - Self-service account deletion + order payment
+-- hardening (idempotent: safe to re-run).
+-- ============================================================
+
+-- 1. ACCOUNT DELETION
+--    The browser cannot remove an auth.users row, so the client calls this
+--    function. Without it, "Delete account" in the portal could only sign the
+--    user out while leaving the account (and its data) intact.
+create or replace function public.delete_own_account()
+returns void
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  uid uuid := auth.uid();
+begin
+  if uid is null then
+    raise exception 'Not authenticated';
+  end if;
+
+  -- Money must be reconciled before an account disappears: an active balance
+  -- hold blocks deletion and the student is told to contact the bursary.
+  if exists (
+    select 1 from public.student_holds h
+    where h.user_id = uid and h.active
+  ) then
+    raise exception 'Account has an outstanding hold; contact the bursary';
+  end if;
+
+  -- Cascades to profiles, orders, course_access, progress, quiz, study days.
+  delete from auth.users where id = uid;
+end;
+$$;
+
+revoke all on function public.delete_own_account() from public;
+revoke all on function public.delete_own_account() from anon;
+grant execute on function public.delete_own_account() to authenticated;
+
+-- 2. ORDERS: a self-service checkout cannot claim to be paid.
+--    Students may insert their own order rows, but with no payment gateway
+--    integrated the only honest state is 'demo'. Staff set real states.
+create or replace function public.enforce_self_service_order()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is null then
+    return new; -- trusted context: SQL editor / service role
+  end if;
+
+  if not public.has_role(VARIADIC array['super_admin', 'finance']) then
+    if new.user_id is distinct from auth.uid() then
+      raise exception 'Orders may only be created for your own account';
+    end if;
+    new.payment_status := 'demo';
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_orders_self_service on public.orders;
+create trigger trg_orders_self_service
+  before insert or update on public.orders
+  for each row execute function public.enforce_self_service_order();

@@ -42,7 +42,7 @@ declare
   v_rec record;
   v_app_id uuid;
 begin
-  if not public.has_role(ARRAY['super_admin','admissions']) then
+  if not public.has_role(VARIADIC ARRAY['super_admin','admissions']) then
     raise exception 'Not authorized';
   end if;
 

@@ -54,7 +54,7 @@ begin
     return new; -- trusted context: SQL editor / service role
   end if;
 
-  if not public.has_role(array['super_admin', 'finance']) then
+  if not public.has_role(VARIADIC array['super_admin', 'finance']) then
     if new.user_id is distinct from auth.uid() then
       raise exception 'Orders may only be created for your own account';
     end if;

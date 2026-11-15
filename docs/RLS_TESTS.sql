@@ -61,7 +61,7 @@ delete from public.scholarships where name = 'RLS Test Scholarship';
 delete from public.application_checklist where application_id = '77777777-7777-7777-7777-777777777701';
 delete from public.application_events where application_id = '77777777-7777-7777-7777-777777777701';
 delete from public.applications where id = '77777777-7777-7777-7777-777777777701' or email = 'rls-anon-submit@cct.test';
-delete from public.announcements where id in ('bbbbbbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb01','bbbbbbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb02','bbbbbbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb03','bbbbbbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb04') or title like 'RLS %';
+delete from public.announcements where id in ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb01','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb02','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb03','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb04') or title like 'RLS %';
 delete from public.news_posts where slug like 'rls-test%';
 delete from public.messages where email in ('rls-anon@test');
 delete from public.unit_lecturers where unit_id in ('44444444-4444-4444-4444-444444444401','44444444-4444-4444-4444-444444444402');
@@ -173,18 +173,18 @@ on conflict (id) do nothing;
 
 -- Requests: appeal for ST1 (unit-linked, decided by registrar in-section)
 insert into public.student_requests (id, user_id, request_type, unit_id, subject, details, status, submitted_at, due_at)
-values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa01','11111111-1111-1111-1111-111111111108','appeal','44444444-4444-4444-4444-444444444401','RLS Test Appeal','Please regrade','submitted', now() - interval '2 days', now() + interval '13 days')
+values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa01','11111111-1111-1111-1111-111111111108','appeal','44444444-4444-4444-4444-444444444401','RLS Test Appeal','Please regrade','submitted', now() - interval '2 days', now() + interval '13 days')
 on conflict (id) do nothing;
 
 -- Announcements (published + scheduled) and news (published + draft)
 insert into public.announcements (id, title, body, audience, pinned, published_at)
-values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb01','RLS Test Published','Body','all',true, now() - interval '1 day'),
-       ('bbbbbbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb02','RLS Test Scheduled','Body','all',false, now() + interval '1 day')
+values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb01','RLS Test Published','Body','all',true, now() - interval '1 day'),
+       ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb02','RLS Test Scheduled','Body','all',false, now() + interval '1 day')
 on conflict (id) do nothing;
 
 insert into public.news_posts (id, slug, title, excerpt, body, is_published, published_at)
-values ('cccccccc-cccc-cccc-cccc-cccccccccccc01','rls-test-news','RLS Test News','ex','body',true, now() - interval '1 day'),
-       ('cccccccc-cccc-cccc-cccc-cccccccccccc02','rls-test-news-draft','RLS Test Draft','ex','body',false,null)
+values ('cccccccc-cccc-cccc-cccc-cccccccccc01','rls-test-news','RLS Test News','ex','body',true, now() - interval '1 day'),
+       ('cccccccc-cccc-cccc-cccc-cccccccccc02','rls-test-news-draft','RLS Test Draft','ex','body',false,null)
 on conflict (id) do nothing;
 
 -- History table starts clean for deterministic counts
@@ -324,16 +324,16 @@ begin
 
   -- submit + withdraw own request
   insert into public.student_requests (id, user_id, request_type, subject, details, status)
-  values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa02','11111111-1111-1111-1111-111111111108','excused_absence','RLS Excused','Flu','submitted')
+  values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa02','11111111-1111-1111-1111-111111111108','excused_absence','RLS Excused','Flu','submitted')
   on conflict (id) do nothing;
   update public.student_requests set status = 'withdrawn'
-   where id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa02';
-  select status into vr from public.student_requests where id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa02';
+   where id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa02';
+  select status into vr from public.student_requests where id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa02';
   perform public.rls_test('student can withdraw own submitted request', vr = 'withdrawn');
 
   -- transcript allowed only without hold (ST1 paid up)
   insert into public.student_requests (id, user_id, request_type, subject, details, status)
-  values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa03','11111111-1111-1111-1111-111111111108','transcript','RLS Transcript','Please issue','submitted')
+  values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa03','11111111-1111-1111-1111-111111111108','transcript','RLS Transcript','Please issue','submitted')
   on conflict (id) do nothing;
   perform public.rls_test('student without hold can request transcript', true);
 end $$;
@@ -348,7 +348,7 @@ declare ok boolean := false;
 begin
   begin
     insert into public.student_requests (id, user_id, request_type, subject, details, status)
-    values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa04','11111111-1111-1111-1111-111111111109','transcript','RLS Blocked','Should fail','submitted');
+    values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa04','11111111-1111-1111-1111-111111111109','transcript','RLS Blocked','Should fail','submitted');
   exception when others then
     ok := sqlerrm like 'Transcript request blocked%';
   end;
@@ -476,7 +476,7 @@ begin
   update public.student_requests
      set status = 'approved', handler_id = '11111111-1111-1111-1111-111111111103',
          decision_notes = 'RLS test approval', decided_at = now()
-   where id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa01';
+   where id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa01';
   get diagnostics n = row_count;
   perform public.rls_test('registrar decides requests', n = 1);
 
@@ -534,7 +534,7 @@ begin
   ok := false;
   begin
     insert into public.announcements (id, title, body, audience)
-    values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb04','RLS Registrar Blocked','x','all');
+    values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb04','RLS Registrar Blocked','x','all');
   exception when others then
     ok := sqlerrm like '%row-level security%' or sqlerrm like 'permission denied%';
   end;
@@ -550,7 +550,7 @@ do $$
 declare vr text; n int;
 begin
   select status into vr from public.student_requests
-   where id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa01';
+   where id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa01';
   perform public.rls_test('student tracks request decision status', vr = 'approved');
   select count(*) into n from public.student_requests;
   perform public.rls_test('student sees own 3 requests after decisions', n = 3);
@@ -695,7 +695,7 @@ begin
 
   -- finance cannot decide requests (0 rows, no policy)
   update public.student_requests set status = 'denied'
-   where id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa01';
+   where id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa01';
   get diagnostics n = row_count;
   perform public.rls_test('finance cannot decide requests', n = 0);
 
@@ -722,9 +722,9 @@ declare n int; ok boolean;
 begin
   -- announcements CRUD (audience targeting + scheduling live here)
   insert into public.announcements (id, title, body, audience, programme_id, level, pinned, published_at)
-  values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb03','RLS Test Editor Insert','x','level',null,'300',false,null)
+  values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb03','RLS Test Editor Insert','x','level',null,'300',false,null)
   on conflict (id) do nothing;
-  select count(*) into n from public.announcements where id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb03';
+  select count(*) into n from public.announcements where id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb03';
   perform public.rls_test('content_editor can create announcements', n = 1);
 
   -- scheduled + published visibility for staff (sees both RLS Test rows + own)
@@ -735,9 +735,9 @@ begin
   select count(*) into n from public.news_posts where slug like 'rls-test%' and not is_published;
   perform public.rls_test('staff sees news drafts', n = 1);
   insert into public.news_posts (id, slug, title, excerpt, body, is_published, published_at)
-  values ('cccccccc-cccc-cccc-cccc-cccccccccccc03','rls-test-editor-news','RLS Editor News','ex','body',false,null)
+  values ('cccccccc-cccc-cccc-cccc-cccccccccc03','rls-test-editor-news','RLS Editor News','ex','body',false,null)
   on conflict (id) do nothing;
-  delete from public.news_posts where id = 'cccccccc-cccc-cccc-cccc-cccccccccccc03';
+  delete from public.news_posts where id = 'cccccccc-cccc-cccc-cccc-cccccccccc03';
   perform public.rls_test('content_editor can write news', true);
 
   -- inbox
@@ -770,7 +770,7 @@ begin
   perform public.rls_test('content_editor cannot change grades', n = 0);
 
   -- remove the announcement created above (keeps re-runs deterministic)
-  delete from public.announcements where id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb03';
+  delete from public.announcements where id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb03';
 end $$;
 reset role;
 
@@ -857,7 +857,7 @@ delete from public.scholarships where name = 'RLS Test Scholarship';
 delete from public.application_checklist where application_id = '77777777-7777-7777-7777-777777777701';
 delete from public.application_events where application_id = '77777777-7777-7777-7777-777777777701';
 delete from public.applications where id = '77777777-7777-7777-7777-777777777701' or email = 'rls-anon-submit@cct.test';
-delete from public.announcements where id in ('bbbbbbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb01','bbbbbbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb02','bbbbbbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb03','bbbbbbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb-bbbb04') or title like 'RLS %';
+delete from public.announcements where id in ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb01','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb02','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb03','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb04') or title like 'RLS %';
 delete from public.news_posts where slug like 'rls-test%';
 delete from public.messages where email in ('rls-anon@test');
 delete from public.unit_lecturers where unit_id in ('44444444-4444-4444-4444-444444444401','44444444-4444-4444-4444-444444444402');
