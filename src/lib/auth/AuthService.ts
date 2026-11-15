@@ -15,6 +15,7 @@ export type User = {
 export type Session = { userId: string; remember: boolean; createdAt: string }
 export type PublicUser = Pick<User, 'id' | 'name' | 'email' | 'avatarColor' | 'createdAt'> & { role?: AuthRole }
 export type AuthResult = { ok: true; user: PublicUser } | { ok: false; error: string }
+export type DeleteResult = { ok: true } | { ok: false; error: string }
 
 export interface AuthService {
   signUp(data: { name: string; email: string; password: string; remember?: boolean }): Promise<AuthResult>
@@ -25,7 +26,7 @@ export interface AuthService {
   resetPassword(data: { token: string; password: string }): Promise<{ ok: true } | { ok: false; error: string }>
   updateProfile(data: { userId: string; name: string; avatarColor?: string }): Promise<AuthResult>
   changePassword(data: { userId: string; currentPassword: string; newPassword: string }): Promise<{ ok: true } | { ok: false; error: string }>
-  deleteAccount(userId: string): Promise<void>
+  deleteAccount(userId: string): Promise<DeleteResult>
 }
 
 const delay = () => new Promise(r => setTimeout(r, 400 + Math.random() * 400))
@@ -144,11 +145,36 @@ export class LocalAuthService implements AuthService {
     u.passwordHash = nh.hash; u.salt = nh.salt; u.iterations = nh.iterations
     this.saveUsers(users); return { ok: true }
   }
-  async deleteAccount(userId: string): Promise<void> { await delay(); this.saveUsers(this.users().filter(u=>u.id!==userId)); remove(SESSION_PERSIST); remove(SESSION_TEMP) }
+  async deleteAccount(userId: string): Promise<DeleteResult> { await delay(); this.saveUsers(this.users().filter(u=>u.id!==userId)); remove(SESSION_PERSIST); remove(SESSION_TEMP); return { ok: true } }
   private setSession(s: Session, remember: boolean) { remove(SESSION_PERSIST); remove(SESSION_TEMP); write(remember?SESSION_PERSIST:SESSION_TEMP, s) }
 }
 
 import { supabaseConfigured } from '../supabase/client'
+import { localBackendEnabled } from '../env'
 import { SupabaseAuthService } from './SupabaseAuthService'
 
-export const auth: AuthService = supabaseConfigured ? new SupabaseAuthService() : new LocalAuthService()
+const UNAVAILABLE = 'Sign-in is unavailable: this site is not connected to the authentication service.'
+
+/**
+ * Fail-closed auth, used when the build has neither Supabase credentials nor
+ * permission to run the browser-local demo backend. Every call refuses, so a
+ * misconfigured deployment cannot authenticate anybody — least of all the
+ * demo admin account whose password is documented in the README.
+ */
+class UnavailableAuthService implements AuthService {
+  async signUp(): Promise<AuthResult> { return { ok: false, error: UNAVAILABLE } }
+  async signIn(): Promise<AuthResult> { return { ok: false, error: UNAVAILABLE } }
+  async signOut(): Promise<void> {}
+  async getSession(): Promise<{ user: PublicUser | null }> { return { user: null } }
+  async requestPasswordReset(): Promise<{ ok: false; error: string }> { return { ok: false, error: UNAVAILABLE } }
+  async resetPassword(): Promise<{ ok: false; error: string }> { return { ok: false, error: UNAVAILABLE } }
+  async updateProfile(): Promise<AuthResult> { return { ok: false, error: UNAVAILABLE } }
+  async changePassword(): Promise<{ ok: false; error: string }> { return { ok: false, error: UNAVAILABLE } }
+  async deleteAccount(): Promise<DeleteResult> { return { ok: false, error: UNAVAILABLE } }
+}
+
+export const auth: AuthService = supabaseConfigured
+  ? new SupabaseAuthService()
+  : localBackendEnabled
+    ? new LocalAuthService()
+    : new UnavailableAuthService()

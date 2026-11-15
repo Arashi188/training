@@ -130,12 +130,12 @@ export function downloadCsv(filename: string, rows: (string | number | null | un
 /** Simple tab bar used by modules with several views. */
 export function Tabs({ tabs, active, onChange }: { tabs: { key: string; label: string }[]; active: string; onChange: (k: string) => void }) {
   return (
-    <div className="flex gap-1 border-b border-slate-200 mb-4">
+    <div className="flex gap-1 border-b border-slate-200 mb-4 overflow-x-auto">
       {tabs.map(t => (
         <button
           key={t.key}
           onClick={() => onChange(t.key)}
-          className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px ${active === t.key ? 'border-[#0b2a4a] text-[#0b2a4a]' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
+          className={`shrink-0 whitespace-nowrap px-4 py-2 text-sm font-medium border-b-2 -mb-px ${active === t.key ? 'border-[#0b2a4a] text-[#0b2a4a]' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
         >
           {t.label}
         </button>

@@ -1,6 +1,7 @@
 import { courses } from '../../data/courses'
 import type { User } from './AuthService'
 import { supabaseConfigured } from '../supabase/client'
+import { localBackendEnabled } from '../env'
 
 function b64(buf: ArrayBuffer | Uint8Array) { const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf); let s=''; bytes.forEach(b=>s+=String.fromCharCode(b)); return btoa(s) }
 async function hashPassword(password: string, saltB64?: string, iterations = 120000) {
@@ -21,6 +22,9 @@ let inflight: Promise<User | null> | null = null
  */
 export function ensureDemoAccount(): Promise<User | null> {
   if (supabaseConfigured) return Promise.resolve(null)
+  // Never seed on a public deployment: the demo admin password is documented,
+  // so creating this account in production would hand out admin access.
+  if (!localBackendEnabled) return Promise.resolve(null)
   if (!inflight) inflight = seedLocalAccounts().finally(() => { inflight = null })
   return inflight
 }

@@ -47,6 +47,47 @@ export type AttendanceRow = {
   id: string; studentId: string; unitCode: string; date: string
   status: 'present' | 'absent' | 'excused' | 'late'
 }
+
+// ── Requests (portal student forms, decided by staff) ─────────────────────
+export type RequestRow = {
+  id: string; studentId: string
+  /** One of REQUEST_TYPES ids — add_drop | excused_absence | appeal | extension | transcript. */
+  type: string
+  subject: string; details: string
+  status: 'submitted' | 'under_review' | 'approved' | 'denied' | 'withdrawn'
+  submittedAt: string
+  /** Set when staff decide; decisionNotes recorded against the row. */
+  decidedAt?: string; decisionNotes?: string; handlerId?: string
+}
+
+// ── Finance (manual §3.5 fees — no payment gateway) ───────────────────────
+export type InvoiceLine = { label: string; amount: number }
+export type InvoiceRow = {
+  id: string; number: string; studentId: string; title: string
+  lines: InvoiceLine[]; subtotal: number; discount: number; total: number
+  paid: number; dueDate: string
+  status: 'unpaid' | 'partial' | 'paid' | 'void'
+  notes?: string; createdAt: string
+}
+export type PaymentRow = {
+  id: string; invoiceId: string; studentId: string; amount: number
+  paidAt: string; reference: string; receiptNumber: string
+  method: 'bank_transfer' | 'cash' | 'pos' | 'cheque' | 'other'
+  notes?: string; recordedBy: string
+}
+export type LedgerRow = {
+  id: string; studentId: string; invoiceId?: string; paymentId?: string
+  entryType: 'charge' | 'payment' | 'adjustment' | 'refund' | 'scholarship'
+  amount: number; description: string; reference?: string; receiptNumber?: string; at: string
+}
+export type HoldRow = { id: string; studentId: string; reason: string; active: boolean; placedAt: string; placedBy?: string; releasedAt?: string }
+export type InstallmentRow = {
+  id: string; invoiceId: string; installments: 3 | 4
+  /** [{ dueDate, amount, paid }] — 3–4 interest-free parts (§3.5). */
+  schedule: { dueDate: string; amount: number; paid: boolean }[]
+}
+export type ScholarshipRow = { id: string; name: string; criteria: string; percent: number }
+export type ScholarshipAwardRow = { id: string; studentId: string; scholarshipId: string; session: string; percent: number; reason: string }
 export type SiteSettings = {
   announcementBar: string; contactEmail: string; feeScheduleYear: number
   /** Student id pattern used by Admit — {YYYY} year, {SEQ} zero-padded sequence. */
@@ -67,6 +108,14 @@ export type AdminData = {
   sessions: SessionRow[]
   unitLecturers: LecturerAssignment[]
   attendance: AttendanceRow[]
+  requests: RequestRow[]
+  invoices: InvoiceRow[]
+  payments: PaymentRow[]
+  ledger: LedgerRow[]
+  holds: HoldRow[]
+  installments: InstallmentRow[]
+  scholarships: ScholarshipRow[]
+  scholarshipAwards: ScholarshipAwardRow[]
   courseEdits: Record<string, CourseEdit>
   couponOverrides: Record<string, CouponOverride>
   settings: SiteSettings
@@ -150,6 +199,56 @@ function seed(): AdminData {
     { id: uid(), studentId: students[1].id, unitCode: 'BTH 101', date: daysAgo(7), status: 'absent' },
   ]
 
+  // Requests — mirror the prospectus Appendix C/D/E forms and §3.15 timelines.
+  const requests: RequestRow[] = [
+    { id: uid(), studentId: students[1].id, type: 'appeal', subject: 'BTH 102 grade appeal', details: 'The instructor added 3 marks short of the published rubric (calculation error, §3.15).', status: 'submitted', submittedAt: daysAgo(4) },
+    { id: uid(), studentId: students[0].id, type: 'transcript', subject: 'Official transcript (1 copy)', details: 'Needed for a job application. ₦5,000 fee, 5–7 business days.', status: 'under_review', submittedAt: daysAgo(9), decisionNotes: 'Awaiting fee confirmation.' },
+    { id: uid(), studentId: students[2].id, type: 'add_drop', subject: 'Drop MCHA 605', details: 'Workload conflict — dropping within the first 7 days (§3.8).', status: 'approved', submittedAt: daysAgo(16), decidedAt: daysAgo(15), decisionNotes: 'Dropped day 10 — 20% refund applies, W recorded.' },
+    { id: uid(), studentId: students[3].id, type: 'extension', subject: 'CIS 101 assignment extension', details: 'Hospitalisation with doctor’s note (§3.15).', status: 'denied', submittedAt: daysAgo(30), decidedAt: daysAgo(28), decisionNotes: 'Documentation did not cover the requested period.' },
+  ]
+
+  // Finance — manual §3.5 invoices, payments and receipts (no gateway).
+  const invoices: InvoiceRow[] = [
+    { id: 'inv-1', number: 'CCT/INV/2026/0001', studentId: students[0].id, title: '2026/2027 First Semester fees', lines: [{ label: 'Registration fee', amount: 10000 }, { label: 'Handout per semester (campus)', amount: 7000 }, { label: 'Library fee (campus)', amount: 2000 }, { label: 'Portal fee', amount: 5000 }, { label: 'ID card', amount: 5000 }], subtotal: 29000, discount: 0, total: 29000, paid: 29000, dueDate: daysAgo(-30), status: 'paid', createdAt: daysAgo(60) },
+    { id: 'inv-2', number: 'CCT/INV/2026/0002', studentId: students[2].id, title: '2026/2027 First Semester fees (Master)', lines: [{ label: 'Registration fee', amount: 10000 }, { label: 'Handout per semester (campus)', amount: 7000 }, { label: 'Library fee (campus)', amount: 2000 }, { label: 'Portal fee', amount: 5000 }, { label: 'ID card', amount: 5000 }], subtotal: 29000, discount: 0, total: 29000, paid: 10000, dueDate: daysAgo(-5), status: 'partial', createdAt: daysAgo(45), notes: 'Student on a 3-part installment plan.' },
+  ]
+
+  const payments: PaymentRow[] = [
+    { id: uid(), invoiceId: 'inv-1', studentId: students[0].id, amount: 29000, paidAt: daysAgo(58), reference: 'TRF-884120', receiptNumber: 'CCT/RCPT/2026/0001', method: 'bank_transfer', recordedBy: 'finance@cctsrc.test' },
+    { id: uid(), invoiceId: 'inv-2', studentId: students[2].id, amount: 10000, paidAt: daysAgo(44), reference: 'CASH-011', receiptNumber: 'CCT/RCPT/2026/0002', method: 'cash', notes: 'First installment.', recordedBy: 'finance@cctsrc.test' },
+  ]
+
+  const ledger: LedgerRow[] = [
+    { id: uid(), studentId: students[0].id, invoiceId: 'inv-1', entryType: 'charge', amount: 29000, description: 'Semester fees invoiced (CCT/INV/2026/0001)', at: daysAgo(60) },
+    { id: uid(), studentId: students[0].id, invoiceId: 'inv-1', paymentId: payments[0].id, entryType: 'payment', amount: -29000, description: 'Bank transfer received', reference: 'TRF-884120', receiptNumber: 'CCT/RCPT/2026/0001', at: daysAgo(58) },
+    { id: uid(), studentId: students[2].id, invoiceId: 'inv-2', entryType: 'charge', amount: 29000, description: 'Semester fees invoiced (CCT/INV/2026/0002)', at: daysAgo(45) },
+    { id: uid(), studentId: students[2].id, invoiceId: 'inv-2', paymentId: payments[1].id, entryType: 'payment', amount: -10000, description: 'Cash payment (installment 1)', reference: 'CASH-011', receiptNumber: 'CCT/RCPT/2026/0002', at: daysAgo(44) },
+  ]
+
+  const holds: HoldRow[] = [
+    { id: uid(), studentId: students[3].id, reason: 'Outstanding balance — transcript withheld until settled (§3.5).', active: true, placedAt: daysAgo(20), placedBy: 'finance@cctsrc.test' },
+  ]
+
+  const installments: InstallmentRow[] = [
+    { id: uid(), invoiceId: 'inv-2', installments: 3, schedule: [
+      { dueDate: daysAgo(44), amount: 9667, paid: true },
+      { dueDate: daysAgo(-14), amount: 9667, paid: false },
+      { dueDate: daysAgo(-44), amount: 9666, paid: false },
+    ] },
+  ]
+
+  const scholarships: ScholarshipRow[] = [
+    { id: 'sch-1', name: 'Full tuition scholarship', criteria: 'Outstanding academic performance + staff/volunteer service', percent: 100 },
+    { id: 'sch-2', name: 'Staff/volunteer scholarship', criteria: 'Active service in a CCTSRC-affiliated ministry', percent: 50 },
+    { id: 'sch-3', name: 'Need-based scholarship', criteria: 'Demonstrated financial need with references', percent: 25 },
+    { id: 'sch-4', name: 'Distance student grant', criteria: 'Distance-track students outside Ekiti', percent: 25 },
+    { id: 'sch-5', name: 'Interfaith engagement award', criteria: 'Documented interfaith project or publication', percent: 75 },
+  ]
+
+  const scholarshipAwards: ScholarshipAwardRow[] = [
+    { id: uid(), studentId: students[1].id, scholarshipId: 'sch-3', session: '2026/2027 First Semester', percent: 25, reason: 'Need-based award approved by the scholarship committee.' },
+  ]
+
   const settings: SiteSettings = {
     announcementBar: 'Admissions open for Certificate, Diploma, Bachelor, Master, and PhD programmes.',
     contactEmail: 'admission.cctsrc@gmail.com',
@@ -171,7 +270,11 @@ function seed(): AdminData {
     { id: uid(), at: daysAgo(30), actor: 'system', action: 'seed', entity: 'store', entityId: 'cct:admin:v1', detail: 'Demo admin data initialised' },
   ]
 
-  return { students, grades, announcements, news, messages, access: [], sessions, unitLecturers, attendance, courseEdits: {}, couponOverrides: {}, settings, audit }
+  return {
+    students, grades, announcements, news, messages, access: [], sessions, unitLecturers, attendance,
+    requests, invoices, payments, ledger, holds, installments, scholarships, scholarshipAwards,
+    courseEdits: {}, couponOverrides: {}, settings, audit,
+  }
 }
 
 export function readAdmin(): AdminData {
@@ -181,6 +284,8 @@ export function readAdmin(): AdminData {
     return {
       courseEdits: {}, couponOverrides: {},
       sessions: [], unitLecturers: [], attendance: [],
+      requests: [], invoices: [], payments: [], ledger: [], holds: [],
+      installments: [], scholarships: [], scholarshipAwards: [],
       ...data,
     } as AdminData
   }

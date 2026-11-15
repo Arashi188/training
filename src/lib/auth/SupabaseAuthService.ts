@@ -1,5 +1,5 @@
 import { supabase, supabaseConfigured } from '../supabase/client'
-import type { AuthResult, AuthService, PublicUser } from './AuthService'
+import type { AuthResult, AuthService, DeleteResult, PublicUser } from './AuthService'
 import { authErrorMessages, mapAuthError } from './errors'
 
 async function waitForProfile(userId: string, tries = 12, delayMs = 250) {
@@ -119,6 +119,13 @@ export class SupabaseAuthService implements AuthService {
   async changePassword(data: { userId: string; currentPassword: string; newPassword: string }): Promise<{ ok: true } | { ok: false; error: string }> {
     try {
       this.require()
+      // Verify the current password first: merely holding a session must not be
+      // enough for someone to lock the real owner out of their account.
+      const { data: me } = await supabase!.auth.getUser()
+      const email = me.user?.email
+      if (!email) return { ok: false, error: authErrorMessages.GENERIC }
+      const { error: verifyError } = await supabase!.auth.signInWithPassword({ email, password: data.currentPassword })
+      if (verifyError) return { ok: false, error: 'Current password is incorrect.' }
       const { error } = await supabase!.auth.updateUser({ password: data.newPassword })
       if (error) return { ok: false, error: mapAuthError(error, 'generic') }
       return { ok: true }
@@ -127,8 +134,22 @@ export class SupabaseAuthService implements AuthService {
     }
   }
 
-  async deleteAccount(_userId: string): Promise<void> {
-    await this.signOut()
+  /**
+   * Deletes the signed-in account via the delete_own_account() RPC (see
+   * supabase/migrations/004_self_service.sql). The browser cannot remove an
+   * auth.users row directly, so a no-op here would leave the account alive
+   * after the UI said it was deleted.
+   */
+  async deleteAccount(_userId: string): Promise<DeleteResult> {
+    try {
+      this.require()
+      const { error } = await supabase!.rpc('delete_own_account')
+      if (error) return { ok: false, error: mapAuthError(error, 'generic') }
+      await this.signOut()
+      return { ok: true }
+    } catch (err) {
+      return { ok: false, error: mapAuthError(err, 'generic') }
+    }
   }
 }
 

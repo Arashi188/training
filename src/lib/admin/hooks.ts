@@ -27,6 +27,14 @@ export const adminKeys = {
   orders: ['admin', 'orders'] as const,
   access: ['admin', 'access'] as const,
   coupons: ['admin', 'coupons'] as const,
+  requests: ['admin', 'requests'] as const,
+  invoices: ['admin', 'invoices'] as const,
+  payments: ['admin', 'payments'] as const,
+  ledger: ['admin', 'ledger'] as const,
+  holds: ['admin', 'holds'] as const,
+  installments: ['admin', 'installments'] as const,
+  scholarships: ['admin', 'scholarships'] as const,
+  awards: ['admin', 'awards'] as const,
 }
 
 /** The signed-in admin's email — used as the audit actor. */
@@ -383,4 +391,132 @@ export function useCouponOverrides() {
 export function useStudentRows(): StudentRow[] {
   const q = useStudents()
   return q.data ?? []
+}
+
+// ─────────────────────────────────────────────────── requests ─────────────
+export function useRequests() {
+  return useQuery({ queryKey: adminKeys.requests, queryFn: api.listRequests })
+}
+
+export function useDecideRequest() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: ({ id, status, notes }: { id: string; status: 'under_review' | 'approved' | 'denied'; notes?: string }) =>
+      api.decideRequest(id, { status, notes }, actor),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.requests })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+      qc.invalidateQueries({ queryKey: adminKeys.dashboard })
+    },
+  })
+}
+
+// ──────────────────────────────────────────────────── finance ─────────────
+export function useInvoices() {
+  return useQuery({ queryKey: adminKeys.invoices, queryFn: api.listInvoices })
+}
+
+export function useSaveInvoice() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: (row: Parameters<typeof api.saveInvoice>[0]) => api.saveInvoice(row, actor),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.invoices })
+      qc.invalidateQueries({ queryKey: adminKeys.ledger })
+      qc.invalidateQueries({ queryKey: adminKeys.holds })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+    },
+  })
+}
+
+export function usePayments() {
+  return useQuery({ queryKey: adminKeys.payments, queryFn: api.listPayments })
+}
+
+export function useRecordPayment() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: (input: Parameters<typeof api.recordPayment>[0]) => api.recordPayment(input, actor),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.payments })
+      qc.invalidateQueries({ queryKey: adminKeys.invoices })
+      qc.invalidateQueries({ queryKey: adminKeys.ledger })
+      qc.invalidateQueries({ queryKey: adminKeys.holds })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+    },
+  })
+}
+
+export function useLedger() {
+  return useQuery({ queryKey: adminKeys.ledger, queryFn: api.listLedger })
+}
+
+export function useHolds() {
+  return useQuery({ queryKey: adminKeys.holds, queryFn: api.listHolds })
+}
+
+export function usePlaceHold() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: ({ studentId, reason }: { studentId: string; reason: string }) => api.placeHold(studentId, reason, actor),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.holds })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+    },
+  })
+}
+
+export function useReleaseHold() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: (id: string) => api.releaseHold(id, actor),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.holds })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+    },
+  })
+}
+
+export function useInstallments() {
+  return useQuery({ queryKey: adminKeys.installments, queryFn: api.listInstallments })
+}
+
+export function useSaveInstallmentPlan() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: (input: { invoiceId: string; installments: 3 | 4; firstDueIso?: string }) =>
+      api.saveInstallmentPlan(input, actor),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.installments })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+    },
+  })
+}
+
+export function useScholarships() {
+  return useQuery({ queryKey: adminKeys.scholarships, queryFn: api.listScholarships })
+}
+
+export function useScholarshipAwards() {
+  return useQuery({ queryKey: adminKeys.awards, queryFn: api.listScholarshipAwards })
+}
+
+export function useAwardScholarship() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: (input: { studentId: string; scholarshipId: string; session: string; percent: number; reason: string }) =>
+      api.awardScholarship(input, actor),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.awards })
+      qc.invalidateQueries({ queryKey: adminKeys.ledger })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+    },
+  })
 }

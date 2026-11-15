@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { courses } from '../../data/courses'
 import type { Course } from '../../types'
 import { applyCourseEdit, catalogCourses } from '../../lib/admin/courseCms'
 import { recordAudit } from '../../lib/api/admin'
 import { useActor } from '../../lib/admin/hooks'
-import { Badge, Btn, Card, Empty, Field, Input, Modal, PageTitle, Select, Textarea, fmtDate } from './adminUi'
+import { Badge, Btn, Card, Empty, Field, Input, Modal, PageTitle, Select, Textarea, downloadCsv, fmtDate } from './adminUi'
 
 // Mirrors the Category union in src/types/index.ts
 const categories = [
@@ -15,6 +15,9 @@ const categories = [
   'Programming', 'Business', 'Design', 'Productivity',
 ]
 const levels = ['Beginner', 'Intermediate', 'Advanced']
+const PAGE_SIZE = 12
+
+type SortKey = 'title' | 'price' | 'category'
 
 type Draft = {
   id: string
@@ -28,11 +31,44 @@ export function AdminCoursesPage() {
   const rows = catalogCourses(courses)
   const [draft, setDraft] = useState<Draft | null>(null)
   const [q, setQ] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState('all')
+  const [stateFilter, setStateFilter] = useState('all')
+  const [sort, setSort] = useState<{ key: SortKey; dir: 'asc' | 'desc' }>({ key: 'title', dir: 'asc' })
+  const [page, setPage] = useState(0)
 
-  const needle = q.trim().toLowerCase()
-  const visible = needle
-    ? rows.filter(c => [c.title, c.category, c.level].some(v => v.toLowerCase().includes(needle)))
-    : rows
+  const visible = useMemo(() => {
+    const needle = q.trim().toLowerCase()
+    const list = rows.filter((c) => {
+      if (categoryFilter !== 'all' && c.category !== categoryFilter) return false
+      if (stateFilter === 'published' && c.isPublished === false) return false
+      if (stateFilter === 'draft' && c.isPublished !== false) return false
+      if (!needle) return true
+      return [c.title, c.subtitle, c.category, c.level].some((v) => v.toLowerCase().includes(needle))
+    })
+    const dir = sort.dir === 'asc' ? 1 : -1
+    return [...list].sort((a, b) => {
+      const va = sort.key === 'price' ? a.priceNGN : sort.key === 'category' ? a.category : a.title
+      const vb = sort.key === 'price' ? b.priceNGN : sort.key === 'category' ? b.category : b.title
+      if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * dir
+      return String(va).localeCompare(String(vb)) * dir
+    })
+  }, [rows, q, categoryFilter, stateFilter, sort])
+
+  const pageCount = Math.max(1, Math.ceil(visible.length / PAGE_SIZE))
+  const safePage = Math.min(page, pageCount - 1)
+  const pageRows = visible.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE)
+
+  const toggleSort = (key: SortKey) =>
+    setSort((s) => (s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'asc' }))
+  const sortIndicator = (key: SortKey) => (sort.key === key ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : '')
+
+  const exportCsv = () => downloadCsv('cctsrc-short-courses.csv', [
+    ['Title', 'Slug', 'Category', 'Level', 'Price NGN', 'State', 'Created'],
+    ...visible.map((c) => [
+      c.title, c.slug, c.category, c.level, c.priceNGN,
+      c.isPublished !== false ? 'published' : 'unpublished', c.createdAt ?? '',
+    ]),
+  ])
 
   const startEdit = (c: Course) => setDraft({
     id: c.id,
@@ -61,26 +97,42 @@ export function AdminCoursesPage() {
       <PageTitle
         title="Short Courses CMS"
         sub={`Edit the public short-course catalogue: title, copy, category, level, price and publish state. Changes apply immediately — no redeploy needed. ${publishedCount} of ${rows.length} courses published.`}
-        actions={<Input placeholder="Search courses…" value={q} onChange={e => setQ(e.target.value)} className="w-auto" />}
+        actions={<Btn variant="ghost" onClick={exportCsv} disabled={!visible.length}>Export CSV</Btn>}
       />
+
+      <Card>
+        <div className="flex flex-wrap gap-2 items-center">
+          <Input placeholder="Search courses…" value={q} onChange={e => { setQ(e.target.value); setPage(0) }} className="max-w-[240px]" />
+          <Select value={categoryFilter} onChange={(e) => { setCategoryFilter(e.target.value); setPage(0) }} className="max-w-[220px]" aria-label="Filter by category">
+            <option value="all">All categories</option>
+            {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+          </Select>
+          <Select value={stateFilter} onChange={(e) => { setStateFilter(e.target.value); setPage(0) }} className="max-w-[160px]" aria-label="Filter by state">
+            <option value="all">All states</option>
+            <option value="published">Published only</option>
+            <option value="draft">Unpublished only</option>
+          </Select>
+          <span className="text-xs text-slate-500">{visible.length} of {rows.length} shown</span>
+        </div>
+      </Card>
 
       <Card title="Catalogue">
         {!rows.length && <Empty text="No courses in the catalogue." />}
         {!!rows.length && (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto -mx-4 px-4">
             <table className="w-full text-sm min-w-[760px]">
               <thead>
                 <tr className="text-left text-slate-500 border-b">
-                  <th className="py-2 pr-3 font-medium">Course</th>
-                  <th className="py-2 pr-3 font-medium">Category</th>
+                  <th className="py-2 pr-3 font-medium cursor-pointer select-none" onClick={() => toggleSort('title')}>Course{sortIndicator('title')}</th>
+                  <th className="py-2 pr-3 font-medium cursor-pointer select-none" onClick={() => toggleSort('category')}>Category{sortIndicator('category')}</th>
                   <th className="py-2 pr-3 font-medium">Level</th>
-                  <th className="py-2 pr-3 font-medium text-right">Price</th>
+                  <th className="py-2 pr-3 font-medium text-right cursor-pointer select-none" onClick={() => toggleSort('price')}>Price{sortIndicator('price')}</th>
                   <th className="py-2 pr-3 font-medium">State</th>
                   <th className="py-2 font-medium text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {visible.map(c => (
+                {pageRows.map(c => (
                   <tr key={c.id} className="border-b border-slate-100 align-top">
                     <td className="py-2 pr-3">
                       <p className="font-medium text-slate-900">{c.title}</p>
@@ -100,11 +152,20 @@ export function AdminCoursesPage() {
                     </td>
                   </tr>
                 ))}
-                {!visible.length && (
-                  <tr><td colSpan={6}><Empty text={`No courses match “${q}”.`} /></td></tr>
+                {!pageRows.length && (
+                  <tr><td colSpan={6}><Empty text={`No courses match your filters.`} /></td></tr>
                 )}
               </tbody>
             </table>
+          </div>
+        )}
+        {visible.length > PAGE_SIZE && (
+          <div className="flex items-center justify-between pt-3 text-xs text-slate-500">
+            <span>{safePage * PAGE_SIZE + 1}–{Math.min((safePage + 1) * PAGE_SIZE, visible.length)} of {visible.length}</span>
+            <div className="flex gap-2">
+              <Btn variant="ghost" disabled={safePage === 0} onClick={() => setPage(safePage - 1)}>Previous</Btn>
+              <Btn variant="ghost" disabled={safePage >= pageCount - 1} onClick={() => setPage(safePage + 1)}>Next</Btn>
+            </div>
           </div>
         )}
       </Card>

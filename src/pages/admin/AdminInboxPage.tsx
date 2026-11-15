@@ -10,16 +10,34 @@ export function AdminInboxPage() {
   const del = useDeleteMessage()
   const [filter, setFilter] = useState('all')
   const [q, setQ] = useState('')
+  const [sortKey, setSortKey] = useState<'newest' | 'oldest' | 'sender'>('newest')
+  const [page, setPage] = useState(0)
+  const PAGE_SIZE = 10
 
   const rows = useMemo(() => {
     const all = messages.data ?? []
     const needle = q.trim().toLowerCase()
-    return all.filter(m => {
+    const list = all.filter(m => {
       if (filter !== 'all' && m.status !== filter) return false
       if (!needle) return true
       return [m.name, m.email, m.subject, m.body].some(v => String(v || '').toLowerCase().includes(needle))
     })
-  }, [messages.data, filter, q])
+    return [...list].sort((a, b) =>
+      sortKey === 'sender' ? (a.name || a.email).localeCompare(b.name || b.email)
+        : sortKey === 'oldest' ? a.at.localeCompare(b.at)
+          : b.at.localeCompare(a.at))
+  }, [messages.data, filter, q, sortKey])
+
+  const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
+  const safePage = Math.min(page, pageCount - 1)
+  const pageRows = rows.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE)
+
+  const exportAll = () => {
+    downloadCsv('cctsrc-inbox.csv', [
+      ['Type', 'Status', 'Name', 'Email', 'Subject', 'Body', 'Received'],
+      ...rows.map(m => [m.type, m.status, m.name || '', m.email, m.subject || '', m.body, m.at]),
+    ])
+  }
 
   const exportNewsletters = () => {
     const signups = (messages.data ?? []).filter(m => m.type === 'newsletter')
@@ -40,7 +58,10 @@ export function AdminInboxPage() {
       <PageTitle
         title="Inbox"
         sub="Messages from the contact, partnership and newsletter forms. Reply directly by email; archive keeps the record without cluttering the queue."
-        actions={<Btn variant="ghost" onClick={exportNewsletters} disabled={!counts.all}>Export newsletter signups</Btn>}
+        actions={<>
+          <Btn variant="ghost" onClick={exportAll} disabled={!rows.length}>Export CSV</Btn>
+          <Btn variant="ghost" onClick={exportNewsletters} disabled={!counts.all}>Export newsletter signups</Btn>
+        </>}
       />
       <Tabs
         tabs={[
@@ -49,10 +70,23 @@ export function AdminInboxPage() {
           { key: 'archived', label: `Archived (${counts.archived})` },
         ]}
         active={filter}
-        onChange={setFilter}
+        onChange={(k) => { setFilter(k); setPage(0) }}
       />
       <Card>
-        <Input placeholder="Search sender, subject, text…" value={q} onChange={e => setQ(e.target.value)} className="max-w-sm" />
+        <div className="flex flex-wrap gap-2 items-center">
+          <Input placeholder="Search sender, subject, text…" value={q} onChange={e => { setQ(e.target.value); setPage(0) }} className="max-w-sm" />
+          <select
+            className="h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white"
+            value={sortKey}
+            onChange={(e) => { setSortKey(e.target.value as typeof sortKey); setPage(0) }}
+            aria-label="Sort messages"
+          >
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="sender">Sender A–Z</option>
+          </select>
+          <span className="text-xs text-slate-500">{rows.length} shown</span>
+        </div>
       </Card>
 
       <Card title="Messages">
@@ -60,7 +94,7 @@ export function AdminInboxPage() {
         {!messages.isLoading && !rows.length && <Empty text={filter === 'new' ? 'No new messages — the queue is clear.' : 'No messages match this filter.'} />}
         {!!rows.length && (
           <ul className="divide-y divide-slate-100">
-            {rows.map(m => (
+            {pageRows.map(m => (
               <li key={m.id} className="py-3 space-y-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-medium text-slate-900">
@@ -91,6 +125,15 @@ export function AdminInboxPage() {
           </ul>
         )}
         {(setStatus.isError || del.isError) && <p className="text-xs text-red-600 mt-2">Action failed.</p>}
+        {rows.length > PAGE_SIZE && (
+          <div className="flex items-center justify-between pt-3 text-xs text-slate-500">
+            <span>{safePage * PAGE_SIZE + 1}–{Math.min((safePage + 1) * PAGE_SIZE, rows.length)} of {rows.length}</span>
+            <div className="flex gap-2">
+              <Btn variant="ghost" disabled={safePage === 0} onClick={() => setPage(safePage - 1)}>Previous</Btn>
+              <Btn variant="ghost" disabled={safePage >= pageCount - 1} onClick={() => setPage(safePage + 1)}>Next</Btn>
+            </div>
+          </div>
+        )}
       </Card>
     </div>
   )

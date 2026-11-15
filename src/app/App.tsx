@@ -91,6 +91,8 @@ export function App() {
         <Route path="/admin/academics" element={<Admin.AdminAcademicsPage />} />
         <Route path="/admin/grades" element={<Admin.AdminGradesPage />} />
         <Route path="/admin/attendance" element={<Admin.AdminAttendancePage />} />
+        <Route path="/admin/requests" element={<Admin.AdminRequestsPage />} />
+        <Route path="/admin/finance" element={<Admin.AdminFinancePage />} />
         <Route path="/admin/content" element={<Admin.AdminContentPage />} />
         <Route path="/admin/courses" element={<Admin.AdminCoursesPage />} />
         <Route path="/admin/orders" element={<Admin.AdminOrdersPage />} />

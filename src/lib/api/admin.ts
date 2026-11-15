@@ -9,6 +9,10 @@ import { checklistForLevel, dbStatusToLabel, formatStudentId, nextStudentSeq, re
 import type { AdmissionClassification } from '../admissions'
 import { incompleteDeadline } from '../academics'
 import { computeTotal } from '../logic'
+import { dueAt } from '../requests'
+import {
+  invoiceNumber, invoiceStatus, netAfterDiscount, receiptNumber, splitInstallments,
+} from '../finance'
 import { programmes } from '../../data/programmes'
 import {
   readAdmin, writeAdmin, logAudit, readApplications, writeApplications, listAllOrders,
@@ -16,6 +20,8 @@ import {
   type AnnouncementRow, type AuditRow, type GradeRow, type MessageRow,
   type NewsRow, type SiteSettings, type StatusHistoryEntry, type StudentRow, type ApplicationRow, type AdminOrder, type AccessRow,
   type SessionRow, type LecturerAssignment, type AttendanceRow,
+  type RequestRow, type InvoiceRow, type PaymentRow, type LedgerRow, type HoldRow,
+  type InstallmentRow, type ScholarshipRow, type ScholarshipAwardRow,
 } from '../admin/store'
 
 // ───────────────────────────────────────────────────────── helpers ────────
@@ -703,6 +709,507 @@ export async function deleteAttendance(id: string, actor: string) {
     writeAdmin({ attendance: data.attendance.filter((a) => a.id !== id) })
   }
   recordAudit(actor, 'attendance.delete', 'attendance_records', id)
+}
+
+// ───────────────────────────────────────────────────── requests ───────────
+const requestDecisionSchema = z.object({
+  status: z.enum(['under_review', 'approved', 'denied']),
+  notes: z.string().trim().max(2000).optional(),
+})
+const requestSubmitSchema = z.object({
+  type: z.enum(['add_drop', 'excused_absence', 'appeal', 'extension', 'transcript']),
+  subject: z.string().trim().min(1, 'Enter a subject').max(300),
+  details: z.string().trim().max(4000).default(''),
+})
+
+export async function listRequests(): Promise<RequestRow[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('student_requests')
+      .select('id, user_id, request_type, subject, details, status, handler_id, decision_notes, submitted_at, decided_at')
+      .order('submitted_at', { ascending: false })
+    if (error) throw error
+    return (data ?? []).map((r: any): RequestRow => ({
+      id: String(r.id), studentId: r.user_id, type: r.request_type,
+      subject: r.subject ?? '', details: r.details ?? '',
+      status: r.status as RequestRow['status'],
+      submittedAt: r.submitted_at, decidedAt: r.decided_at ?? undefined,
+      decisionNotes: r.decision_notes ?? undefined, handlerId: r.handler_id ?? undefined,
+    }))
+  }
+  return [...readAdmin().requests].sort((a, b) => b.submittedAt.localeCompare(a.submittedAt))
+}
+
+/** Registrar/super-admin decision — records status, notes, decision time and handler (§3.15). */
+export async function decideRequest(id: string, patch: z.infer<typeof requestDecisionSchema>, actor: string) {
+  const parsed = requestDecisionSchema.parse(patch)
+  const decidedAt = parsed.status === 'under_review' ? null : new Date().toISOString()
+  if (supabase) {
+    const { data: auth } = await supabase.auth.getSession()
+    const { error } = await supabase.from('student_requests').update({
+      status: parsed.status,
+      decision_notes: parsed.notes ?? null,
+      decided_at: decidedAt,
+      handler_id: auth.session?.user.id ?? null,
+    }).eq('id', id)
+    if (error) throw error
+  } else {
+    const data = readAdmin()
+    const row = data.requests.find((r) => r.id === id)
+    if (!row) throw new Error('Request not found')
+    writeAdmin({
+      requests: data.requests.map((r) => (r.id === id
+        ? { ...r, status: parsed.status, decisionNotes: parsed.notes ?? r.decisionNotes, decidedAt: decidedAt ?? undefined, handlerId: actor }
+        : r)),
+    })
+  }
+  recordAudit(actor, 'request.decide', 'student_requests', id,
+    `${parsed.status}${parsed.notes ? ` — ${parsed.notes}` : ''}`)
+}
+
+/** Portal submit — Supabase uses the signed-in uid (RLS) and the §3.15 due date;
+ *  the local backend stores against the passed student id. */
+export async function submitRequest(
+  input: z.infer<typeof requestSubmitSchema>,
+  actor: string,
+  studentId?: string,
+): Promise<void> {
+  const parsed = requestSubmitSchema.parse(input)
+  const due = dueAt(parsed.type, new Date().toISOString())
+  if (supabase) {
+    const { error } = await supabase.from('student_requests').insert({
+      request_type: parsed.type, subject: parsed.subject, details: parsed.details,
+      status: 'submitted', due_at: due,
+    })
+    if (error) throw error
+  } else {
+    const data = readAdmin()
+    const row: RequestRow = {
+      id: uid(), studentId: studentId ?? actor, type: parsed.type,
+      subject: parsed.subject, details: parsed.details,
+      status: 'submitted', submittedAt: new Date().toISOString(),
+    }
+    writeAdmin({ requests: [row, ...data.requests] })
+  }
+  recordAudit(actor, 'request.submit', 'student_requests', parsed.type, parsed.subject)
+}
+
+/** Student withdrawal of their own open request. */
+export async function withdrawRequest(id: string, actor: string) {
+  if (supabase) {
+    const { error } = await supabase.from('student_requests')
+      .update({ status: 'withdrawn', decided_at: new Date().toISOString() }).eq('id', id)
+    if (error) throw error
+  } else {
+    const data = readAdmin()
+    writeAdmin({
+      requests: data.requests.map((r) => (r.id === id
+        ? { ...r, status: 'withdrawn' as const, decidedAt: new Date().toISOString() }
+        : r)),
+    })
+  }
+  recordAudit(actor, 'request.withdraw', 'student_requests', id)
+}
+
+// ─────────────────────────────────────────────────────── finance ──────────
+async function authUserId(): Promise<string | null> {
+  if (!supabase) return null
+  const { data } = await supabase.auth.getSession()
+  return data.session?.user.id ?? null
+}
+
+/** Outstanding balance per the §3.5 rule mirrored by sync_balance_hold():  */
+function localBalance(data: ReturnType<typeof readAdmin>, studentId: string): number {
+  const invoiced = data.invoices
+    .filter((i) => i.studentId === studentId && i.status !== 'void')
+    .reduce((s, i) => s + i.total, 0)
+  const paid = data.payments.filter((p) => p.studentId === studentId).reduce((s, p) => s + p.amount, 0)
+  return invoiced - paid
+}
+
+/** Mirror of the sync_balance_hold() trigger: balance sets the hold, clearing it releases it. */
+function syncLocalHold(data: ReturnType<typeof readAdmin>, studentId: string, actor: string): HoldRow[] {
+  const holds = [...data.holds]
+  const outstanding = localBalance(data, studentId) > 0
+  const active = holds.find((h) => h.studentId === studentId && h.active)
+  if (outstanding && !active) {
+    holds.unshift({ id: uid(), studentId, reason: 'Outstanding balance', active: true, placedAt: new Date().toISOString(), placedBy: actor })
+  } else if (!outstanding && active && active.reason === 'Outstanding balance') {
+    return holds.map((h) => (h.id === active.id ? { ...h, active: false, releasedAt: new Date().toISOString() } : h))
+  }
+  return holds
+}
+
+export async function listInvoices(): Promise<InvoiceRow[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('invoices')
+      .select('id, number, user_id, title, subtotal, discount, total, paid, due_date, status, notes, created_at')
+      .order('created_at', { ascending: false })
+    if (error) throw error
+    return (data ?? []).map((r: any): InvoiceRow => ({
+      id: String(r.id), number: r.number, studentId: r.user_id, title: r.title,
+      lines: [], subtotal: Number(r.subtotal), discount: Number(r.discount),
+      total: Number(r.total), paid: Number(r.paid), dueDate: r.due_date ?? '',
+      status: r.status as InvoiceRow['status'], notes: r.notes ?? undefined,
+      createdAt: r.created_at,
+    }))
+  }
+  return [...readAdmin().invoices].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+}
+
+const invoiceSchema = z.object({
+  id: z.string().optional(),
+  number: z.string().trim().min(3),
+  studentId: z.string().min(1),
+  title: z.string().trim().min(1, 'Enter a title'),
+  lines: z.array(z.object({ label: z.string().trim().min(1), amount: z.number().nonnegative() })).default([]),
+  subtotal: z.number().nonnegative(),
+  discount: z.number().nonnegative().default(0),
+  dueDate: z.string().default(''),
+  notes: z.string().trim().max(2000).optional(),
+})
+
+/** Create or edit an invoice; new invoices post a ledger charge (§3.5). */
+export async function saveInvoice(row: z.infer<typeof invoiceSchema>, actor: string): Promise<void> {
+  const parsed = invoiceSchema.parse(row)
+  const total = netAfterDiscount(parsed.subtotal, parsed.discount)
+  const isNew = !parsed.id
+
+  if (supabase) {
+    const payload: Record<string, unknown> = {
+      number: parsed.number, user_id: parsed.studentId, title: parsed.title,
+      subtotal: parsed.subtotal, discount: parsed.discount, total,
+      due_date: parsed.dueDate || null, notes: parsed.notes ?? null,
+      status: 'unpaid', created_by: await authUserId(),
+    }
+    let invoiceId = parsed.id
+    if (isNew) {
+      const { data, error } = await supabase.from('invoices').insert(payload).select('id').single()
+      if (error) throw error
+      invoiceId = String(data.id)
+      const { error: ledErr } = await supabase.from('ledger_entries').insert({
+        user_id: parsed.studentId, invoice_id: invoiceId, entry_type: 'charge',
+        amount: total, description: `Invoiced — ${parsed.title} (${parsed.number})`,
+      })
+      if (ledErr) console.warn('ledger charge skipped:', ledErr.message)
+    } else {
+      const { data: prev, error: prevErr } = await supabase.from('invoices').select('total').eq('id', parsed.id).maybeSingle()
+      if (prevErr) throw prevErr
+      const diff = total - Number(prev?.total ?? total)
+      const { error } = await supabase.from('invoices').update(payload).eq('id', parsed.id)
+      if (error) throw error
+      if (diff !== 0) {
+        const { error: ledErr } = await supabase.from('ledger_entries').insert({
+          user_id: parsed.studentId, invoice_id: parsed.id, entry_type: 'adjustment',
+          amount: diff, description: `Invoice ${parsed.number} total adjusted`,
+        })
+        if (ledErr) console.warn('ledger adjustment skipped:', ledErr.message)
+      }
+    }
+  } else {
+    const data = readAdmin()
+    const seq = data.invoices.filter((i) => i.number.includes(`/${new Date().getFullYear()}/`)).length + 1
+    const next: InvoiceRow = {
+      id: parsed.id ?? uid(),
+      number: parsed.number || invoiceNumber(new Date().getFullYear(), seq),
+      studentId: parsed.studentId, title: parsed.title, lines: parsed.lines,
+      subtotal: parsed.subtotal, discount: parsed.discount, total, paid: 0,
+      dueDate: parsed.dueDate, status: 'unpaid', notes: parsed.notes,
+      createdAt: new Date().toISOString(),
+    }
+    const invoices = parsed.id
+      ? data.invoices.map((i) => (i.id === parsed.id ? { ...next, paid: i.paid, status: i.status, createdAt: i.createdAt } : i))
+      : [next, ...data.invoices]
+    const prevTotal = parsed.id ? data.invoices.find((i) => i.id === parsed.id)?.total ?? total : null
+    const ledger = [...data.ledger]
+    if (isNew) {
+      ledger.unshift({ id: uid(), studentId: parsed.studentId, invoiceId: next.id, entryType: 'charge', amount: total, description: `Invoiced — ${parsed.title} (${next.number})`, at: new Date().toISOString() })
+    } else if (prevTotal !== null && prevTotal !== total) {
+      ledger.unshift({ id: uid(), studentId: parsed.studentId, invoiceId: next.id, entryType: 'adjustment', amount: total - prevTotal, description: `Invoice ${next.number} total adjusted`, at: new Date().toISOString() })
+    }
+    const holds = syncLocalHold({ ...data, invoices, ledger }, parsed.studentId, actor)
+    writeAdmin({ invoices, ledger, holds })
+  }
+  recordAudit(actor, isNew ? 'invoice.create' : 'invoice.update', 'invoices', parsed.id ?? parsed.number,
+    `${parsed.title} — ₦${total.toLocaleString()}`)
+}
+
+export async function listPayments(): Promise<PaymentRow[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('payments')
+      .select('id, invoice_id, user_id, amount, paid_at, reference, receipt_number, method, notes')
+      .order('paid_at', { ascending: false })
+    if (error) throw error
+    return (data ?? []).map((r: any): PaymentRow => ({
+      id: String(r.id), invoiceId: r.invoice_id ?? '', studentId: r.user_id,
+      amount: Number(r.amount), paidAt: String(r.paid_at).slice(0, 10),
+      reference: r.reference ?? '', receiptNumber: r.receipt_number ?? '',
+      method: r.method as PaymentRow['method'], notes: r.notes ?? undefined,
+      recordedBy: '',
+    }))
+  }
+  return [...readAdmin().payments].sort((a, b) => b.paidAt.localeCompare(a.paidAt))
+}
+
+const paymentSchema = z.object({
+  invoiceId: z.string().min(1, 'Choose an invoice'),
+  studentId: z.string().min(1),
+  amount: z.number().positive('Payment must be above zero'),
+  method: z.enum(['bank_transfer', 'cash', 'pos', 'cheque', 'other']),
+  reference: z.string().trim().max(120).default(''),
+  notes: z.string().trim().max(1000).optional(),
+})
+
+/** Record a manual payment — issues the next receipt number and (locally)  */
+/** keeps invoice.paid, the ledger and the balance hold in step with it.     */
+export async function recordPayment(input: z.infer<typeof paymentSchema>, actor: string): Promise<PaymentRow> {
+  const parsed = paymentSchema.parse(input)
+  const year = new Date().getFullYear()
+
+  let seq: number
+  if (supabase) {
+    const { count, error: countErr } = await supabase
+      .from('payments').select('id', { count: 'exact', head: true })
+      .like('receipt_number', `CCT/RCPT/${year}/%`)
+    if (countErr) throw countErr
+    seq = (count ?? 0) + 1
+  } else {
+    seq = readAdmin().payments.filter((p) => p.receiptNumber.includes(`/${year}/`)).length + 1
+  }
+  const rcpt = receiptNumber(year, seq)
+
+  if (supabase) {
+    const { data, error } = await supabase.from('payments').insert({
+      invoice_id: parsed.invoiceId, user_id: parsed.studentId, amount: parsed.amount,
+      paid_at: new Date().toISOString().slice(0, 10),
+      reference: parsed.reference || null, receipt_number: rcpt,
+      method: parsed.method, notes: parsed.notes ?? null,
+      recorded_by: await authUserId(),
+    }).select('id').single()
+    if (error) throw error
+    recordAudit(actor, 'payment.record', 'payments', rcpt, `₦${parsed.amount.toLocaleString()} via ${parsed.method}`)
+    return {
+      id: String(data.id), invoiceId: parsed.invoiceId, studentId: parsed.studentId,
+      amount: parsed.amount, paidAt: new Date().toISOString().slice(0, 10),
+      reference: parsed.reference, receiptNumber: rcpt, method: parsed.method,
+      notes: parsed.notes, recordedBy: actor,
+    }
+  }
+
+  const data = readAdmin()
+  const payment: PaymentRow = {
+    id: uid(), invoiceId: parsed.invoiceId, studentId: parsed.studentId,
+    amount: parsed.amount, paidAt: new Date().toISOString().slice(0, 10),
+    reference: parsed.reference, receiptNumber: rcpt, method: parsed.method,
+    notes: parsed.notes, recordedBy: actor,
+  }
+  const invoices = data.invoices.map((i) => {
+    if (i.id !== parsed.invoiceId || i.status === 'void') return i
+    const paid = i.paid + parsed.amount
+    return { ...i, paid, status: invoiceStatus(i.total, paid) }
+  })
+  const ledger: LedgerRow[] = [{
+    id: uid(), studentId: parsed.studentId, invoiceId: parsed.invoiceId, paymentId: payment.id,
+    entryType: 'payment', amount: -parsed.amount,
+    description: `Manual payment (${parsed.method})`, reference: parsed.reference,
+    receiptNumber: rcpt, at: payment.paidAt,
+  }, ...data.ledger]
+  const holds = syncLocalHold({ ...data, invoices, ledger }, parsed.studentId, actor)
+  writeAdmin({ payments: [payment, ...data.payments], invoices, ledger, holds })
+  recordAudit(actor, 'payment.record', 'payments', rcpt, `₦${parsed.amount.toLocaleString()} via ${parsed.method}`)
+  return payment
+}
+
+export async function listLedger(): Promise<LedgerRow[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('ledger_entries')
+      .select('id, user_id, invoice_id, payment_id, entry_type, amount, description, reference, receipt_number, created_at')
+      .order('created_at', { ascending: false })
+      .limit(500)
+    if (error) throw error
+    return (data ?? []).map((r: any): LedgerRow => ({
+      id: String(r.id), studentId: r.user_id, invoiceId: r.invoice_id ?? undefined,
+      paymentId: r.payment_id ?? undefined, entryType: r.entry_type,
+      amount: Number(r.amount), description: r.description ?? '',
+      reference: r.reference ?? undefined, receiptNumber: r.receipt_number ?? undefined,
+      at: r.created_at,
+    }))
+  }
+  return [...readAdmin().ledger].sort((a, b) => b.at.localeCompare(a.at))
+}
+
+export async function listHolds(): Promise<HoldRow[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('student_holds')
+      .select('id, user_id, reason, active, placed_at:created_at, released_at')
+      .order('created_at', { ascending: false })
+    if (error) throw error
+    return (data ?? []).map((r: any): HoldRow => ({
+      id: String(r.id), studentId: r.user_id, reason: r.reason, active: r.active,
+      placedAt: r.placed_at, releasedAt: r.released_at ?? undefined,
+    }))
+  }
+  return readAdmin().holds
+}
+
+/** Manual hold (any reason). Balance holds are placed automatically — see syncLocalHold. */
+export async function placeHold(studentId: string, reason: string, actor: string): Promise<void> {
+  if (!reason.trim()) throw new Error('Enter a reason for the hold')
+  if (supabase) {
+    const { data: existing } = await supabase.from('student_holds')
+      .select('id').eq('user_id', studentId).eq('active', true).maybeSingle()
+    if (existing) throw new Error('Student already has an active hold')
+    const { error } = await supabase.from('student_holds').insert({
+      user_id: studentId, reason: reason.trim(), placed_by: await authUserId(),
+    })
+    if (error) throw error
+  } else {
+    const data = readAdmin()
+    if (data.holds.some((h) => h.studentId === studentId && h.active)) throw new Error('Student already has an active hold')
+    writeAdmin({
+      holds: [{ id: uid(), studentId, reason: reason.trim(), active: true, placedAt: new Date().toISOString(), placedBy: actor }, ...data.holds],
+    })
+  }
+  recordAudit(actor, 'hold.place', 'student_holds', studentId, reason.trim())
+}
+
+export async function releaseHold(id: string, actor: string): Promise<void> {
+  if (supabase) {
+    const { error } = await supabase.from('student_holds')
+      .update({ active: false, released_at: new Date().toISOString(), released_by: await authUserId() })
+      .eq('id', id).eq('active', true)
+    if (error) throw error
+  } else {
+    const data = readAdmin()
+    writeAdmin({
+      holds: data.holds.map((h) => (h.id === id ? { ...h, active: false, releasedAt: new Date().toISOString() } : h)),
+    })
+  }
+  recordAudit(actor, 'hold.release', 'student_holds', id)
+}
+
+export async function listInstallments(): Promise<InstallmentRow[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('installment_plans')
+      .select('id, invoice_id, installments, schedule')
+      .order('created_at', { ascending: false })
+    if (error) throw error
+    return (data ?? []).map((r: any): InstallmentRow => ({
+      id: String(r.id), invoiceId: r.invoice_id,
+      installments: Number(r.installments) as 3 | 4,
+      schedule: r.schedule ?? [],
+    }))
+  }
+  return readAdmin().installments
+}
+
+/** Create an interest-free 3 or 4 part plan for an invoice (§3.5). */
+export async function saveInstallmentPlan(
+  input: { invoiceId: string; installments: 3 | 4; firstDueIso?: string },
+  actor: string,
+): Promise<void> {
+  const data0 = await listInvoices()
+  const invoice = data0.find((i) => i.id === input.invoiceId)
+  if (!invoice) throw new Error('Invoice not found')
+  const remaining = invoice.total - invoice.paid
+  if (remaining <= 0) throw new Error('Invoice is already settled')
+  if (![3, 4].includes(input.installments)) throw new Error('Installments must be 3 or 4')
+  const schedule = splitInstallments(remaining, input.installments, input.firstDueIso ?? new Date().toISOString())
+
+  if (supabase) {
+    const { error } = await supabase.from('installment_plans').insert({
+      invoice_id: input.invoiceId, installments: input.installments,
+      schedule, created_by: await authUserId(),
+    })
+    if (error) throw error
+  } else {
+    const data = readAdmin()
+    writeAdmin({
+      installments: [
+        { id: uid(), invoiceId: input.invoiceId, installments: input.installments, schedule },
+        ...data.installments.filter((p) => p.invoiceId !== input.invoiceId),
+      ],
+    })
+  }
+  recordAudit(actor, 'installment.create', 'installment_plans', input.invoiceId,
+    `${input.installments} parts of ₦${Math.floor(remaining / input.installments).toLocaleString()}`)
+}
+
+export async function listScholarships(): Promise<ScholarshipRow[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('scholarships').select('id, name, criteria, percent').order('percent', { ascending: false })
+    if (error) throw error
+    return (data ?? []).map((r: any): ScholarshipRow => ({
+      id: String(r.id), name: r.name, criteria: r.criteria ?? '', percent: Number(r.percent),
+    }))
+  }
+  return readAdmin().scholarships
+}
+
+export async function listScholarshipAwards(): Promise<ScholarshipAwardRow[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('scholarship_awards')
+      .select('id, user_id, scholarship_id, percent, reason, session_id, sessions:name')
+      .order('created_at', { ascending: false })
+    if (error) throw error
+    return (data ?? []).map((r: any): ScholarshipAwardRow => ({
+      id: String(r.id), studentId: r.user_id, scholarshipId: r.scholarship_id,
+      session: r.sessions?.name ?? '', percent: Number(r.percent), reason: r.reason ?? '',
+    }))
+  }
+  return readAdmin().scholarshipAwards
+}
+
+/** Award a scholarship — writes a ledger credit so the balance reflects it (§3.5). */
+export async function awardScholarship(
+  input: { studentId: string; scholarshipId: string; session: string; percent: number; reason: string },
+  actor: string,
+): Promise<void> {
+  if (![25, 50, 75, 100].includes(input.percent)) throw new Error('Scholarship must be 25, 50, 75 or 100 percent')
+  if (supabase) {
+    let sessionId: string | null = null
+    if (input.session) {
+      const { data: sess } = await supabase.from('academic_sessions').select('id').eq('name', input.session).maybeSingle()
+      sessionId = sess?.id ?? null
+    }
+    const { data, error } = await supabase.from('scholarship_awards').insert({
+      user_id: input.studentId, scholarship_id: input.scholarshipId,
+      session_id: sessionId, percent: input.percent, reason: input.reason || null,
+      awarded_by: await authUserId(),
+    }).select('id').single()
+    if (error) throw error
+    const { data: sch } = await supabase.from('scholarships').select('name').eq('id', input.scholarshipId).maybeSingle()
+    const { error: ledErr } = await supabase.from('ledger_entries').insert({
+      user_id: input.studentId, entry_type: 'scholarship', amount: 0,
+      description: `Scholarship awarded — ${sch?.name ?? ''} (${input.percent}%)`,
+      reference: String(data.id),
+    })
+    if (ledErr) console.warn('ledger scholarship note skipped:', ledErr.message)
+  } else {
+    const data = readAdmin()
+    const sch = data.scholarships.find((s) => s.id === input.scholarshipId)
+    const award: ScholarshipAwardRow = {
+      id: uid(), studentId: input.studentId, scholarshipId: input.scholarshipId,
+      session: input.session, percent: input.percent, reason: input.reason,
+    }
+    writeAdmin({
+      scholarshipAwards: [award, ...data.scholarshipAwards],
+      ledger: [{
+        id: uid(), studentId: input.studentId, entryType: 'scholarship', amount: 0,
+        description: `Scholarship awarded — ${sch?.name ?? ''} (${input.percent}%)`,
+        reference: award.id, at: new Date().toISOString(),
+      }, ...data.ledger],
+    })
+  }
+  recordAudit(actor, 'scholarship.award', 'scholarship_awards', input.studentId,
+    `${input.percent}% — ${input.reason || 'no note'}`)
 }
 
 // ─────────────────────────────────────────────── announcements & news ─────

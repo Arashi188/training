@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   useAnnouncements, useDeleteAnnouncement, useDeleteNews, useNews, useSaveAnnouncement, useSaveNews,
 } from '../../lib/admin/hooks'
 import type { AnnouncementRow, NewsRow } from '../../lib/admin/store'
-import { Badge, Btn, Card, Empty, Field, Input, Loading, PageTitle, Tabs, Textarea, fmtDate } from './adminUi'
+import { Badge, Btn, Card, Empty, Field, Input, Loading, PageTitle, Select, Tabs, Textarea, downloadCsv, fmtDate } from './adminUi'
 
 const targets = ['all', 'Certificate', 'Diploma', 'Bachelor', 'Master', 'Doctoral', 'Professional', 'Distance students']
+const PAGE_SIZE = 10
 
 type AnnDraft = Omit<AnnouncementRow, 'id'> & { id?: string }
 type NewsDraft = Omit<NewsRow, 'id' | 'slug'> & { id?: string }
@@ -27,6 +28,89 @@ export function AdminContentPage() {
   const [ann, setAnn] = useState<AnnDraft | null>(null)
   const [post, setPost] = useState<NewsDraft | null>(null)
 
+  // List controls (shared across both tabs)
+  const [q, setQ] = useState('')
+  const [stateFilter, setStateFilter] = useState('all')
+  const [sortKey, setSortKey] = useState<'newest' | 'oldest' | 'title'>('newest')
+  const [page, setPage] = useState(0)
+
+  const annRows = useMemo(() => {
+    const needle = q.trim().toLowerCase()
+    const list = (announcements.data ?? []).filter((a) => {
+      if (stateFilter !== 'all' && (stateFilter === 'published' ? !a.published : a.published)) return false
+      if (!needle) return true
+      return [a.title, a.body, a.target].some((v) => String(v).toLowerCase().includes(needle))
+    })
+    return [...list].sort((a, b) =>
+      sortKey === 'title' ? a.title.localeCompare(b.title)
+        : sortKey === 'oldest' ? a.at.localeCompare(b.at)
+          : b.at.localeCompare(a.at))
+  }, [announcements.data, q, stateFilter, sortKey])
+
+  const newsRows = useMemo(() => {
+    const needle = q.trim().toLowerCase()
+    const list = (news.data ?? []).filter((n) => {
+      if (stateFilter !== 'all' && (stateFilter === 'published' ? !n.published : n.published)) return false
+      if (!needle) return true
+      return [n.title, n.body, n.category, n.slug].some((v) => String(v).toLowerCase().includes(needle))
+    })
+    return [...list].sort((a, b) =>
+      sortKey === 'title' ? a.title.localeCompare(b.title)
+        : sortKey === 'oldest' ? a.at.localeCompare(b.at)
+          : b.at.localeCompare(a.at))
+  }, [news.data, q, stateFilter, sortKey])
+
+  // Per-tab slices keep the row types separate (AnnouncementRow vs NewsRow).
+  const paginate = <T,>(list: T[]) => {
+    const pc = Math.max(1, Math.ceil(list.length / PAGE_SIZE))
+    const sp = Math.min(page, pc - 1)
+    return { items: list.slice(sp * PAGE_SIZE, sp * PAGE_SIZE + PAGE_SIZE), pageCount: pc, safePage: sp, total: list.length }
+  }
+  const annPage = paginate(annRows)
+  const newsPage = paginate(newsRows)
+  const current = tab === 'announcements' ? annPage : newsPage
+
+  const exportCsv = () => {
+    if (tab === 'announcements') {
+      downloadCsv('cctsrc-announcements.csv', [
+        ['Title', 'Body', 'Target', 'Pinned', 'Published', 'Date'],
+        ...annRows.map((a) => [a.title, a.body, a.target, a.pinned ? 'yes' : 'no', a.published ? 'yes' : 'no', a.at]),
+      ])
+    } else {
+      downloadCsv('cctsrc-news.csv', [
+        ['Slug', 'Title', 'Category', 'Pinned', 'Published', 'Sample flag', 'Date'],
+        ...newsRows.map((n) => [n.slug, n.title, n.category, n.pinned ? 'yes' : 'no', n.published ? 'yes' : 'no', n.isSample ? 'yes' : 'no', n.at]),
+      ])
+    }
+  }
+
+  const controls = (
+    <div className="flex flex-wrap gap-2 items-center mb-3">
+      <Input placeholder="Search…" value={q} onChange={(e) => { setQ(e.target.value); setPage(0) }} className="max-w-[220px]" />
+      <Select value={stateFilter} onChange={(e) => { setStateFilter(e.target.value); setPage(0) }} className="max-w-[150px]" aria-label="Filter by state">
+        <option value="all">All states</option>
+        <option value="published">Published only</option>
+        <option value="draft">Drafts only</option>
+      </Select>
+      <Select value={sortKey} onChange={(e) => { setSortKey(e.target.value as typeof sortKey); setPage(0) }} className="max-w-[150px]" aria-label="Sort">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+        <option value="title">Title A–Z</option>
+      </Select>
+      <span className="text-xs text-slate-500">{current.total} shown</span>
+    </div>
+  )
+
+  const pager = current.total > PAGE_SIZE ? (
+    <div className="flex items-center justify-between pt-3 text-xs text-slate-500">
+      <span>{current.safePage * PAGE_SIZE + 1}–{Math.min((current.safePage + 1) * PAGE_SIZE, current.total)} of {current.total}</span>
+      <div className="flex gap-2">
+        <Btn variant="ghost" disabled={current.safePage === 0} onClick={() => setPage(current.safePage - 1)}>Previous</Btn>
+        <Btn variant="ghost" disabled={current.safePage >= current.pageCount - 1} onClick={() => setPage(current.safePage + 1)}>Next</Btn>
+      </div>
+    </div>
+  ) : null
+
   const saveAnnouncement = () => {
     if (!ann || !ann.title.trim() || !ann.body.trim()) return
     saveAnn.mutate({ ...ann, at: ann.id ? ann.at : new Date().toISOString() }, { onSuccess: () => setAnn(null) })
@@ -46,7 +130,7 @@ export function AdminContentPage() {
       <Tabs
         tabs={[{ key: 'announcements', label: 'Announcements' }, { key: 'news', label: 'News posts' }]}
         active={tab}
-        onChange={setTab}
+        onChange={(k) => { setTab(k); setPage(0) }}
       />
 
       {tab === 'announcements' && (
@@ -80,12 +164,18 @@ export function AdminContentPage() {
             )}
           </Card>
 
-          <Card title="All announcements">
+          <Card
+            title="All announcements"
+            actions={<Btn variant="ghost" onClick={exportCsv} disabled={!annRows.length}>Export CSV</Btn>}
+          >
+            {controls}
             {announcements.isLoading && <Loading />}
-            {!announcements.isLoading && !(announcements.data ?? []).length && <Empty text="No announcements yet." />}
-            {!!(announcements.data ?? []).length && (
+            {!announcements.isLoading && !annRows.length && (
+              <Empty text={(announcements.data ?? []).length ? 'No announcements match your filters.' : 'No announcements yet.'} />
+            )}
+            {!!annPage.items.length && (
               <ul className="divide-y divide-slate-100">
-                {(announcements.data ?? []).map(a => (
+                {annPage.items.map(a => (
                   <li key={a.id} className="py-3 flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-medium text-slate-900">
@@ -106,6 +196,7 @@ export function AdminContentPage() {
                 ))}
               </ul>
             )}
+            {pager}
           </Card>
         </div>
       )}
@@ -141,12 +232,18 @@ export function AdminContentPage() {
             )}
           </Card>
 
-          <Card title="All news posts">
+          <Card
+            title="All news posts"
+            actions={<Btn variant="ghost" onClick={exportCsv} disabled={!newsRows.length}>Export CSV</Btn>}
+          >
+            {controls}
             {news.isLoading && <Loading />}
-            {!news.isLoading && !(news.data ?? []).length && <Empty text="No news posts yet." />}
-            {!!(news.data ?? []).length && (
+            {!news.isLoading && !newsRows.length && (
+              <Empty text={(news.data ?? []).length ? 'No posts match your filters.' : 'No news posts yet.'} />
+            )}
+            {!!newsPage.items.length && (
               <ul className="divide-y divide-slate-100">
-                {(news.data ?? []).map(n => (
+                {newsPage.items.map(n => (
                   <li key={n.id} className="py-3 flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-medium text-slate-900">
@@ -168,6 +265,7 @@ export function AdminContentPage() {
                 ))}
               </ul>
             )}
+            {pager}
           </Card>
         </div>
       )}
