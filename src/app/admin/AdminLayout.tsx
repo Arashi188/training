@@ -3,8 +3,8 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { ChevronRight, LogOut, Menu, Search, ShieldAlert, X } from 'lucide-react'
 import { brand } from '../../config/brand'
 import { useLmsStore } from '../../store/useLmsStore'
-import { MODULE_LABELS, ROLE_LABELS, can, moduleForPath, normalizeRole } from '../../lib/auth/roles'
-import { crumbFor, searchNav, visibleNav } from './nav'
+import { MODULE_LABELS, ROLE_LABELS, can, canDo, moduleForPath, normalizeRole } from '../../lib/auth/roles'
+import { NAV_GROUPS, crumbFor, searchNav, visibleNav } from './nav'
 import { Toasts } from '../../components/ui/Toasts'
 
 /** Shown when a staff member opens a module URL their role can't access. */
@@ -88,9 +88,15 @@ export function AdminLayout() {
   const crumb = crumbFor(loc.pathname)
   const results = useMemo(() => searchNav(role, query), [role, query])
   // Direct URLs are gated the same way the sidebar is hidden: a role that
-  // can't see the module gets an explanation instead of the page.
+  // can't see the module (or lacks a route-specific capability) gets an
+  // explanation instead of the page.
   const currentModule = moduleForPath(loc.pathname)
-  const moduleAllowed = can(role, currentModule)
+  const path = loc.pathname.replace(/\/+$/, '') || '/admin'
+  const matchedItem = NAV_GROUPS.flatMap((g) => g.items).find(
+    (item) => path === item.path || (item.path !== '/admin' && path.startsWith(item.path + '/')),
+  )
+  const capabilityAllowed = !matchedItem?.capability || canDo(role, matchedItem.capability)
+  const moduleAllowed = can(role, currentModule) && capabilityAllowed
 
   const closeMobile = () => setMobileOpen(false)
   const closeSearch = () => { setSearchOpen(false); setQuery('') }
