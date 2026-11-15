@@ -779,7 +779,10 @@ export async function submitRequest(
   const parsed = requestSubmitSchema.parse(input)
   const due = dueAt(parsed.type, new Date().toISOString())
   if (supabase) {
+    const uid = await authUserId()
+    if (!uid) throw new Error('You must be signed in to submit a request')
     const { error } = await supabase.from('student_requests').insert({
+      user_id: uid,
       request_type: parsed.type, subject: parsed.subject, details: parsed.details,
       status: 'submitted', due_at: due,
     })
