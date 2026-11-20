@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-11-19T16:20:03.043Z",
+  "generatedAt": "2026-11-20T19:55:56.610Z",
   "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
   "status": "running",
-  "lastRole": "student_unlinked",
+  "lastRole": "registrar",
   "results": [
     {
       "role": "anon",
       "table": "profiles",
       "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "ok": false,
+      "status": null,
+      "error": "timeout after 10000ms: anon profiles select"
     },
     {
       "role": "anon",
@@ -709,6 +709,134 @@
       "error": null
     },
     {
+      "role": "anon",
+      "table": "courses",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "anon",
+      "table": "courses",
+      "op": "insert",
+      "ok": false,
+      "status": 401,
+      "error": "new row violates row-level security policy for table \"courses\""
+    },
+    {
+      "role": "anon",
+      "table": "courses",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "anon",
+      "table": "courses",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "anon",
+      "table": "chapters",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "anon",
+      "table": "chapters",
+      "op": "insert",
+      "ok": false,
+      "status": 401,
+      "error": "new row violates row-level security policy for table \"chapters\""
+    },
+    {
+      "role": "anon",
+      "table": "chapters",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "anon",
+      "table": "chapters",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "anon",
+      "table": "lessons",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "anon",
+      "table": "lessons",
+      "op": "insert",
+      "ok": false,
+      "status": 401,
+      "error": "new row violates row-level security policy for table \"lessons\""
+    },
+    {
+      "role": "anon",
+      "table": "lessons",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "anon",
+      "table": "lessons",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "anon",
+      "table": "lesson_versions",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "anon",
+      "table": "lesson_versions",
+      "op": "insert",
+      "ok": false,
+      "status": 401,
+      "error": "new row violates row-level security policy for table \"lesson_versions\""
+    },
+    {
+      "role": "anon",
+      "table": "lesson_versions",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "anon",
+      "table": "lesson_versions",
+      "op": "delete",
+      "ok": false,
+      "status": 400,
+      "error": "invalid input syntax for type bigint: \"00000000-0000-0000-0000-000000000000\""
+    },
+    {
       "role": "student_linked",
       "table": "profiles",
       "op": "select",
@@ -1413,6 +1541,134 @@
       "error": null
     },
     {
+      "role": "student_linked",
+      "table": "courses",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "student_linked",
+      "table": "courses",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"courses\""
+    },
+    {
+      "role": "student_linked",
+      "table": "courses",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "student_linked",
+      "table": "courses",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "student_linked",
+      "table": "chapters",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "student_linked",
+      "table": "chapters",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"chapters\""
+    },
+    {
+      "role": "student_linked",
+      "table": "chapters",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "student_linked",
+      "table": "chapters",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "student_linked",
+      "table": "lessons",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "student_linked",
+      "table": "lessons",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"lessons\""
+    },
+    {
+      "role": "student_linked",
+      "table": "lessons",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "student_linked",
+      "table": "lessons",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "student_linked",
+      "table": "lesson_versions",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "student_linked",
+      "table": "lesson_versions",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"lesson_versions\""
+    },
+    {
+      "role": "student_linked",
+      "table": "lesson_versions",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "student_linked",
+      "table": "lesson_versions",
+      "op": "delete",
+      "ok": false,
+      "status": 400,
+      "error": "invalid input syntax for type bigint: \"00000000-0000-0000-0000-000000000000\""
+    },
+    {
       "role": "student_unlinked",
       "table": "profiles",
       "op": "select",
@@ -2115,6 +2371,2630 @@
       "ok": true,
       "status": 200,
       "error": null
+    },
+    {
+      "role": "student_unlinked",
+      "table": "courses",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "student_unlinked",
+      "table": "courses",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"courses\""
+    },
+    {
+      "role": "student_unlinked",
+      "table": "courses",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "student_unlinked",
+      "table": "courses",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "student_unlinked",
+      "table": "chapters",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "student_unlinked",
+      "table": "chapters",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"chapters\""
+    },
+    {
+      "role": "student_unlinked",
+      "table": "chapters",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "student_unlinked",
+      "table": "chapters",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "student_unlinked",
+      "table": "lessons",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "student_unlinked",
+      "table": "lessons",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"lessons\""
+    },
+    {
+      "role": "student_unlinked",
+      "table": "lessons",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "student_unlinked",
+      "table": "lessons",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "student_unlinked",
+      "table": "lesson_versions",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "student_unlinked",
+      "table": "lesson_versions",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"lesson_versions\""
+    },
+    {
+      "role": "student_unlinked",
+      "table": "lesson_versions",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "student_unlinked",
+      "table": "lesson_versions",
+      "op": "delete",
+      "ok": false,
+      "status": 400,
+      "error": "invalid input syntax for type bigint: \"00000000-0000-0000-0000-000000000000\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "profiles",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "profiles",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"profiles\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "profiles",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "profiles",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "students",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "students",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"students\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "students",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "students",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "applications",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "applications",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"applications\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "applications",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "applications",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "application_checklist",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "application_checklist",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"application_checklist\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "application_checklist",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "application_checklist",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "application_events",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "application_events",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"application_events\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "application_events",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "application_events",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "programmes",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "programmes",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"programmes\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "programmes",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "programmes",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "units",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "units",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"units\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "units",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "units",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "academic_sessions",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "academic_sessions",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"academic_sessions\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "academic_sessions",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "academic_sessions",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "grades",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "grades",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"grades\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "grades",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "grades",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "attendance_records",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "attendance_records",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"attendance_records\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "attendance_records",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "attendance_records",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "student_requests",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "student_requests",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"student_requests\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "student_requests",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "student_requests",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "invoices",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "invoices",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"invoices\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "invoices",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "invoices",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "payments",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "payments",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"payments\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "payments",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "payments",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "ledger_entries",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "ledger_entries",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"ledger_entries\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "ledger_entries",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "ledger_entries",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "student_holds",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "student_holds",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"student_holds\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "student_holds",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "student_holds",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "announcements",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "announcements",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"announcements\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "announcements",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "announcements",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "news_posts",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "news_posts",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"news_posts\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "news_posts",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "news_posts",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "messages",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "messages",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"type\" of relation \"messages\" violates not-null constraint"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "messages",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "messages",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "site_settings",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "site_settings",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"site_settings\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "site_settings",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "site_settings",
+      "op": "delete",
+      "ok": false,
+      "status": 400,
+      "error": "column site_settings.id does not exist"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "audit_log",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "audit_log",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"audit_log\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "audit_log",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "audit_log",
+      "op": "delete",
+      "ok": false,
+      "status": 400,
+      "error": "invalid input syntax for type bigint: \"00000000-0000-0000-0000-000000000000\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "unit_lecturers",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "unit_lecturers",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"unit_lecturers\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "unit_lecturers",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "unit_lecturers",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "registrations",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "registrations",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"registrations\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "registrations",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "registrations",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "courses",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "courses",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"courses\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "courses",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "courses",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "chapters",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "chapters",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"chapters\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "chapters",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "chapters",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "lessons",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "lessons",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"lessons\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "lessons",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "lessons",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "lesson_versions",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "lesson_versions",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"lesson_versions\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "lesson_versions",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "lesson_versions",
+      "op": "delete",
+      "ok": false,
+      "status": 400,
+      "error": "invalid input syntax for type bigint: \"00000000-0000-0000-0000-000000000000\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "profiles",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "profiles",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"profiles\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "profiles",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "profiles",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "students",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "students",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"students\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "students",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "students",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "applications",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "applications",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"applications\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "applications",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "applications",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "application_checklist",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "application_checklist",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"application_checklist\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "application_checklist",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "application_checklist",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "application_events",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "application_events",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"application_events\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "application_events",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "application_events",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "programmes",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "programmes",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"programmes\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "programmes",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "programmes",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "units",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "units",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"units\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "units",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "units",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "academic_sessions",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "academic_sessions",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"academic_sessions\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "academic_sessions",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "academic_sessions",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "grades",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "grades",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"grades\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "grades",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "grades",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "attendance_records",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "attendance_records",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"attendance_records\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "attendance_records",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "attendance_records",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "student_requests",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "student_requests",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"student_requests\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "student_requests",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "student_requests",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "invoices",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "invoices",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"invoices\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "invoices",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "invoices",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "payments",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "payments",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"payments\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "payments",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "payments",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "ledger_entries",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "ledger_entries",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"ledger_entries\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "ledger_entries",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "ledger_entries",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "student_holds",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "student_holds",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"student_holds\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "student_holds",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "student_holds",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "announcements",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "announcements",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"announcements\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "announcements",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "announcements",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "news_posts",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "news_posts",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"news_posts\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "news_posts",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "news_posts",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "messages",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "messages",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"type\" of relation \"messages\" violates not-null constraint"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "messages",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "messages",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "site_settings",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "site_settings",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"site_settings\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "site_settings",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "site_settings",
+      "op": "delete",
+      "ok": false,
+      "status": 400,
+      "error": "column site_settings.id does not exist"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "audit_log",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "audit_log",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"audit_log\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "audit_log",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "audit_log",
+      "op": "delete",
+      "ok": false,
+      "status": 400,
+      "error": "invalid input syntax for type bigint: \"00000000-0000-0000-0000-000000000000\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "unit_lecturers",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "unit_lecturers",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"unit_lecturers\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "unit_lecturers",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "unit_lecturers",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "registrations",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "registrations",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"registrations\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "registrations",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "registrations",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "courses",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "courses",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"courses\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "courses",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "courses",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "chapters",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "chapters",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"chapters\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "chapters",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "chapters",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "lessons",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "lessons",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"lessons\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "lessons",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "lessons",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "lesson_versions",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "lesson_versions",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"lesson_versions\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "lesson_versions",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "lesson_versions",
+      "op": "delete",
+      "ok": false,
+      "status": 400,
+      "error": "invalid input syntax for type bigint: \"00000000-0000-0000-0000-000000000000\""
+    },
+    {
+      "role": "registrar",
+      "table": "profiles",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "profiles",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"profiles\""
+    },
+    {
+      "role": "registrar",
+      "table": "profiles",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "profiles",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "students",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "students",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"student_id\" of relation \"students\" violates not-null constraint"
+    },
+    {
+      "role": "registrar",
+      "table": "students",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "students",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "applications",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "applications",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"applications\""
+    },
+    {
+      "role": "registrar",
+      "table": "applications",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "applications",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "application_checklist",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "application_checklist",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"application_checklist\""
+    },
+    {
+      "role": "registrar",
+      "table": "application_checklist",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "application_checklist",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "application_events",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "application_events",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"application_events\""
+    },
+    {
+      "role": "registrar",
+      "table": "application_events",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "application_events",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "programmes",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "programmes",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"slug\" of relation \"programmes\" violates not-null constraint"
+    },
+    {
+      "role": "registrar",
+      "table": "programmes",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "programmes",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "units",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "units",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"code\" of relation \"units\" violates not-null constraint"
+    },
+    {
+      "role": "registrar",
+      "table": "units",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "units",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "academic_sessions",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "academic_sessions",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"name\" of relation \"academic_sessions\" violates not-null constraint"
+    },
+    {
+      "role": "registrar",
+      "table": "academic_sessions",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "academic_sessions",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "grades",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "grades",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"unit_id\" of relation \"grades\" violates not-null constraint"
+    },
+    {
+      "role": "registrar",
+      "table": "grades",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "grades",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "attendance_records",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "attendance_records",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"unit_id\" of relation \"attendance_records\" violates not-null constraint"
+    },
+    {
+      "role": "registrar",
+      "table": "attendance_records",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "attendance_records",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "student_requests",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "student_requests",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"student_requests\""
+    },
+    {
+      "role": "registrar",
+      "table": "student_requests",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "student_requests",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "invoices",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "invoices",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"invoices\""
+    },
+    {
+      "role": "registrar",
+      "table": "invoices",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "invoices",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "payments",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "payments",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"payments\""
+    },
+    {
+      "role": "registrar",
+      "table": "payments",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "payments",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "ledger_entries",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "ledger_entries",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"ledger_entries\""
+    },
+    {
+      "role": "registrar",
+      "table": "ledger_entries",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "ledger_entries",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "student_holds",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "student_holds",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"student_holds\""
+    },
+    {
+      "role": "registrar",
+      "table": "student_holds",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "student_holds",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "announcements",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "announcements",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"announcements\""
+    },
+    {
+      "role": "registrar",
+      "table": "announcements",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "announcements",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "news_posts",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "news_posts",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"news_posts\""
+    },
+    {
+      "role": "registrar",
+      "table": "news_posts",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "news_posts",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "messages",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "messages",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"type\" of relation \"messages\" violates not-null constraint"
+    },
+    {
+      "role": "registrar",
+      "table": "messages",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "messages",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "site_settings",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "site_settings",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"site_settings\""
+    },
+    {
+      "role": "registrar",
+      "table": "site_settings",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "site_settings",
+      "op": "delete",
+      "ok": false,
+      "status": 400,
+      "error": "column site_settings.id does not exist"
+    },
+    {
+      "role": "registrar",
+      "table": "audit_log",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "audit_log",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"audit_log\""
+    },
+    {
+      "role": "registrar",
+      "table": "audit_log",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "audit_log",
+      "op": "delete",
+      "ok": false,
+      "status": 400,
+      "error": "invalid input syntax for type bigint: \"00000000-0000-0000-0000-000000000000\""
+    },
+    {
+      "role": "registrar",
+      "table": "unit_lecturers",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "unit_lecturers",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"unit_id\" of relation \"unit_lecturers\" violates not-null constraint"
+    },
+    {
+      "role": "registrar",
+      "table": "unit_lecturers",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "unit_lecturers",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "registrations",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "registrations",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"user_id\" of relation \"registrations\" violates not-null constraint"
+    },
+    {
+      "role": "registrar",
+      "table": "registrations",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "registrations",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "courses",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "courses",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"courses\""
+    },
+    {
+      "role": "registrar",
+      "table": "courses",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "courses",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "chapters",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "chapters",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"chapters\""
+    },
+    {
+      "role": "registrar",
+      "table": "chapters",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "chapters",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "lessons",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "lessons",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"lessons\""
+    },
+    {
+      "role": "registrar",
+      "table": "lessons",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "lessons",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "lesson_versions",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "lesson_versions",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"lesson_versions\""
+    },
+    {
+      "role": "registrar",
+      "table": "lesson_versions",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "registrar",
+      "table": "lesson_versions",
+      "op": "delete",
+      "ok": false,
+      "status": 400,
+      "error": "invalid input syntax for type bigint: \"00000000-0000-0000-0000-000000000000\""
     }
   ]
 }
