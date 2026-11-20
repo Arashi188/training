@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { X, CheckCircle2, AlertCircle } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useLmsStore } from '../../store/useLmsStore'
-import { courses } from '../../data/courses'
+import { courses as baseCourses } from '../../data/courses'
+import { catalogCourses } from '../../lib/admin/courseCms'
 import { formatNGN } from '../../lib/format'
 import { computeDiscount } from '../../store/useLmsStore'
 import { processPayment } from '../../lib/checkout'
@@ -14,15 +15,16 @@ export function CheckoutModal({ open, onClose }: { open: boolean; onClose: () =>
   const cart = useLmsStore(s => s.cart)
   const coupon = useLmsStore(s => s.coupon)
   const addPurchase = useLmsStore(s => s.addPurchase)
-  const items = cart.map(c => courses.find(x => x.id === c.courseId)).filter(Boolean) as any[]
-  const subtotal = items.reduce((s,c)=>s+c.priceNGN,0)
-  const { discount } = computeDiscount(subtotal, coupon)
-  const total = Math.max(0, subtotal - discount)
   const [name,setName]=useState(''); const [email,setEmail]=useState(''); const [method,setMethod]=useState<'Card'|'Bank transfer'|'USSD'>('Card')
   const [status,setStatus]=useState<'idle'|'processing'|'success'|'error'>('idle')
   const [error,setError]=useState('')
   const [orderId,setOrderId]=useState('')
   const ref=useRef<HTMLDivElement>(null)
+  const courses = useMemo(() => catalogCourses(baseCourses), [open, cart.length])
+  const items = cart.map(c => courses.find(x => x.id === c.courseId)).filter(Boolean) as any[]
+  const subtotal = items.reduce((s,c)=>s+c.priceNGN,0)
+  const { discount } = computeDiscount(subtotal, coupon)
+  const total = Math.max(0, subtotal - discount)
   useEffect(()=>{ if(user){ setName(user.name); setEmail(user.email) } },[user, open])
   useEffect(()=>{
     if(!open) return

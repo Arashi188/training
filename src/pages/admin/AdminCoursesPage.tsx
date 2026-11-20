@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { courses } from '../../data/courses'
 import type { Course } from '../../types'
-import { applyCourseEdit, catalogCourses } from '../../lib/admin/courseCms'
+import { applyCourseEdit, catalogCourses, saveCustomCourse, slugifyCourse } from '../../lib/admin/courseCms'
 import { recordAudit } from '../../lib/api/admin'
 import { useActor } from '../../lib/admin/hooks'
+import { CourseContentEditor } from './CourseContentEditor'
 import { Badge, Btn, Card, Empty, Field, Input, Modal, PageTitle, Select, Textarea, downloadCsv, fmtDate } from './adminUi'
 
 // Mirrors the Category union in src/types/index.ts
@@ -22,14 +23,28 @@ type SortKey = 'title' | 'price' | 'category'
 type Draft = {
   id: string
   title: string; subtitle: string; description: string
-  category: string; level: string; priceNGN: number; isPublished: boolean
+  category: string; level: string; priceNGN: number; isPublished: boolean; voice_enabled: boolean
 }
+
+type NewDraft = {
+  title: string; slug: string; subtitle: string; description: string; instructor: string
+  category: string; level: string; priceNGN: number; isPublished: boolean; voice_enabled: boolean
+}
+
+const emptyNew = (): NewDraft => ({
+  title: '', slug: '', subtitle: '', description: '', instructor: 'CCTSRC Faculty',
+  category: 'Biblical Studies', level: 'Beginner', priceNGN: 0, isPublished: false, voice_enabled: true,
+})
 
 export function AdminCoursesPage() {
   const actor = useActor()
   const qc = useQueryClient()
+  const [, bump] = useState(0)
   const rows = catalogCourses(courses)
   const [draft, setDraft] = useState<Draft | null>(null)
+  const [contentCourse, setContentCourse] = useState<Course | null>(null)
+  const [creating, setCreating] = useState<NewDraft | null>(null)
+  const [createError, setCreateError] = useState('')
   const [q, setQ] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [stateFilter, setStateFilter] = useState('all')
@@ -75,6 +90,7 @@ export function AdminCoursesPage() {
     title: c.title, subtitle: c.subtitle, description: c.description,
     category: c.category, level: c.level, priceNGN: c.priceNGN,
     isPublished: c.isPublished !== false,
+    voice_enabled: c.voice_enabled !== false,
   })
 
   const save = () => {
@@ -82,12 +98,75 @@ export function AdminCoursesPage() {
     applyCourseEdit(draft.id, {
       title: draft.title, subtitle: draft.subtitle, description: draft.description,
       category: draft.category as Course['category'], level: draft.level as Course['level'],
-      priceNGN: Number(draft.priceNGN) || 0, isPublished: draft.isPublished,
+      priceNGN: Number(draft.priceNGN) || 0, isPublished: draft.isPublished, voice_enabled: draft.voice_enabled,
     })
     recordAudit(actor, 'course.update', 'course', draft.id,
-      `${draft.title} · ₦${draft.priceNGN} · ${draft.isPublished ? 'published' : 'unpublished'}`)
+      `${draft.title} · ₦${draft.priceNGN} · ${draft.isPublished ? 'published' : 'unpublished'} · voice ${draft.voice_enabled ? 'on' : 'off'}`)
     qc.invalidateQueries({ queryKey: ['admin', 'dashboard'] })
+    bump(x => x + 1)
     setDraft(null)
+  }
+
+  const saveContent = (course: Course) => {
+    saveCustomCourse(course)
+    const chapters = course.chapters?.length || 0
+    const lessons = course.chapters?.reduce((s, ch) => s + (ch.lessons?.length || 0), 0) || 0
+    recordAudit(actor, 'course.content_update', 'course', course.id,
+      `${course.title} · ${chapters} chapter(s), ${lessons} lesson(s)`)
+    qc.invalidateQueries({ queryKey: ['admin', 'dashboard'] })
+    bump(x => x + 1)
+    setContentCourse(null)
+  }
+
+  const createCourse = () => {
+    if (!creating) return
+    const title = creating.title.trim()
+    if (!title) { setCreateError('Enter a course title.'); return }
+    const slug = slugifyCourse(creating.slug || title)
+    if (!slug) { setCreateError('Enter a valid slug.'); return }
+    if (rows.some(c => c.slug === slug)) { setCreateError('That slug is already in use. Choose a different slug.'); return }
+    const now = new Date().toISOString()
+    const id = `custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
+    const course: Course = {
+      id,
+      slug,
+      title,
+      subtitle: creating.subtitle.trim() || 'New short course',
+      description: creating.description.trim() || 'Course description coming soon.',
+      category: creating.category as Course['category'],
+      level: creating.level as Course['level'],
+      priceNGN: Math.max(0, Number(creating.priceNGN) || 0),
+      instructor: creating.instructor.trim() || 'CCTSRC Faculty',
+      tags: [],
+      outcomes: ['Complete all lessons in this course.'],
+      isPublished: !!creating.isPublished,
+      voice_enabled: creating.voice_enabled !== false,
+      createdAt: now,
+      popularity: 0,
+      chapters: [
+        {
+          id: `${id}-ch1`,
+          title: 'Getting started',
+          lessons: [
+            {
+              id: `${id}-l1`,
+              title: 'Introduction',
+              isPreview: true,
+              blocks: [
+                { type: 'paragraph', text: 'Welcome to this course. Edit the course content in code or extend the CMS to add more lessons and chapters.' },
+                { type: 'takeaway', text: 'This is a starter lesson created from the admin dashboard. You can publish the course when it is ready for learners.' },
+              ],
+            },
+          ],
+        },
+      ],
+    }
+    saveCustomCourse(course)
+    recordAudit(actor, 'course.create', 'course', id, `${title} · /courses/${slug} · ${course.isPublished ? 'published' : 'unpublished'}`)
+    qc.invalidateQueries({ queryKey: ['admin', 'dashboard'] })
+    setCreating(null)
+    setCreateError('')
+    bump(x => x + 1)
   }
 
   const publishedCount = rows.filter(c => c.isPublished !== false).length
@@ -96,8 +175,13 @@ export function AdminCoursesPage() {
     <div className="space-y-4">
       <PageTitle
         title="Short Courses CMS"
-        sub={`Edit the public short-course catalogue: title, copy, category, level, price and publish state. Changes apply immediately — no redeploy needed. ${publishedCount} of ${rows.length} courses published.`}
-        actions={<Btn variant="ghost" onClick={exportCsv} disabled={!visible.length}>Export CSV</Btn>}
+        sub={`Create and edit short courses for the public catalogue. ${publishedCount} of ${rows.length} courses published.`}
+        actions={
+          <div className="flex gap-2">
+            <Btn variant="ghost" onClick={exportCsv} disabled={!visible.length}>Export CSV</Btn>
+            <Btn onClick={() => { setCreating(emptyNew()); setCreateError('') }}>+ New course</Btn>
+          </div>
+        }
       />
 
       <Card>
@@ -147,8 +231,11 @@ export function AdminCoursesPage() {
                         ? <Badge tone="green">Published</Badge>
                         : <Badge tone="amber">Unpublished</Badge>}
                     </td>
-                    <td className="py-2 text-right">
-                      <Btn variant="ghost" onClick={() => startEdit(c)}>Edit</Btn>
+                    <td className="py-2 text-right whitespace-nowrap">
+                      <div className="flex justify-end gap-1">
+                        <Btn variant="ghost" onClick={() => startEdit(c)}>Edit</Btn>
+                        <Btn variant="ghost" onClick={() => setContentCourse(c)}>Content</Btn>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -172,11 +259,58 @@ export function AdminCoursesPage() {
 
       <Card title="How it works">
         <p className="text-slate-600">
-          The catalogue ships as code in <code>src/data/courses.ts</code>; this panel stores your edits as an overlay in the admin store
-          and every public page (<code>/courses</code>, course detail, cart, reader) reads the edited values. Unpublishing hides a course
-          from the public catalogue while learners already enrolled keep their access.
+          Static catalogue courses ship in <code>src/data/courses.ts</code>; this panel can create courses and store edits/overrides in the admin store.
+          Use <strong>Edit</strong> for details (title, copy, category, level, price, publish/voice). Use <strong>Content</strong> to author the full curriculum
+          (chapters, lessons, preview flags, and blocks including paragraphs, headings, lists, takeaways, notes, code, quizzes, and dividers).
+          Unpublishing hides a course from the public catalogue while learners already enrolled keep their access.
         </p>
       </Card>
+
+      {creating && (
+        <Modal title="Create new course" onClose={() => setCreating(null)}>
+          <div className="grid sm:grid-cols-2 gap-3">
+            <div className="sm:col-span-2">
+              <Field label="Title"><Input value={creating.title} onChange={e => setCreating({ ...creating, title: e.target.value, slug: creating.slug ? creating.slug : slugifyCourse(e.target.value) })} placeholder="e.g. Foundations of Biblical Interpretation" /></Field>
+            </div>
+            <div className="sm:col-span-2">
+              <Field label="Slug (URL)"><Input value={creating.slug} onChange={e => setCreating({ ...creating, slug: slugifyCourse(e.target.value) })} placeholder="foundations-of-biblical-interpretation" /></Field>
+            </div>
+            <div className="sm:col-span-2">
+              <Field label="Subtitle"><Input value={creating.subtitle} onChange={e => setCreating({ ...creating, subtitle: e.target.value })} /></Field>
+            </div>
+            <div className="sm:col-span-2">
+              <Field label="Description"><Textarea value={creating.description} onChange={e => setCreating({ ...creating, description: e.target.value })} rows={4} /></Field>
+            </div>
+            <Field label="Instructor"><Input value={creating.instructor} onChange={e => setCreating({ ...creating, instructor: e.target.value })} /></Field>
+            <Field label="Price (₦)">
+              <Input type="number" min={0} value={creating.priceNGN} onChange={e => setCreating({ ...creating, priceNGN: Number(e.target.value) })} />
+            </Field>
+            <Field label="Category">
+              <Select value={creating.category} onChange={e => setCreating({ ...creating, category: e.target.value })}>
+                {categories.map(c => <option key={c} value={c}>{c}</option>)}
+              </Select>
+            </Field>
+            <Field label="Level">
+              <Select value={creating.level} onChange={e => setCreating({ ...creating, level: e.target.value })}>
+                {levels.map(l => <option key={l} value={l}>{l}</option>)}
+              </Select>
+            </Field>
+            <label className="flex items-end gap-2 pb-2 text-sm">
+              <input type="checkbox" checked={creating.isPublished} onChange={e => setCreating({ ...creating, isPublished: e.target.checked })} />
+              Published (visible in the public catalogue)
+            </label>
+            <label className="flex items-end gap-2 pb-2 text-sm">
+              <input type="checkbox" checked={creating.voice_enabled} onChange={e => setCreating({ ...creating, voice_enabled: e.target.checked })} />
+              Voice read-aloud enabled for this course
+            </label>
+            {createError && <p className="sm:col-span-2 text-sm text-red-600">{createError}</p>}
+            <div className="sm:col-span-2 flex justify-end gap-2">
+              <Btn variant="ghost" onClick={() => setCreating(null)}>Cancel</Btn>
+              <Btn onClick={createCourse}>Create course</Btn>
+            </div>
+          </div>
+        </Modal>
+      )}
 
       {draft && (
         <Modal title="Edit course" onClose={() => setDraft(null)}>
@@ -207,12 +341,24 @@ export function AdminCoursesPage() {
               <input type="checkbox" checked={draft.isPublished} onChange={e => setDraft({ ...draft, isPublished: e.target.checked })} />
               Published (visible in the public catalogue)
             </label>
+            <label className="flex items-end gap-2 pb-2 text-sm">
+              <input type="checkbox" checked={draft.voice_enabled} onChange={e => setDraft({ ...draft, voice_enabled: e.target.checked })} />
+              Voice read-aloud enabled for this course
+            </label>
             <div className="sm:col-span-2 flex justify-end gap-2">
               <Btn variant="ghost" onClick={() => setDraft(null)}>Cancel</Btn>
               <Btn onClick={save}>Save course</Btn>
             </div>
           </div>
         </Modal>
+      )}
+
+      {contentCourse && (
+        <CourseContentEditor
+          course={contentCourse}
+          onSave={saveContent}
+          onCancel={() => setContentCourse(null)}
+        />
       )}
     </div>
   )

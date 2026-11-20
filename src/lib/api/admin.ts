@@ -21,7 +21,7 @@ import {
   type NewsRow, type SiteSettings, type StatusHistoryEntry, type StudentRow, type ApplicationRow, type AdminOrder, type AccessRow,
   type SessionRow, type LecturerAssignment, type AttendanceRow,
   type RequestRow, type InvoiceRow, type PaymentRow, type LedgerRow, type HoldRow,
-  type InstallmentRow, type ScholarshipRow, type ScholarshipAwardRow,
+  type InstallmentRow, type ScholarshipRow, type ScholarshipAwardRow, type PronunciationRow,
 } from '../admin/store'
 
 // ───────────────────────────────────────────────────────── helpers ────────
@@ -224,9 +224,10 @@ export async function setChecklistDone(app: ApplicationRow, item: ChecklistEntry
 }
 
 export type AdmitOptions = { programme?: string; classification?: AdmissionClassification; notes?: string }
+export type AdmitResult = StudentRow & { claimCode?: string | null; claimExpiresAt?: string | null; linked?: boolean }
 
 /** Admit: mark the application admitted (§2.2 classification) and create the student record with a generated ID. */
-export async function admitApplication(ref: string, actor: string, opts: AdmitOptions = {}): Promise<StudentRow> {
+export async function admitApplication(ref: string, actor: string, opts: AdmitOptions = {}): Promise<AdmitResult> {
   const classification: AdmissionClassification =
     opts.classification && opts.classification !== 'denied' ? opts.classification : 'unconditional'
   const notes = opts.notes?.trim() || null
@@ -243,7 +244,11 @@ export async function admitApplication(ref: string, actor: string, opts: AdmitOp
       p_app_id: app.id, p_classification: classification, p_notes: notes,
     })
     if (error) throw error
-    const studentId = String((data as any)?.student_id ?? '')
+    const payload = (data ?? {}) as any
+    const studentId = String(payload.student_id ?? payload.studentId ?? '')
+    const claimCode = payload.claim_code ?? null
+    const claimExpiresAt = payload.claim_expires_at ?? null
+    const linked = Boolean(payload.linked)
     return {
       id: studentId, code: studentId,
       name: app.name ?? '', email: app.email ?? '',
@@ -252,7 +257,8 @@ export async function admitApplication(ref: string, actor: string, opts: AdmitOp
       admittedAt: new Date().toISOString(), sourceRef: ref,
       track: 'residential', studyMode: 'full_time',
       history: [{ at: new Date().toISOString(), from: null, to: 'active', note: `Admitted (${classification})` }],
-    }
+      linked, claimCode, claimExpiresAt,
+    } as AdmitResult
   }
 
   const rows = readApplications()
@@ -267,6 +273,7 @@ export async function admitApplication(ref: string, actor: string, opts: AdmitOp
     level: app.programmeLevel, status: 'active', admittedAt: now, sourceRef: app.ref,
     track: 'residential', studyMode: 'full_time',
     history: [{ at: now, from: null, to: 'active', note: `Admitted (${classification})` }],
+    linked: true,
   }
   writeAdmin({ students: [student, ...data.students] })
   const updated = rows.map(r => (r.ref === ref
@@ -275,7 +282,7 @@ export async function admitApplication(ref: string, actor: string, opts: AdmitOp
   writeApplications(updated)
   logAudit(actor, 'application.admit', 'student', studentId,
     `${app.name} admitted from ${ref} (${classification}${notes ? `: ${notes}` : ''})`)
-  return student
+  return student as AdmitResult
 }
 
 // ──────────────────────────────────────────────────────── students ────────
@@ -286,12 +293,13 @@ export type StudentPatch = Partial<Pick<StudentRow, 'programme' | 'level' | 'sta
 
 export async function listStudents(): Promise<StudentRow[]> {
   if (supabase) {
-    const [profilesRes, programmesRes, historyRes] = await Promise.all([
+    // Prefer students table (004 claim-link flow); fall back to profiles for legacy envs.
+    const [studentsRes, profilesRes, programmesRes, historyRes] = await Promise.all([
+      supabase.from('students').select('*').order('created_at', { ascending: false }),
       supabase.from('profiles').select('*').eq('role', 'student').order('created_at', { ascending: false }),
       supabase.from('programmes').select('id, name'),
       supabase.from('student_status_history').select('user_id, from_status, to_status, note, created_at').order('created_at', { ascending: true }),
     ])
-    if (profilesRes.error) throw profilesRes.error
     if (programmesRes.error) throw programmesRes.error
     if (historyRes.error) throw historyRes.error
     const progNames = new Map<string, string>((programmesRes.data ?? []).map((p: any) => [p.id, p.name]))
@@ -301,6 +309,26 @@ export async function listStudents(): Promise<StudentRow[]> {
       list.push({ at: h.created_at, from: h.from_status, to: h.to_status, note: h.note ?? undefined })
       historyByUser.set(h.user_id, list)
     }
+    if (!studentsRes.error && Array.isArray(studentsRes.data)) {
+      return (studentsRes.data ?? []).map((s: any): StudentRow => ({
+        id: String(s.id),
+        code: s.student_id ?? undefined,
+        name: s.full_name || (s.email || '').split('@')[0] || 'Student',
+        email: s.email ?? '',
+        programme: s.programme_id ? progNames.get(s.programme_id) ?? '' : '',
+        level: s.level ?? '',
+        status: (s.status ?? 'active') as StudentRow['status'],
+        admittedAt: s.created_at,
+        track: (s.track ?? 'residential') as StudentRow['track'],
+        advisor: s.advisor ?? '',
+        studyMode: (s.study_mode ?? 'full_time') as StudentRow['studyMode'],
+        history: historyByUser.get(s.linked_user_id ?? s.id) ?? [],
+        linked: Boolean(s.linked_user_id),
+        linkedUserId: s.linked_user_id ?? null,
+        applicationId: s.application_id ?? null,
+      }))
+    }
+    if (profilesRes.error) throw profilesRes.error
     return (profilesRes.data ?? []).map((p: any): StudentRow => ({
       id: p.id,
       code: p.student_id ?? undefined,
@@ -314,6 +342,8 @@ export async function listStudents(): Promise<StudentRow[]> {
       advisor: p.advisor ?? '',
       studyMode: (p.study_mode ?? 'full_time') as StudentRow['studyMode'],
       history: historyByUser.get(p.id) ?? [],
+      linked: true,
+      linkedUserId: p.id,
     }))
   }
   return readAdmin().students
@@ -1637,4 +1667,102 @@ export async function listCourseEdits(actor?: string) {
   void actor
   const { readCourseEdits } = await import('../admin/courseCms')
   return readCourseEdits()
+}
+
+export async function claimStudentRecord(studentId: string, claimCode: string) {
+  if (!supabase) throw new Error('Claim linking requires Supabase/staging backend')
+  const { data, error } = await supabase.rpc('claim_student_record', { p_student_id: studentId, p_claim_code: claimCode })
+  if (error) throw error
+  return data
+}
+export async function regenerateStudentClaimCode(studentUuid: string) {
+  if (!supabase) throw new Error('Regenerate claim requires Supabase/staging backend')
+  const { data, error } = await supabase.rpc('regenerate_student_claim_code', { p_student: studentUuid })
+  if (error) throw error
+  return data
+}
+export async function adminLinkStudent(studentUuid: string, userId: string) {
+  if (!supabase) throw new Error('Manual link requires Supabase/staging backend')
+  const { data, error } = await supabase.rpc('admin_link_student', { p_student: studentUuid, p_user: userId })
+  if (error) throw error
+  return data
+}
+export async function adminUnlinkStudent(studentUuid: string) {
+  if (!supabase) throw new Error('Unlink requires Supabase/staging backend')
+  const { data, error } = await supabase.rpc('admin_unlink_student', { p_student: studentUuid })
+  if (error) throw error
+  return data
+}
+
+export async function listPronunciations(): Promise<PronunciationRow[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('pronunciations')
+      .select('id, term, phonetic, language, notes, created_at, updated_at')
+      .order('term', { ascending: true })
+    if (error) throw error
+    return (data ?? []).map((r: any): PronunciationRow => ({
+      id: String(r.id),
+      term: r.term ?? '',
+      phonetic: r.phonetic ?? '',
+      language: r.language ?? undefined,
+      notes: r.notes ?? undefined,
+      createdAt: r.created_at ?? undefined,
+      updatedAt: r.updated_at ?? undefined,
+    }))
+  }
+  return readAdmin().pronunciations ?? []
+}
+
+export async function savePronunciation(row: Omit<PronunciationRow, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }, actor: string): Promise<PronunciationRow> {
+  const term = (row.term || '').trim()
+  const phonetic = (row.phonetic || '').trim()
+  if (!term || !phonetic) throw new Error('Term and phonetic respelling are required')
+  if (supabase) {
+    const payload: any = { term, phonetic, language: row.language?.trim() || null, notes: row.notes?.trim() || null }
+    if (row.id) {
+      const { data, error } = await supabase.from('pronunciations').update(payload).eq('id', row.id).select('*').single()
+      if (error) throw error
+      recordAudit(actor, 'pronunciation.update', 'pronunciations', String(data.id), term)
+      return { id: String(data.id), term: data.term, phonetic: data.phonetic, language: data.language ?? undefined, notes: data.notes ?? undefined, createdAt: data.created_at ?? undefined, updatedAt: data.updated_at ?? undefined }
+    } else {
+      const { data: auth } = await supabase.auth.getSession()
+      const { data, error } = await supabase.from('pronunciations').insert({ ...payload, created_by: auth.session?.user.id ?? null }).select('*').single()
+      if (error) throw error
+      recordAudit(actor, 'pronunciation.create', 'pronunciations', String(data.id), term)
+      return { id: String(data.id), term: data.term, phonetic: data.phonetic, language: data.language ?? undefined, notes: data.notes ?? undefined, createdAt: data.created_at ?? undefined, updatedAt: data.updated_at ?? undefined }
+    }
+  }
+  const data = readAdmin()
+  const now = new Date().toISOString()
+  if (row.id) {
+    const next = (data.pronunciations || []).map((p) => p.id === row.id ? { ...p, term, phonetic, language: row.language?.trim() || undefined, notes: row.notes?.trim() || undefined, updatedAt: now } : p)
+    writeAdmin({ pronunciations: next })
+    recordAudit(actor, 'pronunciation.update', 'pronunciations', row.id, term)
+    return next.find(p => p.id === row.id)!
+  }
+  const created: PronunciationRow = { id: uid(), term, phonetic, language: row.language?.trim() || undefined, notes: row.notes?.trim() || undefined, createdAt: now, updatedAt: now }
+  writeAdmin({ pronunciations: [...(data.pronunciations || []), created] })
+  recordAudit(actor, 'pronunciation.create', 'pronunciations', created.id, term)
+  return created
+}
+
+export async function deletePronunciation(id: string, actor: string): Promise<void> {
+  if (supabase) {
+    const { error } = await supabase.from('pronunciations').delete().eq('id', id)
+    if (error) throw error
+  } else {
+    const data = readAdmin()
+    writeAdmin({ pronunciations: (data.pronunciations || []).filter((p) => p.id !== id) })
+  }
+  recordAudit(actor, 'pronunciation.delete', 'pronunciations', id)
+}
+
+export async function fetchPronunciationOverrides(): Promise<Record<string, string>> {
+  const rows = await listPronunciations()
+  const map: Record<string, string> = {}
+  for (const r of rows) {
+    if (r.term && r.phonetic) map[r.term] = r.phonetic
+  }
+  return map
 }

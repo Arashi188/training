@@ -10,12 +10,11 @@ import { CourseCover } from '../../components/ui/CourseCover'
 import { useTitle } from '../../lib/titles'
 import { useAuth } from '../../lib/auth/useAuth'
 
-// Public catalogue: admin CMS edits applied, unpublished courses hidden.
-const courses = publishedCourses(allCourses)
-const categories = ['All', ...Array.from(new Set(courses.map(c=>c.category)))] as const
-
 export function CatalogPage() {
   useTitle('Courses')
+  // Public catalogue: admin CMS edits/custom courses applied, unpublished courses hidden.
+  const courses = useMemo(() => publishedCourses(allCourses), [])
+  const categories = useMemo(() => ['All', ...Array.from(new Set(courses.map(c=>c.category)))] as const, [courses])
   const [params, setParams] = useSearchParams()
   const [q, setQ] = useState(params.get('q') ?? '')
   const [debounced, setDebounced] = useState(q)

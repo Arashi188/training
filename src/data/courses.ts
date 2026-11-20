@@ -1,5 +1,5 @@
 import type { Block, Course, Lesson, Quiz } from '../types'
-import { readCourseEdits } from '../lib/admin/courseCms'
+import { catalogCourses } from '../lib/admin/courseCms'
 
 const q = (quiz: Quiz): Block => ({ type: 'quiz', quiz })
 const L = (id: string, title: string, blocks: Block[], isPreview = false): Lesson => ({ id, title, isPreview, blocks })
@@ -120,12 +120,8 @@ const baseCourses: Course[] = [
   },
 ] as Course[]
 
-// Admin CMS edits (title, copy, category, level, price, publish state) are
-// stored in the admin store and applied here once at load, so every consumer —
-// catalogue, course detail, cart, checkout, reader, portal — shows the edited
-// values. Reload the site after editing in /admin/courses to pick them up.
-export const courses: Course[] = baseCourses.map(c => {
-  const edit = readCourseEdits()[c.id]
-  return edit ? { ...c, ...edit } : c
-})
+// Admin CMS edits/custom courses (stored in the admin store) are applied here
+// at module load. Consumers that need live updates in the same session should
+// use catalogCourses/publishedCourses from src/lib/admin/courseCms.ts.
+export const courses: Course[] = catalogCourses(baseCourses)
 

@@ -1,13 +1,17 @@
-// Applies admin CMS edits (stored in the admin store) on top of the static
-// short-course catalogue in src/data/courses.ts. The catalogue itself is code;
-// this overlay lets the admin panel retitle, reprice, recategorise, publish or
-// unpublish courses without a rebuild.
+// Applies admin CMS edits and admin-created custom courses (stored in the admin
+// store) on top of the static short-course catalogue in src/data/courses.ts.
+// This overlay lets the admin panel create, retitle, reprice, recategorise,
+// publish or unpublish courses without a rebuild.
 
 import type { Course } from '../../types'
 import { readAdmin, writeAdmin, type CourseEdit } from './store'
 
 export function readCourseEdits(): Record<string, CourseEdit> {
   return readAdmin().courseEdits
+}
+
+export function readCustomCourses(): Course[] {
+  return readAdmin().customCourses || []
 }
 
 export function applyCourseEdit(id: string, patch: CourseEdit) {
@@ -20,10 +24,53 @@ export function applyCourseEdit(id: string, patch: CourseEdit) {
   writeAdmin({ courseEdits })
 }
 
-/** Catalogue with admin edits applied. */
+export function saveCustomCourse(course: Course) {
+  const data = readAdmin()
+  const existing = data.customCourses || []
+  const idx = existing.findIndex(c => c.id === course.id)
+  const customCourses = idx >= 0 ? existing.map(c => (c.id === course.id ? course : c)) : [...existing, course]
+  // Full course saves are authoritative for content/metadata; drop stale field-only overlay.
+  const courseEdits = { ...(data.courseEdits || {}) }
+  delete courseEdits[course.id]
+  writeAdmin({ customCourses, courseEdits })
+}
+
+export function deleteCustomCourse(id: string) {
+  const data = readAdmin()
+  const customCourses = (data.customCourses || []).filter(c => c.id !== id)
+  const courseEdits = { ...(data.courseEdits || {}) }
+  delete courseEdits[id]
+  writeAdmin({ customCourses, courseEdits })
+}
+
+export function slugifyCourse(s: string) {
+  return s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'course'
+}
+
+export function isCustomCourse(id: string): boolean {
+  return (readAdmin().customCourses || []).some(c => c.id === id)
+}
+
+/** Base + admin-created/overridden courses (before edit overlays), de-duped by id.
+ *  A stored custom course with the same id as a base course fully overrides it. */
+export function mergedBaseCourses(all: Course[]): Course[] {
+  const custom = readCustomCourses()
+  const byId = new Map(custom.map(c => [c.id, c]))
+  const merged = all.map(c => byId.get(c.id) || c)
+  const baseIds = new Set(all.map(c => c.id))
+  for (const c of custom) {
+    if (!baseIds.has(c.id)) merged.push(c)
+  }
+  return merged
+}
+
+/** Catalogue with admin-created/overridden courses and edits applied. */
 export function catalogCourses(all: Course[]): Course[] {
   const edits = readCourseEdits()
-  return all.map(c => (edits[c.id] ? { ...c, ...edits[c.id] } : c))
+  const merged = mergedBaseCourses(all)
+  const seen = new Set<string>()
+  const deduped = merged.filter(c => (seen.has(c.id) ? false : (seen.add(c.id), true)))
+  return deduped.map(c => (edits[c.id] ? { ...c, ...edits[c.id] } : c))
 }
 
 /** Published catalogue (unpublished courses stay visible to already-enrolled learners). */

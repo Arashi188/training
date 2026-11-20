@@ -24,22 +24,100 @@ export function renderInline(text: string) {
   return parts
 }
 
-export function BlockView({ block }: { block: Block; index?: number }) {
+type SentenceSpan = { id: string; display: string }
+type SpeechCtx = {
+  currentSentId?: string | null
+  onListenFrom?: (blockIndex: number, sentenceId?: string) => void
+  /** sentence spans for this block (in order) */
+  sentences?: SentenceSpan[]
+  quizActive?: boolean
+}
+
+function splitDisplaySentences(text: string): string[] {
+  const s = (text || '').replace(/\s+/g, ' ').trim()
+  if (!s) return []
+  const parts = s.match(/[^.!?]+[.!?]+(?:["')\]]+)?|[^.!?]+$/g) || [s]
+  return parts.map(p => p.trim()).filter(Boolean)
+}
+
+function SentenceText({ text, sentences, currentSentId }: { text: string; sentences?: SentenceSpan[]; currentSentId?: string | null }) {
+  if (!sentences || sentences.length === 0) return <>{renderInline(text)}</>
+  // Try to segment source text into same number of sentences for inline rendering; if counts differ, keep original text and highlight the block when any of its sentences is active.
+  const rawSegs = splitDisplaySentences(text)
+  const useRaw = rawSegs.length === sentences.length
+  if (!useRaw) {
+    const active = !!(currentSentId && sentences.some(s => s.id === currentSentId))
+    const activeId = currentSentId && sentences.some(s => s.id === currentSentId) ? currentSentId : sentences[0]?.id
+    return (
+      <span data-sent-id={activeId} className={active ? 'bg-amber-100 rounded px-0.5 -mx-0.5 transition-colors' : 'transition-colors'}>
+        {renderInline(text)}
+      </span>
+    )
+  }
+  return (
+    <>
+      {sentences.map((s, i) => {
+        const active = currentSentId === s.id
+        return (
+          <span key={s.id} data-sent-id={s.id} className={active ? 'bg-amber-100 rounded px-0.5 -mx-0.5 transition-colors' : 'transition-colors'}>
+            {renderInline(rawSegs[i])}{i < sentences.length - 1 ? ' ' : ''}
+          </span>
+        )
+      })}
+    </>
+  )
+}
+
+export function BlockView({ block, index = 0, speech }: { block: Block; index?: number; speech?: SpeechCtx }) {
+  const currentSentId = speech?.currentSentId
+  const onListenFrom = speech?.onListenFrom
+  const clickable = !!onListenFrom
+  const listenProps = clickable ? {
+    role: 'button' as const,
+    tabIndex: 0,
+    onClick: () => onListenFrom?.(index, speech?.sentences?.[0]?.id),
+    onKeyDown: (e: any) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onListenFrom?.(index, speech?.sentences?.[0]?.id) } },
+    title: 'Click to listen from here',
+  } : {}
+  const clickableCls = clickable ? ' cursor-pointer rounded-lg hover:bg-indigo-50/40 focus:outline-none focus:ring-2 focus:ring-indigo-200' : ''
   if (block.type === 'heading') {
     const Tag = block.level === 2 ? 'h2' : 'h3'
     const cls = block.level === 2 ? 'text-2xl font-semibold text-slate-900 mt-10 mb-3 scroll-mt-24' : 'text-xl font-semibold text-slate-900 mt-8 mb-2 scroll-mt-24'
     const id = slugify(block.text)
-    return <Tag id={id} className={cls}>{block.text}</Tag>
+    const sent = speech?.sentences?.[0]
+    const active = sent && currentSentId === sent.id
+    return <Tag id={id} data-sent-id={sent?.id} className={`${cls}${clickableCls}${active ? ' bg-amber-100' : ''}`} {...(clickable ? listenProps : {})}>{block.text}</Tag>
   }
-  if (block.type === 'paragraph') return <p className="my-4 text-slate-700">{renderInline(block.text)}</p>
+  if (block.type === 'paragraph') return (
+    <p className={`my-4 text-slate-700${clickableCls}`} {...listenProps}>
+      <SentenceText text={block.text} sentences={speech?.sentences} currentSentId={currentSentId} />
+    </p>
+  )
   if (block.type === 'list') {
     const Tag: any = block.style === 'numbered' ? 'ol' : 'ul'
-    return <Tag className={`my-4 pl-6 space-y-1 text-slate-700 ${block.style==='numbered'?'list-decimal':'list-disc'}`}>{block.items.map((it,i)=><li key={i}>{renderInline(it)}</li>)}</Tag>
+    // For lists, treat each item as a sentence span if counts match; otherwise render whole list as one clickable block.
+    const items = block.items || []
+    const sents = speech?.sentences || []
+    const perItem = sents.length === items.length
+    return (
+      <Tag className={`my-4 pl-6 space-y-1 text-slate-700 ${block.style==='numbered'?'list-decimal':'list-disc'}${!perItem && clickableCls ? clickableCls : ''}`} {...(!perItem ? listenProps : {})}>
+        {items.map((it,i)=>{
+          const sent = perItem ? sents[i] : undefined
+          const active = sent && currentSentId === sent.id
+          const liProps = perItem && clickable ? {
+            role: 'button' as const, tabIndex: 0,
+            onClick: () => onListenFrom?.(index, sent?.id),
+            onKeyDown: (e: any) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onListenFrom?.(index, sent?.id) } },
+          } : {}
+          return <li key={i} data-sent-id={sent?.id} className={`${active ? 'bg-amber-100 rounded' : ''}${perItem && clickable ? ' cursor-pointer hover:bg-indigo-50/40' : ''}`} {...liProps}>{perItem ? <SentenceText text={it} sentences={sent ? [sent] : undefined} currentSentId={currentSentId} /> : renderInline(it)}</li>
+        })}
+      </Tag>
+    )
   }
   if (block.type === 'takeaway') return (
-    <div className="my-6 rounded-xl border-l-4 border-amber-500 bg-amber-50 p-4">
+    <div className={`my-6 rounded-xl border-l-4 border-amber-500 bg-amber-50 p-4${clickableCls}`} {...listenProps}>
       <div className="flex items-center gap-2 font-semibold text-amber-900 mb-1"><Lightbulb size={18}/> Key takeaway</div>
-      <p className="text-amber-950">{renderInline(block.text)}</p>
+      <p className="text-amber-950"><SentenceText text={block.text} sentences={speech?.sentences} currentSentId={currentSentId} /></p>
     </div>
   )
   if (block.type === 'note') {
@@ -49,7 +127,7 @@ export function BlockView({ block }: { block: Block; index?: number }) {
       tip: { icon: Lightbulb, box: 'bg-emerald-50 border-emerald-200 text-emerald-900', title: 'Tip' },
     }[block.variant]
     const Icon = map.icon
-    return <div className={`my-6 rounded-xl border p-4 ${map.box}`}><div className="flex items-center gap-2 font-semibold mb-1"><Icon size={18}/> {block.title || map.title}</div><p className="text-sm leading-relaxed">{renderInline(block.text)}</p></div>
+    return <div className={`my-6 rounded-xl border p-4 ${map.box}${clickableCls}`} {...listenProps}><div className="flex items-center gap-2 font-semibold mb-1"><Icon size={18}/> {block.title || map.title}</div><p className="text-sm leading-relaxed"><SentenceText text={block.text} sentences={speech?.sentences} currentSentId={currentSentId} /></p></div>
   }
   if (block.type === 'code') return <CodeBlock language={block.language} filename={block.filename} code={block.code} />
   if (block.type === 'quiz') return <QuizBlock quiz={block.quiz} />

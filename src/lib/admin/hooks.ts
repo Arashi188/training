@@ -35,6 +35,7 @@ export const adminKeys = {
   installments: ['admin', 'installments'] as const,
   scholarships: ['admin', 'scholarships'] as const,
   awards: ['admin', 'awards'] as const,
+  pronunciations: ['admin', 'pronunciations'] as const,
 }
 
 /** The signed-in admin's email — used as the audit actor. */
@@ -139,6 +140,39 @@ export function useUpdateStudent() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: adminKeys.students })
       qc.invalidateQueries({ queryKey: adminKeys.dashboard })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+    },
+  })
+}
+
+export function useRegenerateStudentClaim() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (studentUuid: string) => api.regenerateStudentClaimCode(studentUuid),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.students })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+    },
+  })
+}
+
+export function useAdminLinkStudent() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ studentUuid, userId }: { studentUuid: string; userId: string }) => api.adminLinkStudent(studentUuid, userId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.students })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+    },
+  })
+}
+
+export function useAdminUnlinkStudent() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (studentUuid: string) => api.adminUnlinkStudent(studentUuid),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.students })
       qc.invalidateQueries({ queryKey: adminKeys.audit })
     },
   })
@@ -543,6 +577,34 @@ export function useAwardScholarship() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: adminKeys.awards })
       qc.invalidateQueries({ queryKey: adminKeys.ledger })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+    },
+  })
+}
+
+export function usePronunciations() {
+  return useQuery({ queryKey: adminKeys.pronunciations, queryFn: api.listPronunciations })
+}
+
+export function useSavePronunciation() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: (row: Parameters<typeof api.savePronunciation>[0]) => api.savePronunciation(row, actor),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.pronunciations })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+    },
+  })
+}
+
+export function useDeletePronunciation() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: (id: string) => api.deletePronunciation(id, actor),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.pronunciations })
       qc.invalidateQueries({ queryKey: adminKeys.audit })
     },
   })

@@ -1,0 +1,46 @@
+{
+  "generatedAt": "2026-11-17T19:51:17.005Z",
+  "environment": "staging https://qhadntzjzzgnfwktcbpq.supabase.co",
+  "results": [
+    {
+      "n": "students: linked student select ok",
+      "ok": true,
+      "d": "count=1"
+    },
+    {
+      "n": "students: linked student sees only own rows",
+      "ok": true,
+      "d": "[\"CCT/E2E/0001\"]"
+    },
+    {
+      "n": "students: student account only sees own linked rows (if any)",
+      "ok": true,
+      "d": "[{\"student_id\":\"CCT/E2E/UNLINKED\",\"linked_user_id\":\"de9dd262-76b8-4b60-954d-6964f5678ddd\"}]"
+    },
+    {
+      "n": "students: admissions can read",
+      "ok": true,
+      "d": "count=4"
+    },
+    {
+      "n": "students: finance can read",
+      "ok": true,
+      "d": "count=4"
+    },
+    {
+      "n": "students: anon cannot read",
+      "ok": true,
+      "d": "count=0"
+    },
+    {
+      "n": "students: student cannot insert",
+      "ok": true,
+      "d": "new row violates row-level security policy for table \"students\""
+    },
+    {
+      "n": "profiles: student cannot self-escalate role",
+      "ok": true,
+      "d": "Roles can only be assigned by a super admin (not by yourself)"
+    }
+  ]
+}

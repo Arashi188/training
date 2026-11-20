@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useAccess, useCouponOverrides, useGrantAccess, useOrders, useSetCouponOverride } from '../../lib/admin/hooks'
 import { coupons } from '../../data/coupons'
-import { courses } from '../../data/courses'
+import { courses as baseCourses } from '../../data/courses'
+import { catalogCourses } from '../../lib/admin/courseCms'
 import { Badge, Btn, Card, Empty, Field, Input, Loading, PageTitle, Select, Tabs, downloadCsv, fmtDate } from './adminUi'
 
 export function AdminOrdersPage() {
@@ -13,16 +14,18 @@ export function AdminOrdersPage() {
   const overrides = useCouponOverrides()
   const setCoupon = useSetCouponOverride()
 
-  const [grantForm, setGrantForm] = useState({ email: '', courseId: courses[0]?.id || '', granted: 'yes', reason: '' })
+  const courses = useMemo(() => catalogCourses(baseCourses), [])
+  const [grantForm, setGrantForm] = useState({ email: '', courseId: '', granted: 'yes', reason: '' })
+  const grantCourseId = grantForm.courseId || courses[0]?.id || ''
 
   const submitGrant = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!grantForm.email.trim() || !grantForm.courseId) return
-    const course = courses.find(c => c.id === grantForm.courseId)
+    if (!grantForm.email.trim() || !grantCourseId) return
+    const course = courses.find(c => c.id === grantCourseId)
     grant.mutate({
       email: grantForm.email.trim().toLowerCase(),
-      courseId: grantForm.courseId,
-      courseTitle: course?.title || grantForm.courseId,
+      courseId: grantCourseId,
+      courseTitle: course?.title || grantCourseId,
       granted: grantForm.granted === 'yes',
       reason: grantForm.reason.trim() || (grantForm.granted === 'yes' ? 'Manual grant' : 'Manual revocation'),
     }, { onSuccess: () => setGrantForm({ ...grantForm, email: '', reason: '' }) })
@@ -98,7 +101,7 @@ export function AdminOrdersPage() {
                 <Input type="email" value={grantForm.email} onChange={e => setGrantForm({ ...grantForm, email: e.target.value })} placeholder="learner@example.com" required />
               </Field>
               <Field label="Course">
-                <Select value={grantForm.courseId} onChange={e => setGrantForm({ ...grantForm, courseId: e.target.value })}>
+                <Select value={grantCourseId} onChange={e => setGrantForm({ ...grantForm, courseId: e.target.value })}>
                   {courses.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
                 </Select>
               </Field>

@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { X, Trash2 } from 'lucide-react'
 import { useLmsStore } from '../../store/useLmsStore'
-import { courses } from '../../data/courses'
+import { courses as baseCourses } from '../../data/courses'
+import { catalogCourses } from '../../lib/admin/courseCms'
 import { formatNGN } from '../../lib/format'
 import { validateCoupon } from '../../data/coupons'
 import { computeDiscount } from '../../store/useLmsStore'
@@ -15,6 +16,7 @@ export function CartDrawer({ open, onClose, onCheckout }: { open: boolean; onClo
   const [msg, setMsg] = useState<{type:'error'|'success'; text:string}|null>(null)
   const [applying, setApplying] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const courses = useMemo(() => catalogCourses(baseCourses), [open, cart.length])
   const items = cart.map(c => courses.find(x => x.id === c.courseId)).filter(Boolean) as any[]
   const subtotal = items.reduce((s, c) => s + c.priceNGN, 0)
   const { discount } = computeDiscount(subtotal, coupon)

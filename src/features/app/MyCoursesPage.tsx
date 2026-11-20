@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
-import { useState } from 'react'
-import { courses } from '../../data/courses'
+import { useMemo, useState } from 'react'
+import { courses as baseCourses } from '../../data/courses'
+import { catalogCourses } from '../../lib/admin/courseCms'
 import { useLmsStore } from '../../store/useLmsStore'
 import { courseLessonCount } from '../../lib/readingTime'
 import { CourseCover } from '../../components/ui/CourseCover'
@@ -8,6 +9,7 @@ import { useTitle } from '../../lib/titles'
 
 export function MyCoursesPage(){
   useTitle('My courses')
+  const courses = useMemo(() => catalogCourses(baseCourses), [])
   const purchases=useLmsStore(s=>s.purchases); const enrollments=useLmsStore(s=>s.enrollments); const progress=useLmsStore(s=>s.progress)
   const [tab,setTab]=useState<'In progress'|'Completed'>('In progress')
   const mine = courses.filter(c=> purchases.includes(c.id) || enrollments.includes(c.id)).map(c=>{ const total=courseLessonCount(c); const done=(progress[c.id]?.completedLessonIds??[]).length; const pct=total?Math.round((done/total)*100):0; const flat=c.chapters.flatMap(ch=>ch.lessons); const next=flat.find(l=>!(progress[c.id]?.completedLessonIds??[]).includes(l.id))||flat[0]; return {c,total,done,pct,next} })

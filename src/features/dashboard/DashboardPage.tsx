@@ -1,7 +1,9 @@
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { Flame, Clock, CheckCircle2, BookOpen, Trophy, ArrowRight } from 'lucide-react'
 import { useLmsStore } from '../../store/useLmsStore'
-import { courses } from '../../data/courses'
+import { courses as baseCourses } from '../../data/courses'
+import { catalogCourses } from '../../lib/admin/courseCms'
 import { computeStreak, last7Days } from '../../lib/streak'
 import { courseLessonCount } from '../../lib/readingTime'
 import { formatDate, formatNGN } from '../../lib/format'
@@ -11,6 +13,7 @@ import { useTitle } from '../../lib/titles'
 
 export function DashboardPage() {
   useTitle('Dashboard')
+  const courses = useMemo(() => catalogCourses(baseCourses), [])
   const { user } = useAuth()
   const purchases = useLmsStore(s=>s.purchases)
   const enrollments = useLmsStore(s=>s.enrollments)
@@ -77,7 +80,7 @@ export function DashboardPage() {
 
       {lastCourse && <section className="bg-indigo-600 text-white rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"><div><p className="text-indigo-100 text-sm mb-1">Continue where you left off</p><h2 className="text-xl font-semibold mb-1">{lastCourse.c.title}</h2><p className="text-indigo-100">Next: {lastCourse.resume.title} · {lastCourse.pct}% complete</p></div><Link to={`/learn/${lastCourse.c.slug}/${lastCourse.resume.id}`} className="h-11 px-5 inline-flex items-center justify-center rounded-lg bg-white text-indigo-700 font-medium hover:bg-indigo-50 shrink-0">Resume lesson <ArrowRight size={16} className="ml-1"/></Link></section>}
 
-      {isNew && <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-6 text-center"><h2 className="text-lg font-semibold text-indigo-900 mb-1">Welcome to Lumen</h2><p className="text-indigo-800 mb-4">Start by exploring a course and reading your first lesson. Your streak and study time will appear here.</p><Link to="/courses" className="inline-flex h-11 px-5 items-center rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">Browse courses</Link></div>}
+      {isNew && <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-6 text-center"><h2 className="text-lg font-semibold text-indigo-900 mb-1">Welcome to CCTSRC</h2><p className="text-indigo-800 mb-4">Start by exploring a course and reading your first lesson. Your streak and study time will appear here.</p><Link to="/courses" className="inline-flex h-11 px-5 items-center rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">Browse courses</Link></div>}
 
       <div className="grid lg:grid-cols-3 gap-6">
         <section className="lg:col-span-2 bg-white border border-slate-200 rounded-xl p-5">

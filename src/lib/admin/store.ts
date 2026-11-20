@@ -21,6 +21,10 @@ export type StudentRow = {
   admittedAt: string; sourceRef?: string
   track?: 'residential' | 'distance'; advisor?: string; studyMode?: 'full_time' | 'part_time'
   history?: StatusHistoryEntry[]
+  /** Students-table linkage (004). linked=true when linked_user_id is set. */
+  linked?: boolean
+  linkedUserId?: string | null
+  applicationId?: string | null
 }
 export type GradeRow = {
   id: string; studentId: string; session: string; unitCode: string; unitTitle: string; units: number
@@ -95,8 +99,18 @@ export type SiteSettings = {
   faq: { q: string; a: string }[]
 }
 // Admin edits applied on top of the static short-course catalogue (src/data/courses.ts)
-export type CourseEdit = Partial<Pick<Course, 'title' | 'subtitle' | 'description' | 'category' | 'level' | 'priceNGN' | 'isPublished'>>
+export type CourseEdit = Partial<Pick<Course, 'title' | 'subtitle' | 'description' | 'category' | 'level' | 'priceNGN' | 'isPublished' | 'voice_enabled'>>
 export type CouponOverride = { expired?: boolean }
+
+export type PronunciationRow = {
+  id: string
+  term: string
+  phonetic: string
+  language?: string
+  notes?: string
+  createdAt?: string
+  updatedAt?: string
+}
 
 export type AdminData = {
   students: StudentRow[]
@@ -117,7 +131,9 @@ export type AdminData = {
   scholarships: ScholarshipRow[]
   scholarshipAwards: ScholarshipAwardRow[]
   courseEdits: Record<string, CourseEdit>
+  customCourses: Course[]
   couponOverrides: Record<string, CouponOverride>
+  pronunciations: PronunciationRow[]
   settings: SiteSettings
   audit: AuditRow[]
 }
@@ -273,7 +289,7 @@ function seed(): AdminData {
   return {
     students, grades, announcements, news, messages, access: [], sessions, unitLecturers, attendance,
     requests, invoices, payments, ledger, holds, installments, scholarships, scholarshipAwards,
-    courseEdits: {}, couponOverrides: {}, settings, audit,
+    courseEdits: {}, customCourses: [], couponOverrides: {}, pronunciations: [], settings, audit,
   }
 }
 
@@ -282,7 +298,7 @@ export function readAdmin(): AdminData {
   if (data && data.students && data.settings && data.audit) {
     // Backfill fields added after earlier seeds
     return {
-      courseEdits: {}, couponOverrides: {},
+      courseEdits: {}, customCourses: [], couponOverrides: {}, pronunciations: [],
       sessions: [], unitLecturers: [], attendance: [],
       requests: [], invoices: [], payments: [], ledger: [], holds: [],
       installments: [], scholarships: [], scholarshipAwards: [],

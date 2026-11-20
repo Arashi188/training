@@ -1,5 +1,5 @@
 import { Fragment, useMemo, useState } from 'react'
-import { useGrades, useStudents, useUpdateStudent } from '../../lib/admin/hooks'
+import { useAdminLinkStudent, useAdminUnlinkStudent, useGrades, useRegenerateStudentClaim, useStudents, useUpdateStudent } from '../../lib/admin/hooks'
 import type { StudentRow } from '../../lib/admin/store'
 import { computeTotal, letterAndPoints } from '../../lib/logic'
 import { canDo, normalizeRole } from '../../lib/auth/roles'
@@ -31,10 +31,15 @@ export function AdminStudentsPage() {
   const students = useStudents()
   const grades = useGrades()
   const update = useUpdateStudent()
+  const regenClaim = useRegenerateStudentClaim()
+  const adminLink = useAdminLinkStudent()
+  const adminUnlink = useAdminUnlinkStudent()
   const pushToast = useLmsStore((s) => s.pushToast)
 
   const sessionRole = useLmsStore((s) => s.session.role || s.session.user?.role)
-  const canEdit = canDo(normalizeRole(sessionRole), 'canEditStudentRecords')
+  const role = normalizeRole(sessionRole)
+  const canEdit = canDo(role, 'canEditStudentRecords')
+  const canManageLinks = role === 'super_admin' || role === 'admissions' || role === 'registrar'
 
   const [q, setQ] = useState('')
   const [levelFilter, setLevelFilter] = useState('all')
@@ -43,6 +48,9 @@ export function AdminStudentsPage() {
   const [page, setPage] = useState(0)
   const [editing, setEditing] = useState<StudentRow | null>(null)
   const [open, setOpen] = useState<string | null>(null)
+  const [claimResult, setClaimResult] = useState<{ studentId: string; claimCode: string; expiresAt?: string | null } | null>(null)
+  const [linkTarget, setLinkTarget] = useState<StudentRow | null>(null)
+  const [linkUserId, setLinkUserId] = useState('')
   const [form, setForm] = useState({
     name: '', email: '', programme: '', level: 'Bachelor',
     status: 'active' as StudentRow['status'], track: 'residential' as StudentRow['track'],
@@ -121,6 +129,36 @@ export function AdminStudentsPage() {
     )
   }
 
+  const doRegenerateClaim = (s: StudentRow) => {
+    if (!canManageLinks) return
+    if (!window.confirm(`Generate a new claim code for ${s.name} (${s.code ?? s.id})? Any previous code will stop working.`)) return
+    regenClaim.mutate(s.id, {
+      onSuccess: (data: any) => {
+        const claimCode = data?.claim_code
+        if (claimCode) setClaimResult({ studentId: data?.student_id ?? (s.code ?? s.id), claimCode: String(claimCode), expiresAt: data?.expires_at ?? null })
+        pushToast(`Claim code regenerated for ${s.code ?? s.id}`, 'success')
+      },
+      onError: (err: Error) => pushToast(err.message || 'Could not regenerate claim code', 'error'),
+    })
+  }
+
+  const doUnlink = (s: StudentRow) => {
+    if (!canManageLinks) return
+    if (!window.confirm(`Unlink ${s.name} (${s.code ?? s.id}) from their portal account? They will lose access to linked student data until re-linked.`)) return
+    adminUnlink.mutate(s.id, {
+      onSuccess: () => pushToast(`Unlinked ${s.code ?? s.id}`, 'success'),
+      onError: (err: Error) => pushToast(err.message || 'Could not unlink student', 'error'),
+    })
+  }
+
+  const doManualLink = () => {
+    if (!linkTarget || !linkUserId.trim()) { pushToast('Enter the user/profile UUID to link', 'error'); return }
+    adminLink.mutate({ studentUuid: linkTarget.id, userId: linkUserId.trim() }, {
+      onSuccess: () => { setLinkTarget(null); setLinkUserId(''); pushToast(`Linked ${linkTarget.code ?? linkTarget.id}`, 'success') },
+      onError: (err: Error) => pushToast(err.message || 'Could not link student', 'error'),
+    })
+  }
+
   const gradesFor = (id: string) => (grades.data ?? []).filter((g) => g.studentId === id)
 
   if (students.isLoading) return <Loading text="Loading students…" />
@@ -178,6 +216,7 @@ export function AdminStudentsPage() {
                   <th className="py-2 pr-3 cursor-pointer select-none" onClick={() => toggleSort('programme')}>Programme{sortIndicator('programme')}</th>
                   <th className="py-2 pr-3 cursor-pointer select-none" onClick={() => toggleSort('level')}>Level{sortIndicator('level')}</th>
                   <th className="py-2 pr-3 cursor-pointer select-none" onClick={() => toggleSort('status')}>Status{sortIndicator('status')}</th>
+                  <th className="py-2 pr-3">Link</th>
                   <th className="py-2 pr-3 cursor-pointer select-none" onClick={() => toggleSort('admitted')}>Admitted{sortIndicator('admitted')}</th>
                   <th className="py-2 font-medium text-right">Actions</th>
                 </tr>
@@ -201,6 +240,7 @@ export function AdminStudentsPage() {
                       </td>
                       <td className="py-2 pr-3">{s.level}</td>
                       <td className="py-2 pr-3"><StatusBadge status={s.status} /></td>
+                      <td className="py-2 pr-3 text-xs">{s.linked ? <span className="text-green-700 font-medium">Linked</span> : <span className="text-amber-700 font-medium">Unlinked</span>}</td>
                       <td className="py-2 pr-3 whitespace-nowrap text-slate-600">{fmtDate(s.admittedAt)}</td>
                       <td className="py-2 text-right whitespace-nowrap">
                         <Btn variant="ghost" onClick={() => setOpen(open === s.id ? null : s.id)} className="mr-2">
@@ -211,23 +251,44 @@ export function AdminStudentsPage() {
                     </tr>
                     {open === s.id && (
                       <tr className="border-b border-slate-100 bg-slate-50/60">
-                        <td colSpan={7} className="py-3 px-2 space-y-4">
+                        <td colSpan={8} className="py-3 px-2 space-y-4">
                           <div className="grid md:grid-cols-2 gap-4">
-                            <div>
-                              <p className="text-xs font-medium text-slate-600 mb-1">Status history (§3.4)</p>
-                              <ol className="space-y-2">
-                                {(s.history ?? []).slice().reverse().map((h, i) => (
-                                  <li key={`${h.at}-${i}`} className="text-xs border-l-2 border-slate-200 pl-2">
-                                    <span className="font-medium text-slate-700">
-                                      {h.from ? `${h.from} → ${h.to}` : h.to}
-                                    </span>
-                                    <span className="block text-slate-500">{fmtDateTime(h.at)}</span>
-                                    {h.note && <span className="block text-slate-600">{h.note}</span>}
-                                  </li>
-                                ))}
-                                {!s.history?.length && <li className="text-xs text-slate-500">No status changes recorded.</li>}
-                              </ol>
-                              <p className="text-xs text-slate-500 mt-2">{STATUS_GUIDANCE[s.status]}</p>
+                            <div className="space-y-3">
+                              <div>
+                                <p className="text-xs font-medium text-slate-600 mb-1">Portal linkage</p>
+                                <p className="text-xs text-slate-700">
+                                  {s.linked ? <>Linked to user <span className="font-mono">{s.linkedUserId}</span></> : 'Unlinked (no portal account linked)'}
+                                </p>
+                                {canManageLinks && (
+                                  <div className="flex flex-wrap gap-2 mt-2">
+                                    <Btn variant="ghost" onClick={() => doRegenerateClaim(s)} disabled={regenClaim.isPending}>
+                                      {regenClaim.isPending ? 'Generating…' : 'Regenerate claim code'}
+                                    </Btn>
+                                    {!s.linked && (
+                                      <Btn variant="ghost" onClick={() => { setLinkTarget(s); setLinkUserId('') }}>Manual link</Btn>
+                                    )}
+                                    {s.linked && (
+                                      <Btn variant="ghost" onClick={() => doUnlink(s)} disabled={adminUnlink.isPending}>Unlink</Btn>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                              <div>
+                                <p className="text-xs font-medium text-slate-600 mb-1">Status history (§3.4)</p>
+                                <ol className="space-y-2">
+                                  {(s.history ?? []).slice().reverse().map((h, i) => (
+                                    <li key={`${h.at}-${i}`} className="text-xs border-l-2 border-slate-200 pl-2">
+                                      <span className="font-medium text-slate-700">
+                                        {h.from ? `${h.from} → ${h.to}` : h.to}
+                                      </span>
+                                      <span className="block text-slate-500">{fmtDateTime(h.at)}</span>
+                                      {h.note && <span className="block text-slate-600">{h.note}</span>}
+                                    </li>
+                                  ))}
+                                  {!s.history?.length && <li className="text-xs text-slate-500">No status changes recorded.</li>}
+                                </ol>
+                                <p className="text-xs text-slate-500 mt-2">{STATUS_GUIDANCE[s.status]}</p>
+                              </div>
                             </div>
                             <div>
                               <p className="text-xs font-medium text-slate-600 mb-1">Recorded grades</p>
@@ -341,6 +402,31 @@ export function AdminStudentsPage() {
           <p className="text-xs text-slate-500">
             Changes are written to the audit log. Reactivation is never automatic — it follows a written request to the Dean (§3.4).
           </p>
+        </Modal>
+      )}
+
+      {claimResult && (
+        <Modal title={`Claim code — ${claimResult.studentId}`} onClose={() => setClaimResult(null)}>
+          <p className="text-xs text-slate-600">Share this one-time claim code with the learner. It is shown once.</p>
+          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-sm space-y-1">
+            <p><span className="text-slate-500">Student ID:</span> <span className="font-mono font-semibold">{claimResult.studentId}</span></p>
+            <p><span className="text-slate-500">Claim code:</span> <span className="font-mono font-semibold tracking-wide">{claimResult.claimCode}</span></p>
+            {claimResult.expiresAt && <p className="text-xs text-slate-500">Expires: {fmtDate(claimResult.expiresAt)}</p>}
+          </div>
+          <div className="flex justify-end"><Btn onClick={() => setClaimResult(null)}>Done</Btn></div>
+        </Modal>
+      )}
+
+      {linkTarget && (
+        <Modal title={`Manual link — ${linkTarget.code ?? linkTarget.id}`} onClose={() => setLinkTarget(null)}>
+          <p className="text-xs text-slate-600">Link this student record to an existing authenticated user/profile UUID. Use only for verified accounts.</p>
+          <Field label="User/Profile UUID">
+            <Input value={linkUserId} onChange={(e) => setLinkUserId(e.target.value)} placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" />
+          </Field>
+          <div className="flex gap-2 justify-end pt-2">
+            <Btn variant="ghost" onClick={() => setLinkTarget(null)}>Cancel</Btn>
+            <Btn onClick={doManualLink} disabled={adminLink.isPending}>{adminLink.isPending ? 'Linking…' : 'Link student'}</Btn>
+          </div>
         </Modal>
       )}
     </div>

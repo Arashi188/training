@@ -1,0 +1,86 @@
+{
+  "generatedAt": "2026-11-17T19:41:41.967Z",
+  "environment": "staging https://qhadntzjzzgnfwktcbpq.supabase.co",
+  "results": [
+    {
+      "name": "seed: unlinked claim available",
+      "ok": true,
+      "detail": "CCT/E2E/UNLINKED"
+    },
+    {
+      "name": "claim: wrong code rejected",
+      "ok": true,
+      "detail": "Claim code is invalid"
+    },
+    {
+      "name": "claim: correct code links account",
+      "ok": false,
+      "detail": "Claim code is invalid"
+    },
+    {
+      "name": "claim: reused code rejected/idempotent",
+      "ok": true,
+      "detail": "Claim code is invalid"
+    },
+    {
+      "name": "db: student row found",
+      "ok": true,
+      "detail": "CCT/E2E/UNLINKED"
+    },
+    {
+      "name": "admin: unlink student",
+      "ok": true,
+      "detail": "{\"linked\":false,\"student_id\":\"CCT/E2E/UNLINKED\"}"
+    },
+    {
+      "name": "admin: regenerate claim code",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "claim: wrong code after regenerate rejected",
+      "ok": true,
+      "detail": "Claim code is invalid"
+    },
+    {
+      "name": "claim: new regenerated code links",
+      "ok": true,
+      "detail": "{\"linked\":true,\"student_id\":\"CCT/E2E/UNLINKED\"}"
+    },
+    {
+      "name": "admin: unlink before manual link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "admin: manual link student",
+      "ok": true,
+      "detail": "{\"linked\":true,\"student_id\":\"CCT/E2E/UNLINKED\"}"
+    },
+    {
+      "name": "audit: claim/link actions logged",
+      "ok": true,
+      "detail": "student.admin_link,student.admin_unlink,student.claim_link,student.claim_regenerated"
+    },
+    {
+      "name": "admit: create QA application (additive)",
+      "ok": true,
+      "detail": "QA-1794944500865"
+    },
+    {
+      "name": "admit: first admit creates student/claim result",
+      "ok": true,
+      "detail": "{\"linked\":false,\"reference\":\"QA-1794944500865\",\"claim_code\":\"25455E8D6B\",\"student_id\":\"CCT/2026/0005\",\"student_uuid\":\"3d5a254e-6218-490c-ba90-3816a43d254b\",\"classification\":\"unconditional\",\"claim_expires_at\":\"2026-12-01T19:41:41.292142+00:00\"}"
+    },
+    {
+      "name": "admit: second admit idempotent/succeeds",
+      "ok": true,
+      "detail": "{\"s1\":\"CCT/2026/0005\",\"s2\":\"CCT/2026/0005\"}"
+    },
+    {
+      "name": "admit: one student per application",
+      "ok": true,
+      "detail": "count=1"
+    }
+  ]
+}

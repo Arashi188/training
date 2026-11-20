@@ -1,0 +1,77 @@
+{
+  "generatedAt": "2026-11-17T19:23:28.384Z",
+  "summary": {
+    "profiles": {
+      "count": 8,
+      "error": null
+    },
+    "applications": {
+      "count": 1,
+      "error": null
+    },
+    "students": {
+      "count": 0,
+      "error": "Could not find the table 'public.students' in the schema cache"
+    },
+    "student_requests": {
+      "count": 2,
+      "error": null
+    },
+    "requests": {
+      "count": 0,
+      "error": "Could not find the table 'public.requests' in the schema cache"
+    }
+  },
+  "suspectCount": 7,
+  "suspects": [
+    {
+      "table": "profiles",
+      "id": "096d65d1-cbfd-44c2-8bcc-36051d6bcd94",
+      "email": "c***@cctsrc.test",
+      "name": "C*** E***",
+      "role": "content_editor"
+    },
+    {
+      "table": "profiles",
+      "id": "db62fa59-198d-4fa0-865e-0fad720a3d9e",
+      "email": "a***@gmail.com",
+      "name": "A*** S*** O***",
+      "role": "student"
+    },
+    {
+      "table": "profiles",
+      "id": "ce1294b9-7138-4449-9c14-52ebd9de8fd1",
+      "email": "a***@cctsrc.test",
+      "name": "C*** A***",
+      "role": "super_admin"
+    },
+    {
+      "table": "profiles",
+      "id": "6096e5c6-a9b3-4e3f-af0e-5be0d9d02b28",
+      "email": "a***@cctsrc.test",
+      "name": "A*** O***",
+      "role": "admissions"
+    },
+    {
+      "table": "profiles",
+      "id": "84c29cb2-9b4c-4c6e-b307-159d16b5ebb3",
+      "email": "r***@cctsrc.test",
+      "name": "R***",
+      "role": "registrar"
+    },
+    {
+      "table": "profiles",
+      "id": "2c84003f-c406-4a46-8554-1f267f162377",
+      "email": "l***@cctsrc.test",
+      "name": "L***",
+      "role": "lecturer"
+    },
+    {
+      "table": "profiles",
+      "id": "2f54f083-89fb-4ccc-b084-87ddd4a1823f",
+      "email": "f***@cctsrc.test",
+      "name": "F*** O***",
+      "role": "finance"
+    }
+  ]
+}

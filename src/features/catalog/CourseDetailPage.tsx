@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
 import { ChevronDown, Clock, BookOpen, CheckCircle2, Lock, Play } from 'lucide-react'
-import { courses } from '../../data/courses'
+import { courses as allCourses } from '../../data/courses'
+import { catalogCourses } from '../../lib/admin/courseCms'
 import { courseLessonCount, courseMinutes, lessonMinutes } from '../../lib/readingTime'
 import { formatNGN } from '../../lib/format'
 import { useLmsStore } from '../../store/useLmsStore'
@@ -11,6 +12,7 @@ import { useAuth } from '../../lib/auth/useAuth'
 
 export function CourseDetailPage() {
   const { slug } = useParams()
+  const courses = useMemo(() => catalogCourses(allCourses), [])
   const course = courses.find(c=>c.slug===slug)
   const nav = useNavigate()
   const { openCart, openCheckout } = (useOutletContext() as any) || { openCart:()=>{}, openCheckout:()=>{} }

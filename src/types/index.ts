@@ -40,6 +40,8 @@ export type Course = {
   popularity: number
   /** Admin CMS publish flag — set false to hide from the public catalogue. Absent = published. */
   isPublished?: boolean
+  /** Per-course read-aloud toggle. Absent/true = voice enabled. */
+  voice_enabled?: boolean
 }
 
 export type CartItem = { courseId: string }

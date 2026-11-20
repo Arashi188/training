@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { BookOpen, Check, ChevronRight, GraduationCap, Landmark, MapPin, Scale, Shield, Sparkles, Stethoscope, School, Briefcase, Users, Globe2, HeartHandshake, Clock, Monitor, BadgeCheck } from 'lucide-react'
 import { brand, officialNotice } from '../config/brand'
-import { courses } from '../data/courses'
+import { courses as baseCourses } from '../data/courses'
+import { catalogCourses } from '../lib/admin/courseCms'
 import { courseLessonCount, courseMinutes } from '../lib/readingTime'
 import { formatNGN } from '../lib/format'
 import { PhotoSlot } from '../components/ui/PhotoSlot'
@@ -24,7 +25,8 @@ const demoMode = String(import.meta.env.VITE_DEMO_MODE ?? '').toLowerCase() === 
 export default function HomePage() {
   useTitle('Home')
   const nav = useNavigate()
-  const preview = useMemo(() => courses.flatMap(c => c.chapters.flatMap(ch => ch.lessons.map(l => ({ c, l })))).find(x => x.l.isPreview), [])
+  const courses = useMemo(() => catalogCourses(baseCourses), [])
+  const preview = useMemo(() => courses.flatMap(c => c.chapters.flatMap(ch => ch.lessons.map(l => ({ c, l })))).find(x => x.l.isPreview), [courses])
 
   const departments = ['Biblical Studies','Theological Studies','Religious Studies','Church History','Mission Studies','Pastoral Studies','Christian Education','Islamic Education','African/Yoruba Traditional Education','Comparative Studies']
   const specializations = ['Biblical Studies','Pastoral Ministry','Church Administration','Chaplaincy','Christian Education','Mission & Evangelism','Religious Studies','Islamic Studies','African Traditional Religion Studies','Comparative Religion','Theology & Ethics','Counselling Foundations','Research in Theology','Interfaith Leadership']

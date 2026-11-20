@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
-import { useSaveSettings, useSettings } from '../../lib/admin/hooks'
-import type { SiteSettings } from '../../lib/admin/store'
+import { useDeletePronunciation, usePronunciations, useSavePronunciation, useSaveSettings, useSettings } from '../../lib/admin/hooks'
+import type { PronunciationRow, SiteSettings } from '../../lib/admin/store'
 import { formatStudentId } from '../../lib/admissions'
 import { Btn, Card, Empty, Field, Input, Loading, PageTitle, Textarea } from './adminUi'
 
 export function AdminSettingsPage() {
   const settings = useSettings()
   const save = useSaveSettings()
+  const pronunciations = usePronunciations()
+  const savePron = useSavePronunciation()
+  const deletePron = useDeletePronunciation()
 
   const [bar, setBar] = useState('')
   const [email, setEmail] = useState('')
@@ -15,6 +18,9 @@ export function AdminSettingsPage() {
   const [idFormat, setIdFormat] = useState('CCT/{YYYY}/{SEQ}')
   const [idError, setIdError] = useState('')
   const [faq, setFaq] = useState<SiteSettings['faq']>([])
+  const [pronDraft, setPronDraft] = useState<Partial<PronunciationRow> & { term: string; phonetic: string }>({ term: '', phonetic: '', language: '', notes: '' })
+  const [editingPronId, setEditingPronId] = useState<string | null>(null)
+  const [pronError, setPronError] = useState('')
 
   useEffect(() => {
     if (settings.data) {
@@ -49,6 +55,29 @@ export function AdminSettingsPage() {
     })
   }
   const saveFaq = () => save.mutate({ faq })
+
+  const resetPron = () => {
+    setPronDraft({ term: '', phonetic: '', language: '', notes: '' })
+    setEditingPronId(null)
+    setPronError('')
+  }
+  const savePronunciation = () => {
+    const term = (pronDraft.term || '').trim()
+    const phonetic = (pronDraft.phonetic || '').trim()
+    if (!term || !phonetic) { setPronError('Enter both the term and its phonetic respelling.'); return }
+    setPronError('')
+    savePron.mutate({ id: editingPronId || undefined, term, phonetic, language: pronDraft.language || undefined, notes: pronDraft.notes || undefined }, { onSuccess: resetPron })
+  }
+  const editPron = (row: PronunciationRow) => {
+    setEditingPronId(row.id)
+    setPronDraft({ term: row.term, phonetic: row.phonetic, language: row.language || '', notes: row.notes || '' })
+    setPronError('')
+  }
+  const removePron = (row: PronunciationRow) => {
+    if (!confirm(`Delete pronunciation override for "${row.term}"?`)) return
+    deletePron.mutate(row.id)
+    if (editingPronId === row.id) resetPron()
+  }
 
   return (
     <div className="space-y-4">
@@ -127,6 +156,65 @@ export function AdminSettingsPage() {
             </div>
           ))}
         </div>
+      </Card>
+
+      <Card
+        title={`Pronunciation dictionary overrides (${pronunciations.data?.length ?? 0})`}
+        actions={<Btn variant="ghost" onClick={resetPron}>{editingPronId ? 'Cancel edit' : 'Clear'}</Btn>}
+      >
+        <p className="text-sm text-slate-600 mb-3">Read-aloud uses a built-in dictionary for Hebrew, Greek, Arabic, and Yoruba terms, then applies these overrides. Add a term (matched case-insensitively) and a phonetic respelling to control how it is spoken.</p>
+        <div className="grid sm:grid-cols-2 gap-3 mb-3">
+          <Field label="Term">
+            <Input value={pronDraft.term} onChange={e => setPronDraft({ ...pronDraft, term: e.target.value })} placeholder="e.g. Torah or John 3:16 context term" />
+          </Field>
+          <Field label="Phonetic respelling">
+            <Input value={pronDraft.phonetic} onChange={e => setPronDraft({ ...pronDraft, phonetic: e.target.value })} placeholder="e.g. TOH-rah" />
+          </Field>
+          <Field label="Language (optional)">
+            <Input value={pronDraft.language || ''} onChange={e => setPronDraft({ ...pronDraft, language: e.target.value })} placeholder="Hebrew, Greek, Arabic, Yoruba…" />
+          </Field>
+          <Field label="Notes (optional)">
+            <Input value={pronDraft.notes || ''} onChange={e => setPronDraft({ ...pronDraft, notes: e.target.value })} placeholder="Internal note" />
+          </Field>
+        </div>
+        {pronError && <p className="text-xs text-red-600 mb-2">{pronError}</p>}
+        {(savePron.isError || deletePron.isError) && <p className="text-xs text-red-600 mb-2">Could not save pronunciation. Check your role/permissions and try again.</p>}
+        <div className="flex justify-end mb-4">
+          <Btn onClick={savePronunciation} disabled={savePron.isPending}>{savePron.isPending ? 'Saving…' : editingPronId ? 'Update pronunciation' : 'Add pronunciation'}</Btn>
+        </div>
+        {pronunciations.isLoading && <Loading />}
+        {!pronunciations.isLoading && !(pronunciations.data?.length) && <Empty text="No pronunciation overrides yet. Built-in dictionary pronunciations still apply." />}
+        {!!pronunciations.data?.length && (
+          <div className="overflow-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-slate-500 border-b border-slate-200">
+                  <th className="py-2 pr-3 font-medium">Term</th>
+                  <th className="py-2 pr-3 font-medium">Phonetic</th>
+                  <th className="py-2 pr-3 font-medium">Language</th>
+                  <th className="py-2 pr-3 font-medium">Notes</th>
+                  <th className="py-2 font-medium">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pronunciations.data.map(row => (
+                  <tr key={row.id} className="border-b border-slate-100">
+                    <td className="py-2 pr-3 font-medium text-slate-900">{row.term}</td>
+                    <td className="py-2 pr-3 text-slate-700">{row.phonetic}</td>
+                    <td className="py-2 pr-3 text-slate-600">{row.language || '—'}</td>
+                    <td className="py-2 pr-3 text-slate-600">{row.notes || '—'}</td>
+                    <td className="py-2">
+                      <div className="flex gap-2">
+                        <Btn variant="ghost" onClick={() => editPron(row)}>Edit</Btn>
+                        <Btn variant="danger" onClick={() => removePron(row)} disabled={deletePron.isPending}>Delete</Btn>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </Card>
 
       <Card title="Other settings">

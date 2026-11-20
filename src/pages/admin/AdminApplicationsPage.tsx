@@ -105,6 +105,7 @@ export function AdminApplicationsPage() {
   const [admitForm, setAdmitForm] = useState<{ classification: AdmissionClassification; notes: string }>({
     classification: 'unconditional', notes: '',
   })
+  const [claimInfo, setClaimInfo] = useState<{ ref: string; name: string; email: string; phone?: string; studentId: string; claimCode: string; expiresAt?: string | null } | null>(null)
 
   const rows = useMemo(() => {
     const all = apps.data ?? []
@@ -166,9 +167,16 @@ export function AdminApplicationsPage() {
     admit.mutate(
       { ref: admitFor.ref, opts: { classification: admitForm.classification, notes: admitForm.notes.trim() || undefined } },
       {
-        onSuccess: (student) => {
+        onSuccess: (student: any) => {
           setAdmitFor(null)
-          pushToast(`${admitFor.name} admitted — student ID ${student.code ?? student.id}`, 'success')
+          const sid = student.code ?? student.id
+          if (student.claimCode) {
+            setClaimInfo({
+              ref: admitFor.ref, name: admitFor.name, email: admitFor.email, phone: admitFor.phone,
+              studentId: sid, claimCode: String(student.claimCode), expiresAt: student.claimExpiresAt ?? null,
+            })
+          }
+          pushToast(`${admitFor.name} admitted — student ID ${sid}${student.claimCode ? ' (claim code generated)' : ''}`, 'success')
         },
         onError: (err: Error) => pushToast(err.message || 'Could not admit this application', 'error'),
       },
@@ -378,6 +386,22 @@ export function AdminApplicationsPage() {
               {admit.isPending ? 'Admitting…' : 'Admit & create student'}
             </Btn>
           </div>
+        </Modal>
+      )}
+
+      {claimInfo && (
+        <Modal title={`Student record created — ${claimInfo.studentId}`} onClose={() => setClaimInfo(null)}>
+          <p className="text-xs text-slate-600">Share this one-time claim code with the admitted learner so they can link their portal account. It is shown once.</p>
+          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-sm space-y-1">
+            <p><span className="text-slate-500">Student ID:</span> <span className="font-mono font-semibold">{claimInfo.studentId}</span></p>
+            <p><span className="text-slate-500">Claim code:</span> <span className="font-mono font-semibold tracking-wide">{claimInfo.claimCode}</span></p>
+            {claimInfo.expiresAt && <p className="text-xs text-slate-500">Expires: {fmtDate(claimInfo.expiresAt)}</p>}
+          </div>
+          <div className="flex flex-wrap gap-3 pt-1">
+            <a className="text-xs text-indigo-700 underline" href={`mailto:${claimInfo.email}?subject=${encodeURIComponent('CCTSRC student record claim details')}&body=${encodeURIComponent(`Hello ${claimInfo.name},\n\nYour student record has been created.\nStudent ID: ${claimInfo.studentId}\nClaim code: ${claimInfo.claimCode}\n\nSign in to the portal and use "Link my student record" with these details.`)}`}>Email claim details</a>
+            <a className="text-xs text-indigo-700 underline" target="_blank" rel="noreferrer" href={waLink(claimInfo.phone || undefined, `Hello ${claimInfo.name}, your CCTSRC student ID is ${claimInfo.studentId} and claim code is ${claimInfo.claimCode}. Sign in to the portal and use "Link my student record".`)}>WhatsApp</a>
+          </div>
+          <div className="flex justify-end pt-2"><Btn onClick={() => setClaimInfo(null)}>Done</Btn></div>
         </Modal>
       )}
 

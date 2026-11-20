@@ -4,7 +4,8 @@ import { useTitle } from '../lib/titles'
 import { useLmsStore } from '../store/useLmsStore'
 import { useAuth } from '../lib/auth/useAuth'
 import { brand } from '../config/brand'
-import { courses } from '../data/courses'
+import { courses as baseCourses } from '../data/courses'
+import { catalogCourses } from '../lib/admin/courseCms'
 import { courseLessonCount } from '../lib/readingTime'
 import { computeTotal } from '../lib/logic'
 import {
@@ -18,6 +19,7 @@ import {
   useAnnouncements, useAttendance, useGrades, useHolds, useInvoices, usePayments,
   useRequests, useStudents, useSubmitRequest, useWithdrawRequest,
 } from '../lib/admin/hooks'
+import { claimStudentRecord } from '../lib/api/admin'
 import type { GradeRow } from '../lib/admin/store'
 import { fmtDate, fmtDateTime } from '../pages/admin/adminUi'
 
@@ -25,6 +27,7 @@ import { fmtDate, fmtDateTime } from '../pages/admin/adminUi'
 export function PortalPage() {
   useTitle('Student Portal')
   const { user } = useAuth()
+  const courses = useMemo(() => catalogCourses(baseCourses), [])
   const progress = useLmsStore(s => s.progress)
   const purchases = useLmsStore(s => s.purchases)
   const enrollments = useLmsStore(s => s.enrollments)
@@ -102,11 +105,34 @@ export function PortalPage() {
   const loadError = students.error ?? gradesQ.error ?? attendanceQ.error ?? announcementsQ.error
     ?? requestsQ.error ?? invoicesQ.error ?? paymentsQ.error ?? holdsQ.error ?? null
 
+  const [claimStudentId, setClaimStudentId] = useState('')
+  const [claimCode, setClaimCode] = useState('')
+  const [claimBusy, setClaimBusy] = useState(false)
+  const [claimMsg, setClaimMsg] = useState<string | null>(null)
+  const doClaim = async () => {
+    setClaimMsg(null)
+    if (!claimStudentId.trim() || !claimCode.trim()) { setClaimMsg('Enter your student ID and claim code.'); return }
+    try {
+      setClaimBusy(true)
+      await claimStudentRecord(claimStudentId.trim(), claimCode.trim())
+      setClaimMsg('Student record linked. Refreshing…')
+      window.location.reload()
+    } catch (e: any) {
+      setClaimMsg(e?.message || 'Could not link student record.')
+    } finally {
+      setClaimBusy(false)
+    }
+  }
   const missingRecord = !loading && !loadError && !me && (
-    <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800 mb-4">
-      No student record is linked to this account yet. Admissions links your record once you are admitted —
-      contact <a className="underline" href={`mailto:${brand.email}`}>{brand.email}</a> if you
-      expect one.
+    <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800 mb-4 space-y-3">
+      <p>No student record is linked to this account yet. Admissions links your record once you are admitted, or you can link it with the student ID and one-time claim code provided to you.</p>
+      <div className="grid sm:grid-cols-[1fr_1fr_auto] gap-2 items-end">
+        <label className="text-xs">Student ID<input className="mt-1 w-full h-9 px-3 rounded-lg border border-amber-300 bg-white" value={claimStudentId} onChange={e=>setClaimStudentId(e.target.value)} placeholder="CCT/2026/0001" /></label>
+        <label className="text-xs">Claim code<input className="mt-1 w-full h-9 px-3 rounded-lg border border-amber-300 bg-white" value={claimCode} onChange={e=>setClaimCode(e.target.value)} placeholder="One-time code" /></label>
+        <button className="h-9 px-3 rounded-lg bg-[#0b2a4a] text-white text-sm disabled:opacity-50" onClick={doClaim} disabled={claimBusy}>{claimBusy ? 'Linking…' : 'Link my student record'}</button>
+      </div>
+      {claimMsg && <p className="text-xs text-amber-900">{claimMsg}</p>}
+      <p>Need help? Contact <a className="underline" href={`mailto:${brand.email}`}>{brand.email}</a>.</p>
     </div>
   )
 
@@ -157,10 +183,10 @@ export function PortalPage() {
             <Overview
               me={me} balance={balance} cgpa={cgpa}
               announcements={publishedAnnouncements} requests={myRequests}
-              progress={progress} purchases={purchases} enrollments={enrollments}
+              progress={progress} purchases={purchases} enrollments={enrollments} courses={courses}
             />
           )}
-          {tab === 'My learning' && <MyLearning progress={progress} purchases={purchases} enrollments={enrollments} />}
+          {tab === 'My learning' && <MyLearning progress={progress} purchases={purchases} enrollments={enrollments} courses={courses} />}
           {tab === 'Grades & GPA' && <Grades grades={myGrades} letterOf={letterOf} cgpa={cgpa} me={me} />}
           {tab === 'Attendance' && <Attendance records={myAttendance} />}
           {tab === 'Registration' && <Registration />}
@@ -181,15 +207,15 @@ export function PortalPage() {
 }
 
 // ─────────────────────────────────────────────────── overview ─────────────
-function Overview({ me, balance, cgpa, announcements, requests, progress, purchases, enrollments }: any) {
-  const mine = courses.filter(c => purchases.includes(c.id) || enrollments.includes(c.id))
-  const inProg = mine.map(c => {
+function Overview({ me, balance, cgpa, announcements, requests, progress, purchases, enrollments, courses = [] }: any) {
+  const mine = courses.filter((c: any) => purchases.includes(c.id) || enrollments.includes(c.id))
+  const inProg = mine.map((c: any) => {
     const total = courseLessonCount(c)
     const done = (progress[c.id]?.completedLessonIds || []).length
     const flat = c.chapters.flatMap((ch: any) => ch.lessons)
     const next = flat.find((l: any) => !(progress[c.id]?.completedLessonIds || []).includes(l.id)) || flat[0]
     return { c, done, total, pct: total ? Math.round((done / total) * 100) : 0, next }
-  }).filter(x => x.pct < 100)[0]
+  }).filter((x: any) => x.pct < 100)[0]
   const openRequests = requests.filter((r: any) => !['approved', 'denied', 'withdrawn'].includes(r.status)).length
 
   return (
@@ -225,8 +251,8 @@ function Overview({ me, balance, cgpa, announcements, requests, progress, purcha
   )
 }
 
-function MyLearning({ progress, purchases, enrollments }: any) {
-  const mine = courses.filter(c => purchases.includes(c.id) || enrollments.includes(c.id)).map(c => {
+function MyLearning({ progress, purchases, enrollments, courses = [] }: any) {
+  const mine = courses.filter((c: any) => purchases.includes(c.id) || enrollments.includes(c.id)).map((c: any) => {
     const total = courseLessonCount(c)
     const done = (progress[c.id]?.completedLessonIds || []).length
     const flat = c.chapters.flatMap((ch: any) => ch.lessons)

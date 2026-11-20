@@ -1,7 +1,9 @@
+import { useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTitle } from '../lib/titles'
 import { OfficialNotice } from '../components/OfficialNotice'
-import { courses } from '../data/courses'
+import { courses as baseCourses } from '../data/courses'
+import { catalogCourses } from '../lib/admin/courseCms'
 import { CourseCover } from '../components/ui/CourseCover'
 import { programmes, type Programme, type ProgrammeLevel } from '../data/programmes'
 import { deliveryMix, deliveryNotes } from '../data/admissions'
@@ -100,6 +102,7 @@ export function ProgrammesPage() {
 export function ProgrammeLevelPage({ level }: { level: string }) {
   const data = groups[level]
   useTitle(data?.title || 'Programme')
+  const courses = useMemo(() => catalogCourses(baseCourses), [])
   if (!data) return <div className="mx-auto max-w-7xl px-4 py-10">Not found</div>
   const items = byLevel(data.levels)
   return (
@@ -115,7 +118,7 @@ export function ProgrammeLevelPage({ level }: { level: string }) {
           <section>
             <h2 className="text-xl font-semibold mb-3">Related short courses</h2>
             <div className="grid sm:grid-cols-2 gap-3">
-              {courses.slice(0, 2).map(c => (
+              {courses.filter(c => c.isPublished !== false).slice(0, 2).map(c => (
                 <Link key={c.id} to={`/courses/${c.slug}`} className="bg-white border border-slate-200 rounded-xl overflow-hidden flex">
                   <CourseCover course={c} className="w-28 h-auto rounded-none" />
                   <div className="p-3"><p className="font-medium text-sm">{c.title}</p><p className="text-xs text-slate-600">{c.category}</p></div>
