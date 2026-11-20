@@ -1,0 +1,251 @@
+import type { Block, Chapter, Course, Lesson } from '../../types'
+
+export type DbCourseRow = {
+  id: string
+  external_id: string | null
+  slug: string
+  title: string
+  subtitle: string | null
+  description: string | null
+  category: string | null
+  level: string | null
+  price_ngn: number | null
+  instructor: string | null
+  tags: string[] | null
+  outcomes: string[] | null
+  is_published: boolean | null
+  status?: string | null
+  popularity: number | null
+  voice_enabled?: boolean | null
+  created_at?: string | null
+  updated_at?: string | null
+  updated_by?: string | null
+  version?: number | null
+}
+
+export type DbChapterRow = {
+  id: string
+  course_id: string
+  external_id: string | null
+  title: string
+  position: number | null
+  updated_at?: string | null
+  updated_by?: string | null
+}
+
+export type DbLessonRow = {
+  id: string
+  course_id: string
+  chapter_id: string
+  external_id: string | null
+  title: string
+  is_preview: boolean | null
+  blocks: unknown
+  position: number | null
+  updated_at?: string | null
+  updated_by?: string | null
+  version?: number | null
+}
+
+export type ServerCourseMeta = {
+  dbId: string
+  dbVersion: number
+  dbUpdatedAt: string | null
+  dbStatus: 'draft' | 'published'
+}
+
+export type CourseWithServerMeta = Course & {
+  _server?: ServerCourseMeta
+}
+
+const CATEGORIES = new Set<string>([
+  'Biblical Studies', 'Pastoral Studies', 'Comparative Studies', 'Theological Studies',
+  'Christian Education', 'Mission Studies', 'Religious Studies', 'Church History',
+  'Islamic Education', 'African/Yoruba Traditional Education',
+  'Programming', 'Business', 'Design', 'Productivity',
+])
+
+const LEVELS = new Set<string>(['Beginner', 'Intermediate', 'Advanced'])
+
+export function slugifyCourse(s: string): string {
+  return s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'course'
+}
+
+export function courseStatus(course: Pick<Course, 'isPublished'> | { status?: string | null; is_published?: boolean | null }): 'draft' | 'published' {
+  const any = course as any
+  if (any.status === 'published' || any.status === 'draft') return any.status
+  const published = 'isPublished' in any ? any.isPublished !== false : !!any.is_published
+  return published ? 'published' : 'draft'
+}
+
+export function toDbCourse(course: Course, actorId?: string | null): Record<string, unknown> {
+  const status = courseStatus(course)
+  return {
+    external_id: course.id,
+    slug: slugifyCourse(course.slug || course.title),
+    title: course.title,
+    subtitle: course.subtitle ?? null,
+    description: course.description ?? null,
+    category: course.category ?? null,
+    level: course.level ?? null,
+    price_ngn: Math.max(0, Math.round(Number(course.priceNGN) || 0)),
+    instructor: course.instructor ?? null,
+    tags: Array.isArray(course.tags) ? course.tags : [],
+    outcomes: Array.isArray(course.outcomes) ? course.outcomes : [],
+    is_published: status === 'published',
+    status,
+    popularity: Number.isFinite(course.popularity) ? Math.round(course.popularity) : 0,
+    voice_enabled: course.voice_enabled !== false,
+    updated_by: actorId ?? null,
+  }
+}
+
+export function toDbChapters(courseDbId: string, chapters: Chapter[], actorId?: string | null): Array<Record<string, unknown>> {
+  return (chapters || []).map((ch, i) => ({
+    course_id: courseDbId,
+    external_id: ch.id,
+    title: ch.title,
+    position: i,
+    updated_by: actorId ?? null,
+  }))
+}
+
+export function toDbLessons(courseDbId: string, chapterIdByExternal: Map<string, string>, chapters: Chapter[], actorId?: string | null): Array<Record<string, unknown>> {
+  const rows: Array<Record<string, unknown>> = []
+  for (const ch of chapters || []) {
+    const chapterDbId = chapterIdByExternal.get(ch.id)
+    if (!chapterDbId) continue
+    ;(ch.lessons || []).forEach((l, i) => {
+      rows.push({
+        course_id: courseDbId,
+        chapter_id: chapterDbId,
+        external_id: l.id,
+        title: l.title,
+        is_preview: !!l.isPreview,
+        blocks: Array.isArray(l.blocks) ? l.blocks : [],
+        position: i,
+        updated_by: actorId ?? null,
+      })
+    })
+  }
+  return rows
+}
+
+function normalizeBlocks(blocks: unknown): Block[] {
+  if (!Array.isArray(blocks)) return []
+  return blocks.filter((b): b is Block => !!b && typeof b === 'object' && typeof (b as any).type === 'string')
+}
+
+export function fromDbCourse(
+  row: DbCourseRow,
+  chapters: DbChapterRow[],
+  lessons: DbLessonRow[],
+): CourseWithServerMeta {
+  const lessonsByChapterId = new Map<string, DbLessonRow[]>()
+  for (const l of lessons) {
+    const arr = lessonsByChapterId.get(l.chapter_id) || []
+    arr.push(l)
+    lessonsByChapterId.set(l.chapter_id, arr)
+  }
+  for (const arr of lessonsByChapterId.values()) {
+    arr.sort((a, b) => (a.position ?? 0) - (b.position ?? 0) || String(a.external_id || a.id).localeCompare(String(b.external_id || b.id)))
+  }
+  const sortedChapters = [...chapters].sort((a, b) => (a.position ?? 0) - (b.position ?? 0) || String(a.external_id || a.id).localeCompare(String(b.external_id || b.id)))
+
+  const mappedChapters: Chapter[] = sortedChapters.map((ch) => {
+    const ls = lessonsByChapterId.get(ch.id) || []
+    const mappedLessons: Lesson[] = ls.map((l) => ({
+      id: l.external_id || l.id,
+      title: l.title,
+      isPreview: !!l.is_preview,
+      blocks: normalizeBlocks(l.blocks),
+    }))
+    return { id: ch.external_id || ch.id, title: ch.title, lessons: mappedLessons }
+  })
+
+  const status = courseStatus(row)
+  return {
+    id: row.external_id || row.slug || row.id,
+    slug: row.slug,
+    title: row.title,
+    subtitle: row.subtitle || '',
+    description: row.description || '',
+    category: (CATEGORIES.has(String(row.category || '')) ? row.category : 'Theological Studies') as Course['category'],
+    level: (LEVELS.has(String(row.level || '')) ? row.level : 'Beginner') as Course['level'],
+    priceNGN: Math.max(0, Number(row.price_ngn || 0)),
+    instructor: row.instructor || 'CCTSRC Faculty',
+    tags: Array.isArray(row.tags) ? row.tags : [],
+    outcomes: Array.isArray(row.outcomes) ? row.outcomes : [],
+    chapters: mappedChapters,
+    createdAt: row.created_at || new Date().toISOString(),
+    popularity: Number(row.popularity || 0),
+    isPublished: status === 'published',
+    voice_enabled: row.voice_enabled !== false,
+    _server: {
+      dbId: row.id,
+      dbVersion: Number(row.version || 1),
+      dbUpdatedAt: row.updated_at || null,
+      dbStatus: status,
+    },
+  }
+}
+
+export function validateCourseForSave(course: Course): string[] {
+  const errs: string[] = []
+  if (!String(course.title || '').trim()) errs.push('Course title is required.')
+  if (!String(course.slug || '').trim()) errs.push('Course slug is required.')
+  if (!Array.isArray(course.chapters) || course.chapters.length === 0) errs.push('Add at least one chapter.')
+  const seenChapterIds = new Set<string>()
+  const seenLessonIds = new Set<string>()
+  ;(course.chapters || []).forEach((ch, ci) => {
+    const chId = String(ch.id || '').trim()
+    if (!chId) errs.push(`Chapter ${ci + 1} needs an id.`)
+    else if (seenChapterIds.has(chId)) errs.push(`Duplicate chapter id "${chId}".`)
+    else seenChapterIds.add(chId)
+    if (!String(ch.title || '').trim()) errs.push(`Chapter ${ci + 1} needs a title.`)
+    if (!Array.isArray(ch.lessons) || ch.lessons.length === 0) errs.push(`Chapter ${ci + 1} needs at least one lesson.`)
+    ;(ch.lessons || []).forEach((l, li) => {
+      const lId = String(l.id || '').trim()
+      if (!lId) errs.push(`Chapter ${ci + 1}, lesson ${li + 1} needs an id.`)
+      else if (seenLessonIds.has(lId)) errs.push(`Duplicate lesson id "${lId}".`)
+      else seenLessonIds.add(lId)
+      if (!String(l.title || '').trim()) errs.push(`Chapter ${ci + 1}, lesson ${li + 1} needs a title.`)
+      if (!Array.isArray(l.blocks) || l.blocks.length === 0) errs.push(`Chapter ${ci + 1}, lesson ${li + 1} needs at least one block.`)
+      ;(l.blocks || []).forEach((b: any, bi) => {
+        if (b?.type === 'quiz') {
+          const q = b.quiz || {}
+          if (!String(q.question || '').trim()) errs.push(`Quiz in chapter ${ci + 1}, lesson ${li + 1}, block ${bi + 1} needs a question.`)
+          if (!Array.isArray(q.options) || q.options.length < 2) errs.push(`Quiz in chapter ${ci + 1}, lesson ${li + 1} needs at least 2 options.`)
+          if (!Array.isArray(q.correctIds) || q.correctIds.length === 0) errs.push(`Quiz in chapter ${ci + 1}, lesson ${li + 1} needs a correct answer.`)
+        }
+      })
+    })
+  })
+  return errs
+}
+
+export function stripServerMeta(course: CourseWithServerMeta): Course {
+  const { _server, ...rest } = course as any
+  return rest as Course
+}
+
+/**
+ * Build a browser-local -> server import payload from the admin store's
+ * customCourses/courseEdits overlay. Used by migration tooling/tests.
+ */
+export function coursesFromLocalStoreSnapshot(input: {
+  baseCourses: Course[]
+  customCourses?: Course[]
+  courseEdits?: Record<string, Partial<Course>>
+}): Course[] {
+  const custom = input.customCourses || []
+  const edits = input.courseEdits || {}
+  const byId = new Map(custom.map(c => [c.id, c]))
+  const merged = input.baseCourses.map(c => ({ ...(byId.get(c.id) || c) }))
+  const baseIds = new Set(input.baseCourses.map(c => c.id))
+  for (const c of custom) if (!baseIds.has(c.id)) merged.push({ ...c })
+  const seen = new Set<string>()
+  return merged
+    .filter(c => (seen.has(c.id) ? false : (seen.add(c.id), true)))
+    .map(c => (edits[c.id] ? ({ ...c, ...edits[c.id] } as Course) : c))
+}

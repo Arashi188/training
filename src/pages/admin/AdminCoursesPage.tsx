@@ -1,14 +1,13 @@
-import { useMemo, useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
-import { courses } from '../../data/courses'
+import { useEffect, useMemo, useState } from 'react'
+import { courses as staticCourses } from '../../data/courses'
 import type { Course } from '../../types'
-import { applyCourseEdit, catalogCourses, saveCustomCourse, slugifyCourse } from '../../lib/admin/courseCms'
-import { recordAudit } from '../../lib/api/admin'
-import { useActor } from '../../lib/admin/hooks'
+import { catalogCourses, slugifyCourse } from '../../lib/admin/courseCms'
+import { clearCourseDraft, loadCourseDraft } from '../../lib/admin/courseDrafts'
+import { useAdminCourses, useCheckCourseSlug, useDeleteCourse, useSaveAdminCourse, useSetCourseStatus } from '../../lib/admin/hooks'
+import { CourseConflictError } from '../../lib/api/courses'
 import { CourseContentEditor } from './CourseContentEditor'
 import { Badge, Btn, Card, Empty, Field, Input, Modal, PageTitle, Select, Textarea, downloadCsv, fmtDate } from './adminUi'
 
-// Mirrors the Category union in src/types/index.ts
 const categories = [
   'Biblical Studies', 'Pastoral Studies', 'Comparative Studies', 'Theological Studies',
   'Christian Education', 'Mission Studies', 'Religious Studies', 'Church History',
@@ -23,7 +22,10 @@ type SortKey = 'title' | 'price' | 'category'
 type Draft = {
   id: string
   title: string; subtitle: string; description: string
+  slug: string
   category: string; level: string; priceNGN: number; isPublished: boolean; voice_enabled: boolean
+  expectedVersion?: number | null
+  original: Course
 }
 
 type NewDraft = {
@@ -37,19 +39,27 @@ const emptyNew = (): NewDraft => ({
 })
 
 export function AdminCoursesPage() {
-  const actor = useActor()
-  const qc = useQueryClient()
-  const [, bump] = useState(0)
-  const rows = catalogCourses(courses)
+  const coursesQ = useAdminCourses()
+  const saveCourse = useSaveAdminCourse()
+  const setStatus = useSetCourseStatus()
+  const deleteCourse = useDeleteCourse()
+  const checkSlug = useCheckCourseSlug()
+
+  const rows = (coursesQ.data && coursesQ.data.length ? coursesQ.data : catalogCourses(staticCourses)) as Array<Course & { _server?: any }>
+
   const [draft, setDraft] = useState<Draft | null>(null)
   const [contentCourse, setContentCourse] = useState<Course | null>(null)
   const [creating, setCreating] = useState<NewDraft | null>(null)
   const [createError, setCreateError] = useState('')
+  const [actionError, setActionError] = useState('')
+  const [actionInfo, setActionInfo] = useState('')
   const [q, setQ] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [stateFilter, setStateFilter] = useState('all')
   const [sort, setSort] = useState<{ key: SortKey; dir: 'asc' | 'desc' }>({ key: 'title', dir: 'asc' })
   const [page, setPage] = useState(0)
+
+  useEffect(() => { if (!actionInfo) return; const t = setTimeout(() => setActionInfo(''), 4000); return () => clearTimeout(t) }, [actionInfo])
 
   const visible = useMemo(() => {
     const needle = q.trim().toLowerCase()
@@ -58,7 +68,7 @@ export function AdminCoursesPage() {
       if (stateFilter === 'published' && c.isPublished === false) return false
       if (stateFilter === 'draft' && c.isPublished !== false) return false
       if (!needle) return true
-      return [c.title, c.subtitle, c.category, c.level].some((v) => v.toLowerCase().includes(needle))
+      return [c.title, c.subtitle, c.category, c.level, c.slug].some((v) => String(v || '').toLowerCase().includes(needle))
     })
     const dir = sort.dir === 'asc' ? 1 : -1
     return [...list].sort((a, b) => {
@@ -78,53 +88,127 @@ export function AdminCoursesPage() {
   const sortIndicator = (key: SortKey) => (sort.key === key ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : '')
 
   const exportCsv = () => downloadCsv('cctsrc-short-courses.csv', [
-    ['Title', 'Slug', 'Category', 'Level', 'Price NGN', 'State', 'Created'],
+    ['Title', 'Slug', 'Category', 'Level', 'Price NGN', 'State', 'Created', 'Version'],
     ...visible.map((c) => [
       c.title, c.slug, c.category, c.level, c.priceNGN,
-      c.isPublished !== false ? 'published' : 'unpublished', c.createdAt ?? '',
+      c.isPublished !== false ? 'published' : 'unpublished', c.createdAt ?? '', (c as any)._server?.dbVersion ?? '',
     ]),
   ])
 
-  const startEdit = (c: Course) => setDraft({
-    id: c.id,
-    title: c.title, subtitle: c.subtitle, description: c.description,
-    category: c.category, level: c.level, priceNGN: c.priceNGN,
-    isPublished: c.isPublished !== false,
-    voice_enabled: c.voice_enabled !== false,
-  })
-
-  const save = () => {
-    if (!draft) return
-    applyCourseEdit(draft.id, {
-      title: draft.title, subtitle: draft.subtitle, description: draft.description,
-      category: draft.category as Course['category'], level: draft.level as Course['level'],
-      priceNGN: Number(draft.priceNGN) || 0, isPublished: draft.isPublished, voice_enabled: draft.voice_enabled,
+  const startEdit = (c: Course & { _server?: any }) => {
+    setActionError('')
+    setDraft({
+      id: c.id,
+      title: c.title, subtitle: c.subtitle, description: c.description,
+      slug: c.slug,
+      category: c.category, level: c.level, priceNGN: c.priceNGN,
+      isPublished: c.isPublished !== false,
+      voice_enabled: c.voice_enabled !== false,
+      expectedVersion: c._server?.dbVersion ?? null,
+      original: c,
     })
-    recordAudit(actor, 'course.update', 'course', draft.id,
-      `${draft.title} · ₦${draft.priceNGN} · ${draft.isPublished ? 'published' : 'unpublished'} · voice ${draft.voice_enabled ? 'on' : 'off'}`)
-    qc.invalidateQueries({ queryKey: ['admin', 'dashboard'] })
-    bump(x => x + 1)
-    setDraft(null)
   }
 
-  const saveContent = (course: Course) => {
-    saveCustomCourse(course)
-    const chapters = course.chapters?.length || 0
-    const lessons = course.chapters?.reduce((s, ch) => s + (ch.lessons?.length || 0), 0) || 0
-    recordAudit(actor, 'course.content_update', 'course', course.id,
-      `${course.title} · ${chapters} chapter(s), ${lessons} lesson(s)`)
-    qc.invalidateQueries({ queryKey: ['admin', 'dashboard'] })
-    bump(x => x + 1)
-    setContentCourse(null)
+  const saveMeta = async () => {
+    if (!draft) return
+    setActionError('')
+    try {
+      const slug = slugifyCourse(draft.slug || draft.title)
+      const available = await checkSlug.mutateAsync({ slug, excludeExternalId: draft.id })
+      if (!available) { setActionError('That slug is already in use. Choose a different slug.'); return }
+      const next: any = {
+        ...draft.original,
+        title: draft.title,
+        subtitle: draft.subtitle,
+        description: draft.description,
+        slug,
+        category: draft.category as Course['category'],
+        level: draft.level as Course['level'],
+        priceNGN: Number(draft.priceNGN) || 0,
+        isPublished: draft.isPublished,
+        voice_enabled: draft.voice_enabled,
+        expectedVersion: draft.expectedVersion ?? (draft.original as any)._server?.dbVersion ?? null,
+        _server: (draft.original as any)._server,
+      }
+      await saveCourse.mutateAsync({ course: next, mode: 'metadata', expectedVersion: next.expectedVersion })
+      setDraft(null)
+      setActionInfo('Course details saved.')
+    } catch (e: any) {
+      if (e instanceof CourseConflictError || e?.name === 'CourseConflictError') {
+        setActionError(e.message)
+      } else {
+        setActionError(e?.message || 'Could not save course details.')
+      }
+    }
   }
 
-  const createCourse = () => {
+  const openContentEditor = (course: Course) => {
+    setActionError('')
+    const local = loadCourseDraft(course.id)
+    if (local?.course) {
+      setContentCourse(local.course)
+      setActionInfo(`Loaded local draft autosave from ${fmtDate(local.savedAt)}.`)
+    } else {
+      setContentCourse(course)
+    }
+  }
+
+  const saveContent = async (course: Course & { _server?: any }) => {
+    setActionError('')
+    try {
+      const slug = slugifyCourse(course.slug || course.title)
+      const available = await checkSlug.mutateAsync({ slug, excludeExternalId: course.id })
+      if (!available) { setActionError('That slug is already in use. Choose a different slug.'); return }
+      const expectedVersion = (course as any)._server?.dbVersion ?? (rows.find(r => r.id === course.id) as any)?._server?.dbVersion ?? null
+      await saveCourse.mutateAsync({ ...(course as any), slug, expectedVersion })
+      clearCourseDraft(course.id)
+      setContentCourse(null)
+      setActionInfo('Course curriculum saved.')
+    } catch (e: any) {
+      if (e instanceof CourseConflictError || e?.name === 'CourseConflictError') {
+        setActionError(e.message)
+      } else {
+        setActionError(e?.message || 'Could not save course curriculum.')
+      }
+      // keep editor open so local draft autosave remains available
+    }
+  }
+
+  const togglePublish = async (course: any) => {
+    setActionError('')
+    const next = course.isPublished === false ? 'published' : 'draft'
+    try {
+      await setStatus.mutateAsync({ course, status: next as any })
+      setActionInfo(next === 'published' ? 'Course published.' : 'Course unpublished.')
+    } catch (e: any) {
+      setActionError(e?.message || 'Could not update publish state.')
+    }
+  }
+
+  const removeCourse = async (course: any) => {
+    if (!window.confirm(`Delete "${course.title}"? This removes the course from the CMS.`)) return
+    setActionError('')
+    try {
+      await deleteCourse.mutateAsync(course)
+      clearCourseDraft(course.id)
+      setActionInfo('Course deleted.')
+    } catch (e: any) {
+      setActionError(e?.message || 'Could not delete course.')
+    }
+  }
+
+  const createCourse = async () => {
     if (!creating) return
     const title = creating.title.trim()
     if (!title) { setCreateError('Enter a course title.'); return }
     const slug = slugifyCourse(creating.slug || title)
     if (!slug) { setCreateError('Enter a valid slug.'); return }
-    if (rows.some(c => c.slug === slug)) { setCreateError('That slug is already in use. Choose a different slug.'); return }
+    try {
+      const available = await checkSlug.mutateAsync({ slug })
+      if (!available) { setCreateError('That slug is already in use. Choose a different slug.'); return }
+    } catch {
+      if (rows.some(c => c.slug === slug)) { setCreateError('That slug is already in use. Choose a different slug.'); return }
+    }
     const now = new Date().toISOString()
     const id = `custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
     const course: Course = {
@@ -153,20 +237,23 @@ export function AdminCoursesPage() {
               title: 'Introduction',
               isPreview: true,
               blocks: [
-                { type: 'paragraph', text: 'Welcome to this course. Edit the course content in code or extend the CMS to add more lessons and chapters.' },
-                { type: 'takeaway', text: 'This is a starter lesson created from the admin dashboard. You can publish the course when it is ready for learners.' },
+                { type: 'paragraph', text: 'Welcome to this course. Use the Content editor to add chapters, lessons, and blocks.' },
+                { type: 'takeaway', text: 'This is a starter lesson created from the admin dashboard. Publish the course when it is ready for learners.' },
               ],
             },
           ],
         },
       ],
     }
-    saveCustomCourse(course)
-    recordAudit(actor, 'course.create', 'course', id, `${title} · /courses/${slug} · ${course.isPublished ? 'published' : 'unpublished'}`)
-    qc.invalidateQueries({ queryKey: ['admin', 'dashboard'] })
-    setCreating(null)
     setCreateError('')
-    bump(x => x + 1)
+    setActionError('')
+    try {
+      await saveCourse.mutateAsync(course as any)
+      setCreating(null)
+      setActionInfo('Course created.')
+    } catch (e: any) {
+      setCreateError(e?.message || 'Could not create course.')
+    }
   }
 
   const publishedCount = rows.filter(c => c.isPublished !== false).length
@@ -175,7 +262,7 @@ export function AdminCoursesPage() {
     <div className="space-y-4">
       <PageTitle
         title="Short Courses CMS"
-        sub={`Create and edit short courses for the public catalogue. ${publishedCount} of ${rows.length} courses published.`}
+        sub={`Server-backed short-course CMS (with local/dev fallback). ${publishedCount} of ${rows.length} courses published.`}
         actions={
           <div className="flex gap-2">
             <Btn variant="ghost" onClick={exportCsv} disabled={!visible.length}>Export CSV</Btn>
@@ -183,6 +270,14 @@ export function AdminCoursesPage() {
           </div>
         }
       />
+
+      {(coursesQ.isLoading) && <Card><p className="text-sm text-slate-600">Loading courses…</p></Card>}
+      {(actionError || (coursesQ.error as any)?.message) && (
+        <div className="bg-red-50 border border-red-200 text-red-800 rounded-lg p-3 text-sm">
+          {actionError || String((coursesQ.error as any)?.message || 'Could not load courses.')}
+        </div>
+      )}
+      {actionInfo && <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg p-3 text-sm">{actionInfo}</div>}
 
       <Card>
         <div className="flex flex-wrap gap-2 items-center">
@@ -194,17 +289,17 @@ export function AdminCoursesPage() {
           <Select value={stateFilter} onChange={(e) => { setStateFilter(e.target.value); setPage(0) }} className="max-w-[160px]" aria-label="Filter by state">
             <option value="all">All states</option>
             <option value="published">Published only</option>
-            <option value="draft">Unpublished only</option>
+            <option value="draft">Draft/unpublished</option>
           </Select>
           <span className="text-xs text-slate-500">{visible.length} of {rows.length} shown</span>
         </div>
       </Card>
 
       <Card title="Catalogue">
-        {!rows.length && <Empty text="No courses in the catalogue." />}
+        {!rows.length && !coursesQ.isLoading && <Empty text="No courses in the catalogue." />}
         {!!rows.length && (
           <div className="overflow-x-auto -mx-4 px-4">
-            <table className="w-full text-sm min-w-[760px]">
+            <table className="w-full text-sm min-w-[860px]">
               <thead>
                 <tr className="text-left text-slate-500 border-b">
                   <th className="py-2 pr-3 font-medium cursor-pointer select-none" onClick={() => toggleSort('title')}>Course{sortIndicator('title')}</th>
@@ -221,26 +316,26 @@ export function AdminCoursesPage() {
                     <td className="py-2 pr-3">
                       <p className="font-medium text-slate-900">{c.title}</p>
                       <p className="text-xs text-slate-500">{c.subtitle}</p>
-                      <p className="text-xs text-slate-400 font-mono">{c.slug} · added {fmtDate(c.createdAt)}</p>
+                      <p className="text-xs text-slate-400 font-mono">{c.slug} · added {fmtDate(c.createdAt)}{(c as any)._server?.dbVersion ? ` · v${(c as any)._server.dbVersion}` : ''}</p>
                     </td>
                     <td className="py-2 pr-3 text-slate-700">{c.category}</td>
                     <td className="py-2 pr-3">{c.level}</td>
                     <td className="py-2 pr-3 text-right whitespace-nowrap">₦{c.priceNGN.toLocaleString('en-NG')}</td>
                     <td className="py-2 pr-3">
-                      {c.isPublished !== false
-                        ? <Badge tone="green">Published</Badge>
-                        : <Badge tone="amber">Unpublished</Badge>}
+                      {c.isPublished !== false ? <Badge tone="green">Published</Badge> : <Badge tone="amber">Draft</Badge>}
                     </td>
                     <td className="py-2 text-right whitespace-nowrap">
-                      <div className="flex justify-end gap-1">
+                      <div className="flex justify-end gap-1 flex-wrap">
                         <Btn variant="ghost" onClick={() => startEdit(c)}>Edit</Btn>
-                        <Btn variant="ghost" onClick={() => setContentCourse(c)}>Content</Btn>
+                        <Btn variant="ghost" onClick={() => openContentEditor(c)}>Content</Btn>
+                        <Btn variant="ghost" onClick={() => togglePublish(c)}>{c.isPublished !== false ? 'Unpublish' : 'Publish'}</Btn>
+                        <Btn variant="danger" onClick={() => removeCourse(c)}>Delete</Btn>
                       </div>
                     </td>
                   </tr>
                 ))}
                 {!pageRows.length && (
-                  <tr><td colSpan={6}><Empty text={`No courses match your filters.`} /></td></tr>
+                  <tr><td colSpan={6}><Empty text="No courses match your filters." /></td></tr>
                 )}
               </tbody>
             </table>
@@ -259,10 +354,8 @@ export function AdminCoursesPage() {
 
       <Card title="How it works">
         <p className="text-slate-600">
-          Static catalogue courses ship in <code>src/data/courses.ts</code>; this panel can create courses and store edits/overrides in the admin store.
-          Use <strong>Edit</strong> for details (title, copy, category, level, price, publish/voice). Use <strong>Content</strong> to author the full curriculum
-          (chapters, lessons, preview flags, and blocks including paragraphs, headings, lists, takeaways, notes, code, quizzes, and dividers).
-          Unpublishing hides a course from the public catalogue while learners already enrolled keep their access.
+          When Supabase is configured, this panel reads/writes the server-backed short-course CMS (additive schema: courses/chapters/lessons with blocks, draft/published status, versions). In local/dev mode it falls back to static data plus the browser admin store.
+          Use <strong>Edit</strong> for details and slug, <strong>Content</strong> for curriculum (autosaved locally as a draft while editing), and <strong>Publish/Unpublish/Delete</strong> for lifecycle actions (audited). Saves use optimistic locking; if a conflict is reported, reload the latest course and reapply changes.
         </p>
       </Card>
 
@@ -306,17 +399,20 @@ export function AdminCoursesPage() {
             {createError && <p className="sm:col-span-2 text-sm text-red-600">{createError}</p>}
             <div className="sm:col-span-2 flex justify-end gap-2">
               <Btn variant="ghost" onClick={() => setCreating(null)}>Cancel</Btn>
-              <Btn onClick={createCourse}>Create course</Btn>
+              <Btn onClick={createCourse} disabled={saveCourse.isPending}>{saveCourse.isPending ? 'Creating…' : 'Create course'}</Btn>
             </div>
           </div>
         </Modal>
       )}
 
       {draft && (
-        <Modal title="Edit course" onClose={() => setDraft(null)}>
+        <Modal title="Edit course details" onClose={() => setDraft(null)}>
           <div className="grid sm:grid-cols-2 gap-3">
             <div className="sm:col-span-2">
               <Field label="Title"><Input value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} /></Field>
+            </div>
+            <div className="sm:col-span-2">
+              <Field label="Slug (URL)"><Input value={draft.slug} onChange={e => setDraft({ ...draft, slug: slugifyCourse(e.target.value) })} /></Field>
             </div>
             <div className="sm:col-span-2">
               <Field label="Subtitle"><Input value={draft.subtitle} onChange={e => setDraft({ ...draft, subtitle: e.target.value })} /></Field>
@@ -345,9 +441,10 @@ export function AdminCoursesPage() {
               <input type="checkbox" checked={draft.voice_enabled} onChange={e => setDraft({ ...draft, voice_enabled: e.target.checked })} />
               Voice read-aloud enabled for this course
             </label>
+            {draft.expectedVersion != null && <p className="sm:col-span-2 text-xs text-slate-500">Server version: v{draft.expectedVersion} (optimistic locking enabled).</p>}
             <div className="sm:col-span-2 flex justify-end gap-2">
               <Btn variant="ghost" onClick={() => setDraft(null)}>Cancel</Btn>
-              <Btn onClick={save}>Save course</Btn>
+              <Btn onClick={saveMeta} disabled={saveCourse.isPending}>{saveCourse.isPending ? 'Saving…' : 'Save course'}</Btn>
             </div>
           </div>
         </Modal>

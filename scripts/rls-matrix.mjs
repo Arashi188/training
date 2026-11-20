@@ -37,7 +37,8 @@ const REQ_TIMEOUT_MS = Number(process.env.RLS_REQ_TIMEOUT_MS || 10000)
 const tables = [
   'profiles','students','applications','application_checklist','application_events','programmes','units','academic_sessions',
   'grades','attendance_records','student_requests','invoices','payments','ledger_entries','student_holds',
-  'announcements','news_posts','messages','site_settings','audit_log','unit_lecturers','registrations'
+  'announcements','news_posts','messages','site_settings','audit_log','unit_lecturers','registrations',
+  'courses','chapters','lessons','lesson_versions'
 ]
 const ops = ['select','insert','update','delete']
 const roles = [

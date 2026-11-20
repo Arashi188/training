@@ -1,19 +1,18 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
 import { ChevronDown, Clock, BookOpen, CheckCircle2, Lock, Play } from 'lucide-react'
-import { courses as allCourses } from '../../data/courses'
-import { catalogCourses } from '../../lib/admin/courseCms'
 import { courseLessonCount, courseMinutes, lessonMinutes } from '../../lib/readingTime'
 import { formatNGN } from '../../lib/format'
 import { useLmsStore } from '../../store/useLmsStore'
 import { CourseCover } from '../../components/ui/CourseCover'
 import { useTitle } from '../../lib/titles'
 import { useAuth } from '../../lib/auth/useAuth'
+import { useCourseBySlug, useCourseCatalog } from '../../lib/courses/useCourseCatalog'
 
 export function CourseDetailPage() {
   const { slug } = useParams()
-  const courses = useMemo(() => catalogCourses(allCourses), [])
-  const course = courses.find(c=>c.slug===slug)
+  const { course, isLoading } = useCourseBySlug(slug)
+  const { courses } = useCourseCatalog()
   const nav = useNavigate()
   const { openCart, openCheckout } = (useOutletContext() as any) || { openCart:()=>{}, openCheckout:()=>{} }
   const purchases = useLmsStore(s=>s.purchases)
@@ -25,7 +24,10 @@ export function CourseDetailPage() {
   const { user } = useAuth()
   const [openCh, setOpenCh] = useState<string | null>(course?.chapters[0]?.id ?? null)
   useTitle(course?course.title:'Course')
-  if (!course) return <div className="max-w-3xl mx-auto px-4 py-16"><h1 className="text-2xl font-semibold">Course not found</h1><Link to="/courses" className="text-indigo-700 underline">Back to courses</Link></div>
+  if (!course) {
+    if (isLoading) return <div className="max-w-3xl mx-auto px-4 py-16 text-slate-600">Loading course…</div>
+    return <div className="max-w-3xl mx-auto px-4 py-16"><h1 className="text-2xl font-semibold">Course not found</h1><Link to="/courses" className="text-indigo-700 underline">Back to courses</Link></div>
+  }
   const purchased = purchases.includes(course.id)
   const enrolled = enrollments.includes(course.id)
   const entitled = purchased || enrolled

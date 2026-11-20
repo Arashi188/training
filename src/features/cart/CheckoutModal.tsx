@@ -1,13 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { X, CheckCircle2, AlertCircle } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useLmsStore } from '../../store/useLmsStore'
-import { courses as baseCourses } from '../../data/courses'
-import { catalogCourses } from '../../lib/admin/courseCms'
 import { formatNGN } from '../../lib/format'
 import { computeDiscount } from '../../store/useLmsStore'
 import { processPayment } from '../../lib/checkout'
 import { useAuth } from '../../lib/auth/useAuth'
+import { useCourseCatalog } from '../../lib/courses/useCourseCatalog'
 
 export function CheckoutModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { user } = useAuth()
@@ -20,7 +19,7 @@ export function CheckoutModal({ open, onClose }: { open: boolean; onClose: () =>
   const [error,setError]=useState('')
   const [orderId,setOrderId]=useState('')
   const ref=useRef<HTMLDivElement>(null)
-  const courses = useMemo(() => catalogCourses(baseCourses), [open, cart.length])
+  const { courses } = useCourseCatalog()
   const items = cart.map(c => courses.find(x => x.id === c.courseId)).filter(Boolean) as any[]
   const subtotal = items.reduce((s,c)=>s+c.priceNGN,0)
   const { discount } = computeDiscount(subtotal, coupon)

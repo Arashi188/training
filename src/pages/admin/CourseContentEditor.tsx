@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Block, Chapter, Course, Lesson, Quiz } from '../../types'
+import { saveCourseDraft } from '../../lib/admin/courseDrafts'
 import { Btn, Card, Field, Input, Select, Textarea } from './adminUi'
 
 type Props = {
@@ -163,8 +164,32 @@ export function CourseContentEditor({ course, onSave, onCancel }: Props) {
   const [draft, setDraft] = useState<Course>(() => cloneCourse(course))
   const [errors, setErrors] = useState<string[]>([])
   const [expandedLesson, setExpandedLesson] = useState<string | null>(() => course.chapters?.[0]?.lessons?.[0]?.id || null)
+  const [autosaveAt, setAutosaveAt] = useState<string | null>(null)
+  const hydratedKey = useRef<string>('')
 
   const update = (fn: (d: Course) => Course) => setDraft(d => fn(cloneCourse(d)))
+
+  // If a different course is opened, reset editor state.
+  useEffect(() => {
+    if (hydratedKey.current === course.id) return
+    hydratedKey.current = course.id
+    setDraft(cloneCourse(course))
+    setErrors([])
+    setExpandedLesson(course.chapters?.[0]?.lessons?.[0]?.id || null)
+  }, [course])
+
+  // Local draft autosave (browser-local) to reduce data loss; server save is explicit.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      try {
+        saveCourseDraft(draft)
+        setAutosaveAt(new Date().toISOString())
+      } catch {
+        // ignore
+      }
+    }, 800)
+    return () => window.clearTimeout(t)
+  }, [draft])
 
   const stats = useMemo(() => {
     const chapters = draft.chapters?.length || 0
@@ -195,7 +220,10 @@ export function CourseContentEditor({ course, onSave, onCancel }: Props) {
       <div className="bg-white border-b border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="font-semibold text-lg text-slate-900 truncate">Edit curriculum: {draft.title}</h2>
-          <p className="text-xs text-slate-500">{stats.chapters} chapters · {stats.lessons} lessons · {stats.blocks} blocks · <span className="font-mono">{draft.slug}</span></p>
+          <p className="text-xs text-slate-500">
+            {stats.chapters} chapters · {stats.lessons} lessons · {stats.blocks} blocks · <span className="font-mono">{draft.slug}</span>
+            {autosaveAt ? ` · local draft autosaved ${new Date(autosaveAt).toLocaleTimeString()}` : ''}
+          </p>
         </div>
         <div className="flex gap-2">
           <Btn variant="ghost" onClick={onCancel}>Cancel</Btn>

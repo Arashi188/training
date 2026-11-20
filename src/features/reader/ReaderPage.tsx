@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Menu, ChevronLeft, ChevronRight, ChevronDown, CheckCircle2, Circle, Lock, Eye, X, Maximize2, Minimize2, HelpCircle } from 'lucide-react'
-import { courses as baseCourses } from '../../data/courses'
-import { catalogCourses } from '../../lib/admin/courseCms'
 import { courseLessonCount, lessonMinutes } from '../../lib/readingTime'
 import { BlockView, slugify } from './blocks'
 import { useLmsStore } from '../../store/useLmsStore'
@@ -13,6 +11,7 @@ import { buildLessonSpeech } from '../../lib/speech/lessonSpeech'
 import { ReadAloudPlayer, useReadAloudController } from './ReadAloudPlayer'
 import type { VoicePrefs } from '../../lib/speech/voicePrefs'
 import { writeLocalVoicePrefs } from '../../lib/speech/voicePrefs'
+import { useCourseBySlug } from '../../lib/courses/useCourseCatalog'
 
 export function ReaderPage() {
   const params = useParams()
@@ -20,8 +19,7 @@ export function ReaderPage() {
   const lessonId = params.lessonId
   const { user } = useAuth()
   const nav = useNavigate()
-  const courses = useMemo(() => catalogCourses(baseCourses), [])
-  const course = courses.find(c => c.slug === slug)
+  const { course, isLoading } = useCourseBySlug(slug)
   const purchases = useLmsStore(s => s.purchases)
   const enrollments = useLmsStore(s => s.enrollments)
   const progress = useLmsStore(s => s.progress)
@@ -159,7 +157,10 @@ export function ReaderPage() {
 
   const go = useCallback((d: -1 | 1) => { const n = flat[idx + d]; if (n && course) { controller.stop(); nav(`/learn/${course.slug}/${n.id}`) } }, [flat, idx, course, nav, controller])
 
-  if (!course || !lesson) return <div className="min-h-screen flex items-center justify-center"><div className="text-center"><h1 className="text-2xl font-semibold mb-2">Lesson not found</h1><Link to="/courses" className="text-indigo-700 underline">Back to courses</Link></div></div>
+  if (!course || !lesson) {
+    if (isLoading) return <div className="min-h-screen flex items-center justify-center"><p className="text-slate-600">Loading lesson…</p></div>
+    return <div className="min-h-screen flex items-center justify-center"><div className="text-center"><h1 className="text-2xl font-semibold mb-2">Lesson not found</h1><Link to="/courses" className="text-indigo-700 underline">Back to courses</Link></div></div>
+  }
 
   const unanswered = lesson.blocks.filter(b => b.type === 'quiz').map(b => (b as any).quiz.id).filter(id => !quizAnswers[id]?.checked)
   const toggle = () => {

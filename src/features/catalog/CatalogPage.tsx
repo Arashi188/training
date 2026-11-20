@@ -1,24 +1,23 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom'
 import { Search, X, Clock, BookOpen } from 'lucide-react'
-import { courses as allCourses } from '../../data/courses'
-import { publishedCourses } from '../../lib/admin/courseCms'
 import { formatNGN } from '../../lib/format'
 import { courseLessonCount, courseMinutes } from '../../lib/readingTime'
 import { useLmsStore } from '../../store/useLmsStore'
 import { CourseCover } from '../../components/ui/CourseCover'
 import { useTitle } from '../../lib/titles'
 import { useAuth } from '../../lib/auth/useAuth'
+import { usePublicCourseCatalog } from '../../lib/courses/useCourseCatalog'
 
 export function CatalogPage() {
   useTitle('Courses')
-  // Public catalogue: admin CMS edits/custom courses applied, unpublished courses hidden.
-  const courses = useMemo(() => publishedCourses(allCourses), [])
+  // Public catalogue: server-backed when available (published only), with static/local fallback.
+  const { courses, isLoading: coursesLoading } = usePublicCourseCatalog()
   const categories = useMemo(() => ['All', ...Array.from(new Set(courses.map(c=>c.category)))] as const, [courses])
   const [params, setParams] = useSearchParams()
   const [q, setQ] = useState(params.get('q') ?? '')
   const [debounced, setDebounced] = useState(q)
-  const [loading, setLoading] = useState(true)
+  const [uiLoading, setUiLoading] = useState(true)
   const { openCart } = (useOutletContext() as any) || { openCart: ()=>{} }
   const purchases = useLmsStore(s=>s.purchases)
   const enrollments = useLmsStore(s=>s.enrollments)
@@ -28,7 +27,8 @@ export function CatalogPage() {
   const pushToast = useLmsStore(s=>s.pushToast)
   const { user } = useAuth()
   const nav = useNavigate()
-  useEffect(()=>{ const t=setTimeout(()=>setLoading(false), 300); return ()=>clearTimeout(t) },[])
+  useEffect(()=>{ const t=setTimeout(()=>setUiLoading(false), 300); return ()=>clearTimeout(t) },[])
+  const loading = uiLoading || (coursesLoading && !courses.length)
   useEffect(()=>{ const t=setTimeout(()=>setDebounced(q), 300); return ()=>clearTimeout(t)},[q])
   const cat = params.get('cat') ?? 'All'
   const level = params.get('level') ?? 'All'

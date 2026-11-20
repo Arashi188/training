@@ -1,4 +1,4 @@
-// React Query hooks over the admin API (src/lib/api/admin.ts).
+﻿// React Query hooks over the admin API (src/lib/api/admin.ts).
 // Every mutation invalidates the queries that read the same data so the
 // dashboard stays consistent without manual refetching.
 
@@ -11,6 +11,19 @@ import type {
 } from './store'
 import type { ApplicationStatus } from '../api/admin'
 import type { StaffRole } from '../auth/roles'
+import type { Course } from '../../types'
+import { supabase } from '../supabase/client'
+import { courses as staticCourses } from '../../data/courses'
+import { applyCourseEdit, catalogCourses, deleteCustomCourse, saveCustomCourse } from './courseCms'
+import { recordAudit } from '../api/admin'
+import {
+  checkSlugAvailable,
+  deleteServerCourse,
+  listServerCourses,
+  saveServerCourse,
+  setServerCourseStatus,
+  type CourseSaveInput,
+} from '../api/courses'
 
 export const adminKeys = {
   dashboard: ['admin', 'dashboard'] as const,
@@ -36,9 +49,10 @@ export const adminKeys = {
   scholarships: ['admin', 'scholarships'] as const,
   awards: ['admin', 'awards'] as const,
   pronunciations: ['admin', 'pronunciations'] as const,
+  courses: ['admin', 'courses'] as const,
 }
 
-/** The signed-in admin's email — used as the audit actor. */
+/** The signed-in admin's email â€” used as the audit actor. */
 export function useActor() {
   const { user } = useAuth()
   return user?.email || 'admin'
@@ -56,7 +70,7 @@ export function useStaffAccounts() {
   return useQuery({ queryKey: adminKeys.staff, queryFn: api.fetchStaffAccounts })
 }
 
-/** Assign/revoke a staff role by email (super admin only — page + RLS gated). */
+/** Assign/revoke a staff role by email (super admin only â€” page + RLS gated). */
 export function useAssignStaffRole() {
   const qc = useQueryClient()
   const actor = useActor()
@@ -88,7 +102,7 @@ export function useUpdateApplicationStatus() {
   })
 }
 
-/** §2.1 checklist for one application (per programme level). */
+/** Â§2.1 checklist for one application (per programme level). */
 export function useChecklist(app: ApplicationRow | undefined, enabled: boolean) {
   return useQuery({
     queryKey: adminKeys.checklist(app?.ref ?? 'none'),
@@ -222,7 +236,7 @@ export function useDeleteGrade() {
   })
 }
 
-// ────────────────────────────── academics: sessions ────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ academics: sessions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export function useSessions() {
   return useQuery({ queryKey: ['admin', 'sessions'] as const, queryFn: api.listSessions })
 }
@@ -240,7 +254,7 @@ export function useSaveSession() {
   })
 }
 
-// ─────────────────────────── units & lecturer assignment ───────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ units & lecturer assignment â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export function useUnits(programmeSlug?: string) {
   return useQuery({
     queryKey: ['admin', 'units', programmeSlug ?? 'all'] as const,
@@ -278,7 +292,7 @@ export function useRemoveLecturer() {
   })
 }
 
-// ───────────────────────────────────── attendance ──────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ attendance â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export function useAttendance(filter?: { unitCode?: string; date?: string }) {
   return useQuery({
     queryKey: ['admin', 'attendance', filter?.unitCode ?? 'all', filter?.date ?? 'all'] as const,
@@ -427,7 +441,7 @@ export function useStudentRows(): StudentRow[] {
   return q.data ?? []
 }
 
-// ─────────────────────────────────────────────────── requests ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ requests â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export function useRequests() {
   return useQuery({ queryKey: adminKeys.requests, queryFn: api.listRequests })
 }
@@ -446,7 +460,7 @@ export function useDecideRequest() {
   })
 }
 
-/** Portal: student files a new request (§3.7/§3.8/§3.15 forms). */
+/** Portal: student files a new request (Â§3.7/Â§3.8/Â§3.15 forms). */
 export function useSubmitRequest() {
   const qc = useQueryClient()
   const actor = useActor()
@@ -473,7 +487,7 @@ export function useWithdrawRequest() {
   })
 }
 
-// ──────────────────────────────────────────────────── finance ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ finance â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export function useInvoices() {
   return useQuery({ queryKey: adminKeys.invoices, queryFn: api.listInvoices })
 }
@@ -609,3 +623,109 @@ export function useDeletePronunciation() {
     },
   })
 }
+
+export function useAdminCourses() {
+  return useQuery({
+    queryKey: adminKeys.courses,
+    queryFn: async (): Promise<(Course & { _server?: any })[]> => {
+      if (supabase) {
+        try {
+          return await listServerCourses({ withContent: true })
+        } catch {
+          // fallback to local/static for dev-offline
+        }
+      }
+      return catalogCourses(staticCourses) as any
+    },
+  })
+}
+
+export function useSaveAdminCourse() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: async (input: CourseSaveInput | { course: Course; mode?: 'metadata' | 'full'; expectedVersion?: number | null }) => {
+      const course = ('course' in input ? input.course : input) as CourseSaveInput
+      const expectedVersion = ('expectedVersion' in input ? input.expectedVersion : (course as any).expectedVersion) ?? (course as any)._server?.dbVersion ?? null
+      if (supabase) {
+        const saved = await saveServerCourse({ ...(course as any), expectedVersion }, actor)
+        recordAudit(actor, 'course.save', 'course', saved.id, `${saved.title}`)
+        return saved
+      }
+      // Local/dev fallback: preserve previous behavior
+      if ((input as any).mode === 'metadata') {
+        applyCourseEdit(course.id, {
+          title: course.title, subtitle: course.subtitle, description: course.description,
+          category: course.category as any, level: course.level as any, priceNGN: course.priceNGN,
+          isPublished: course.isPublished, voice_enabled: course.voice_enabled,
+        })
+      } else {
+        saveCustomCourse(course)
+      }
+      recordAudit(actor, 'course.save_local', 'course', course.id, `${course.title}`)
+      return course
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.courses })
+      qc.invalidateQueries({ queryKey: adminKeys.dashboard })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+      qc.invalidateQueries({ queryKey: ['public-courses'] })
+      qc.invalidateQueries({ queryKey: ['course'] })
+    },
+  })
+}
+
+export function useSetCourseStatus() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: async ({ course, status }: { course: any; status: 'draft' | 'published' }) => {
+      if (supabase) return setServerCourseStatus(course, status, actor)
+      applyCourseEdit(course.id, { isPublished: status === 'published' })
+      recordAudit(actor, status === 'published' ? 'course.publish' : 'course.unpublish', 'course', course.id, `${course.title} â†’ ${status}`)
+      return { ...course, isPublished: status === 'published' }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.courses })
+      qc.invalidateQueries({ queryKey: adminKeys.dashboard })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+      qc.invalidateQueries({ queryKey: ['public-courses'] })
+      qc.invalidateQueries({ queryKey: ['course'] })
+    },
+  })
+}
+
+export function useDeleteCourse() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: async (course: any) => {
+      if (supabase) return deleteServerCourse(course, actor)
+      deleteCustomCourse(course.id)
+      recordAudit(actor, 'course.delete_local', 'course', course.id, `${course.title}`)
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.courses })
+      qc.invalidateQueries({ queryKey: adminKeys.dashboard })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+      qc.invalidateQueries({ queryKey: ['public-courses'] })
+      qc.invalidateQueries({ queryKey: ['course'] })
+    },
+  })
+}
+
+export function useCheckCourseSlug() {
+  return useMutation({
+    mutationFn: ({ slug, excludeExternalId }: { slug: string; excludeExternalId?: string | null }) => {
+      if (supabase) return checkSlugAvailable(slug, excludeExternalId)
+      const s = slugifyCourse(slug)
+      const taken = catalogCourses(staticCourses).some(c => c.slug === s && c.id !== excludeExternalId)
+      return Promise.resolve(!taken)
+    },
+  })
+}
+
+function slugifyCourse(s: string) {
+  return s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'course'
+}
+

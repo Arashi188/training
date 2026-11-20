@@ -4,10 +4,9 @@ import { useTitle } from '../lib/titles'
 import { useLmsStore } from '../store/useLmsStore'
 import { useAuth } from '../lib/auth/useAuth'
 import { brand } from '../config/brand'
-import { courses as baseCourses } from '../data/courses'
-import { catalogCourses } from '../lib/admin/courseCms'
 import { courseLessonCount } from '../lib/readingTime'
 import { computeTotal } from '../lib/logic'
+import { useCourseCatalog } from '../lib/courses/useCourseCatalog'
 import {
   DROP_REFUNDS, LATE_ABSENCE_EQUIVALENT, attendancePenalty, degreeClass, gpaOf,
   incompleteOverdue, letterFor, registrationWindow, daysLeftInWindow,
@@ -27,7 +26,7 @@ import { fmtDate, fmtDateTime } from '../pages/admin/adminUi'
 export function PortalPage() {
   useTitle('Student Portal')
   const { user } = useAuth()
-  const courses = useMemo(() => catalogCourses(baseCourses), [])
+  const { courses } = useCourseCatalog()
   const progress = useLmsStore(s => s.progress)
   const purchases = useLmsStore(s => s.purchases)
   const enrollments = useLmsStore(s => s.enrollments)

@@ -1,19 +1,17 @@
-import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { Flame, Clock, CheckCircle2, BookOpen, Trophy, ArrowRight } from 'lucide-react'
 import { useLmsStore } from '../../store/useLmsStore'
-import { courses as baseCourses } from '../../data/courses'
-import { catalogCourses } from '../../lib/admin/courseCms'
 import { computeStreak, last7Days } from '../../lib/streak'
 import { courseLessonCount } from '../../lib/readingTime'
 import { formatDate, formatNGN } from '../../lib/format'
 import { useAuth } from '../../lib/auth/useAuth'
 import { CourseCover } from '../../components/ui/CourseCover'
 import { useTitle } from '../../lib/titles'
+import { useCourseCatalog } from '../../lib/courses/useCourseCatalog'
 
 export function DashboardPage() {
   useTitle('Dashboard')
-  const courses = useMemo(() => catalogCourses(baseCourses), [])
+  const { courses } = useCourseCatalog()
   const { user } = useAuth()
   const purchases = useLmsStore(s=>s.purchases)
   const enrollments = useLmsStore(s=>s.enrollments)

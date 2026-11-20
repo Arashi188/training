@@ -1,9 +1,8 @@
-import { useMemo } from 'react'
+
 import { Link, useParams } from 'react-router-dom'
 import { useTitle } from '../lib/titles'
 import { OfficialNotice } from '../components/OfficialNotice'
-import { courses as baseCourses } from '../data/courses'
-import { catalogCourses } from '../lib/admin/courseCms'
+import { usePublicCourseCatalog } from '../lib/courses/useCourseCatalog'
 import { CourseCover } from '../components/ui/CourseCover'
 import { programmes, type Programme, type ProgrammeLevel } from '../data/programmes'
 import { deliveryMix, deliveryNotes } from '../data/admissions'
@@ -102,7 +101,7 @@ export function ProgrammesPage() {
 export function ProgrammeLevelPage({ level }: { level: string }) {
   const data = groups[level]
   useTitle(data?.title || 'Programme')
-  const courses = useMemo(() => catalogCourses(baseCourses), [])
+  const { courses } = usePublicCourseCatalog()
   if (!data) return <div className="mx-auto max-w-7xl px-4 py-10">Not found</div>
   const items = byLevel(data.levels)
   return (
