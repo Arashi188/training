@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-21T11:42:34.377Z",
+  "generatedAt": "2026-11-21T12:20:07.040Z",
   "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
   "roles": [
     "admissions",
@@ -520,12 +520,156 @@
     },
     {
       "role": "admissions",
-      "table": "storage:application-documents",
+      "table": "course_access",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "admissions",
+      "table": "course_access",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "admissions",
+      "table": "course_access",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "course_access",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "orders",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "admissions",
+      "table": "orders",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "admissions",
+      "table": "orders",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "orders",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "order_items",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "admissions",
+      "table": "order_items",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "admissions",
+      "table": "order_items",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "order_items",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "coupons",
       "op": "select",
       "expected": "allow",
       "actual": "allow",
       "pass": true,
-      "detail": "list ok"
+      "detail": "row visible"
+    },
+    {
+      "role": "admissions",
+      "table": "coupons",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "admissions",
+      "table": "coupons",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "coupons",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "storage:application-documents",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": null,
+      "detail": "bucket empty or no visible probe object; inconclusive"
     },
     {
       "role": "anon",
@@ -1025,6 +1169,150 @@
     {
       "role": "anon",
       "table": "lessons",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "anon",
+      "table": "course_access",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "anon",
+      "table": "course_access",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "anon",
+      "table": "course_access",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "anon",
+      "table": "course_access",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "anon",
+      "table": "orders",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "anon",
+      "table": "orders",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "anon",
+      "table": "orders",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "anon",
+      "table": "orders",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "anon",
+      "table": "order_items",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "anon",
+      "table": "order_items",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "anon",
+      "table": "order_items",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "anon",
+      "table": "order_items",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "anon",
+      "table": "coupons",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "anon",
+      "table": "coupons",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "anon",
+      "table": "coupons",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "anon",
+      "table": "coupons",
       "op": "delete",
       "expected": "deny",
       "actual": "deny",
@@ -1546,6 +1834,150 @@
     },
     {
       "role": "content_editor",
+      "table": "course_access",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "content_editor",
+      "table": "course_access",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "content_editor",
+      "table": "course_access",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
+      "table": "course_access",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
+      "table": "orders",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "content_editor",
+      "table": "orders",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "content_editor",
+      "table": "orders",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
+      "table": "orders",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
+      "table": "order_items",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "content_editor",
+      "table": "order_items",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "content_editor",
+      "table": "order_items",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
+      "table": "order_items",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
+      "table": "coupons",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "content_editor",
+      "table": "coupons",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "content_editor",
+      "table": "coupons",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
+      "table": "coupons",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
       "table": "storage:application-documents",
       "op": "select",
       "expected": "deny",
@@ -2059,6 +2491,150 @@
     },
     {
       "role": "finance",
+      "table": "course_access",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "finance",
+      "table": "course_access",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "finance",
+      "table": "course_access",
+      "op": "update",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified changed via service role (returned 1)"
+    },
+    {
+      "role": "finance",
+      "table": "course_access",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified deleted via service role (returned 1)"
+    },
+    {
+      "role": "finance",
+      "table": "orders",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "finance",
+      "table": "orders",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "finance",
+      "table": "orders",
+      "op": "update",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified changed via service role (returned 1)"
+    },
+    {
+      "role": "finance",
+      "table": "orders",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified deleted via service role (returned 1)"
+    },
+    {
+      "role": "finance",
+      "table": "order_items",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "finance",
+      "table": "order_items",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "finance",
+      "table": "order_items",
+      "op": "update",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified changed via service role (returned 1)"
+    },
+    {
+      "role": "finance",
+      "table": "order_items",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified deleted via service role (returned 1)"
+    },
+    {
+      "role": "finance",
+      "table": "coupons",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "finance",
+      "table": "coupons",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "finance",
+      "table": "coupons",
+      "op": "update",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified changed via service role (returned 1)"
+    },
+    {
+      "role": "finance",
+      "table": "coupons",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified deleted via service role (returned 1)"
+    },
+    {
+      "role": "finance",
       "table": "storage:application-documents",
       "op": "select",
       "expected": "deny",
@@ -2572,6 +3148,150 @@
     },
     {
       "role": "lecturer_assigned",
+      "table": "course_access",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "course_access",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "course_access",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "course_access",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "orders",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "orders",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "orders",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "orders",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "order_items",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "order_items",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "order_items",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "order_items",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "coupons",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "coupons",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "coupons",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "coupons",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_assigned",
       "table": "storage:application-documents",
       "op": "select",
       "expected": "deny",
@@ -3077,6 +3797,150 @@
     {
       "role": "lecturer_unassigned",
       "table": "lessons",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "course_access",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "course_access",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "course_access",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "course_access",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "orders",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "orders",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "orders",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "orders",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "order_items",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "order_items",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "order_items",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "order_items",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "coupons",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "coupons",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "coupons",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "coupons",
       "op": "delete",
       "expected": "deny",
       "actual": "deny",
@@ -3598,6 +4462,150 @@
     },
     {
       "role": "registrar",
+      "table": "course_access",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "registrar",
+      "table": "course_access",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "registrar",
+      "table": "course_access",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "registrar",
+      "table": "course_access",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "registrar",
+      "table": "orders",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "registrar",
+      "table": "orders",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "registrar",
+      "table": "orders",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "registrar",
+      "table": "orders",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "registrar",
+      "table": "order_items",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "registrar",
+      "table": "order_items",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "registrar",
+      "table": "order_items",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "registrar",
+      "table": "order_items",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "registrar",
+      "table": "coupons",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "registrar",
+      "table": "coupons",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "registrar",
+      "table": "coupons",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "registrar",
+      "table": "coupons",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "registrar",
       "table": "storage:application-documents",
       "op": "select",
       "expected": "deny",
@@ -4111,6 +5119,150 @@
     },
     {
       "role": "student_linked",
+      "table": "course_access",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "student_linked",
+      "table": "course_access",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "student_linked",
+      "table": "course_access",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "student_linked",
+      "table": "course_access",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "student_linked",
+      "table": "orders",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "student_linked",
+      "table": "orders",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "student_linked",
+      "table": "orders",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "student_linked",
+      "table": "orders",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "student_linked",
+      "table": "order_items",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "student_linked",
+      "table": "order_items",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "student_linked",
+      "table": "order_items",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "student_linked",
+      "table": "order_items",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "student_linked",
+      "table": "coupons",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "student_linked",
+      "table": "coupons",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "student_linked",
+      "table": "coupons",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "student_linked",
+      "table": "coupons",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "student_linked",
       "table": "storage:application-documents",
       "op": "select",
       "expected": "deny",
@@ -4624,6 +5776,150 @@
     },
     {
       "role": "student_unlinked",
+      "table": "course_access",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "student_unlinked",
+      "table": "course_access",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "student_unlinked",
+      "table": "course_access",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "student_unlinked",
+      "table": "course_access",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "student_unlinked",
+      "table": "orders",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "student_unlinked",
+      "table": "orders",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "student_unlinked",
+      "table": "orders",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "student_unlinked",
+      "table": "orders",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "student_unlinked",
+      "table": "order_items",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "student_unlinked",
+      "table": "order_items",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "student_unlinked",
+      "table": "order_items",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "student_unlinked",
+      "table": "order_items",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "student_unlinked",
+      "table": "coupons",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "student_unlinked",
+      "table": "coupons",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "student_unlinked",
+      "table": "coupons",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "student_unlinked",
+      "table": "coupons",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "student_unlinked",
       "table": "storage:application-documents",
       "op": "select",
       "expected": "deny",
@@ -5137,12 +6433,156 @@
     },
     {
       "role": "super_admin",
-      "table": "storage:application-documents",
+      "table": "course_access",
       "op": "select",
       "expected": "allow",
       "actual": "allow",
       "pass": true,
-      "detail": "list ok"
+      "detail": "row visible"
+    },
+    {
+      "role": "super_admin",
+      "table": "course_access",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "super_admin",
+      "table": "course_access",
+      "op": "update",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified changed via service role (returned 1)"
+    },
+    {
+      "role": "super_admin",
+      "table": "course_access",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified deleted via service role (returned 1)"
+    },
+    {
+      "role": "super_admin",
+      "table": "orders",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "super_admin",
+      "table": "orders",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "super_admin",
+      "table": "orders",
+      "op": "update",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified changed via service role (returned 1)"
+    },
+    {
+      "role": "super_admin",
+      "table": "orders",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified deleted via service role (returned 1)"
+    },
+    {
+      "role": "super_admin",
+      "table": "order_items",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "super_admin",
+      "table": "order_items",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "super_admin",
+      "table": "order_items",
+      "op": "update",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified changed via service role (returned 1)"
+    },
+    {
+      "role": "super_admin",
+      "table": "order_items",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified deleted via service role (returned 1)"
+    },
+    {
+      "role": "super_admin",
+      "table": "coupons",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "super_admin",
+      "table": "coupons",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "super_admin",
+      "table": "coupons",
+      "op": "update",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified changed via service role (returned 1)"
+    },
+    {
+      "role": "super_admin",
+      "table": "coupons",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified deleted via service role (returned 1)"
+    },
+    {
+      "role": "super_admin",
+      "table": "storage:application-documents",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": null,
+      "detail": "bucket empty or no visible probe object; inconclusive"
     }
   ]
 }

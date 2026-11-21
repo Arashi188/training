@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-11-21T11:41:52.302Z",
+  "generatedAt": "2026-11-21T12:18:19.900Z",
   "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
   "role": "finance",
   "roleLimitMs": 120000,
   "requestTimeoutMs": 10000,
   "status": "complete",
-  "durationMs": 37202,
-  "resultCount": 57,
+  "durationMs": 45973,
+  "resultCount": 73,
   "results": [
     {
       "role": "finance",
@@ -511,6 +511,150 @@
       "actual": "deny",
       "pass": true,
       "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "finance",
+      "table": "course_access",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "finance",
+      "table": "course_access",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "finance",
+      "table": "course_access",
+      "op": "update",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified changed via service role (returned 1)"
+    },
+    {
+      "role": "finance",
+      "table": "course_access",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified deleted via service role (returned 1)"
+    },
+    {
+      "role": "finance",
+      "table": "orders",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "finance",
+      "table": "orders",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "finance",
+      "table": "orders",
+      "op": "update",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified changed via service role (returned 1)"
+    },
+    {
+      "role": "finance",
+      "table": "orders",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified deleted via service role (returned 1)"
+    },
+    {
+      "role": "finance",
+      "table": "order_items",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "finance",
+      "table": "order_items",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "finance",
+      "table": "order_items",
+      "op": "update",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified changed via service role (returned 1)"
+    },
+    {
+      "role": "finance",
+      "table": "order_items",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified deleted via service role (returned 1)"
+    },
+    {
+      "role": "finance",
+      "table": "coupons",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "finance",
+      "table": "coupons",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "finance",
+      "table": "coupons",
+      "op": "update",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified changed via service role (returned 1)"
+    },
+    {
+      "role": "finance",
+      "table": "coupons",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified deleted via service role (returned 1)"
     },
     {
       "role": "finance",

@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-11-21T11:35:21.946Z",
+  "generatedAt": "2026-11-21T12:20:06.441Z",
   "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
   "role": "super_admin",
   "roleLimitMs": 120000,
   "requestTimeoutMs": 10000,
   "status": "complete",
-  "durationMs": 42338,
-  "resultCount": 57,
+  "durationMs": 52153,
+  "resultCount": 73,
   "results": [
     {
       "role": "super_admin",
@@ -514,12 +514,156 @@
     },
     {
       "role": "super_admin",
-      "table": "storage:application-documents",
+      "table": "course_access",
       "op": "select",
       "expected": "allow",
       "actual": "allow",
       "pass": true,
-      "detail": "list ok"
+      "detail": "row visible"
+    },
+    {
+      "role": "super_admin",
+      "table": "course_access",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "super_admin",
+      "table": "course_access",
+      "op": "update",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified changed via service role (returned 1)"
+    },
+    {
+      "role": "super_admin",
+      "table": "course_access",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified deleted via service role (returned 1)"
+    },
+    {
+      "role": "super_admin",
+      "table": "orders",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "super_admin",
+      "table": "orders",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "super_admin",
+      "table": "orders",
+      "op": "update",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified changed via service role (returned 1)"
+    },
+    {
+      "role": "super_admin",
+      "table": "orders",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified deleted via service role (returned 1)"
+    },
+    {
+      "role": "super_admin",
+      "table": "order_items",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "super_admin",
+      "table": "order_items",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "super_admin",
+      "table": "order_items",
+      "op": "update",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified changed via service role (returned 1)"
+    },
+    {
+      "role": "super_admin",
+      "table": "order_items",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified deleted via service role (returned 1)"
+    },
+    {
+      "role": "super_admin",
+      "table": "coupons",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "super_admin",
+      "table": "coupons",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "super_admin",
+      "table": "coupons",
+      "op": "update",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified changed via service role (returned 1)"
+    },
+    {
+      "role": "super_admin",
+      "table": "coupons",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified deleted via service role (returned 1)"
+    },
+    {
+      "role": "super_admin",
+      "table": "storage:application-documents",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": null,
+      "detail": "bucket empty or no visible probe object; inconclusive"
     }
   ]
 }

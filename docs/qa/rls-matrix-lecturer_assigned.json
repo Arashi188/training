@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-11-21T11:39:11.038Z",
+  "generatedAt": "2026-11-21T12:14:57.950Z",
   "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
   "role": "lecturer_assigned",
   "roleLimitMs": 120000,
   "requestTimeoutMs": 10000,
   "status": "complete",
-  "durationMs": 41786,
-  "resultCount": 57,
+  "durationMs": 47327,
+  "resultCount": 73,
   "results": [
     {
       "role": "lecturer_assigned",
@@ -506,6 +506,150 @@
     {
       "role": "lecturer_assigned",
       "table": "lessons",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "course_access",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "course_access",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "course_access",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "course_access",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "orders",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "orders",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "orders",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "orders",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "order_items",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "order_items",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "order_items",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "order_items",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "coupons",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "coupons",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "coupons",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "coupons",
       "op": "delete",
       "expected": "deny",
       "actual": "deny",

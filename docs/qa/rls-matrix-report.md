@@ -1,6 +1,6 @@
 # RLS Matrix Report
 
-Generated: 2026-11-21T11:42:34.377Z
+Generated: 2026-11-21T12:20:07.040Z
 Environment: https://qhadntzjzzgnfwktcbpq.supabase.co
 Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_unassigned, registrar, student_linked, student_unlinked, super_admin
 
@@ -64,7 +64,23 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | admissions | lessons | insert | deny | setup_skipped | SKIP | no insert template |
 | admissions | lessons | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | admissions | lessons | delete | deny | deny | PASS | row still exists via service role (returned 0) |
-| admissions | storage:application-documents | select | allow | allow | PASS | list ok |
+| admissions | course_access | select | deny | deny | PASS | no row / filtered by RLS |
+| admissions | course_access | insert | deny | setup_skipped | SKIP | no insert template |
+| admissions | course_access | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| admissions | course_access | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| admissions | orders | select | deny | deny | PASS | no row / filtered by RLS |
+| admissions | orders | insert | deny | setup_skipped | SKIP | no insert template |
+| admissions | orders | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| admissions | orders | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| admissions | order_items | select | deny | deny | PASS | no row / filtered by RLS |
+| admissions | order_items | insert | deny | setup_skipped | SKIP | no insert template |
+| admissions | order_items | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| admissions | order_items | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| admissions | coupons | select | allow | allow | PASS | row visible |
+| admissions | coupons | insert | deny | setup_skipped | SKIP | no insert template |
+| admissions | coupons | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| admissions | coupons | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| admissions | storage:application-documents | select | allow | deny |  | bucket empty or no visible probe object; inconclusive |
 | anon | profiles | select | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | anon | profiles | insert | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | anon | profiles | update | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
@@ -121,6 +137,22 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | anon | lessons | insert | deny | setup_skipped | SKIP | no insert template |
 | anon | lessons | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | anon | lessons | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| anon | course_access | select | deny | deny | PASS | no row / filtered by RLS |
+| anon | course_access | insert | deny | setup_skipped | SKIP | no insert template |
+| anon | course_access | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| anon | course_access | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| anon | orders | select | deny | deny | PASS | no row / filtered by RLS |
+| anon | orders | insert | deny | setup_skipped | SKIP | no insert template |
+| anon | orders | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| anon | orders | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| anon | order_items | select | deny | deny | PASS | no row / filtered by RLS |
+| anon | order_items | insert | deny | setup_skipped | SKIP | no insert template |
+| anon | order_items | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| anon | order_items | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| anon | coupons | select | allow | allow | PASS | row visible |
+| anon | coupons | insert | deny | setup_skipped | SKIP | no insert template |
+| anon | coupons | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| anon | coupons | delete | deny | deny | PASS | row still exists via service role (returned 0) |
 | anon | storage:application-documents | select | deny | deny | PASS | no error, no visible items (RLS-filtered or empty bucket) |
 | content_editor | profiles | select | allow | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | content_editor | profiles | insert | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
@@ -178,6 +210,22 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | content_editor | lessons | insert | allow | setup_skipped | SKIP | no insert template |
 | content_editor | lessons | update | allow | allow | PASS | verified changed via service role (returned 1) |
 | content_editor | lessons | delete | allow | allow | PASS | verified deleted via service role (returned 1) |
+| content_editor | course_access | select | deny | deny | PASS | no row / filtered by RLS |
+| content_editor | course_access | insert | deny | setup_skipped | SKIP | no insert template |
+| content_editor | course_access | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| content_editor | course_access | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| content_editor | orders | select | deny | deny | PASS | no row / filtered by RLS |
+| content_editor | orders | insert | deny | setup_skipped | SKIP | no insert template |
+| content_editor | orders | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| content_editor | orders | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| content_editor | order_items | select | deny | deny | PASS | no row / filtered by RLS |
+| content_editor | order_items | insert | deny | setup_skipped | SKIP | no insert template |
+| content_editor | order_items | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| content_editor | order_items | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| content_editor | coupons | select | allow | allow | PASS | row visible |
+| content_editor | coupons | insert | deny | setup_skipped | SKIP | no insert template |
+| content_editor | coupons | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| content_editor | coupons | delete | deny | deny | PASS | row still exists via service role (returned 0) |
 | content_editor | storage:application-documents | select | deny | deny | PASS | no error, no visible items (RLS-filtered or empty bucket) |
 | finance | profiles | select | allow | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | finance | profiles | insert | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
@@ -235,6 +283,22 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | finance | lessons | insert | deny | setup_skipped | SKIP | no insert template |
 | finance | lessons | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | finance | lessons | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| finance | course_access | select | allow | allow | PASS | row visible |
+| finance | course_access | insert | allow | setup_skipped | SKIP | no insert template |
+| finance | course_access | update | allow | allow | PASS | verified changed via service role (returned 1) |
+| finance | course_access | delete | allow | allow | PASS | verified deleted via service role (returned 1) |
+| finance | orders | select | allow | allow | PASS | row visible |
+| finance | orders | insert | allow | setup_skipped | SKIP | no insert template |
+| finance | orders | update | allow | allow | PASS | verified changed via service role (returned 1) |
+| finance | orders | delete | allow | allow | PASS | verified deleted via service role (returned 1) |
+| finance | order_items | select | allow | allow | PASS | row visible |
+| finance | order_items | insert | allow | setup_skipped | SKIP | no insert template |
+| finance | order_items | update | allow | allow | PASS | verified changed via service role (returned 1) |
+| finance | order_items | delete | allow | allow | PASS | verified deleted via service role (returned 1) |
+| finance | coupons | select | allow | allow | PASS | row visible |
+| finance | coupons | insert | allow | setup_skipped | SKIP | no insert template |
+| finance | coupons | update | allow | allow | PASS | verified changed via service role (returned 1) |
+| finance | coupons | delete | allow | allow | PASS | verified deleted via service role (returned 1) |
 | finance | storage:application-documents | select | deny | deny | PASS | no error, no visible items (RLS-filtered or empty bucket) |
 | lecturer_assigned | profiles | select | allow | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | lecturer_assigned | profiles | insert | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
@@ -292,6 +356,22 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | lecturer_assigned | lessons | insert | deny | setup_skipped | SKIP | no insert template |
 | lecturer_assigned | lessons | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | lecturer_assigned | lessons | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| lecturer_assigned | course_access | select | deny | deny | PASS | no row / filtered by RLS |
+| lecturer_assigned | course_access | insert | deny | setup_skipped | SKIP | no insert template |
+| lecturer_assigned | course_access | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| lecturer_assigned | course_access | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| lecturer_assigned | orders | select | deny | deny | PASS | no row / filtered by RLS |
+| lecturer_assigned | orders | insert | deny | setup_skipped | SKIP | no insert template |
+| lecturer_assigned | orders | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| lecturer_assigned | orders | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| lecturer_assigned | order_items | select | deny | deny | PASS | no row / filtered by RLS |
+| lecturer_assigned | order_items | insert | deny | setup_skipped | SKIP | no insert template |
+| lecturer_assigned | order_items | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| lecturer_assigned | order_items | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| lecturer_assigned | coupons | select | allow | allow | PASS | row visible |
+| lecturer_assigned | coupons | insert | deny | setup_skipped | SKIP | no insert template |
+| lecturer_assigned | coupons | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| lecturer_assigned | coupons | delete | deny | deny | PASS | row still exists via service role (returned 0) |
 | lecturer_assigned | storage:application-documents | select | deny | deny | PASS | no error, no visible items (RLS-filtered or empty bucket) |
 | lecturer_unassigned | profiles | select | allow | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | lecturer_unassigned | profiles | insert | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
@@ -349,6 +429,22 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | lecturer_unassigned | lessons | insert | deny | setup_skipped | SKIP | no insert template |
 | lecturer_unassigned | lessons | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | lecturer_unassigned | lessons | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| lecturer_unassigned | course_access | select | deny | deny | PASS | no row / filtered by RLS |
+| lecturer_unassigned | course_access | insert | deny | setup_skipped | SKIP | no insert template |
+| lecturer_unassigned | course_access | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| lecturer_unassigned | course_access | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| lecturer_unassigned | orders | select | deny | deny | PASS | no row / filtered by RLS |
+| lecturer_unassigned | orders | insert | deny | setup_skipped | SKIP | no insert template |
+| lecturer_unassigned | orders | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| lecturer_unassigned | orders | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| lecturer_unassigned | order_items | select | deny | deny | PASS | no row / filtered by RLS |
+| lecturer_unassigned | order_items | insert | deny | setup_skipped | SKIP | no insert template |
+| lecturer_unassigned | order_items | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| lecturer_unassigned | order_items | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| lecturer_unassigned | coupons | select | allow | allow | PASS | row visible |
+| lecturer_unassigned | coupons | insert | deny | setup_skipped | SKIP | no insert template |
+| lecturer_unassigned | coupons | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| lecturer_unassigned | coupons | delete | deny | deny | PASS | row still exists via service role (returned 0) |
 | lecturer_unassigned | storage:application-documents | select | deny | deny | PASS | no error, no visible items (RLS-filtered or empty bucket) |
 | registrar | profiles | select | allow | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | registrar | profiles | insert | allow | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
@@ -406,6 +502,22 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | registrar | lessons | insert | deny | setup_skipped | SKIP | no insert template |
 | registrar | lessons | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | registrar | lessons | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| registrar | course_access | select | deny | deny | PASS | no row / filtered by RLS |
+| registrar | course_access | insert | deny | setup_skipped | SKIP | no insert template |
+| registrar | course_access | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| registrar | course_access | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| registrar | orders | select | deny | deny | PASS | no row / filtered by RLS |
+| registrar | orders | insert | deny | setup_skipped | SKIP | no insert template |
+| registrar | orders | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| registrar | orders | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| registrar | order_items | select | deny | deny | PASS | no row / filtered by RLS |
+| registrar | order_items | insert | deny | setup_skipped | SKIP | no insert template |
+| registrar | order_items | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| registrar | order_items | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| registrar | coupons | select | allow | allow | PASS | row visible |
+| registrar | coupons | insert | deny | setup_skipped | SKIP | no insert template |
+| registrar | coupons | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| registrar | coupons | delete | deny | deny | PASS | row still exists via service role (returned 0) |
 | registrar | storage:application-documents | select | deny | deny | PASS | no error, no visible items (RLS-filtered or empty bucket) |
 | student_linked | profiles | select | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | student_linked | profiles | insert | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
@@ -463,6 +575,22 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | student_linked | lessons | insert | deny | setup_skipped | SKIP | no insert template |
 | student_linked | lessons | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | student_linked | lessons | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| student_linked | course_access | select | deny | deny | PASS | no row / filtered by RLS |
+| student_linked | course_access | insert | deny | setup_skipped | SKIP | no insert template |
+| student_linked | course_access | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| student_linked | course_access | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| student_linked | orders | select | deny | deny | PASS | no row / filtered by RLS |
+| student_linked | orders | insert | deny | setup_skipped | SKIP | no insert template |
+| student_linked | orders | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| student_linked | orders | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| student_linked | order_items | select | deny | deny | PASS | no row / filtered by RLS |
+| student_linked | order_items | insert | deny | setup_skipped | SKIP | no insert template |
+| student_linked | order_items | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| student_linked | order_items | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| student_linked | coupons | select | allow | allow | PASS | row visible |
+| student_linked | coupons | insert | deny | setup_skipped | SKIP | no insert template |
+| student_linked | coupons | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| student_linked | coupons | delete | deny | deny | PASS | row still exists via service role (returned 0) |
 | student_linked | storage:application-documents | select | deny | deny | PASS | no error, no visible items (RLS-filtered or empty bucket) |
 | student_unlinked | profiles | select | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | student_unlinked | profiles | insert | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
@@ -520,6 +648,22 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | student_unlinked | lessons | insert | deny | setup_skipped | SKIP | no insert template |
 | student_unlinked | lessons | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | student_unlinked | lessons | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| student_unlinked | course_access | select | deny | deny | PASS | no row / filtered by RLS |
+| student_unlinked | course_access | insert | deny | setup_skipped | SKIP | no insert template |
+| student_unlinked | course_access | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| student_unlinked | course_access | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| student_unlinked | orders | select | deny | deny | PASS | no row / filtered by RLS |
+| student_unlinked | orders | insert | deny | setup_skipped | SKIP | no insert template |
+| student_unlinked | orders | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| student_unlinked | orders | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| student_unlinked | order_items | select | deny | deny | PASS | no row / filtered by RLS |
+| student_unlinked | order_items | insert | deny | setup_skipped | SKIP | no insert template |
+| student_unlinked | order_items | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| student_unlinked | order_items | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| student_unlinked | coupons | select | allow | allow | PASS | row visible |
+| student_unlinked | coupons | insert | deny | setup_skipped | SKIP | no insert template |
+| student_unlinked | coupons | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| student_unlinked | coupons | delete | deny | deny | PASS | row still exists via service role (returned 0) |
 | student_unlinked | storage:application-documents | select | deny | deny | PASS | no error, no visible items (RLS-filtered or empty bucket) |
 | super_admin | profiles | select | allow | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | super_admin | profiles | insert | allow | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
@@ -577,11 +721,27 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | super_admin | lessons | insert | allow | setup_skipped | SKIP | no insert template |
 | super_admin | lessons | update | allow | allow | PASS | verified changed via service role (returned 1) |
 | super_admin | lessons | delete | allow | allow | PASS | verified deleted via service role (returned 1) |
-| super_admin | storage:application-documents | select | allow | allow | PASS | list ok |
+| super_admin | course_access | select | allow | allow | PASS | row visible |
+| super_admin | course_access | insert | allow | setup_skipped | SKIP | no insert template |
+| super_admin | course_access | update | allow | allow | PASS | verified changed via service role (returned 1) |
+| super_admin | course_access | delete | allow | allow | PASS | verified deleted via service role (returned 1) |
+| super_admin | orders | select | allow | allow | PASS | row visible |
+| super_admin | orders | insert | allow | setup_skipped | SKIP | no insert template |
+| super_admin | orders | update | allow | allow | PASS | verified changed via service role (returned 1) |
+| super_admin | orders | delete | allow | allow | PASS | verified deleted via service role (returned 1) |
+| super_admin | order_items | select | allow | allow | PASS | row visible |
+| super_admin | order_items | insert | allow | setup_skipped | SKIP | no insert template |
+| super_admin | order_items | update | allow | allow | PASS | verified changed via service role (returned 1) |
+| super_admin | order_items | delete | allow | allow | PASS | verified deleted via service role (returned 1) |
+| super_admin | coupons | select | allow | allow | PASS | row visible |
+| super_admin | coupons | insert | allow | setup_skipped | SKIP | no insert template |
+| super_admin | coupons | update | allow | allow | PASS | verified changed via service role (returned 1) |
+| super_admin | coupons | delete | allow | allow | PASS | verified deleted via service role (returned 1) |
+| super_admin | storage:application-documents | select | allow | deny |  | bucket empty or no visible probe object; inconclusive |
 
 ## Summary
 
-- Results: 570
-- PASS: 490
+- Results: 730
+- PASS: 608
 - FAIL: 0
-- SKIP/NA: 80
+- SKIP/NA: 122
