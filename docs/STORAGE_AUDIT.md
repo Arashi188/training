@@ -1,9 +1,37 @@
 # Storage Audit
 
-**Date:** 2026-11-20  
-**Scope:** Admin modules and public/learner-facing features across `src/`, `src/lib/api/*`, `src/lib/admin/*`, `src/store/*`, `src/lib/auth/*`, `supabase/setup.sql`, and migrations `002`–`008`.  
+**Date:** 2026-11-20 (updated 2026-11-21, Step 3 pass)  
+**Scope:** Admin modules and public/learner-facing features across `src/`, `src/lib/api/*`, `src/lib/admin/*`, `src/store/*`, `src/lib/auth/*`, `supabase/setup.sql`, and migrations `002`–`009`.  
 **Storage classes:** **Supabase** (Postgres/RPC/storage/auth) vs **browser-local** (`cct:admin:v1`, `cct:applications`, `cct:apply-draft`, `lumen:v2:*`, `lumen:sync:queue`, `cct:bar`, `cct:cookie`, `cctsrc:voice:*`, local staff-role/session/reset keys).  
 **Rule:** Anything a learner or the public sees/depends on as canonical state is marked **must be server-backed**.
+
+## Step 3 pass (2026-11-21)
+
+- **`VITE_BACKEND_MODE`** added (`supabase` | `demo`). `vite.config.ts` fails production builds when `VITE_BACKEND_MODE=demo` or when `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` are missing.
+- **`src/lib/dataGuard.ts`** added as the single canonical-data fallback gate. In `supabase` mode, `canUseCanonicalLocalFallback()` returns false; `readAdmin`/`writeAdmin`/`readApplications`/`writeApplications` throw `CanonicalDataError` instead of reading/writing browser-local canonical stores.
+- **Scan test** added: `src/lib/dataGuard.scan.test.ts` fails if direct `localStorage`/`sessionStorage` write patterns or `cct:admin` canonical keys appear outside allowed modules. Current result: passing.
+- **Allowed local storage (supabase mode):** UI prefs/dismissals (`cct:bar`, `cct:cookie`), guest cart/UI LMS state in `lumen:v2:*` (with sync-queue caveat below), drafts (`cct:apply-draft`, `cct:admin:course-draft:*` - must be labeled "draft saved on this device"), voice prefs (`cctsrc:voice:*`, `lumen:v2:voice:*`), progress/quiz sync queue (`lumen:sync:queue` - must show "not yet synced" indicator + automatic retry; **not fully wired as end-to-end canonical sync**).
+- **Not allowed in supabase mode:** silent browser fallback for canonical/shared learner/public/admin data. Failed canonical reads/writes must show clear error+retry; nothing saved to browser.
+
+### Offenders / remaining status (Step 3 scan)
+
+| Area | Current status | Offender / remaining | Priority |
+|---|---|---|---|
+| `src/pages/AdmissionsPages.tsx` | Fixed in this pass | Local `cct:applications` fallback is guarded by `canUseCanonicalLocalFallback()` (demo only). Draft `cct:apply-draft` remains allowed (device-local). Status lookup shows clear error in supabase mode when service unavailable. | P1 addressed |
+| `src/lib/admin/store.ts` (`cct:admin:v1`) | Fixed in this pass | `readAdmin`/`writeAdmin`/`readApplications`/`writeApplications` throw `CanonicalDataError` in supabase mode. Demo mode still uses local store by design. | P1 addressed |
+| `src/lib/api/admin.ts` settings fallbacks | Fixed in this pass | Removed `readAdmin()`/`settingsLocal()` fallbacks inside Supabase-configured settings branches; safe defaults used when keys missing. | P1 addressed |
+| Grades (`api/admin.ts`, portal/admin UI) | Partially addressed | Supabase-first when configured; demo fallback throws in supabase mode via store guard. Needs explicit error+retry UI on query failure in all student/admin surfaces. | P1 remaining (UI) |
+| Requests (`api/admin.ts`, portal/admin UI) | Partially addressed | Supabase-first when configured; demo fallback guarded. Needs explicit error+retry UI on failure surfaces. | P1 remaining (UI) |
+| Announcements/News (`api/admin.ts`, public/admin UI) | Partially addressed | Supabase-first when configured; no silent local fallback in supabase mode. Public pages should show clear error+retry on fetch failure. | P1 remaining (UI) |
+| Inbox/messages (`api/admin.ts`, admin UI) | Partially addressed | Supabase-first when configured; guarded. Needs clear error+retry on failure. | P1 remaining (UI) |
+| Settings (`api/admin.ts`, admin/public UI) | Partially addressed | Supabase-first; safe defaults in supabase branch fixed. Needs clear error+retry on save/fetch failure surfaces. | P1 remaining (UI) |
+| Student progress/quiz (`useLmsStore.ts`, `offlineQueue.ts`) | Not migrated | Local-primary in UI; `lumen:sync:queue` exists but not fully wired end-to-end. Allowed only as sync queue with visible "not yet synced" indicator + automatic retry - **indicator/retry not fully implemented**. | P1 remaining |
+| Orders/enrollments/purchases/cart (`useLmsStore.ts`) | Not migrated | Guest cart allowed as local UX; durable orders/entitlements/purchases are canonical and must be server-backed before launch. | P1/P2 remaining |
+| Auth demo/local (`AuthService.ts`, `seedDemo.ts`) | Guarded by env | Local backend enabled only in DEV or `VITE_DEMO_MODE=true`; production build requires Supabase env. | Acceptable by design |
+| `AccountPage.tsx` local export/reset | Allowed local | Operates on local LMS blob; Supabase account deletion is separate. No canonical fallback. | P3 acceptable |
+| Static catalog fallback (`src/data/courses.ts`, course pages) | Guarded | Production DB-read failures show error+retry; static fallback allowed only in DEV or `VITE_ALLOW_STATIC_FALLBACK=true`. | Addressed (quick-fix) |
+
+**Scan allowlist (direct localStorage/sessionStorage writes):** `src/lib/storage.ts`, `src/lib/dataGuard.ts`, `src/lib/dataGuard.scan.test.ts`, `src/lib/offlineQueue.ts`, `src/lib/speech/voicePrefs.ts`, `src/lib/admin/courseDrafts.ts`, `src/store/useLmsStore.ts`, `src/features/reader/ReadAloudPlayer.tsx`, `src/app/layouts.tsx`, `src/lib/auth/AuthService.ts`, `src/lib/auth/seedDemo.ts`, `src/lib/auth/seedDemo.test.ts`, `src/features/app/AccountPage.tsx`, `src/pages/AdmissionsPages.tsx`. Any new direct browser-storage write outside these files fails `dataGuard.scan.test.ts`.
 
 
 ## Summary (one row per module)

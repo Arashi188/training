@@ -10,6 +10,7 @@ import { readJSON, writeJSON, storage } from '../storage'
 import type { Course } from '../../types'
 import { APPLICATION_STATUSES } from '../admissions'
 import type { AdmissionClassification } from '../admissions'
+import { canUseCanonicalLocalFallback, CanonicalDataError } from '../dataGuard'
 
 export { APPLICATION_STATUSES }
 
@@ -294,6 +295,9 @@ function seed(): AdminData {
 }
 
 export function readAdmin(): AdminData {
+  if (!canUseCanonicalLocalFallback()) {
+    throw new CanonicalDataError('Admin local store is unavailable in supabase mode. Connect to the server and retry.')
+  }
   const data = readJSON<Partial<AdminData> | null>(ADMIN_KEY, null)
   if (data && data.students && data.settings && data.audit) {
     // Backfill fields added after earlier seeds
@@ -311,6 +315,9 @@ export function readAdmin(): AdminData {
 }
 
 export function writeAdmin(patch: Partial<AdminData>) {
+  if (!canUseCanonicalLocalFallback()) {
+    throw new CanonicalDataError('Cannot save to local admin store in supabase mode. Connect to the server and retry.')
+  }
   const next = { ...readAdmin(), ...patch }
   writeJSON(ADMIN_KEY, next)
   return next
@@ -325,9 +332,15 @@ export function logAudit(actor: string, action: string, entity: string, entityId
 
 // ── Applications (shared with the public apply flow) ──────────────────────
 export function readApplications(): ApplicationRow[] {
+  if (!canUseCanonicalLocalFallback()) {
+    throw new CanonicalDataError('Local applications store is unavailable in supabase mode. Connect to the server and retry.')
+  }
   return readJSON<ApplicationRow[]>(APPLICATIONS_KEY, [])
 }
 export function writeApplications(rows: ApplicationRow[]) {
+  if (!canUseCanonicalLocalFallback()) {
+    throw new CanonicalDataError('Cannot save to local applications store in supabase mode. Connect to the server and retry.')
+  }
   writeJSON(APPLICATIONS_KEY, rows)
 }
 

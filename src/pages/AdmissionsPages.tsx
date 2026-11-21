@@ -6,11 +6,20 @@ import { brand, waLink } from '../config/brand'
 import { supabase } from '../lib/supabase/client'
 import { submitApplication, lookupApplicationStatus } from '../lib/api/applications'
 import { dbStatusToLabel } from '../lib/admissions'
+import { canUseCanonicalLocalFallback, isSupabaseMode } from '../lib/dataGuard'
 
 type AppData = { ref: string; status: string; programmeLevel: string; specialization: string; mode: string; name: string; email: string; phone: string; location: string; education: string; background: string; faith: string; docs: string[]; acknowledged: boolean; submittedAt: string }
-const KEY='cct:applications'; const DRAFT='cct:apply-draft'
-function readApps(): AppData[]{ try{ return JSON.parse(localStorage.getItem(KEY)||'[]') }catch{return []} }
-function writeApps(a:AppData[]){ localStorage.setItem(KEY, JSON.stringify(a)) }
+const DRAFT = 'cct:apply-draft' // device-local draft (allowed)
+const LOCAL_APPS_KEY = 'cct:applications'
+
+function readLocalApps(): AppData[] {
+  if (!canUseCanonicalLocalFallback()) return []
+  try { return JSON.parse(localStorage.getItem(LOCAL_APPS_KEY) || '[]') } catch { return [] }
+}
+function writeLocalApps(a: AppData[]) {
+  if (!canUseCanonicalLocalFallback()) throw new Error('Canonical local application storage is disabled in supabase mode.')
+  localStorage.setItem(LOCAL_APPS_KEY, JSON.stringify(a))
+}
 
 export function AdmissionsPage(){
   useTitle('Admissions')
@@ -68,12 +77,16 @@ export function ApplyPage(){
       } catch (e:any) { setSubmitErr(e?.message || 'Could not submit the application — please try again.') }
       return
     }
+    if (isSupabaseMode) {
+      setSubmitErr('Applications service is unavailable. Please check your connection and try again.')
+      return
+    }
     const ref = `CCT-${new Date().getFullYear()}-${Math.random().toString(36).slice(2,7).toUpperCase()}`
     const app: AppData = { ref, status:'Received', programmeLevel:d.programmeLevel, specialization:d.specialization||'', mode:d.mode, name:d.name, email:d.email.toLowerCase(), phone:d.phone, location:d.location, education:d.education, background:d.background, faith:d.fath||d.faith||'', docs:d.docs||[], acknowledged:!!d.acknowledged, submittedAt: new Date().toISOString() }
-    const apps=readApps(); apps.unshift(app); writeApps(apps); localStorage.removeItem(DRAFT); setDone(app)
+    const apps=readLocalApps(); apps.unshift(app); writeLocalApps(apps); localStorage.removeItem(DRAFT); setDone(app)
   }
   if(done) return <div className="mx-auto max-w-2xl px-4 py-10"><div className="bg-white border border-slate-200 rounded-xl p-6 text-center"><h1 className="font-display text-3xl font-semibold mb-2">Application submitted</h1><p className="text-slate-700 mb-2">Your reference number:</p><p className="text-2xl font-mono font-semibold text-[#0b2a4a] mb-4">{done.ref}</p><div className="text-left bg-slate-50 border border-slate-200 rounded-xl p-4 mb-4 text-sm text-slate-700"><p className="font-medium mb-1">Next steps</p><ul className="list-disc pl-5 space-y-1"><li>Save your reference number for status checks.</li><li>Admissions may contact you via email or WhatsApp for guidance.</li><li>Use the status lookup page to view your application status.</li></ul></div><div className="flex flex-col sm:flex-row gap-2 justify-center"><a href={waLink(brand.whatsappNumbers[0], `Hello CCTSRC Admissions, I submitted application ${done.ref}.`)} target="_blank" rel="noreferrer" className="h-11 px-5 inline-flex items-center justify-center rounded-lg bg-emerald-600 text-white">Message Admissions on WhatsApp</a><Link to={`/admissions/status?ref=${encodeURIComponent(done.ref)}&email=${encodeURIComponent(done.email)}`} className="h-11 px-5 inline-flex items-center justify-center rounded-lg border border-slate-300">Check status</Link></div></div></div>
-  return <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-10"><h1 className="font-display text-3xl font-semibold mb-2">Application form</h1><p className="text-slate-600 mb-4">{supabase ? 'Your application is submitted securely to Admissions.' : 'Application data is saved in this browser only.'}</p>
+  return <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-10"><h1 className="font-display text-3xl font-semibold mb-2">Application form</h1><p className="text-slate-600 mb-4">{supabase ? 'Your application is submitted securely to Admissions.' : (isSupabaseMode ? 'Applications service is currently unavailable. Please try again later.' : 'Application data is saved in this browser only (demo mode).')}</p>
     <div className="mb-6"><div className="flex justify-between text-sm text-slate-600 mb-2"><span>Step {step+1} of {steps.length}: {steps[step]}</span><span>{Math.round(((step+1)/steps.length)*100)}%</span></div><div className="h-2 bg-slate-200 rounded-full"><div className="h-full bg-[#0b2a4a] rounded-full" style={{width:`${((step+1)/steps.length)*100}%`}}/></div></div>
     <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
       {step===0 && <><div><label className="block text-sm font-medium mb-1">Programme level</label><select value={d.programmeLevel} onChange={e=>update({programmeLevel:e.target.value})} className="w-full h-11 border border-slate-300 rounded-lg px-3">{['Certificate','Diploma','Bachelor','Master','PhD','Professional'].map(x=><option key={x}>{x}</option>)}</select></div>
@@ -110,10 +123,15 @@ export function StatusPage(){
       setLooking(false)
       return
     }
-    const apps=readApps(); const f=apps.find(a=>a.ref.trim().toUpperCase()===ref.trim().toUpperCase() && a.email===email.trim().toLowerCase()); setRes(f||null)
+    if (isSupabaseMode) {
+      setRes(undefined)
+      setErr('Application status service is unavailable. Please check your connection and try again.')
+      return
+    }
+    const apps=readLocalApps(); const f=apps.find(a=>a.ref.trim().toUpperCase()===ref.trim().toUpperCase() && a.email===email.trim().toLowerCase()); setRes(f||null)
   }
   useEffect(()=>{ if(ref && email) lookup() },[])
-  return <div className="mx-auto max-w-xl px-4 py-10"><h1 className="font-display text-3xl font-semibold mb-2">Check application status</h1><p className="text-slate-600 mb-6">{supabase ? 'Enter the reference number from your confirmation and the email you applied with.' : 'Applications are looked up from this browser. Enter the reference number from your confirmation and the email you applied with.'}</p>
+  return <div className="mx-auto max-w-xl px-4 py-10"><h1 className="font-display text-3xl font-semibold mb-2">Check application status</h1><p className="text-slate-600 mb-6">{!canUseCanonicalLocalFallback() ? 'Enter the reference number from your confirmation and the email you applied with.' : 'Applications are looked up from this browser. Enter the reference number from your confirmation and the email you applied with.'}</p>
     <form onSubmit={lookup} className="bg-white border border-slate-200 rounded-xl p-5 space-y-3"><Field label="Reference number"><input value={ref} onChange={e=>setRef(e.target.value)} className="w-full h-11 border border-slate-300 rounded-lg px-3"/></Field><Field label="Email"><input type="email" value={email} onChange={e=>setEmail(e.target.value)} className="w-full h-11 border border-slate-300 rounded-lg px-3"/></Field><button disabled={looking} className="h-11 px-5 rounded-lg bg-[#0b2a4a] text-white disabled:opacity-50">{looking?'Checking…':'Check status'}</button></form>
     {err && <p className="mt-4 text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-3">{err}</p>}
     {res===null && <p className="mt-4 text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-3">No application found for that reference and email.</p>}

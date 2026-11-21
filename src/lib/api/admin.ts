@@ -1516,19 +1516,19 @@ export async function fetchSettings(): Promise<SiteSettings> {
     const ab = map.announcement_bar
     const announcementBar = typeof ab === 'string' ? ab : (ab?.text ?? '')
     const contact = map.contact
-    const contactEmail = map.contact_email ?? (typeof contact === 'string' ? contact : contact?.email) ?? readAdmin().settings.contactEmail
+    const contactEmail = map.contact_email ?? (typeof contact === 'string' ? contact : contact?.email) ?? 'admission.cctsrc@gmail.com'
     const faqVal = map.faq
-    let faq: SiteSettings['faq'] = readAdmin().settings.faq
+    let faq: SiteSettings['faq'] = []
     if (Array.isArray(faqVal)) faq = faqVal
     else if (faqVal && Array.isArray(faqVal.items)) faq = faqVal.items
-    else if (typeof faqVal === 'string') { try { const p = JSON.parse(faqVal); faq = Array.isArray(p) ? p : (p?.items ?? faq) } catch { /* keep fallback */ } }
+    else if (typeof faqVal === 'string') { try { const p = JSON.parse(faqVal); faq = Array.isArray(p) ? p : (p?.items ?? []) } catch { /* keep empty */ } }
     const fsy = map.fee_schedule_year
     const feeScheduleYear = typeof fsy === 'number' ? fsy : (typeof fsy === 'string' ? Number(fsy) : (fsy?.year ?? NaN))
     return {
       announcementBar,
       contactEmail,
-      feeScheduleYear: Number.isFinite(feeScheduleYear) ? feeScheduleYear : settingsLocal().feeScheduleYear,
-      studentIdFormat: idFmt || settingsLocal().studentIdFormat,
+      feeScheduleYear: Number.isFinite(feeScheduleYear) ? feeScheduleYear : new Date().getFullYear(),
+      studentIdFormat: idFmt || 'CCT/{YYYY}/{SEQ}',
       faq,
     }
   }
@@ -1593,7 +1593,7 @@ export async function fetchPublicSettings(): Promise<Pick<SiteSettings, 'announc
     else if (faqVal && Array.isArray(faqVal.items)) faq = faqVal.items
     else if (typeof faqVal === 'string') { try { const p = JSON.parse(faqVal); faq = Array.isArray(p) ? p : (p?.items ?? []) } catch { faq = [] } }
     const contact = map.contact
-    const contactEmail = map.contact_email ?? (typeof contact === 'string' ? contact : contact?.email) ?? settingsLocal().contactEmail
+    const contactEmail = map.contact_email ?? (typeof contact === 'string' ? contact : contact?.email) ?? 'admission.cctsrc@gmail.com'
     return { announcementBar: enabled ? announcementBar : '', faq, contactEmail }
   }
   const s = settingsLocal()
