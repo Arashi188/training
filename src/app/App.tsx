@@ -99,6 +99,7 @@ export function App() {
         <Route path="/admin/inbox" element={<Admin.AdminInboxPage />} />
         <Route path="/admin/settings" element={<Admin.AdminSettingsPage />} />
         <Route path="/admin/staff" element={<Admin.AdminStaffPage />} />
+        <Route path="/admin/ai" element={<Admin.AdminAiPage />} />
         <Route path="/admin/audit" element={<Admin.AdminAuditPage />} />
       </Route>
 

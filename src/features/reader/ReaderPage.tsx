@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Menu, ChevronLeft, ChevronRight, ChevronDown, CheckCircle2, Circle, Lock, Eye, X, Maximize2, Minimize2, HelpCircle } from 'lucide-react'
+import { Bot, Menu, ChevronLeft, ChevronRight, ChevronDown, CheckCircle2, Circle, Lock, Eye, X, Maximize2, Minimize2, HelpCircle } from 'lucide-react'
 import { courseLessonCount, lessonMinutes } from '../../lib/readingTime'
 import { BlockView, slugify } from './blocks'
 import { useLmsStore } from '../../store/useLmsStore'
@@ -12,6 +12,7 @@ import { ReadAloudPlayer, useReadAloudController } from './ReadAloudPlayer'
 import type { VoicePrefs } from '../../lib/speech/voicePrefs'
 import { writeLocalVoicePrefs } from '../../lib/speech/voicePrefs'
 import { useCourseBySlug } from '../../lib/courses/useCourseCatalog'
+import { TutorDrawer } from './TutorDrawer'
 
 export function ReaderPage() {
   const params = useParams()
@@ -34,6 +35,7 @@ export function ReaderPage() {
   const pushToast = useLmsStore(s => s.pushToast)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
+  const [tutorOpen, setTutorOpen] = useState(false)
   const [scrollPct, setScrollPct] = useState(0)
   const [nudge, setNudge] = useState(false)
   const [pronunciations, setPronunciations] = useState<Record<string, string>>({})
@@ -200,7 +202,7 @@ export function ReaderPage() {
     if (e.key.toLowerCase() === 'm') { e.preventDefault(); toggle() }
     if (e.key.toLowerCase() === 'f') { e.preventDefault(); setFocusMode(!prefs.focusMode) }
     if (e.key.toLowerCase() === 'p') { e.preventDefault(); if (controller.playing) controller.pause(); else controller.play() }
-    if (e.key.toLowerCase() === 't') { e.preventDefault(); pushToast('Lesson tutor is coming in a later update.', 'info') }
+    if (e.key.toLowerCase() === 't') { e.preventDefault(); setTutorOpen(v => !v) }
   }
 
   return (
@@ -215,6 +217,7 @@ export function ReaderPage() {
             <span className="mx-1">›</span><span className="text-slate-900 font-medium truncate">{lesson.title}</span>
           </div>
           <div className="flex items-center gap-1">
+            <button onClick={() => setTutorOpen(true)} className="h-10 px-3 inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-sm" aria-label="Ask tutor"><Bot size={16} /><span className="hidden sm:inline">Ask tutor</span></button>
             <div className="hidden sm:flex items-center border border-slate-300 rounded-lg overflow-hidden text-xs">
               {(['s', 'm', 'l'] as const).map(s => <button key={s} onClick={() => setTextSize(s)} className={`px-2 h-8 ${prefs.textSize === s ? 'bg-slate-900 text-white' : 'hover:bg-slate-100'}`}>{s.toUpperCase()}</button>)}
             </div>
@@ -222,7 +225,7 @@ export function ReaderPage() {
             <button onClick={() => setFocusMode(!prefs.focusMode)} className="h-10 w-10 inline-flex items-center justify-center rounded-lg hover:bg-slate-100" aria-label="Toggle focus mode">{prefs.focusMode ? <Minimize2 size={18} /> : <Maximize2 size={18} />}</button>
           </div>
         </div>
-        {helpOpen && <div className="absolute right-3 top-14 bg-white border border-slate-200 rounded-xl shadow-sm p-3 text-sm w-64 z-40"><p className="font-medium mb-1">Keyboard shortcuts</p><ul className="text-slate-700 space-y-1"><li><kbd className="px-1 border rounded">←</kbd>/<kbd className="px-1 border rounded">→</kbd> Previous/Next</li><li><kbd className="px-1 border rounded">M</kbd> Mark complete</li><li><kbd className="px-1 border rounded">F</kbd> Focus mode</li><li><kbd className="px-1 border rounded">P</kbd> Play/pause read-aloud</li><li><kbd className="px-1 border rounded">T</kbd> Open tutor (coming soon)</li></ul></div>}
+        {helpOpen && <div className="absolute right-3 top-14 bg-white border border-slate-200 rounded-xl shadow-sm p-3 text-sm w-64 z-40"><p className="font-medium mb-1">Keyboard shortcuts</p><ul className="text-slate-700 space-y-1"><li><kbd className="px-1 border rounded">←</kbd>/<kbd className="px-1 border rounded">→</kbd> Previous/Next</li><li><kbd className="px-1 border rounded">M</kbd> Mark complete</li><li><kbd className="px-1 border rounded">F</kbd> Focus mode</li><li><kbd className="px-1 border rounded">P</kbd> Play/pause read-aloud</li><li><kbd className="px-1 border rounded">T</kbd> Open tutor</li></ul></div>}
       </header>
 
       <div className="flex">
@@ -290,6 +293,14 @@ export function ReaderPage() {
       </div>
 
       {sidebarOpen && <div className="fixed inset-0 z-40 lg:hidden"><div className="absolute inset-0 bg-slate-900/40" onClick={() => setSidebarOpen(false)} /><aside className="absolute left-0 top-0 h-full w-[min(92vw,340px)] bg-white border-r border-slate-200 shadow-xl flex flex-col"><div className="p-3 border-b border-slate-200 flex items-center justify-between"><span className="font-semibold">Lessons</span><button onClick={() => setSidebarOpen(false)} className="h-10 w-10 inline-flex items-center justify-center rounded-lg hover:bg-slate-100"><X size={18} /></button></div><div className="flex-1 overflow-auto"><Sidebar course={course} currentId={lesson.id} progress={progress} purchases={purchases} enrollments={enrollments} openCh={openCh} setOpenCh={setOpenCh} pct={pct} onNav={() => setSidebarOpen(false)} /></div></aside></div>}
+      <TutorDrawer
+        open={tutorOpen}
+        onClose={() => setTutorOpen(false)}
+        lessonId={lesson.id}
+        lessonTitle={lesson.title}
+        focus={undefined}
+        canUseTutor={canRead}
+      />
     </div>
   )
 }

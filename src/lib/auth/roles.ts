@@ -19,7 +19,7 @@ export type UserRole = StaffRole | 'student'
  */
 export type AuthRole = UserRole | 'admin'
 
-/** The 13 admin modules (routes live under /admin). */
+/** The admin modules (routes live under /admin). */
 export type AdminModuleId =
   | 'overview'
   | 'applications'
@@ -34,6 +34,7 @@ export type AdminModuleId =
   | 'inbox'
   | 'settings'
   | 'audit'
+  | 'ai'
 
 /** Which staff roles may see each module (overview = every staff role). */
 export const MODULE_ROLES: Record<AdminModuleId, readonly StaffRole[]> = {
@@ -50,6 +51,7 @@ export const MODULE_ROLES: Record<AdminModuleId, readonly StaffRole[]> = {
   inbox: ['super_admin', 'content_editor', 'admissions'],
   settings: ['super_admin', 'content_editor'],
   audit: ['super_admin'],
+  ai: ['super_admin'],
 }
 
 export const ROLE_LABELS: Record<UserRole, string> = {
@@ -77,6 +79,7 @@ export const MODULE_LABELS: Record<AdminModuleId, string> = {
   inbox: 'Inbox',
   settings: 'Settings',
   audit: 'Audit log',
+  ai: 'AI',
 }
 
 /** Capability flags used by pages/actions that span several modules. */
@@ -109,6 +112,7 @@ const PATH_MODULES: Array<[string, AdminModuleId]> = [
   ['/admin/inbox', 'inbox'],
   ['/admin/settings', 'settings'],
   ['/admin/staff', 'settings'],
+  ['/admin/ai', 'ai'],
   ['/admin/audit', 'audit'],
 ]
 

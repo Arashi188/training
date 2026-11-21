@@ -153,9 +153,9 @@ describe('canDo (capabilities)', () => {
 })
 
 describe('visibleModules', () => {
-  it('returns all 13 modules for super_admin', () => {
-    expect(visibleModules('super_admin')).toHaveLength(13)
-    expect(visibleModules('admin')).toHaveLength(13)
+  it('returns all admin modules for super_admin', () => {
+    expect(visibleModules('super_admin')).toHaveLength(14)
+    expect(visibleModules('admin')).toHaveLength(14)
   })
 
   it('returns only finance + overview + announcements for finance', () => {

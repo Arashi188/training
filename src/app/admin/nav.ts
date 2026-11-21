@@ -6,6 +6,7 @@
 import {
   BellRing,
   BookOpen,
+  Bot,
   CalendarCheck,
   ClipboardList,
   FileSignature,
@@ -88,6 +89,7 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: UserCog,
         capability: 'canAssignRoles',
       },
+      { module: 'ai', label: 'AI', path: '/admin/ai', icon: Bot },
       { module: 'audit', label: 'Audit log', path: '/admin/audit', icon: ScrollText },
     ],
   },
