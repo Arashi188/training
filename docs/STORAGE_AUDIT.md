@@ -106,3 +106,31 @@ _Notes:_ "Hybrid (browser fallback)" = Supabase-backed canonical path exists or 
 - **Static + overlay content:** public short-course catalog/curriculum currently resolves from `src/data/courses.ts` merged with admin CMS overlay in local store, not from Supabase `courses/chapters/lessons` in reviewed UI paths.
 - **Known launch risk:** learner progress/quiz/streaks and LMS cart/orders/entitlements are primarily browser-local in UI; Supabase tables/APIs exist but end-to-end sync/consumption is not evidenced as complete.
 - **H6/QA context:** staging safety hold and paused QA unchanged; this audit is code/docs-based and does not constitute QA evidence.
+
+
+## Step 3 error+retry / sync audit (2026-11-21, time-boxed)
+
+### Sync queue replay
+- `src/lib/offlineQueue.ts`: queue kinds `lesson_progress`, `quiz_attempt`, `study_day`; `flushQueue` + `startQueueAutoRetry` + online listener; failed items kept for retry. Test: `src/lib/offlineQueue.test.ts`.
+- `src/components/SyncQueueIndicator.tsx`: visible "Not yet synced (n)" indicator with auto-retry wiring. Test: `src/components/SyncQueueIndicator.test.tsx`.
+- `src/features/reader/ReaderPage.tsx`: wires handler for all three queued kinds via `upsertLessonProgress`, `upsertQuizAttempt`, `upsertStudyDay`.
+- Gap: queue producers (where enqueue is called on failed writes) are not fully wired across all progress/quiz/study write paths; replay infrastructure is in place but end-to-end offline capture needs integration pass.
+
+### Error + retry screen audit (student/admin)
+| Screen | Area | Error+retry state | Notes |
+|---|---|---|---|
+| Admin Inbox | messages | **Added** | Load error banner + Retry calls `messages.refetch()` (`AdminInboxPage.tsx`). |
+| Admin Content | announcements/news | **Added** | Load error banners + Retry for announcements and news queries (`AdminContentPage.tsx`). |
+| Admin Settings | settings/pronunciations | **Partial** | Settings load error+retry added; pronunciation save/delete errors shown, load retry not separately added. |
+| Admin Grades | grades | **Existing/partial** | Has retry/failed-load patterns; not fully re-audited in this pass. |
+| Admin Requests | requests | **Existing/partial** | Has retry/failed-load patterns; not fully re-audited. |
+| Admin Orders | orders/access | **Partial** | Needs explicit load error+retry audit. |
+| Admin Students/Applications/Finance/Academics/Attendance/Staff/Audit/Courses/AI | various | **Not exhaustively audited** | Time-boxed pass; needs screen-by-screen verification. |
+| Student/Portal grades | grades | **Not exhaustively audited** | PortalPages contains some retry patterns; section-level audit incomplete. |
+| Student/Portal requests | requests | **Not exhaustively audited** | Same as above. |
+| Student/Portal announcements/news | announcements/news | **Not exhaustively audited** | Same as above. |
+| Student/Portal inbox/messages | inbox | **Not exhaustively audited** | Same as above. |
+| Student/Portal settings | settings/profile | **Not exhaustively audited** | Same as above. |
+| Reader/Tutor | tutor/voice | **Partial** | Tutor drawer shows error messages and user can resend; explicit Retry button not separate. Sync indicator visible. |
+
+**Status:** Step 3 partially complete in this time-boxed pass. Exhaustive screen-by-screen audit and missing UI states remain.

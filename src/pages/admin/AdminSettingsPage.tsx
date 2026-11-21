@@ -86,6 +86,7 @@ export function AdminSettingsPage() {
         sub="Site-wide content: the announcement bar, contact email, the fee-schedule year, and the FAQ entries used on /faq."
       />
       {settings.isLoading && <Loading />}
+      {settings.isError && <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700 flex items-center justify-between gap-3"><span>Could not load settings. Please try again.</span><Btn variant="ghost" onClick={() => settings.refetch()}>Retry</Btn></div>}
       {save.isError && <p className="text-xs text-red-600">Save failed.</p>}
 
       <Card

@@ -14,7 +14,7 @@ import { writeLocalVoicePrefs } from '../../lib/speech/voicePrefs'
 import { useCourseBySlug } from '../../lib/courses/useCourseCatalog'
 import { TutorDrawer } from './TutorDrawer'
 import { SyncQueueIndicator } from '../../components/SyncQueueIndicator'
-import { upsertLessonProgress, upsertQuizAttempt } from '../../lib/api/portal'
+import { upsertLessonProgress, upsertQuizAttempt, upsertStudyDay } from '../../lib/api/portal'
 
 export function ReaderPage() {
   const params = useParams()
@@ -109,6 +109,7 @@ export function ReaderPage() {
     if (!user?.id) throw new Error('Not signed in')
     if (item.kind === 'lesson_progress') await upsertLessonProgress({ user_id: user.id, ...item.payload })
     else if (item.kind === 'quiz_attempt') await upsertQuizAttempt({ user_id: user.id, ...item.payload })
+    else if (item.kind === 'study_day') await upsertStudyDay({ user_id: user.id, ...item.payload })
     else throw new Error('Unknown queue item')
   }, [user?.id])
 
