@@ -130,3 +130,13 @@ export function mergeVoicePrefs(profilePrefs: any): VoicePrefs {
     voiceMode: fromProfile.voiceMode ?? local.voiceMode,
   }
 }
+
+const MIC_EXPLAIN_KEY = 'cctsrc:voice:mic-explained'
+export function readMicExplained(): boolean {
+  if (typeof window === 'undefined') return false
+  try { return window.localStorage.getItem(MIC_EXPLAIN_KEY) === '1' } catch { return false }
+}
+export function writeMicExplained(): void {
+  if (typeof window === 'undefined') return
+  try { window.localStorage.setItem(MIC_EXPLAIN_KEY, '1') } catch {}
+}

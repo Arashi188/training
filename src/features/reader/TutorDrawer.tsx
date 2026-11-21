@@ -6,13 +6,12 @@ import { useLmsStore } from '../../store/useLmsStore'
 import { BrowserSTT, isSpeechRecognitionSupported } from '../../lib/speech/stt'
 import { createSentenceChunker } from '../../lib/speech/sentenceChunker'
 import { VoiceConversationMachine, type VoiceState } from '../../lib/speech/voiceStateMachine'
-import { DEFAULT_VOICE_PREFS, readLocalVoicePrefs, writeLocalVoicePrefs, type VoicePrefs } from '../../lib/speech/voicePrefs'
+import { DEFAULT_VOICE_PREFS, readLocalVoicePrefs, readMicExplained, writeLocalVoicePrefs, writeMicExplained, type VoicePrefs } from '../../lib/speech/voicePrefs'
 import { requestWakeLock } from '../../lib/speech/wakeLock'
 
 type Msg = { id: string; role: 'user' | 'assistant'; content: string; pending?: boolean }
 
 const CHIPS = ['Explain simply', 'Give an example', 'Summarise', 'Quiz me'] as const
-const MIC_EXPLAIN_KEY = 'cctsrc:voice:mic-explained'
 
 function uid() { return Math.random().toString(36).slice(2, 10) }
 
@@ -194,7 +193,7 @@ export function TutorDrawer({
   const startVoiceListening = async () => {
     if (!sttSupported) { setVoiceError('Speech recognition is not supported in this browser. You can still type your question.'); return }
     if (!canUseTutor) { pushToast('Sign in and open an accessible lesson to use the tutor.', 'error'); return }
-    try { if (typeof window !== 'undefined' && window.localStorage.getItem(MIC_EXPLAIN_KEY) !== '1') { setShowMicExplain(true); return } } catch {}
+    if (!readMicExplained()) { setShowMicExplain(true); return }
     setVoiceError('')
     const stt = sttRef.current || new BrowserSTT()
     sttRef.current = stt
@@ -462,7 +461,7 @@ export function TutorDrawer({
               <p className="text-xs text-slate-500">If you use browser speech recognition, your browser vendor may process audio according to their privacy policy.</p>
               <div className="flex gap-2 justify-end">
                 <button className="h-9 px-3 rounded border border-slate-300 text-sm" onClick={() => setShowMicExplain(false)}>Not now</button>
-                <button className="h-9 px-3 rounded bg-indigo-600 text-white text-sm" onClick={async () => { try { localStorage.setItem(MIC_EXPLAIN_KEY, '1') } catch {}; setShowMicExplain(false); await startVoiceListening() }}>Continue</button>
+                <button className="h-9 px-3 rounded bg-indigo-600 text-white text-sm" onClick={async () => { writeMicExplained(); setShowMicExplain(false); await startVoiceListening() }}>Continue</button>
               </div>
             </div>
           </div>
