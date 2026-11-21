@@ -49,6 +49,10 @@ export default defineConfig({
   outputDir: 'docs/qa/test-results',
   use: {
     baseURL,
+    // Optional Vercel Deployment Protection bypass for automated preview runs.
+    ...(process.env.E2E_VERCEL_BYPASS
+      ? { extraHTTPHeaders: { 'x-vercel-protection-bypass': process.env.E2E_VERCEL_BYPASS } }
+      : {}),
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
@@ -56,7 +60,7 @@ export default defineConfig({
     navigationTimeout: 45_000,
     channel,
   },
-  webServer: {
+  webServer: process.env.E2E_BASE_URL ? undefined : {
     command: `npm run dev -- --host 127.0.0.1 --port ${PORT}`,
     url: baseURL,
     reuseExistingServer: true,

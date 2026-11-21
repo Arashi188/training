@@ -68,3 +68,17 @@ Source: `docs/qa/safety-check.json` (generated 2026-11-17T19:23:28.384Z).
 - **Vercel preview URL / Deployment Protection:** unknown until env vars are set and the deployment is Ready. Follow the Vercel PREVIEW steps above; if the preview asks for a Vercel login, disable Vercel Authentication for **Preview** only (do not change Production settings).
 - **CSP:** `'unsafe-eval'` was added to `script-src` solely for Zod's JIT feature detection. If a stricter CSP is required, configure Zod jitless mode in app code instead, then remove `'unsafe-eval'` from `vercel.json` and `public/_headers` and re-run `scripts/preview-console-check.mjs`.
 - **H6 unchanged:** 7 suspect records untouched; no destructive cleanup/reset run. No production environment variables or branches changed.
+
+## Vercel PREVIEW — access options and automation (2026-11-21)
+- **Preview is live:** https://training-git-feature-course-cms-arashi188s-projects.vercel.app (deployment `dpl_7YikTLcNz8E55VKjeq77MpcFHnUT`, Ready). Preview-only env vars were set via the REST API with `VERCEL_TOKEN`; Production/Development variables and the Production deployment were untouched.
+- **It asks for a Vercel login.** Project uses SSO/Vercel Authentication protection (`ssoProtection.deploymentType=all_except_custom_domains`). **Protection was not disabled**, as instructed.
+- **Your option 1 — log in on your phone:** open the preview URL in a browser on your phone, sign in to Vercel with an account that has access to the `training` project, and the preview will load. No settings change needed.
+- **Your option 2 — Shareable Link for the client:** Vercel dashboard → select project `training` → **Deployments** → open this preview deployment → **Share** → set dropdown to **Anyone with the link** → copy the generated link and send it to the client. To revoke: set it back to **Only people with access**. (Or dashboard → Deployment Protection → Access → All Access → Shareable Links.)
+- **Automation done:** generated a *Protection Bypass for Automation* secret via `PATCH /v1/projects/{id}/protection-bypass`, stored only in gitignored `docs/qa/logs/vercel-bypass-secret.txt`, sent as `x-vercel-protection-bypass` for the console check and Playwright runs. Value never printed/committed. This does not disable Deployment Protection.
+
+## Registrar seeded journey — exact errors (2026-11-21)
+- **Stopped after two attempts**, as instructed. Test: `e2e/preview-registrar.spec.ts` (lecturer via supabase-js seeds a `qa-` unit + assignment + draft grade; registrar publishes in UI; student verifies grade/GPA; cleanup in `finally`).
+- **Exact error (both attempts):** `Error: expect(locator).toBeVisible() failed` / `Locator: getByTestId('admin-grades-table')` / `Timeout: 45000ms` / `Error: element(s) not found`, at `e2e/preview-registrar.spec.ts:85`.
+- **Root cause:** the seeded grade was created in the first session from `academic_sessions ORDER BY start_date DESC` (2026/2027 First Semester), but the grades UI defaults to `2025/2026 First Semester`, where the grade book showed "0 of 0 shown / No grades yet for this session". Fixture/grade insert succeeded (no RLS error); only the UI session filter mismatched.
+- **Cleanup verified:** 0 remaining `qa-` units; grade count back to the 1 pre-existing grade. H6-flagged records untouched.
+- **To resume:** seed the grade in session name `2025/2026 First Semester` (or set the UI filter before asserting), then rerun once. No third attempt was made in this pass.

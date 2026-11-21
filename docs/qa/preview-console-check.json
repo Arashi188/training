@@ -1,7 +1,7 @@
 {
-  "url": "http://127.0.0.1:4174",
-  "runAt": "2026-11-21T21:56:07.243Z",
-  "target": "Local preview proxy (staging build, z.config jitless, no unsafe-eval)",
+  "url": "https://training-git-feature-course-cms-arashi188s-projects.vercel.app",
+  "runAt": "2026-11-21T21:57:52.683Z",
+  "target": "Vercel PREVIEW deployment (dpl_7YikTLcNz8E55VKjeq77MpcFHnUT), accessed with Protection Bypass for Automation header",
   "pages": [
     {
       "name": "home",
@@ -12,7 +12,7 @@
       "failedRequests": [],
       "httpErrors": [],
       "title": "Home · CCTSRC",
-      "finalUrl": "http://127.0.0.1:4174/",
+      "finalUrl": "https://training-git-feature-course-cms-arashi188s-projects.vercel.app/",
       "banner": true,
       "issueCount": 0
     },
@@ -25,7 +25,7 @@
       "failedRequests": [],
       "httpErrors": [],
       "title": "Programmes · CCTSRC",
-      "finalUrl": "http://127.0.0.1:4174/programmes",
+      "finalUrl": "https://training-git-feature-course-cms-arashi188s-projects.vercel.app/programmes",
       "banner": true,
       "issueCount": 0
     },
@@ -38,7 +38,7 @@
       "failedRequests": [],
       "httpErrors": [],
       "title": "Certificate in Interfaith Studies · CCTSRC",
-      "finalUrl": "http://127.0.0.1:4174/programmes/certificate-interfaith-studies",
+      "finalUrl": "https://training-git-feature-course-cms-arashi188s-projects.vercel.app/programmes/certificate-interfaith-studies",
       "banner": true,
       "issueCount": 0
     },
@@ -51,7 +51,7 @@
       "failedRequests": [],
       "httpErrors": [],
       "title": "Courses · CCTSRC",
-      "finalUrl": "http://127.0.0.1:4174/courses",
+      "finalUrl": "https://training-git-feature-course-cms-arashi188s-projects.vercel.app/courses",
       "banner": true,
       "issueCount": 0
     },
@@ -64,7 +64,7 @@
       "failedRequests": [],
       "httpErrors": [],
       "title": "CCTSRC — Where the spiritual meets the academic",
-      "finalUrl": "http://127.0.0.1:4174/learn/introduction-to-chaplaincy/ch-l1",
+      "finalUrl": "https://training-git-feature-course-cms-arashi188s-projects.vercel.app/learn/introduction-to-chaplaincy/ch-l1",
       "banner": true,
       "issueCount": 0
     },
@@ -77,7 +77,7 @@
       "failedRequests": [],
       "httpErrors": [],
       "title": "Sign in · CCTSRC",
-      "finalUrl": "http://127.0.0.1:4174/login",
+      "finalUrl": "https://training-git-feature-course-cms-arashi188s-projects.vercel.app/login",
       "banner": true,
       "issueCount": 0
     },
@@ -90,7 +90,7 @@
       "failedRequests": [],
       "httpErrors": [],
       "title": "Create account · CCTSRC",
-      "finalUrl": "http://127.0.0.1:4174/signup",
+      "finalUrl": "https://training-git-feature-course-cms-arashi188s-projects.vercel.app/signup",
       "banner": true,
       "issueCount": 0
     },
@@ -103,7 +103,7 @@
       "failedRequests": [],
       "httpErrors": [],
       "title": "Apply · CCTSRC",
-      "finalUrl": "http://127.0.0.1:4174/admissions/apply",
+      "finalUrl": "https://training-git-feature-course-cms-arashi188s-projects.vercel.app/admissions/apply",
       "banner": true,
       "issueCount": 0
     },
@@ -116,7 +116,7 @@
       "failedRequests": [],
       "httpErrors": [],
       "title": "Fees & Scholarships · CCTSRC",
-      "finalUrl": "http://127.0.0.1:4174/fees",
+      "finalUrl": "https://training-git-feature-course-cms-arashi188s-projects.vercel.app/fees",
       "banner": true,
       "issueCount": 0
     },
@@ -129,7 +129,7 @@
       "failedRequests": [],
       "httpErrors": [],
       "title": "Privacy Policy · CCTSRC",
-      "finalUrl": "http://127.0.0.1:4174/privacy",
+      "finalUrl": "https://training-git-feature-course-cms-arashi188s-projects.vercel.app/privacy",
       "banner": true,
       "issueCount": 0
     },
@@ -142,7 +142,7 @@
       "failedRequests": [],
       "httpErrors": [],
       "title": "Page not found · CCTSRC",
-      "finalUrl": "http://127.0.0.1:4174/__preview_console_check_404__",
+      "finalUrl": "https://training-git-feature-course-cms-arashi188s-projects.vercel.app/__preview_console_check_404__",
       "banner": true,
       "issueCount": 0
     }

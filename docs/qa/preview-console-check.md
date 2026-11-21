@@ -1,8 +1,8 @@
 # Preview console / CSP check
 
-- Target: Local preview proxy (staging build, z.config jitless, no unsafe-eval)
-- URL: http://127.0.0.1:4174
-- Run: 2026-11-21T21:56:07.243Z
+- Target: Vercel PREVIEW deployment (dpl_7YikTLcNz8E55VKjeq77MpcFHnUT), accessed with Protection Bypass for Automation header
+- URL: https://training-git-feature-course-cms-arashi188s-projects.vercel.app
+- Run: 2026-11-21T21:57:52.683Z
 - Total issues: 0
 
 | Page | Console errors | CSP violations | Failed requests | HTTP >=400 | Banner |
