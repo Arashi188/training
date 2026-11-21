@@ -101,7 +101,8 @@ export function ProgrammesPage() {
 export function ProgrammeLevelPage({ level }: { level: string }) {
   const data = groups[level]
   useTitle(data?.title || 'Programme')
-  const { courses } = usePublicCourseCatalog()
+  const { courses, isError, error, refetch, fallbackAllowed } = usePublicCourseCatalog()
+  const coursesLoadError = !!isError && !fallbackAllowed
   if (!data) return <div className="mx-auto max-w-7xl px-4 py-10">Not found</div>
   const items = byLevel(data.levels)
   return (
@@ -116,14 +117,22 @@ export function ProgrammeLevelPage({ level }: { level: string }) {
           <OfficialNotice />
           <section>
             <h2 className="text-xl font-semibold mb-3">Related short courses</h2>
-            <div className="grid sm:grid-cols-2 gap-3">
-              {courses.filter(c => c.isPublished !== false).slice(0, 2).map(c => (
-                <Link key={c.id} to={`/courses/${c.slug}`} className="bg-white border border-slate-200 rounded-xl overflow-hidden flex">
-                  <CourseCover course={c} className="w-28 h-auto rounded-none" />
-                  <div className="p-3"><p className="font-medium text-sm">{c.title}</p><p className="text-xs text-slate-600">{c.category}</p></div>
-                </Link>
-              ))}
-            </div>
+            {coursesLoadError ? (
+              <div className="bg-white border border-rose-200 rounded-xl p-4 text-sm">
+                <p className="text-slate-900 font-medium mb-1">Unable to load short courses right now.</p>
+                <p className="text-slate-600 mb-2">{String((error as any)?.message || 'Please check your connection and try again.')}</p>
+                <button type="button" onClick={() => refetch?.()} className="h-9 px-3 rounded-lg border border-slate-300 hover:bg-slate-50">Retry</button>
+              </div>
+            ) : (
+              <div className="grid sm:grid-cols-2 gap-3">
+                {courses.filter(c => c.isPublished !== false).slice(0, 2).map(c => (
+                  <Link key={c.id} to={`/courses/${c.slug}`} className="bg-white border border-slate-200 rounded-xl overflow-hidden flex">
+                    <CourseCover course={c} className="w-28 h-auto rounded-none" />
+                    <div className="p-3"><p className="font-medium text-sm">{c.title}</p><p className="text-xs text-slate-600">{c.category}</p></div>
+                  </Link>
+                ))}
+              </div>
+            )}
           </section>
         </div>
         <aside>

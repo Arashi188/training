@@ -2,8 +2,10 @@
  * RLS permission matrix (section 6), hang-resistant.
  * - Runs against STAGING only (aborts if target equals PROD_SUPABASE_REF).
  * - Signs in once per role and reuses session.
- * - Per-request timeout (default 10s), incremental report writes.
- * Usage: node scripts/rls-matrix.mjs
+ * - Per-request timeout (default 10s) and per-role limit (default 60s).
+ * Usage:
+ *   node scripts/rls-matrix.mjs
+ *   node scripts/rls-matrix.mjs --role finance
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -26,6 +28,11 @@ function loadEnv(file) {
 loadEnv('.env.agent')
 loadEnv('.env.e2e')
 
+function getArg(name) {
+  const i = process.argv.indexOf(name)
+  return i >= 0 ? process.argv[i + 1] : null
+}
+
 const prodRef = process.env.PROD_SUPABASE_REF || ''
 const url = process.env.STAGING_SUPABASE_URL || process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL
 const anon = process.env.STAGING_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY
@@ -34,6 +41,7 @@ if (prodRef && url.includes(prodRef)) { console.error('Refusing: target matches 
 if (!anon) { console.error('Missing staging anon key.'); process.exit(2) }
 
 const REQ_TIMEOUT_MS = Number(process.env.RLS_REQ_TIMEOUT_MS || 10000)
+const ROLE_LIMIT_MS = Number(process.env.RLS_ROLE_LIMIT_MS || 60000)
 const tables = [
   'profiles','students','applications','application_checklist','application_events','programmes','units','academic_sessions',
   'grades','attendance_records','student_requests','invoices','payments','ledger_entries','student_holds',
@@ -41,11 +49,17 @@ const tables = [
   'courses','chapters','lessons','lesson_versions'
 ]
 const ops = ['select','insert','update','delete']
-const roles = [
+const allRoles = [
   'anon',
   'student_linked','student_unlinked','lecturer_assigned','lecturer_unassigned',
   'registrar','admissions','finance','content_editor','super_admin'
 ]
+const onlyRole = getArg('--role')
+if (onlyRole && !allRoles.includes(onlyRole)) {
+  console.error(`Unknown role: ${onlyRole}. Valid: ${allRoles.join(', ')}`)
+  process.exit(2)
+}
+const roles = onlyRole ? [onlyRole] : allRoles
 
 const withTimeout = (promise, ms, label) => Promise.race([
   promise,
@@ -67,29 +81,64 @@ async function clientForRole(role) {
   }
 }
 
-function writeReports(results, meta = {}) {
+function roleReportPath(role) {
+  return path.join('docs', 'qa', `rls-matrix-${role}.json`)
+}
+
+function writeRoleReport(role, results, meta = {}) {
   fs.mkdirSync('docs/qa', { recursive: true })
-  const payload = { generatedAt: new Date().toISOString(), environment: url, ...meta, results }
+  const payload = {
+    generatedAt: new Date().toISOString(),
+    environment: url,
+    role,
+    roleLimitMs: ROLE_LIMIT_MS,
+    requestTimeoutMs: REQ_TIMEOUT_MS,
+    tables,
+    ...meta,
+    results,
+  }
+  fs.writeFileSync(roleReportPath(role), JSON.stringify(payload, null, 2))
+}
+
+function writeCombinedReports(allResults, meta = {}) {
+  fs.mkdirSync('docs/qa', { recursive: true })
+  const payload = { generatedAt: new Date().toISOString(), environment: url, rolesRun: roles, ...meta, results: allResults }
   fs.writeFileSync('docs/qa/rls-matrix-report.json', JSON.stringify(payload, null, 2))
-  const md = ['# RLS Matrix Report', '', `Generated: ${payload.generatedAt}`, `Environment: ${url}`, '', '| role | table | op | ok | status | error |', '|---|---|---|---|---|---|']
-  for (const r of results) md.push(`| ${r.role} | ${r.table||''} | ${r.op||''} | ${r.ok ?? ''} | ${r.status ?? ''} | ${(r.error||r.skipped||'').replace(/\|/g,'/').replace(/\n/g,' ').slice(0,120)} |`)
+  const md = ['# RLS Matrix Report', '', `Generated: ${payload.generatedAt}`, `Environment: ${url}`, `Roles: ${roles.join(', ')}`, '', '| role | table | op | ok | status | error |', '|---|---|---|---|---|---|']
+  for (const r of allResults) md.push(`| ${r.role} | ${r.table||''} | ${r.op||''} | ${r.ok ?? ''} | ${r.status ?? ''} | ${(r.error||r.skipped||'').replace(/\|/g,'/').replace(/\n/g,' ').slice(0,120)} |`)
   fs.writeFileSync('docs/qa/rls-matrix-report.md', md.join('\n'))
 }
 
-const results = []
-writeReports(results, { status: 'running' })
+const allResults = []
+let hadTimeout = false
 
 for (const role of roles) {
+  const roleResults = []
+  const roleStarted = Date.now()
+  let roleTimedOut = false
+  writeRoleReport(role, roleResults, { status: 'running' })
+
   const c = await clientForRole(role)
   if (!c || c.skipped) {
-    results.push({ role, skipped: c?.skipped || 'missing client' })
-    writeReports(results, { status: 'running', lastRole: role })
+    const row = { role, skipped: c?.skipped || 'missing client' }
+    roleResults.push(row); allResults.push(row)
+    writeRoleReport(role, roleResults, { status: 'skipped', durationMs: Date.now() - roleStarted })
+    writeCombinedReports(allResults, { status: 'running', lastRole: role })
     console.log(`SKIP ${role}: ${c?.skipped || 'missing client'}`)
     continue
   }
+
   console.log(`ROLE ${role}`)
-  for (const table of tables) {
+  outer: for (const table of tables) {
     for (const op of ops) {
+      if (Date.now() - roleStarted > ROLE_LIMIT_MS) {
+        roleTimedOut = true
+        hadTimeout = true
+        const row = { role, skipped: `role limit exceeded (${ROLE_LIMIT_MS}ms)` }
+        roleResults.push(row); allResults.push(row)
+        console.log(`TIMEOUT ${role}: role limit exceeded (${ROLE_LIMIT_MS}ms)`)
+        break outer
+      }
       let ok = false, status = null, error = null
       try {
         if (op === 'select') {
@@ -105,14 +154,21 @@ for (const role of roles) {
           const r = await withTimeout(c.from(table).delete().eq('id', '00000000-0000-0000-0000-000000000000').select().limit(1), REQ_TIMEOUT_MS, `${role} ${table} delete`)
           ok = !r.error; error = r.error?.message || null; status = r.status
         }
-      } catch (e) { error = e.message }
-      results.push({ role, table, op, ok, status, error })
+      } catch (e) {
+        error = e.message
+        if (/timeout/i.test(String(e.message || ''))) hadTimeout = true
+      }
+      const row = { role, table, op, ok, status, error }
+      roleResults.push(row); allResults.push(row)
     }
   }
-  writeReports(results, { status: 'running', lastRole: role })
+
+  writeRoleReport(role, roleResults, { status: roleTimedOut ? 'incomplete_timeout' : 'complete', durationMs: Date.now() - roleStarted, resultCount: roleResults.length })
+  writeCombinedReports(allResults, { status: 'running', lastRole: role })
+  console.log(`DONE_ROLE ${role} results=${roleResults.length} status=${roleTimedOut ? 'incomplete_timeout' : 'complete'} file=${roleReportPath(role)}`)
 }
 
-writeReports(results, { status: 'complete' })
-const failures = results.filter(r => r.error && /timeout/i.test(r.error)).length
-console.log(`DONE roles=${roles.length} results=${results.length} timeouts=${failures}`)
-console.log('Wrote docs/qa/rls-matrix-report.json and docs/qa/rls-matrix-report.md')
+writeCombinedReports(allResults, { status: 'complete', hadTimeout })
+const timeouts = allResults.filter(r => r.error && /timeout/i.test(String(r.error))).length
+console.log(`DONE roles=${roles.length} results=${allResults.length} timeouts=${timeouts} files=${roles.map(roleReportPath).join(', ')}`)
+process.exit(hadTimeout ? 1 : 0)

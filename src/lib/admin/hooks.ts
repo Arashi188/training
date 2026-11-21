@@ -17,9 +17,11 @@ import { courses as staticCourses } from '../../data/courses'
 import { applyCourseEdit, catalogCourses, deleteCustomCourse, saveCustomCourse } from './courseCms'
 import { recordAudit } from '../api/admin'
 import {
+  archiveServerCourse,
   checkSlugAvailable,
-  deleteServerCourse,
   listServerCourses,
+  permanentlyDeleteServerCourse,
+  restoreServerCourse,
   saveServerCourse,
   setServerCourseStatus,
   type CourseSaveInput,
@@ -679,11 +681,52 @@ export function useSetCourseStatus() {
   const qc = useQueryClient()
   const actor = useActor()
   return useMutation({
-    mutationFn: async ({ course, status }: { course: any; status: 'draft' | 'published' }) => {
+    mutationFn: async ({ course, status }: { course: any; status: 'draft' | 'published' | 'archived' }) => {
       if (supabase) return setServerCourseStatus(course, status, actor)
       applyCourseEdit(course.id, { isPublished: status === 'published' })
-      recordAudit(actor, status === 'published' ? 'course.publish' : 'course.unpublish', 'course', course.id, `${course.title} â†’ ${status}`)
+      const action = status === 'published' ? 'course.publish' : status === 'archived' ? 'course.archive' : 'course.unpublish'
+      recordAudit(actor, action, 'course', course.id, `${course.title} -> ${status}`)
       return { ...course, isPublished: status === 'published' }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.courses })
+      qc.invalidateQueries({ queryKey: adminKeys.dashboard })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+      qc.invalidateQueries({ queryKey: ['public-courses'] })
+      qc.invalidateQueries({ queryKey: ['course'] })
+    },
+  })
+}
+
+export function useArchiveCourse() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: async (course: any) => {
+      if (supabase) return archiveServerCourse(course, actor)
+      applyCourseEdit(course.id, { isPublished: false })
+      recordAudit(actor, 'course.archive_local', 'course', course.id, `${course.title}`)
+      return { ...course, isPublished: false }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.courses })
+      qc.invalidateQueries({ queryKey: adminKeys.dashboard })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+      qc.invalidateQueries({ queryKey: ['public-courses'] })
+      qc.invalidateQueries({ queryKey: ['course'] })
+    },
+  })
+}
+
+export function useRestoreCourse() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: async (course: any) => {
+      if (supabase) return restoreServerCourse(course, actor)
+      applyCourseEdit(course.id, { isPublished: false })
+      recordAudit(actor, 'course.restore_local', 'course', course.id, `${course.title}`)
+      return { ...course, isPublished: false }
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: adminKeys.courses })
@@ -700,9 +743,29 @@ export function useDeleteCourse() {
   const actor = useActor()
   return useMutation({
     mutationFn: async (course: any) => {
-      if (supabase) return deleteServerCourse(course, actor)
+      // Archive by default (restorable). Permanent deletion is separate and restricted.
+      if (supabase) return archiveServerCourse(course, actor)
       deleteCustomCourse(course.id)
-      recordAudit(actor, 'course.delete_local', 'course', course.id, `${course.title}`)
+      recordAudit(actor, 'course.archive_local', 'course', course.id, `${course.title}`)
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.courses })
+      qc.invalidateQueries({ queryKey: adminKeys.dashboard })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
+      qc.invalidateQueries({ queryKey: ['public-courses'] })
+      qc.invalidateQueries({ queryKey: ['course'] })
+    },
+  })
+}
+
+export function usePermanentlyDeleteCourse() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: async (course: any) => {
+      if (supabase) return permanentlyDeleteServerCourse(course, actor)
+      deleteCustomCourse(course.id)
+      recordAudit(actor, 'course.delete_permanent_local', 'course', course.id, `${course.title}`)
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: adminKeys.courses })

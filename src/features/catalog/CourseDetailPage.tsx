@@ -11,7 +11,7 @@ import { useCourseBySlug, useCourseCatalog } from '../../lib/courses/useCourseCa
 
 export function CourseDetailPage() {
   const { slug } = useParams()
-  const { course, isLoading } = useCourseBySlug(slug)
+  const { course, isLoading, isError, error, refetch, fallbackAllowed } = useCourseBySlug(slug)
   const { courses } = useCourseCatalog()
   const nav = useNavigate()
   const { openCart, openCheckout } = (useOutletContext() as any) || { openCart:()=>{}, openCheckout:()=>{} }
@@ -24,6 +24,18 @@ export function CourseDetailPage() {
   const { user } = useAuth()
   const [openCh, setOpenCh] = useState<string | null>(course?.chapters[0]?.id ?? null)
   useTitle(course?course.title:'Course')
+  if (isError && !fallbackAllowed) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-16">
+        <h1 className="text-2xl font-semibold">Could not load course</h1>
+        <p className="text-slate-600 mt-2">{(error as any)?.message || 'We could not load this course from the server. Please try again.'}</p>
+        <div className="mt-4 flex gap-3">
+          <button onClick={() => refetch?.()} className="h-10 px-4 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">Retry</button>
+          <Link to="/courses" className="h-10 px-4 inline-flex items-center rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">Back to courses</Link>
+        </div>
+      </div>
+    )
+  }
   if (!course) {
     if (isLoading) return <div className="max-w-3xl mx-auto px-4 py-16 text-slate-600">Loading course…</div>
     return <div className="max-w-3xl mx-auto px-4 py-16"><h1 className="text-2xl font-semibold">Course not found</h1><Link to="/courses" className="text-indigo-700 underline">Back to courses</Link></div>
@@ -31,7 +43,8 @@ export function CourseDetailPage() {
   const purchased = purchases.includes(course.id)
   const enrolled = enrollments.includes(course.id)
   const entitled = purchased || enrolled
-  if (course.isPublished === false && !entitled) return <div className="max-w-3xl mx-auto px-4 py-16"><h1 className="text-2xl font-semibold">Course unavailable</h1><p className="text-slate-600 mt-2">This course is not currently open for enrolment.</p><Link to="/courses" className="text-indigo-700 underline">Back to courses</Link></div>
+  const courseStatus = (course as any)?._server?.dbStatus || (course.isPublished === false ? 'draft' : 'published')
+  if (courseStatus !== 'published' && !entitled) return <div className="max-w-3xl mx-auto px-4 py-16"><h1 className="text-2xl font-semibold">Course unavailable</h1><p className="text-slate-600 mt-2">This course is not currently open for enrolment.</p><Link to="/courses" className="text-indigo-700 underline">Back to courses</Link></div>
   const totalL = courseLessonCount(course)
   const done = (progress[course.id]?.completedLessonIds ?? []).length
   const pct = totalL? Math.round((done/totalL)*100):0

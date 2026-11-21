@@ -40,3 +40,6 @@ playwright-report/
 test-results/
 docs/qa/test-results/
 docs/qa/playwright-report/
+
+# Supabase local temp
+supabase/.temp/

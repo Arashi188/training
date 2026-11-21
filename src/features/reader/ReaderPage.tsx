@@ -19,7 +19,7 @@ export function ReaderPage() {
   const lessonId = params.lessonId
   const { user } = useAuth()
   const nav = useNavigate()
-  const { course, isLoading } = useCourseBySlug(slug)
+  const { course, isLoading, isError, error, refetch, fallbackAllowed } = useCourseBySlug(slug)
   const purchases = useLmsStore(s => s.purchases)
   const enrollments = useLmsStore(s => s.enrollments)
   const progress = useLmsStore(s => s.progress)
@@ -157,6 +157,20 @@ export function ReaderPage() {
 
   const go = useCallback((d: -1 | 1) => { const n = flat[idx + d]; if (n && course) { controller.stop(); nav(`/learn/${course.slug}/${n.id}`) } }, [flat, idx, course, nav, controller])
 
+  if (isError && !fallbackAllowed) {
+    return (
+      <div className="min-h-screen flex items-center justify-center px-4">
+        <div className="text-center max-w-md">
+          <h1 className="text-2xl font-semibold mb-2">Could not load course</h1>
+          <p className="text-slate-600 mb-4">{(error as any)?.message || 'We could not load this course from the server. Please try again.'}</p>
+          <div className="flex items-center justify-center gap-3">
+            <button onClick={() => refetch?.()} className="h-10 px-4 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">Retry</button>
+            <Link to="/courses" className="text-indigo-700 underline">Back to courses</Link>
+          </div>
+        </div>
+      </div>
+    )
+  }
   if (!course || !lesson) {
     if (isLoading) return <div className="min-h-screen flex items-center justify-center"><p className="text-slate-600">Loading lesson…</p></div>
     return <div className="min-h-screen flex items-center justify-center"><div className="text-center"><h1 className="text-2xl font-semibold mb-2">Lesson not found</h1><Link to="/courses" className="text-indigo-700 underline">Back to courses</Link></div></div>

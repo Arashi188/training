@@ -12,40 +12,51 @@ export const courseQueryKeys = {
   bySlug: (slug: string) => ['course', 'slug', slug] as const,
 }
 
+function allowStaticFallback(): boolean {
+  // Static data is allowed only in dev or when explicitly enabled.
+  return !!import.meta.env.DEV || import.meta.env.VITE_ALLOW_STATIC_FALLBACK === 'true'
+}
+
 export function usePublicCourseCatalog() {
+  const fallbackAllowed = allowStaticFallback()
   const q = useQuery({
     queryKey: courseQueryKeys.publicCatalog,
     queryFn: fetchPublicCatalogCourses,
     staleTime: 30_000,
-    initialData: () => publishedCourses(staticCourses),
+    initialData: fallbackAllowed ? () => publishedCourses(staticCourses) : undefined,
+    retry: 1,
   })
-  const courses = (q.data && q.data.length ? q.data : publishedCourses(staticCourses)) as Course[]
-  return { ...q, courses }
+  const courses = (q.data ?? (fallbackAllowed ? publishedCourses(staticCourses) : [])) as Course[]
+  return { ...q, courses, fallbackAllowed }
 }
 
 export function useCourseCatalog() {
+  const fallbackAllowed = allowStaticFallback()
   const q = useQuery({
     queryKey: courseQueryKeys.catalog,
     queryFn: fetchCatalogCoursesForReader,
     staleTime: 30_000,
-    initialData: () => catalogCourses(staticCourses),
+    initialData: fallbackAllowed ? () => catalogCourses(staticCourses) : undefined,
+    retry: 1,
   })
-  const courses = (q.data && q.data.length ? q.data : catalogCourses(staticCourses)) as Course[]
-  return { ...q, courses }
+  const courses = (q.data ?? (fallbackAllowed ? catalogCourses(staticCourses) : [])) as Course[]
+  return { ...q, courses, fallbackAllowed }
 }
 
 export function useCourseBySlug(slug: string | undefined) {
+  const fallbackAllowed = allowStaticFallback()
   const q = useQuery({
     queryKey: courseQueryKeys.bySlug(slug || ''),
     queryFn: () => fetchCourseBySlug(slug || ''),
     enabled: !!slug,
     staleTime: 30_000,
+    retry: 1,
   })
   const fallback = useMemo(() => {
-    if (!slug) return null
+    if (!slug || !fallbackAllowed) return null
     return catalogCourses(staticCourses).find(c => c.slug === slug) || null
-  }, [slug])
-  return { ...q, course: (q.data ?? fallback) as Course | null }
+  }, [slug, fallbackAllowed])
+  return { ...q, course: (q.data ?? fallback) as Course | null, fallbackAllowed }
 }
 
 export function courseCatalogSync(): Course[] {
@@ -58,3 +69,4 @@ export function publishedCatalogSync(): Course[] {
 }
 
 export const coursesBackendIsServer = !!supabase
+export const staticCourseFallbackAllowed = allowStaticFallback()

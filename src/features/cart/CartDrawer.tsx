@@ -15,7 +15,8 @@ export function CartDrawer({ open, onClose, onCheckout }: { open: boolean; onClo
   const [msg, setMsg] = useState<{type:'error'|'success'; text:string}|null>(null)
   const [applying, setApplying] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
-  const { courses } = useCourseCatalog()
+  const { courses, isError, error, refetch, fallbackAllowed } = useCourseCatalog()
+  const coursesLoadError = !!isError && !fallbackAllowed
   const items = cart.map(c => courses.find(x => x.id === c.courseId)).filter(Boolean) as any[]
   const subtotal = items.reduce((s, c) => s + c.priceNGN, 0)
   const { discount } = computeDiscount(subtotal, coupon)
@@ -59,7 +60,13 @@ export function CartDrawer({ open, onClose, onCheckout }: { open: boolean; onClo
           <button onClick={onClose} className="h-10 w-10 inline-flex items-center justify-center rounded-lg hover:bg-slate-100" aria-label="Close cart"><X size={20}/></button>
         </div>
         <div className="flex-1 overflow-auto p-4 space-y-4">
-          {items.length === 0 ? <p className="text-slate-600">Your cart is empty.</p> : items.map(c => (
+          {coursesLoadError ? (
+            <div className="border border-rose-200 bg-rose-50 rounded-xl p-4">
+              <p className="text-slate-900 font-medium mb-1">Unable to load course details right now.</p>
+              <p className="text-sm text-slate-600 mb-3">{String((error as any)?.message || 'Please check your connection and try again.')}</p>
+              <button type="button" onClick={() => refetch?.()} className="h-9 px-3 rounded-lg border border-slate-300 bg-white text-sm hover:bg-slate-50">Retry</button>
+            </div>
+          ) : items.length === 0 ? <p className="text-slate-600">Your cart is empty.</p> : items.map(c => (
             <div key={c.id} className="flex gap-3 items-start border border-slate-200 rounded-xl p-3">
               <div className="flex-1">
                 <p className="font-medium text-slate-900">{c.title}</p>
@@ -68,7 +75,7 @@ export function CartDrawer({ open, onClose, onCheckout }: { open: boolean; onClo
               <button onClick={()=>remove(c.id)} className="h-9 w-9 inline-flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-600" aria-label={`Remove ${c.title}`}><Trash2 size={16}/></button>
             </div>
           ))}
-          {items.length > 0 && (
+          {!coursesLoadError && items.length > 0 && (
             <div className="border border-slate-200 rounded-xl p-3 space-y-2">
               <label className="text-sm font-medium text-slate-700">Coupon code</label>
               <div className="flex gap-2">
@@ -84,7 +91,7 @@ export function CartDrawer({ open, onClose, onCheckout }: { open: boolean; onClo
           <div className="flex justify-between text-sm text-slate-700"><span>Subtotal</span><span>{formatNGN(subtotal)}</span></div>
           {discount > 0 && <div className="flex justify-between text-sm text-emerald-700"><span>Discount</span><span>-{formatNGN(discount)}</span></div>}
           <div className="flex justify-between font-semibold text-slate-900"><span>Total</span><span>{formatNGN(total)}</span></div>
-          <button disabled={items.length===0} onClick={onCheckout} className="w-full h-11 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium disabled:opacity-50">Checkout</button>
+          <button disabled={coursesLoadError || items.length===0} onClick={onCheckout} className="w-full h-11 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium disabled:opacity-50">Checkout</button>
         </div>
       </aside>
     </div>

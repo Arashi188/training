@@ -3,7 +3,7 @@ import { courses as staticCourses } from '../../data/courses'
 import type { Course } from '../../types'
 import { catalogCourses, slugifyCourse } from '../../lib/admin/courseCms'
 import { clearCourseDraft, loadCourseDraft } from '../../lib/admin/courseDrafts'
-import { useAdminCourses, useCheckCourseSlug, useDeleteCourse, useSaveAdminCourse, useSetCourseStatus } from '../../lib/admin/hooks'
+import { useAdminCourses, useCheckCourseSlug, usePermanentlyDeleteCourse, useRestoreCourse, useSaveAdminCourse, useSetCourseStatus } from '../../lib/admin/hooks'
 import { CourseConflictError } from '../../lib/api/courses'
 import { CourseContentEditor } from './CourseContentEditor'
 import { Badge, Btn, Card, Empty, Field, Input, Modal, PageTitle, Select, Textarea, downloadCsv, fmtDate } from './adminUi'
@@ -28,6 +28,12 @@ type Draft = {
   original: Course
 }
 
+function courseState(c: any): 'draft' | 'published' | 'archived' {
+  const s = c?._server?.dbStatus
+  if (s === 'published' || s === 'draft' || s === 'archived') return s
+  return c?.isPublished === false ? 'draft' : 'published'
+}
+
 type NewDraft = {
   title: string; slug: string; subtitle: string; description: string; instructor: string
   category: string; level: string; priceNGN: number; isPublished: boolean; voice_enabled: boolean
@@ -42,7 +48,8 @@ export function AdminCoursesPage() {
   const coursesQ = useAdminCourses()
   const saveCourse = useSaveAdminCourse()
   const setStatus = useSetCourseStatus()
-  const deleteCourse = useDeleteCourse()
+  const restoreCourse = useRestoreCourse()
+  const permanentDelete = usePermanentlyDeleteCourse()
   const checkSlug = useCheckCourseSlug()
 
   const rows = (coursesQ.data && coursesQ.data.length ? coursesQ.data : catalogCourses(staticCourses)) as Array<Course & { _server?: any }>
@@ -64,9 +71,9 @@ export function AdminCoursesPage() {
   const visible = useMemo(() => {
     const needle = q.trim().toLowerCase()
     const list = rows.filter((c) => {
+      const st = courseState(c)
       if (categoryFilter !== 'all' && c.category !== categoryFilter) return false
-      if (stateFilter === 'published' && c.isPublished === false) return false
-      if (stateFilter === 'draft' && c.isPublished !== false) return false
+      if (stateFilter !== 'all' && st !== stateFilter) return false
       if (!needle) return true
       return [c.title, c.subtitle, c.category, c.level, c.slug].some((v) => String(v || '').toLowerCase().includes(needle))
     })
@@ -91,18 +98,19 @@ export function AdminCoursesPage() {
     ['Title', 'Slug', 'Category', 'Level', 'Price NGN', 'State', 'Created', 'Version'],
     ...visible.map((c) => [
       c.title, c.slug, c.category, c.level, c.priceNGN,
-      c.isPublished !== false ? 'published' : 'unpublished', c.createdAt ?? '', (c as any)._server?.dbVersion ?? '',
+      courseState(c), c.createdAt ?? '', (c as any)._server?.dbVersion ?? '',
     ]),
   ])
 
   const startEdit = (c: Course & { _server?: any }) => {
     setActionError('')
+    const st = courseState(c)
     setDraft({
       id: c.id,
       title: c.title, subtitle: c.subtitle, description: c.description,
       slug: c.slug,
       category: c.category, level: c.level, priceNGN: c.priceNGN,
-      isPublished: c.isPublished !== false,
+      isPublished: st === 'published',
       voice_enabled: c.voice_enabled !== false,
       expectedVersion: c._server?.dbVersion ?? null,
       original: c,
@@ -176,7 +184,12 @@ export function AdminCoursesPage() {
 
   const togglePublish = async (course: any) => {
     setActionError('')
-    const next = course.isPublished === false ? 'published' : 'draft'
+    const st = courseState(course)
+    if (st === 'archived') {
+      setActionError('Archived courses cannot be published. Restore the course first.')
+      return
+    }
+    const next = st === 'published' ? 'draft' : 'published'
     try {
       await setStatus.mutateAsync({ course, status: next as any })
       setActionInfo(next === 'published' ? 'Course published.' : 'Course unpublished.')
@@ -185,15 +198,43 @@ export function AdminCoursesPage() {
     }
   }
 
-  const removeCourse = async (course: any) => {
-    if (!window.confirm(`Delete "${course.title}"? This removes the course from the CMS.`)) return
+  const archiveCourse = async (course: any) => {
+    if (!window.confirm(`Archive "${course.title}"? It will be hidden from learners and the public catalog, but can be restored. Version history is kept.`)) return
     setActionError('')
     try {
-      await deleteCourse.mutateAsync(course)
+      await setStatus.mutateAsync({ course, status: 'archived' as any })
       clearCourseDraft(course.id)
-      setActionInfo('Course deleted.')
+      setActionInfo('Course archived.')
     } catch (e: any) {
-      setActionError(e?.message || 'Could not delete course.')
+      setActionError(e?.message || 'Could not archive course.')
+    }
+  }
+
+  const doRestoreCourse = async (course: any) => {
+    setActionError('')
+    try {
+      await restoreCourse.mutateAsync(course)
+      setActionInfo('Course restored as a draft.')
+    } catch (e: any) {
+      setActionError(e?.message || 'Could not restore course.')
+    }
+  }
+
+  const doPermanentDelete = async (course: any) => {
+    const st = courseState(course)
+    const ever = !!course?._server?.everPublished
+    if (st !== 'archived' || ever) {
+      setActionError('Permanent deletion is allowed only for archived, never-published courses (super admin only).')
+      return
+    }
+    if (!window.confirm(`Permanently delete "${course.title}"? This cannot be undone. Allowed only for archived, never-published courses.`)) return
+    setActionError('')
+    try {
+      await permanentDelete.mutateAsync(course)
+      clearCourseDraft(course.id)
+      setActionInfo('Course permanently deleted.')
+    } catch (e: any) {
+      setActionError(e?.message || 'Could not permanently delete course.')
     }
   }
 
@@ -256,13 +297,14 @@ export function AdminCoursesPage() {
     }
   }
 
-  const publishedCount = rows.filter(c => c.isPublished !== false).length
+  const publishedCount = rows.filter(c => courseState(c) === 'published').length
+  const archivedCount = rows.filter(c => courseState(c) === 'archived').length
 
   return (
     <div className="space-y-4">
       <PageTitle
         title="Short Courses CMS"
-        sub={`Server-backed short-course CMS (with local/dev fallback). ${publishedCount} of ${rows.length} courses published.`}
+        sub={`Server-backed short-course CMS (with local/dev fallback). ${publishedCount} published, ${archivedCount} archived, ${rows.length} total.`}
         actions={
           <div className="flex gap-2">
             <Btn variant="ghost" onClick={exportCsv} disabled={!visible.length}>Export CSV</Btn>
@@ -286,10 +328,11 @@ export function AdminCoursesPage() {
             <option value="all">All categories</option>
             {categories.map((c) => <option key={c} value={c}>{c}</option>)}
           </Select>
-          <Select value={stateFilter} onChange={(e) => { setStateFilter(e.target.value); setPage(0) }} className="max-w-[160px]" aria-label="Filter by state">
+          <Select value={stateFilter} onChange={(e) => { setStateFilter(e.target.value); setPage(0) }} className="max-w-[180px]" aria-label="Filter by state">
             <option value="all">All states</option>
-            <option value="published">Published only</option>
-            <option value="draft">Draft/unpublished</option>
+            <option value="published">Published</option>
+            <option value="draft">Draft</option>
+            <option value="archived">Archived</option>
           </Select>
           <span className="text-xs text-slate-500">{visible.length} of {rows.length} shown</span>
         </div>
@@ -311,29 +354,40 @@ export function AdminCoursesPage() {
                 </tr>
               </thead>
               <tbody>
-                {pageRows.map(c => (
-                  <tr key={c.id} className="border-b border-slate-100 align-top">
-                    <td className="py-2 pr-3">
-                      <p className="font-medium text-slate-900">{c.title}</p>
-                      <p className="text-xs text-slate-500">{c.subtitle}</p>
-                      <p className="text-xs text-slate-400 font-mono">{c.slug} · added {fmtDate(c.createdAt)}{(c as any)._server?.dbVersion ? ` · v${(c as any)._server.dbVersion}` : ''}</p>
-                    </td>
-                    <td className="py-2 pr-3 text-slate-700">{c.category}</td>
-                    <td className="py-2 pr-3">{c.level}</td>
-                    <td className="py-2 pr-3 text-right whitespace-nowrap">₦{c.priceNGN.toLocaleString('en-NG')}</td>
-                    <td className="py-2 pr-3">
-                      {c.isPublished !== false ? <Badge tone="green">Published</Badge> : <Badge tone="amber">Draft</Badge>}
-                    </td>
-                    <td className="py-2 text-right whitespace-nowrap">
-                      <div className="flex justify-end gap-1 flex-wrap">
-                        <Btn variant="ghost" onClick={() => startEdit(c)}>Edit</Btn>
-                        <Btn variant="ghost" onClick={() => openContentEditor(c)}>Content</Btn>
-                        <Btn variant="ghost" onClick={() => togglePublish(c)}>{c.isPublished !== false ? 'Unpublish' : 'Publish'}</Btn>
-                        <Btn variant="danger" onClick={() => removeCourse(c)}>Delete</Btn>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                {pageRows.map(c => {
+                  const st = courseState(c)
+                  const ever = !!(c as any)?._server?.everPublished
+                  return (
+                    <tr key={c.id} className="border-b border-slate-100 align-top">
+                      <td className="py-2 pr-3">
+                        <p className="font-medium text-slate-900">{c.title}</p>
+                        <p className="text-xs text-slate-500">{c.subtitle}</p>
+                        <p className="text-xs text-slate-400 font-mono">{c.slug} · added {fmtDate(c.createdAt)}{(c as any)._server?.dbVersion ? ` · v${(c as any)._server.dbVersion}` : ''}{ever ? ' · ever published' : ''}</p>
+                      </td>
+                      <td className="py-2 pr-3 text-slate-700">{c.category}</td>
+                      <td className="py-2 pr-3">{c.level}</td>
+                      <td className="py-2 pr-3 text-right whitespace-nowrap">₦{c.priceNGN.toLocaleString('en-NG')}</td>
+                      <td className="py-2 pr-3">
+                        {st === 'published' ? <Badge tone="green">Published</Badge> : st === 'archived' ? <Badge tone="red">Archived</Badge> : <Badge tone="amber">Draft</Badge>}
+                      </td>
+                      <td className="py-2 text-right whitespace-nowrap">
+                        <div className="flex justify-end gap-1 flex-wrap">
+                          <Btn variant="ghost" onClick={() => startEdit(c)}>Edit</Btn>
+                          <Btn variant="ghost" onClick={() => openContentEditor(c)}>Content</Btn>
+                          {st !== 'archived' && <Btn variant="ghost" onClick={() => togglePublish(c)}>{st === 'published' ? 'Unpublish' : 'Publish'}</Btn>}
+                          {st === 'archived' ? (
+                            <>
+                              <Btn variant="ghost" onClick={() => doRestoreCourse(c)}>Restore</Btn>
+                              {!ever && <Btn variant="danger" onClick={() => doPermanentDelete(c)}>Delete permanently</Btn>}
+                            </>
+                          ) : (
+                            <Btn variant="danger" onClick={() => archiveCourse(c)}>Archive</Btn>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
                 {!pageRows.length && (
                   <tr><td colSpan={6}><Empty text="No courses match your filters." /></td></tr>
                 )}
@@ -354,8 +408,8 @@ export function AdminCoursesPage() {
 
       <Card title="How it works">
         <p className="text-slate-600">
-          When Supabase is configured, this panel reads/writes the server-backed short-course CMS (additive schema: courses/chapters/lessons with blocks, draft/published status, versions). In local/dev mode it falls back to static data plus the browser admin store.
-          Use <strong>Edit</strong> for details and slug, <strong>Content</strong> for curriculum (autosaved locally as a draft while editing), and <strong>Publish/Unpublish/Delete</strong> for lifecycle actions (audited). Saves use optimistic locking; if a conflict is reported, reload the latest course and reapply changes.
+          When Supabase is configured, this panel reads/writes the server-backed short-course CMS (additive schema: courses/chapters/lessons with blocks, draft/published/archived status, lesson version history). In local/dev mode it falls back to static data plus the browser admin store.
+          Use <strong>Edit</strong> for details and slug, <strong>Content</strong> for curriculum (autosaved locally as a draft while editing), <strong>Publish/Unpublish</strong> for visibility, <strong>Archive</strong> to hide from learners/public while keeping it restorable, and <strong>Restore</strong> for archived courses. Permanent deletion is allowed only for super admin on archived, never-published courses. Actions are audited and saves use optimistic locking; if a conflict is reported, reload the latest course and reapply changes.
         </p>
       </Card>
 

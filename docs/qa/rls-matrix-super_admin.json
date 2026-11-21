@@ -1,0 +1,872 @@
+{
+  "generatedAt": "2026-11-20T21:00:09.245Z",
+  "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
+  "role": "super_admin",
+  "roleLimitMs": 60000,
+  "requestTimeoutMs": 10000,
+  "tables": [
+    "profiles",
+    "students",
+    "applications",
+    "application_checklist",
+    "application_events",
+    "programmes",
+    "units",
+    "academic_sessions",
+    "grades",
+    "attendance_records",
+    "student_requests",
+    "invoices",
+    "payments",
+    "ledger_entries",
+    "student_holds",
+    "announcements",
+    "news_posts",
+    "messages",
+    "site_settings",
+    "audit_log",
+    "unit_lecturers",
+    "registrations",
+    "courses",
+    "chapters",
+    "lessons",
+    "lesson_versions"
+  ],
+  "status": "complete",
+  "durationMs": 24171,
+  "resultCount": 104,
+  "results": [
+    {
+      "role": "super_admin",
+      "table": "profiles",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "profiles",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"profiles\""
+    },
+    {
+      "role": "super_admin",
+      "table": "profiles",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "profiles",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "students",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "students",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"student_id\" of relation \"students\" violates not-null constraint"
+    },
+    {
+      "role": "super_admin",
+      "table": "students",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "students",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "applications",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "applications",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"reference\" of relation \"applications\" violates not-null constraint"
+    },
+    {
+      "role": "super_admin",
+      "table": "applications",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "applications",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "application_checklist",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "application_checklist",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"application_id\" of relation \"application_checklist\" violates not-null constraint"
+    },
+    {
+      "role": "super_admin",
+      "table": "application_checklist",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "application_checklist",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "application_events",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "application_events",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"application_id\" of relation \"application_events\" violates not-null constraint"
+    },
+    {
+      "role": "super_admin",
+      "table": "application_events",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "application_events",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "programmes",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "programmes",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"slug\" of relation \"programmes\" violates not-null constraint"
+    },
+    {
+      "role": "super_admin",
+      "table": "programmes",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "programmes",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "units",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "units",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"code\" of relation \"units\" violates not-null constraint"
+    },
+    {
+      "role": "super_admin",
+      "table": "units",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "units",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "academic_sessions",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "academic_sessions",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"name\" of relation \"academic_sessions\" violates not-null constraint"
+    },
+    {
+      "role": "super_admin",
+      "table": "academic_sessions",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "academic_sessions",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "grades",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "grades",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"unit_id\" of relation \"grades\" violates not-null constraint"
+    },
+    {
+      "role": "super_admin",
+      "table": "grades",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "grades",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "attendance_records",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "attendance_records",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"unit_id\" of relation \"attendance_records\" violates not-null constraint"
+    },
+    {
+      "role": "super_admin",
+      "table": "attendance_records",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "attendance_records",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "student_requests",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "student_requests",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"student_requests\""
+    },
+    {
+      "role": "super_admin",
+      "table": "student_requests",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "student_requests",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "invoices",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "invoices",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"number\" of relation \"invoices\" violates not-null constraint"
+    },
+    {
+      "role": "super_admin",
+      "table": "invoices",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "invoices",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "payments",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "payments",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"user_id\" of relation \"payments\" violates not-null constraint"
+    },
+    {
+      "role": "super_admin",
+      "table": "payments",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "payments",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "ledger_entries",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "ledger_entries",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"user_id\" of relation \"ledger_entries\" violates not-null constraint"
+    },
+    {
+      "role": "super_admin",
+      "table": "ledger_entries",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "ledger_entries",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "student_holds",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "student_holds",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"user_id\" of relation \"student_holds\" violates not-null constraint"
+    },
+    {
+      "role": "super_admin",
+      "table": "student_holds",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "student_holds",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "announcements",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "announcements",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"title\" of relation \"announcements\" violates not-null constraint"
+    },
+    {
+      "role": "super_admin",
+      "table": "announcements",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "announcements",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "news_posts",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "news_posts",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"slug\" of relation \"news_posts\" violates not-null constraint"
+    },
+    {
+      "role": "super_admin",
+      "table": "news_posts",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "news_posts",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "messages",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "messages",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"type\" of relation \"messages\" violates not-null constraint"
+    },
+    {
+      "role": "super_admin",
+      "table": "messages",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "messages",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "site_settings",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "site_settings",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"key\" of relation \"site_settings\" violates not-null constraint"
+    },
+    {
+      "role": "super_admin",
+      "table": "site_settings",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "site_settings",
+      "op": "delete",
+      "ok": false,
+      "status": 400,
+      "error": "column site_settings.id does not exist"
+    },
+    {
+      "role": "super_admin",
+      "table": "audit_log",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "audit_log",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"action\" of relation \"audit_log\" violates not-null constraint"
+    },
+    {
+      "role": "super_admin",
+      "table": "audit_log",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "audit_log",
+      "op": "delete",
+      "ok": false,
+      "status": 400,
+      "error": "invalid input syntax for type bigint: \"00000000-0000-0000-0000-000000000000\""
+    },
+    {
+      "role": "super_admin",
+      "table": "unit_lecturers",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "unit_lecturers",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"unit_id\" of relation \"unit_lecturers\" violates not-null constraint"
+    },
+    {
+      "role": "super_admin",
+      "table": "unit_lecturers",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "unit_lecturers",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "registrations",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "registrations",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"user_id\" of relation \"registrations\" violates not-null constraint"
+    },
+    {
+      "role": "super_admin",
+      "table": "registrations",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "registrations",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "courses",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "courses",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"slug\" of relation \"courses\" violates not-null constraint"
+    },
+    {
+      "role": "super_admin",
+      "table": "courses",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "courses",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "chapters",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "chapters",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"course_id\" of relation \"chapters\" violates not-null constraint"
+    },
+    {
+      "role": "super_admin",
+      "table": "chapters",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "chapters",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "lessons",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "lessons",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"course_id\" of relation \"lessons\" violates not-null constraint"
+    },
+    {
+      "role": "super_admin",
+      "table": "lessons",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "lessons",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "lesson_versions",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "lesson_versions",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"version\" of relation \"lesson_versions\" violates not-null constraint"
+    },
+    {
+      "role": "super_admin",
+      "table": "lesson_versions",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "super_admin",
+      "table": "lesson_versions",
+      "op": "delete",
+      "ok": false,
+      "status": 400,
+      "error": "invalid input syntax for type bigint: \"00000000-0000-0000-0000-000000000000\""
+    }
+  ]
+}

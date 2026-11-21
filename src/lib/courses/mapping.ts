@@ -21,6 +21,7 @@ export type DbCourseRow = {
   updated_at?: string | null
   updated_by?: string | null
   version?: number | null
+  ever_published?: boolean | null
 }
 
 export type DbChapterRow = {
@@ -51,7 +52,8 @@ export type ServerCourseMeta = {
   dbId: string
   dbVersion: number
   dbUpdatedAt: string | null
-  dbStatus: 'draft' | 'published'
+  dbStatus: 'draft' | 'published' | 'archived'
+  everPublished?: boolean
 }
 
 export type CourseWithServerMeta = Course & {
@@ -71,9 +73,9 @@ export function slugifyCourse(s: string): string {
   return s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'course'
 }
 
-export function courseStatus(course: Pick<Course, 'isPublished'> | { status?: string | null; is_published?: boolean | null }): 'draft' | 'published' {
+export function courseStatus(course: Pick<Course, 'isPublished'> | { status?: string | null; is_published?: boolean | null }): 'draft' | 'published' | 'archived' {
   const any = course as any
-  if (any.status === 'published' || any.status === 'draft') return any.status
+  if (any.status === 'published' || any.status === 'draft' || any.status === 'archived') return any.status
   const published = 'isPublished' in any ? any.isPublished !== false : !!any.is_published
   return published ? 'published' : 'draft'
 }
@@ -186,8 +188,14 @@ export function fromDbCourse(
       dbVersion: Number(row.version || 1),
       dbUpdatedAt: row.updated_at || null,
       dbStatus: status,
+      everPublished: !!row.ever_published,
     },
-  }
+  } as CourseWithServerMeta
+}
+
+export function isPubliclyVisibleCourse(course: CourseWithServerMeta | Course): boolean {
+  const status = (course as any)?._server?.dbStatus ?? courseStatus(course as any)
+  return status === 'published' && course.isPublished !== false
 }
 
 export function validateCourseForSave(course: Course): string[] {

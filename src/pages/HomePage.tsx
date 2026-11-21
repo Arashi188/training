@@ -24,8 +24,9 @@ const demoMode = String(import.meta.env.VITE_DEMO_MODE ?? '').toLowerCase() === 
 export default function HomePage() {
   useTitle('Home')
   const nav = useNavigate()
-  const { courses } = usePublicCourseCatalog()
+  const { courses, isError, error, refetch, fallbackAllowed } = usePublicCourseCatalog()
   const preview = useMemo(() => courses.flatMap(c => c.chapters.flatMap(ch => ch.lessons.map(l => ({ c, l })))).find(x => x.l.isPreview), [courses])
+  const coursesLoadError = !!isError && !fallbackAllowed
 
   const departments = ['Biblical Studies','Theological Studies','Religious Studies','Church History','Mission Studies','Pastoral Studies','Christian Education','Islamic Education','African/Yoruba Traditional Education','Comparative Studies']
   const specializations = ['Biblical Studies','Pastoral Ministry','Church Administration','Chaplaincy','Christian Education','Mission & Evangelism','Religious Studies','Islamic Studies','African Traditional Religion Studies','Comparative Religion','Theology & Ethics','Counselling Foundations','Research in Theology','Interfaith Leadership']
@@ -310,19 +311,27 @@ export default function HomePage() {
       <section className="bg-[#fffdf7] py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeader eyebrow="Short courses" title="Featured short courses" lead="Self-paced, reading-first courses with knowledge checks and progress tracking." action={<Link to="/courses" className="text-[#0b2a4a] font-medium hover:underline inline-flex items-center gap-1">View all <ChevronRight size={16} /></Link>} />
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {courses.slice(0, 4).map(c => (
-              <Link key={c.id} to={`/courses/${c.slug}`} className="group bg-white border border-slate-200 rounded-2xl overflow-hidden hover:shadow-md transition-shadow">
-                <CourseCover course={c} className="h-36 w-full rounded-none" />
-                <div className="p-5">
-                  <div className="flex items-center justify-between gap-2 mb-2"><span className="text-xs font-medium text-slate-500">{c.category}</span><span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">{c.level}</span></div>
-                  <h3 className="font-semibold text-slate-900 mb-2 leading-snug group-hover:text-[#0b2a4a]">{c.title}</h3>
-                  <p className="text-sm text-slate-600 mb-3">{courseLessonCount(c)} lessons · {courseMinutes(c)} min read</p>
-                  <div className="flex items-center justify-between"><span className="font-semibold text-slate-900">{c.priceNGN === 0 ? 'Free' : formatNGN(c.priceNGN)}</span><span className="text-sm font-medium text-[#0b2a4a] inline-flex items-center gap-1">View <ChevronRight size={14} /></span></div>
-                </div>
-              </Link>
-            ))}
-          </div>
+          {coursesLoadError ? (
+            <div className="bg-white border border-rose-200 rounded-xl p-5">
+              <p className="text-slate-900 font-medium mb-1">Unable to load short courses right now.</p>
+              <p className="text-sm text-slate-600 mb-3">{String((error as any)?.message || 'Please check your connection and try again.')}</p>
+              <button type="button" onClick={() => refetch?.()} className="h-10 px-4 rounded-lg border border-slate-300 text-sm hover:bg-slate-50">Retry</button>
+            </div>
+          ) : (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {courses.slice(0, 4).map(c => (
+                <Link key={c.id} to={`/courses/${c.slug}`} className="group bg-white border border-slate-200 rounded-2xl overflow-hidden hover:shadow-md transition-shadow">
+                  <CourseCover course={c} className="h-36 w-full rounded-none" />
+                  <div className="p-5">
+                    <div className="flex items-center justify-between gap-2 mb-2"><span className="text-xs font-medium text-slate-500">{c.category}</span><span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">{c.level}</span></div>
+                    <h3 className="font-semibold text-slate-900 mb-2 leading-snug group-hover:text-[#0b2a4a]">{c.title}</h3>
+                    <p className="text-sm text-slate-600 mb-3">{courseLessonCount(c)} lessons · {courseMinutes(c)} min read</p>
+                    <div className="flex items-center justify-between"><span className="font-semibold text-slate-900">{c.priceNGN === 0 ? 'Free' : formatNGN(c.priceNGN)}</span><span className="text-sm font-medium text-[#0b2a4a] inline-flex items-center gap-1">View <ChevronRight size={14} /></span></div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 

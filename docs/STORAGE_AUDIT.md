@@ -1,9 +1,40 @@
 # Storage Audit
 
 **Date:** 2026-11-20  
-**Scope:** Admin modules and public/learner-facing features across `src/`, `src/lib/api/*`, `src/lib/admin/*`, `src/store/*`, `src/lib/auth/*`, `supabase/setup.sql`, and migrations `002`–`006`.  
+**Scope:** Admin modules and public/learner-facing features across `src/`, `src/lib/api/*`, `src/lib/admin/*`, `src/store/*`, `src/lib/auth/*`, `supabase/setup.sql`, and migrations `002`–`008`.  
 **Storage classes:** **Supabase** (Postgres/RPC/storage/auth) vs **browser-local** (`cct:admin:v1`, `cct:applications`, `cct:apply-draft`, `lumen:v2:*`, `lumen:sync:queue`, `cct:bar`, `cct:cookie`, `cctsrc:voice:*`, local staff-role/session/reset keys).  
 **Rule:** Anything a learner or the public sees/depends on as canonical state is marked **must be server-backed**.
+
+
+## Summary (one row per module)
+
+| Module | Storage class | Learner or public visible |
+|---|---|---|
+| Applications / admissions (submit, status lookup, admin review/admit, checklist, documents) | Hybrid (browser fallback) | Yes |
+| Students / admit record / claim-linkage / admin link-unlink-regenerate | Hybrid (browser fallback) | Yes |
+| Auth / identity / staff role assignment / profile prefs (voice merge) | Hybrid (browser fallback) | Yes |
+| Grades | Hybrid (browser fallback) | Yes |
+| Attendance | Hybrid (browser fallback) | Yes |
+| Requests (add/drop, excused absence, appeal, extension, transcript) | Hybrid (browser fallback) | Yes |
+| Finance (ledger, invoices, payments/receipts, holds, installments, scholarships/awards) | Hybrid (browser fallback) | Yes |
+| Announcements | Hybrid (browser fallback) | Yes |
+| News | Hybrid (browser fallback) | Yes |
+| Inbox messages (contact/partner/newsletter) | Hybrid (browser fallback) | Yes |
+| Settings (announcement bar, contact details, FAQ, fee year, student ID format) | Hybrid (browser fallback) | Yes |
+| Student progress (lesson progress, quiz answers/attempts, study days/streaks) | Hybrid (browser fallback) | Yes |
+| Short-course catalog/curriculum & admin CMS (courses/chapters/lessons, archive/version history) | Hybrid (browser fallback) | Yes |
+| Course access grants (short-course entitlements) | Hybrid (browser fallback) | Yes |
+| Orders & coupons (LMS/cart/checkout, admin view/overrides) | Hybrid (browser fallback) | Yes |
+| Academic structure (sessions, units, lecturer assignments, timetable context) | Hybrid (browser fallback) | Yes (derived/partial) |
+| Pronunciations (read-aloud overrides) | Hybrid (browser fallback) | Yes |
+| Audit log | Hybrid (browser fallback) | No |
+| Cart / guest checkout / coupon application state (ephemeral UX) | Browser only | Yes (UX only) |
+| Read-aloud voice prefs & per-lesson resume | Browser only | No |
+| UI dismissals / local notices | Browser only | No |
+| Offline sync queue (scaffold) | Browser only | No |
+| Account export / local reset / demo behavior | Browser only | No |
+
+_Notes:_ "Hybrid (browser fallback)" = Supabase-backed canonical path exists or is primary in configured environments, but browser-local/static fallback or local-primary UI paths remain in some modes/flows (see detailed audit). Short-course CMS is now server-backed in Supabase mode with archive/version history; static data is used only in dev or when `VITE_ALLOW_STATIC_FALLBACK=true`, and production DB-read failures surface an error+retry instead of stale content.
 
 ## Launch priority (from `docs/PROGRESS.md`, 2026-11-17→2026-11-19)
 

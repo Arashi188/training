@@ -19,7 +19,8 @@ export function CheckoutModal({ open, onClose }: { open: boolean; onClose: () =>
   const [error,setError]=useState('')
   const [orderId,setOrderId]=useState('')
   const ref=useRef<HTMLDivElement>(null)
-  const { courses } = useCourseCatalog()
+  const { courses, isError, error: courseError, refetch, fallbackAllowed } = useCourseCatalog()
+  const coursesLoadError = !!isError && !fallbackAllowed
   const items = cart.map(c => courses.find(x => x.id === c.courseId)).filter(Boolean) as any[]
   const subtotal = items.reduce((s,c)=>s+c.priceNGN,0)
   const { discount } = computeDiscount(subtotal, coupon)
@@ -50,7 +51,15 @@ export function CheckoutModal({ open, onClose }: { open: boolean; onClose: () =>
       <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Checkout" className="relative w-full max-w-lg bg-white rounded-xl border border-slate-200 shadow-xl p-5 outline-none max-h-[90vh] overflow-auto">
         <div className="flex items-center justify-between mb-2"><h2 className="text-lg font-semibold">Checkout</h2><button onClick={onClose} className="h-10 w-10 inline-flex items-center justify-center rounded-lg hover:bg-slate-100" aria-label="Close"><X size={20}/></button></div>
         <p className="text-sm text-slate-600 mb-4">Demo checkout — no real charge.</p>
-        {!user ? (
+        {coursesLoadError ? (
+          <div className="py-2 space-y-3">
+            <div className="border border-rose-200 bg-rose-50 rounded-xl p-4">
+              <p className="text-slate-900 font-medium mb-1">Unable to load course details right now.</p>
+              <p className="text-sm text-slate-600 mb-3">{String((courseError as any)?.message || 'Please check your connection and try again.')}</p>
+              <button type="button" onClick={() => refetch?.()} className="h-9 px-3 rounded-lg border border-slate-300 bg-white text-sm hover:bg-slate-50">Retry</button>
+            </div>
+          </div>
+        ) : !user ? (
           <div className="py-2 space-y-3"><p className="text-slate-700">Please sign in or create an account to complete checkout. Your cart will be saved and merged into your account.</p><div className="flex gap-2"><Link to={`/login?next=${encodeURIComponent('/courses?checkout=1')}`} onClick={onClose} className="h-10 px-4 inline-flex items-center rounded-lg bg-indigo-600 text-white">Sign in</Link><Link to={`/signup?next=${encodeURIComponent('/courses?checkout=1')}`} onClick={onClose} className="h-10 px-4 inline-flex items-center rounded-lg border border-slate-300">Sign up</Link></div></div>
         ) : status==='success' ? (
           <div className="text-center py-4 space-y-3">

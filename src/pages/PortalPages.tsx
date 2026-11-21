@@ -26,7 +26,8 @@ import { fmtDate, fmtDateTime } from '../pages/admin/adminUi'
 export function PortalPage() {
   useTitle('Student Portal')
   const { user } = useAuth()
-  const { courses } = useCourseCatalog()
+  const { courses, isError: coursesIsError, error: coursesError, refetch: refetchCourses, fallbackAllowed: coursesFallbackAllowed } = useCourseCatalog()
+  const coursesLoadError = !!coursesIsError && !coursesFallbackAllowed
   const progress = useLmsStore(s => s.progress)
   const purchases = useLmsStore(s => s.purchases)
   const enrollments = useLmsStore(s => s.enrollments)
@@ -185,7 +186,18 @@ export function PortalPage() {
               progress={progress} purchases={purchases} enrollments={enrollments} courses={courses}
             />
           )}
-          {tab === 'My learning' && <MyLearning progress={progress} purchases={purchases} enrollments={enrollments} courses={courses} />}
+          {tab === 'My learning' && (
+            coursesLoadError ? (
+              <div className="bg-white border border-rose-200 rounded-xl p-5">
+                <h2 className="font-semibold mb-2">My learning</h2>
+                <p className="text-slate-900 font-medium mb-1">Unable to load short courses right now.</p>
+                <p className="text-sm text-slate-600 mb-3">{String((coursesError as any)?.message || 'Please check your connection and try again.')}</p>
+                <button type="button" onClick={() => refetchCourses?.()} className="h-10 px-4 rounded-lg border border-slate-300 text-sm hover:bg-slate-50">Retry</button>
+              </div>
+            ) : (
+              <MyLearning progress={progress} purchases={purchases} enrollments={enrollments} courses={courses} />
+            )
+          )}
           {tab === 'Grades & GPA' && <Grades grades={myGrades} letterOf={letterOf} cgpa={cgpa} me={me} />}
           {tab === 'Attendance' && <Attendance records={myAttendance} />}
           {tab === 'Registration' && <Registration />}

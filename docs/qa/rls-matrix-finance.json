@@ -1,0 +1,872 @@
+{
+  "generatedAt": "2026-11-20T20:59:05.776Z",
+  "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
+  "role": "finance",
+  "roleLimitMs": 60000,
+  "requestTimeoutMs": 10000,
+  "tables": [
+    "profiles",
+    "students",
+    "applications",
+    "application_checklist",
+    "application_events",
+    "programmes",
+    "units",
+    "academic_sessions",
+    "grades",
+    "attendance_records",
+    "student_requests",
+    "invoices",
+    "payments",
+    "ledger_entries",
+    "student_holds",
+    "announcements",
+    "news_posts",
+    "messages",
+    "site_settings",
+    "audit_log",
+    "unit_lecturers",
+    "registrations",
+    "courses",
+    "chapters",
+    "lessons",
+    "lesson_versions"
+  ],
+  "status": "complete",
+  "durationMs": 25601,
+  "resultCount": 104,
+  "results": [
+    {
+      "role": "finance",
+      "table": "profiles",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "profiles",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"profiles\""
+    },
+    {
+      "role": "finance",
+      "table": "profiles",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "profiles",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "students",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "students",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"students\""
+    },
+    {
+      "role": "finance",
+      "table": "students",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "students",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "applications",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "applications",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"applications\""
+    },
+    {
+      "role": "finance",
+      "table": "applications",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "applications",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "application_checklist",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "application_checklist",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"application_checklist\""
+    },
+    {
+      "role": "finance",
+      "table": "application_checklist",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "application_checklist",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "application_events",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "application_events",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"application_events\""
+    },
+    {
+      "role": "finance",
+      "table": "application_events",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "application_events",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "programmes",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "programmes",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"programmes\""
+    },
+    {
+      "role": "finance",
+      "table": "programmes",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "programmes",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "units",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "units",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"units\""
+    },
+    {
+      "role": "finance",
+      "table": "units",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "units",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "academic_sessions",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "academic_sessions",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"academic_sessions\""
+    },
+    {
+      "role": "finance",
+      "table": "academic_sessions",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "academic_sessions",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "grades",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "grades",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"grades\""
+    },
+    {
+      "role": "finance",
+      "table": "grades",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "grades",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "attendance_records",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "attendance_records",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"attendance_records\""
+    },
+    {
+      "role": "finance",
+      "table": "attendance_records",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "attendance_records",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "student_requests",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "student_requests",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"student_requests\""
+    },
+    {
+      "role": "finance",
+      "table": "student_requests",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "student_requests",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "invoices",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "invoices",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"number\" of relation \"invoices\" violates not-null constraint"
+    },
+    {
+      "role": "finance",
+      "table": "invoices",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "invoices",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "payments",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "payments",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"user_id\" of relation \"payments\" violates not-null constraint"
+    },
+    {
+      "role": "finance",
+      "table": "payments",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "payments",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "ledger_entries",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "ledger_entries",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"user_id\" of relation \"ledger_entries\" violates not-null constraint"
+    },
+    {
+      "role": "finance",
+      "table": "ledger_entries",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "ledger_entries",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "student_holds",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "student_holds",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"user_id\" of relation \"student_holds\" violates not-null constraint"
+    },
+    {
+      "role": "finance",
+      "table": "student_holds",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "student_holds",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "announcements",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "announcements",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"announcements\""
+    },
+    {
+      "role": "finance",
+      "table": "announcements",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "announcements",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "news_posts",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "news_posts",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"news_posts\""
+    },
+    {
+      "role": "finance",
+      "table": "news_posts",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "news_posts",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "messages",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "messages",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"type\" of relation \"messages\" violates not-null constraint"
+    },
+    {
+      "role": "finance",
+      "table": "messages",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "messages",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "site_settings",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "site_settings",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"site_settings\""
+    },
+    {
+      "role": "finance",
+      "table": "site_settings",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "site_settings",
+      "op": "delete",
+      "ok": false,
+      "status": 400,
+      "error": "column site_settings.id does not exist"
+    },
+    {
+      "role": "finance",
+      "table": "audit_log",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "audit_log",
+      "op": "insert",
+      "ok": false,
+      "status": 400,
+      "error": "null value in column \"action\" of relation \"audit_log\" violates not-null constraint"
+    },
+    {
+      "role": "finance",
+      "table": "audit_log",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "audit_log",
+      "op": "delete",
+      "ok": false,
+      "status": 400,
+      "error": "invalid input syntax for type bigint: \"00000000-0000-0000-0000-000000000000\""
+    },
+    {
+      "role": "finance",
+      "table": "unit_lecturers",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "unit_lecturers",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"unit_lecturers\""
+    },
+    {
+      "role": "finance",
+      "table": "unit_lecturers",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "unit_lecturers",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "registrations",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "registrations",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"registrations\""
+    },
+    {
+      "role": "finance",
+      "table": "registrations",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "registrations",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "courses",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "courses",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"courses\""
+    },
+    {
+      "role": "finance",
+      "table": "courses",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "courses",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "chapters",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "chapters",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"chapters\""
+    },
+    {
+      "role": "finance",
+      "table": "chapters",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "chapters",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "lessons",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "lessons",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"lessons\""
+    },
+    {
+      "role": "finance",
+      "table": "lessons",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "lessons",
+      "op": "delete",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "lesson_versions",
+      "op": "select",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "lesson_versions",
+      "op": "insert",
+      "ok": false,
+      "status": 403,
+      "error": "new row violates row-level security policy for table \"lesson_versions\""
+    },
+    {
+      "role": "finance",
+      "table": "lesson_versions",
+      "op": "update",
+      "ok": true,
+      "status": 200,
+      "error": null
+    },
+    {
+      "role": "finance",
+      "table": "lesson_versions",
+      "op": "delete",
+      "ok": false,
+      "status": 400,
+      "error": "invalid input syntax for type bigint: \"00000000-0000-0000-0000-000000000000\""
+    }
+  ]
+}

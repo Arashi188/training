@@ -8,12 +8,14 @@ import { CourseCover } from '../../components/ui/CourseCover'
 import { useTitle } from '../../lib/titles'
 import { useAuth } from '../../lib/auth/useAuth'
 import { usePublicCourseCatalog } from '../../lib/courses/useCourseCatalog'
+import type { Course } from '../../types'
 
 export function CatalogPage() {
   useTitle('Courses')
   // Public catalogue: server-backed when available (published only), with static/local fallback.
-  const { courses, isLoading: coursesLoading } = usePublicCourseCatalog()
-  const categories = useMemo(() => ['All', ...Array.from(new Set(courses.map(c=>c.category)))] as const, [courses])
+  const { courses: rawCourses, isLoading: coursesLoading, isError, error, refetch, fallbackAllowed } = usePublicCourseCatalog() as any
+  const courses = (rawCourses || []) as Course[]
+  const categories = useMemo(() => ['All', ...Array.from(new Set(courses.map((c)=>c.category)))] as const, [courses])
   const [params, setParams] = useSearchParams()
   const [q, setQ] = useState(params.get('q') ?? '')
   const [debounced, setDebounced] = useState(q)
@@ -28,7 +30,8 @@ export function CatalogPage() {
   const { user } = useAuth()
   const nav = useNavigate()
   useEffect(()=>{ const t=setTimeout(()=>setUiLoading(false), 300); return ()=>clearTimeout(t) },[])
-  const loading = uiLoading || (coursesLoading && !courses.length)
+  const loading = uiLoading || (coursesLoading && !(courses && courses.length))
+  const showLoadError = !!isError && !fallbackAllowed
   useEffect(()=>{ const t=setTimeout(()=>setDebounced(q), 300); return ()=>clearTimeout(t)},[q])
   const cat = params.get('cat') ?? 'All'
   const level = params.get('level') ?? 'All'
@@ -38,7 +41,7 @@ export function CatalogPage() {
   useEffect(()=>{ const n=new URLSearchParams(params); if(debounced) n.set('q',debounced); else n.delete('q'); setParams(n,{replace:true}) },[debounced]) // eslint-disable-line
 
   const list = useMemo(()=>{
-    let res = courses.filter(c=>{
+    let res = courses.filter((c: Course)=>{
       const hay = `${c.title} ${c.subtitle} ${c.instructor} ${c.tags.join(' ')}`.toLowerCase()
       if(debounced && !hay.includes(debounced.toLowerCase())) return false
       if(cat!=='All' && c.category!==cat) return false
@@ -47,14 +50,14 @@ export function CatalogPage() {
       if(price==='Paid' && c.priceNGN===0) return false
       return true
     })
-    res = [...res].sort((a,b)=>{
-      if(sort==='Newest') return b.createdAt.localeCompare(a.createdAt)
+    res = [...res].sort((a: Course,b: Course)=>{
+      if(sort==='Newest') return String(b.createdAt).localeCompare(String(a.createdAt))
       if(sort==='Price low→high') return a.priceNGN-b.priceNGN
       if(sort==='Price high→low') return b.priceNGN-a.priceNGN
-      return b.popularity-a.popularity
+      return (b.popularity || 0)-(a.popularity || 0)
     })
     return res
-  },[debounced,cat,level,price,sort])
+  },[courses,debounced,cat,level,price,sort])
 
   const clearAll=()=>{ setQ(''); setParams({}, {replace:true}) }
   const chips = [
@@ -64,6 +67,19 @@ export function CatalogPage() {
     sort!=='Popular' && {k:'sort', label:`Sort: ${sort}`},
     debounced && {k:'q', label:`Search: ${debounced}`},
   ].filter(Boolean) as {k:string,label:string}[]
+
+  if (showLoadError) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-6"><h1 className="text-2xl sm:text-3xl font-semibold text-slate-900">Course catalog</h1><p className="text-slate-600">Explore reading-first courses. No video, no audio — just focused learning.</p></div>
+        <div className="bg-white border border-red-200 rounded-xl p-8 text-center">
+          <h2 className="text-lg font-semibold text-slate-900 mb-2">Could not load courses</h2>
+          <p className="text-slate-600 mb-4">{(error as any)?.message || 'We could not load the course catalog from the server. Please try again.'}</p>
+          <button onClick={() => refetch?.()} className="h-10 px-4 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">Retry</button>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
@@ -81,21 +97,21 @@ export function CatalogPage() {
             <label className="text-sm text-slate-700 flex flex-col"><span className="mb-1 font-medium">Sort by</span><select value={sort} onChange={e=>update('sort',e.target.value)} className="h-11 border border-slate-300 rounded-lg px-3">{['Popular','Newest','Price low→high','Price high→low'].map(l=><option key={l} value={l}>{l}</option>)}</select></label>
           </div>
         </div>
-        <div className="flex flex-wrap gap-2">{categories.map(c=> <button key={c} onClick={()=>update('cat',c)} className={`px-3 h-9 rounded-full text-sm border ${cat===c?'bg-indigo-600 text-white border-indigo-600':'border-slate-300 text-slate-700 hover:bg-slate-50'}`}>{c}</button>)}</div>
+        <div className="flex flex-wrap gap-2">{categories.map((c: string)=> <button key={c} onClick={()=>update('cat',c)} className={`px-3 h-9 rounded-full text-sm border ${cat===c?'bg-indigo-600 text-white border-indigo-600':'border-slate-300 text-slate-700 hover:bg-slate-50'}`}>{c}</button>)}</div>
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600"><span>{list.length} result{list.length===1?'':'s'}</span>{chips.length>0 && <button onClick={clearAll} className="text-indigo-700 hover:underline">Clear filters</button>}</div>
-        {chips.length>0 && <div className="flex flex-wrap gap-2">{chips.map(ch=> <button key={ch.k} onClick={()=>{ if(ch.k==='q') setQ(''); else update(ch.k,'All') }} className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-slate-100 text-slate-700 text-xs">{ch.label} <X size={12}/></button>)}</div>}
+        {chips.length>0 && <div className="flex flex-wrap gap-2">{chips.map((ch: {k:string;label:string})=> <button key={ch.k} onClick={()=>{ if(ch.k==='q') setQ(''); else update(ch.k,'All') }} className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-slate-100 text-slate-700 text-xs">{ch.label} <X size={12}/></button>)}</div>}
       </div>
 
       {loading ? <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">{Array.from({length:8}).map((_,i)=><div key={i} className="h-72 rounded-xl border border-slate-200 bg-white animate-pulse"><div className="h-28 bg-slate-200 rounded-t-xl"/><div className="p-4 space-y-2"><div className="h-4 w-20 bg-slate-200 rounded"/><div className="h-5 w-3/4 bg-slate-200 rounded"/></div></div>)}</div>
       : list.length===0 ? <div className="bg-white border border-slate-200 rounded-xl p-10 text-center"><h2 className="text-lg font-semibold mb-2">No courses match your filters</h2><p className="text-slate-600 mb-4">Try adjusting your search or clearing filters.</p><button onClick={clearAll} className="h-10 px-4 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">Clear filters</button></div>
-      : <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">{list.map(c=>{
+      : <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">{list.map((c: Course)=>{
           const purchased = purchases.includes(c.id)
           const enrolled = enrollments.includes(c.id)
           const entitled = purchased || enrolled
           const totalL = courseLessonCount(c)
           const done = (progress[c.id]?.completedLessonIds ?? []).length
           const pct = totalL? Math.round((done/totalL)*100):0
-          const initials = c.instructor.split(' ').map(p=>p[0]).slice(0,2).join('')
+          const initials = String(c.instructor || '').split(' ').map((p: string)=>p[0]).filter(Boolean).slice(0,2).join('') || 'C'
           const primary = () => {
             if (entitled) return <Link to={`/courses/${c.slug}`} className="h-10 px-3 inline-flex items-center justify-center rounded-lg bg-indigo-600 text-white text-sm hover:bg-indigo-700">{done>0?'Continue':'Start'}</Link>
             if (c.priceNGN===0) {

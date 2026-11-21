@@ -11,6 +11,7 @@ import {
   courseStatus,
   coursesFromLocalStoreSnapshot,
   fromDbCourse,
+  isPubliclyVisibleCourse,
   slugifyCourse,
   stripServerMeta,
   toDbChapters,
@@ -79,7 +80,18 @@ function assembleCourses(rows: DbCourseRow[], chapters: DbChapterRow[], lessons:
   return rows.map(r => fromDbCourse(r, sortByPosition(chaptersByCourse.get(r.id) || []), sortByPosition(lessonsByCourse.get(r.id) || [])))
 }
 
-const COURSE_SELECT = 'id,external_id,slug,title,subtitle,description,category,level,price_ngn,instructor,tags,outcomes,is_published,status,popularity,voice_enabled,created_at,updated_at,updated_by,version'
+const COURSE_SELECT = 'id,external_id,slug,title,subtitle,description,category,level,price_ngn,instructor,tags,outcomes,is_published,status,popularity,voice_enabled,created_at,updated_at,updated_by,version,ever_published'
+
+function allowStaticFallback(): boolean {
+  return !!import.meta.env.DEV || import.meta.env.VITE_ALLOW_STATIC_FALLBACK === 'true'
+}
+
+export class CourseDataSourceError extends Error {
+  constructor(message = 'Could not load courses from the server. Please try again.') {
+    super(message)
+    this.name = 'CourseDataSourceError'
+  }
+}
 
 export async function listServerCourses(opts?: { publishedOnly?: boolean; withContent?: boolean }): Promise<CourseWithServerMeta[]> {
   const sb = ensureSupabase()
@@ -87,7 +99,7 @@ export async function listServerCourses(opts?: { publishedOnly?: boolean; withCo
   if (opts?.publishedOnly) q = q.eq('status', 'published')
   const { data, error } = await q
   if (error) throw error
-  const rows = (data || []) as DbCourseRow[]
+  const rows = ((data || []) as DbCourseRow[]).filter(r => (opts?.publishedOnly ? r.status === 'published' : true))
   if (!rows.length) return []
   if (opts?.withContent === false) {
     return assembleCourses(rows, [], [])
@@ -135,7 +147,9 @@ export async function checkSlugAvailable(slug: string, excludeExternalId?: strin
 
 /**
  * Replace chapters/lessons for a course to match payload (diff by external_id).
- * Returns the saved course with fresh server metadata/content.
+ * Hard-deleting removed lesson/chapter rows is allowed for content sync; DB preserves
+ * lesson_versions history via ON DELETE SET NULL (migration 008). Snapshot triggers
+ * capture create/update states.
  */
 async function replaceCourseStructure(courseDbId: string, course: Course, actorId: string | null): Promise<void> {
   const sb = ensureSupabase()
@@ -153,6 +167,7 @@ async function replaceCourseStructure(courseDbId: string, course: Course, actorI
   const chaptersToDelete = existingChapters.filter(c => !payloadChapterIds.has(c.external_id || c.id))
   const lessonsToDelete = existingLessons.filter(l => !payloadLessonIds.has(l.external_id || l.id))
 
+  // Delete removed lessons/chapters (history kept in lesson_versions by FK SET NULL)
   if (lessonsToDelete.length) {
     const { error } = await sb.from('lessons').delete().in('id', lessonsToDelete.map(l => l.id))
     if (error) throw error
@@ -263,12 +278,18 @@ export async function saveServerCourse(input: CourseSaveInput, actorLabel = 'adm
   return saved
 }
 
-export async function setServerCourseStatus(course: CourseWithServerMeta | Course, status: 'draft' | 'published', actorLabel = 'admin'): Promise<CourseWithServerMeta> {
+export async function setServerCourseStatus(
+  course: CourseWithServerMeta | Course,
+  status: 'draft' | 'published' | 'archived',
+  actorLabel = 'admin',
+): Promise<CourseWithServerMeta> {
   const sb = ensureSupabase()
   const actorId = await currentUserId()
   const externalId = course.id
   const dbId = (course as CourseWithServerMeta)._server?.dbId
-  let q = sb.from('courses').update({ status, is_published: status === 'published', updated_by: actorId }).select(COURSE_SELECT)
+  const patch: Record<string, any> = { status, is_published: status === 'published', updated_by: actorId }
+  if (status === 'published') patch.ever_published = true
+  let q = sb.from('courses').update(patch).select(COURSE_SELECT)
   if (dbId) q = q.eq('id', dbId)
   else q = q.eq('external_id', externalId)
   const { data, error } = await q.maybeSingle()
@@ -276,44 +297,88 @@ export async function setServerCourseStatus(course: CourseWithServerMeta | Cours
   if (!data) throw new Error('Course not found.')
   const saved = await getServerCourseByExternalId(externalId) || await getServerCourseBySlug(course.slug)
   if (!saved) throw new Error('Course status updated but could not be reloaded.')
-  logAudit(actorLabel, status === 'published' ? 'course.publish' : 'course.unpublish', 'course', externalId, `${course.title} → ${status}`)
+  const action =
+    status === 'published' ? 'course.publish'
+      : status === 'archived' ? 'course.archive'
+        : (course as any)?._server?.dbStatus === 'archived' ? 'course.restore' : 'course.unpublish'
+  logAudit(actorLabel, action, 'course', externalId, `${course.title} → ${status}`)
   return saved
 }
 
-export async function deleteServerCourse(course: CourseWithServerMeta | Course, actorLabel = 'admin'): Promise<void> {
+export async function archiveServerCourse(course: CourseWithServerMeta | Course, actorLabel = 'admin'): Promise<CourseWithServerMeta> {
+  return setServerCourseStatus(course, 'archived', actorLabel)
+}
+
+export async function restoreServerCourse(course: CourseWithServerMeta | Course, actorLabel = 'admin'): Promise<CourseWithServerMeta> {
+  // Restore as draft; editor can publish explicitly.
+  return setServerCourseStatus(course, 'draft', actorLabel)
+}
+
+export async function permanentlyDeleteServerCourse(course: CourseWithServerMeta | Course, actorLabel = 'admin'): Promise<void> {
   const sb = ensureSupabase()
   const externalId = course.id
   const dbId = (course as CourseWithServerMeta)._server?.dbId
+  const actorId = await currentUserId()
+
+  // Enforce: super_admin only, archived, never-published
+  let role: string | null = null
+  if (actorId) {
+    const { data } = await sb.from('profiles').select('role').eq('id', actorId).maybeSingle()
+    role = (data as any)?.role ?? null
+  }
+  if (role !== 'super_admin') {
+    throw new Error('Only a super admin can permanently delete a course.')
+  }
+  const status = (course as any)?._server?.dbStatus ?? courseStatus(course as any)
+  const everPublished = !!(course as any)?._server?.everPublished
+  if (status !== 'archived' || everPublished) {
+    throw new Error('Permanent deletion is allowed only for archived, never-published courses.')
+  }
+
   let q = sb.from('courses').delete()
   if (dbId) q = q.eq('id', dbId)
   else q = q.eq('external_id', externalId)
   const { error } = await q
-  if (error) throw error
-  logAudit(actorLabel, 'course.delete', 'course', externalId, `${course.title}`)
+  if (error) {
+    if ((error as any)?.code === '42501' || /permission|policy/i.test(String(error.message || ''))) {
+      throw new Error('Permanent deletion is allowed only for archived, never-published courses by a super admin.')
+    }
+    throw error
+  }
+  logAudit(actorLabel, 'course.delete_permanent', 'course', externalId, `${course.title} (permanent, archived never-published)`)
 }
 
-/** Public catalog source: server (published, with content) when configured, else static+local overlay. */
+/** Backward-compatible alias (now archive-only in server mode callers should prefer archive). */
+export async function deleteServerCourse(course: CourseWithServerMeta | Course, actorLabel = 'admin'): Promise<CourseWithServerMeta> {
+  return archiveServerCourse(course, actorLabel)
+}
+
+/** Public catalog source: server (published, with content) when configured. */
 export async function fetchPublicCatalogCourses(): Promise<Course[]> {
   if (supabase) {
     try {
       const rows = await listServerCourses({ publishedOnly: true, withContent: true })
-      if (rows.length) return rows.map(stripServerMeta)
-    } catch {
-      // fallback below (dev/offline or transient issue)
+      return rows.filter(isPubliclyVisibleCourse).map(stripServerMeta)
+    } catch (e) {
+      if (!allowStaticFallback()) {
+        throw new CourseDataSourceError('Could not load the course catalog from the server. Please try again.')
+      }
+      // dev/offline explicit fallback
     }
   }
   return publishedFromOverlay(staticCourses)
 }
 
-/** Full catalog for readers/admin-like contexts: server all (if editor) or published, else static+overlay. */
+/** Catalog for readers/admin-like contexts: server rows visible by RLS (published for learners, more for editors). */
 export async function fetchCatalogCoursesForReader(): Promise<Course[]> {
   if (supabase) {
     try {
-      // RLS will return published for anon/learners and drafts too for editors; request with content.
       const rows = await listServerCourses({ withContent: true })
-      if (rows.length) return rows.map(stripServerMeta)
+      return rows.map(stripServerMeta)
     } catch {
-      // fallback below
+      if (!allowStaticFallback()) {
+        throw new CourseDataSourceError('Could not load courses from the server. Please try again.')
+      }
     }
   }
   return catalogCourses(staticCourses)
@@ -323,9 +388,11 @@ export async function fetchCourseBySlug(slug: string): Promise<Course | null> {
   if (supabase) {
     try {
       const row = await getServerCourseBySlug(slug)
-      if (row) return stripServerMeta(row)
+      return row ? stripServerMeta(row) : null
     } catch {
-      // fallback below
+      if (!allowStaticFallback()) {
+        throw new CourseDataSourceError('Could not load this course from the server. Please try again.')
+      }
     }
   }
   const local = catalogCourses(staticCourses)
