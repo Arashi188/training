@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Pause, Play, SkipBack, SkipForward, Volume2, ChevronDown, ChevronUp, RotateCcw } from 'lucide-react'
 import { createBrowserTTS, isSpeechSynthesisSupported, type TTSVoiceInfo } from '../../lib/speech/tts'
-import { clampRate, friendlyVoiceLabel, groupVoicesByLang, pickPreferredVoice, readLocalVoicePrefs, sortVoices, writeLocalVoicePrefs, type VoicePrefs } from '../../lib/speech/voicePrefs'
+import { clampRate, friendlyVoiceLabel, groupVoicesByLang, mergeVoicePrefs, pickPreferredVoice, sortVoices, writeLocalVoicePrefs, type VoicePrefs } from '../../lib/speech/voicePrefs'
 import type { SpeechItem } from '../../lib/speech/lessonSpeech'
 
 export type ReadAloudState = {
@@ -26,13 +26,7 @@ export function useReadAloudController(opts: {
   const ttsRef = useRef(createBrowserTTS())
   const [supported] = useState(() => isSpeechSynthesisSupported() && ttsRef.current.supported)
   const [voices, setVoices] = useState<TTSVoiceInfo[]>([])
-  const [prefs, setPrefs] = useState<VoicePrefs>(() => {
-    const local = readLocalVoicePrefs()
-    const v = profilePrefs && typeof profilePrefs === 'object' && typeof profilePrefs.voice === 'string' ? profilePrefs.voice : local.voiceURI
-    const r = profilePrefs && typeof profilePrefs === 'object' && typeof profilePrefs.rate === 'number' ? profilePrefs.rate : local.rate
-    const persona = profilePrefs && typeof profilePrefs === 'object' && typeof profilePrefs.persona === 'string' ? profilePrefs.persona : local.persona
-    return { voiceURI: v || '', rate: clampRate(Number(r ?? 1)), persona: persona || 'default' }
-  })
+  const [prefs, setPrefs] = useState<VoicePrefs>(() => mergeVoicePrefs(profilePrefs))
   const [index, setIndex] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [paused, setPaused] = useState(false)

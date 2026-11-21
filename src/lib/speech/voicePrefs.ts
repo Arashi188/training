@@ -4,12 +4,20 @@ export type VoicePrefs = {
   voiceURI: string
   rate: number
   persona: string
+  sttLang: string
+  autoSendOnSilence: boolean
+  captions: boolean
+  voiceMode: 'push_to_talk' | 'toggle'
 }
 
 export const DEFAULT_VOICE_PREFS: VoicePrefs = {
   voiceURI: '',
   rate: 1,
   persona: 'default',
+  sttLang: 'en-NG',
+  autoSendOnSilence: true,
+  captions: true,
+  voiceMode: 'push_to_talk',
 }
 
 export function clampRate(rate: number): number {
@@ -74,12 +82,26 @@ export function readLocalVoicePrefs(): VoicePrefs {
       voiceURI: typeof p.voiceURI === 'string' ? p.voiceURI : '',
       rate: clampRate(Number(p.rate ?? 1)),
       persona: typeof p.persona === 'string' ? p.persona : 'default',
+      sttLang: typeof p.sttLang === 'string' ? p.sttLang : DEFAULT_VOICE_PREFS.sttLang,
+      autoSendOnSilence: typeof p.autoSendOnSilence === 'boolean' ? p.autoSendOnSilence : DEFAULT_VOICE_PREFS.autoSendOnSilence,
+      captions: typeof p.captions === 'boolean' ? p.captions : DEFAULT_VOICE_PREFS.captions,
+      voiceMode: p.voiceMode === 'toggle' ? 'toggle' : 'push_to_talk',
     }
   } catch { return { ...DEFAULT_VOICE_PREFS } }
 }
 export function writeLocalVoicePrefs(p: VoicePrefs) {
   if (typeof window === 'undefined') return
-  try { window.localStorage.setItem(LOCAL_KEY, JSON.stringify({ voiceURI: p.voiceURI || '', rate: clampRate(p.rate), persona: p.persona || 'default' })) } catch {}
+  try {
+    window.localStorage.setItem(LOCAL_KEY, JSON.stringify({
+      voiceURI: p.voiceURI || '',
+      rate: clampRate(p.rate),
+      persona: p.persona || 'default',
+      sttLang: p.sttLang || DEFAULT_VOICE_PREFS.sttLang,
+      autoSendOnSilence: !!p.autoSendOnSilence,
+      captions: p.captions !== false,
+      voiceMode: p.voiceMode === 'toggle' ? 'toggle' : 'push_to_talk',
+    }))
+  } catch {}
 }
 
 export function voicePrefsFromProfilePrefs(prefs: any): Partial<VoicePrefs> {
@@ -88,6 +110,10 @@ export function voicePrefsFromProfilePrefs(prefs: any): Partial<VoicePrefs> {
     voiceURI: typeof prefs.voice === 'string' ? prefs.voice : undefined,
     rate: typeof prefs.rate === 'number' ? clampRate(prefs.rate) : undefined,
     persona: typeof prefs.persona === 'string' ? prefs.persona : undefined,
+    sttLang: typeof prefs.sttLang === 'string' ? prefs.sttLang : undefined,
+    autoSendOnSilence: typeof prefs.autoSendOnSilence === 'boolean' ? prefs.autoSendOnSilence : undefined,
+    captions: typeof prefs.captions === 'boolean' ? prefs.captions : undefined,
+    voiceMode: prefs.voiceMode === 'toggle' || prefs.voiceMode === 'push_to_talk' ? prefs.voiceMode : undefined,
   }
 }
 
@@ -98,5 +124,9 @@ export function mergeVoicePrefs(profilePrefs: any): VoicePrefs {
     voiceURI: fromProfile.voiceURI ?? local.voiceURI,
     rate: fromProfile.rate ?? local.rate,
     persona: fromProfile.persona ?? local.persona,
+    sttLang: fromProfile.sttLang ?? local.sttLang,
+    autoSendOnSilence: fromProfile.autoSendOnSilence ?? local.autoSendOnSilence,
+    captions: fromProfile.captions ?? local.captions,
+    voiceMode: fromProfile.voiceMode ?? local.voiceMode,
   }
 }
