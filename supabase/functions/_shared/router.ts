@@ -103,6 +103,7 @@ export async function routeAndStream(opts: {
   allowTrainingProviders: boolean
   userId?: string | null
   conversationId?: string | null
+  forceProviderId?: string | null
 }): Promise<RouteResult> {
   const { sb, mode, system, allowTrainingProviders } = opts
   const firstTokenTimeoutMs = mode === 'voice' ? 5000 : 10000
@@ -116,13 +117,18 @@ export async function routeAndStream(opts: {
   const states = new Map<string, ProviderStateRow>()
   for (const s of (statesData || []) as ProviderStateRow[]) states.set(s.provider_id, s)
 
-  const candidates = providers
+  let candidates = providers
     .filter(p => p.enabled)
     .filter(p => !!p.approved_at)
     .filter(p => allowTrainingProviders ? true : !p.trains_on_data)
     .filter(p => !isInCooldown(states.get(p.id)))
     .filter(p => underLimit(states.get(p.id), p))
     .sort((a, b) => (mode === 'voice' ? a.priority_voice - b.priority_voice : a.priority_text - b.priority_text))
+
+  if (opts.forceProviderId) {
+    const forced = providers.find(p => p.id === opts.forceProviderId)
+    candidates = forced ? [forced] : []
+  }
 
   // Ensure mock is last-resort candidate if available and nothing else qualifies
   if (!candidates.length) {
