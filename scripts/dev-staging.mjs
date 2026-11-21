@@ -35,6 +35,7 @@ console.log(`Local URL: ${localUrl}`)
 
 const child = spawn(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'dev', '--', '--host', host, '--port', port], {
   stdio: 'inherit',
+  shell: process.platform === 'win32',
   env: {
     ...process.env,
     VITE_SUPABASE_URL: url,
