@@ -170,7 +170,8 @@ export function AdminContentPage() {
           >
             {controls}
             {announcements.isLoading && <Loading />}
-            {!announcements.isLoading && !annRows.length && (
+            {announcements.isError && <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700 flex items-center justify-between gap-3 mb-2"><span>Could not load announcements. Please try again.</span><Btn variant="ghost" onClick={() => announcements.refetch()}>Retry</Btn></div>}
+            {!announcements.isLoading && !announcements.isError && !annRows.length && (
               <Empty text={(announcements.data ?? []).length ? 'No announcements match your filters.' : 'No announcements yet.'} />
             )}
             {!!annPage.items.length && (
@@ -238,7 +239,8 @@ export function AdminContentPage() {
           >
             {controls}
             {news.isLoading && <Loading />}
-            {!news.isLoading && !newsRows.length && (
+            {news.isError && <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700 flex items-center justify-between gap-3 mb-2"><span>Could not load news posts. Please try again.</span><Btn variant="ghost" onClick={() => news.refetch()}>Retry</Btn></div>}
+            {!news.isLoading && !news.isError && !newsRows.length && (
               <Empty text={(news.data ?? []).length ? 'No posts match your filters.' : 'No news posts yet.'} />
             )}
             {!!newsPage.items.length && (

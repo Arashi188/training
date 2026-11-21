@@ -91,7 +91,8 @@ export function AdminInboxPage() {
 
       <Card title="Messages">
         {messages.isLoading && <Loading />}
-        {!messages.isLoading && !rows.length && <Empty text={filter === 'new' ? 'No new messages — the queue is clear.' : 'No messages match this filter.'} />}
+        {messages.isError && <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700 flex items-center justify-between gap-3"><span>Could not load messages. Please try again.</span><Btn variant="ghost" onClick={() => messages.refetch()}>Retry</Btn></div>}
+                {!messages.isLoading && !messages.isError && !rows.length && <Empty text={filter === 'new' ? 'No new messages — the queue is clear.' : 'No messages match this filter.'} />}
         {!!rows.length && (
           <ul className="divide-y divide-slate-100">
             {pageRows.map(m => (

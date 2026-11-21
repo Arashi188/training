@@ -13,6 +13,8 @@ import type { VoicePrefs } from '../../lib/speech/voicePrefs'
 import { writeLocalVoicePrefs } from '../../lib/speech/voicePrefs'
 import { useCourseBySlug } from '../../lib/courses/useCourseCatalog'
 import { TutorDrawer } from './TutorDrawer'
+import { SyncQueueIndicator } from '../../components/SyncQueueIndicator'
+import { upsertLessonProgress, upsertQuizAttempt } from '../../lib/api/portal'
 
 export function ReaderPage() {
   const params = useParams()
@@ -97,10 +99,17 @@ export function ReaderPage() {
     try {
       const { data } = await supabase.from('profiles').select('preferences').eq('id', user.id).maybeSingle()
       const cur = ((data as any)?.preferences && typeof (data as any).preferences === 'object') ? (data as any).preferences : {}
-      const next = { ...cur, voice: vp.voiceURI, rate: vp.rate, persona: vp.persona }
+      const next = { ...cur, voice: vp.voiceURI, rate: vp.rate, persona: vp.persona, sttLang: vp.sttLang, autoSendOnSilence: vp.autoSendOnSilence, captions: vp.captions, voiceMode: vp.voiceMode }
       await supabase.from('profiles').update({ preferences: next }).eq('id', user.id)
       setProfilePrefs(next)
     } catch { /* ignore - local prefs already saved */ }
+  }, [user?.id])
+
+  const handleSyncQueueItem = useCallback(async (item: { kind: string; payload: any }) => {
+    if (!user?.id) throw new Error('Not signed in')
+    if (item.kind === 'lesson_progress') await upsertLessonProgress({ user_id: user.id, ...item.payload })
+    else if (item.kind === 'quiz_attempt') await upsertQuizAttempt({ user_id: user.id, ...item.payload })
+    else throw new Error('Unknown queue item')
   }, [user?.id])
 
   useEffect(() => {
@@ -272,6 +281,7 @@ export function ReaderPage() {
             )}
 
             {canRead && user && <div className="mt-10 pt-6 border-t border-slate-200 space-y-4">
+              <SyncQueueIndicator handler={handleSyncQueueItem} />
               {nudge && !isComplete && unanswered.length > 0 && <div className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3">You have unanswered knowledge checks in this lesson — consider trying them before moving on. (You can still mark this lesson complete.)</div>}
               {completed.length === totalL && <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900"><p className="font-semibold">Course finished</p><p className="text-sm">You’ve completed every lesson in this course. Great work.</p><Link to="/dashboard" className="inline-flex mt-2 text-sm text-emerald-800 underline">Back to dashboard</Link></div>}
               <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
@@ -300,6 +310,7 @@ export function ReaderPage() {
         lessonTitle={lesson.title}
         focus={undefined}
         canUseTutor={canRead}
+        onResumeReading={() => { setTutorOpen(false); requestAnimationFrame(() => { try { window.scrollTo({ top: 0, behavior: 'smooth' }) } catch { window.scrollTo(0, 0) } }) }}
       />
     </div>
   )

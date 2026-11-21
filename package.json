@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "dev:staging": "node scripts/dev-staging.mjs",
+    "dev:staging:tunnel": "node scripts/dev-staging-tunnel.mjs",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
