@@ -42,11 +42,10 @@ export class SupabaseAuthService implements AuthService {
 
       // If email confirmation is required, no session is returned.
       if (!res.session) {
-        if (import.meta.env?.DEV) console.warn('[auth] sign-up returned no session; email confirmation may be enabled', res)
-        return { ok: false, error: 'Account created. Please contact admissions to activate it.' }
+        return { ok: true, needsEmailConfirmation: true, email }
       }
 
-      const user = res.user || res.session.user
+      const user = res.user
       if (!user) return { ok: false, error: authErrorMessages.GENERIC }
       return { ok: true, user: await toPublic(user) }
     } catch (err) {
@@ -62,6 +61,17 @@ export class SupabaseAuthService implements AuthService {
       return { ok: true, user: await toPublic(res.user) }
     } catch (err) {
       return { ok: false, error: mapAuthError(err, 'signin') }
+    }
+  }
+
+  async resendSignupConfirmation(email: string): Promise<{ ok: true } | { ok: false; error: string }> {
+    try {
+      this.require()
+      const { error } = await supabase!.auth.resend({ type: 'signup', email: email.trim().toLowerCase() })
+      if (error) return { ok: false, error: mapAuthError(error, 'signup') }
+      return { ok: true }
+    } catch (err) {
+      return { ok: false, error: mapAuthError(err, 'signup') }
     }
   }
 

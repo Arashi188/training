@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ChevronRight, LogOut, Menu, Search, ShieldAlert, X } from 'lucide-react'
 import { brand } from '../../config/brand'
@@ -73,6 +73,13 @@ function RoleBadge({ role, tone = 'light' }: { role: string; tone?: 'light' | 'd
 }
 
 export function AdminLayout() {
+  useEffect(() => {
+    const meta = document.createElement('meta')
+    meta.name = 'robots'
+    meta.content = 'noindex, nofollow'
+    document.head.appendChild(meta)
+    return () => { document.head.removeChild(meta) }
+  }, [])
   const loc = useLocation()
   const nav = useNavigate()
   const user = useLmsStore((s) => s.session.user)

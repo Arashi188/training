@@ -33,7 +33,8 @@ export function LoginPage() {
     const res=await auth.signIn({email,password})
     setLoading(false)
     if(!res.ok){ setErr(res.error || authErrorMessages.GENERIC); return }
-    refresh(res.user as any)
+    if ('needsEmailConfirmation' in res) { setErr('Please confirm your email address before signing in. Check your inbox for the confirmation link.'); return }
+    refresh(res.user)
     nav(homeFor(res.user, next), { replace:true })
   }
   return <div>
@@ -57,6 +58,7 @@ export function SignupPage() {
   const refresh = useLmsStore(s=>s.refreshAfterAuth)
   const [name,setName]=useState(''); const [email,setEmail]=useState(''); const [password,setPassword]=useState(''); const [terms,setTerms]=useState(false)
   const [show,setShow]=useState(false); const [err,setErr]=useState(''); const [duplicate,setDuplicate]=useState(false); const [loading,setLoading]=useState(false); const [touched,setTouched]=useState<any>({})
+  const [confirmEmail,setConfirmEmail]=useState<string|null>(null); const [resent,setResent]=useState(false); const [resending,setResending]=useState(false)
   const rules = useMemo(()=>checkPw(password), [password])
   const valid = name.trim().length>1 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && rules.ok && terms
   const submit=async(e:React.FormEvent)=>{
@@ -71,9 +73,23 @@ export function SignupPage() {
       if (isDuplicateEmailError({ message: msg }) || msg === authErrorMessages.DUPLICATE) setDuplicate(true)
       return
     }
-    refresh(res.user as any)
+    if ('needsEmailConfirmation' in res && res.needsEmailConfirmation) {
+      setConfirmEmail(res.email)
+      return
+    }
+    refresh((res as any).user)
     nav(next || '/onboarding', { replace:true })
   }
+  if (confirmEmail) return <div>
+    <h1 className="text-2xl font-semibold mb-1">Check your email</h1>
+    <p className="text-slate-600 mb-4">We sent a confirmation link to <strong>{confirmEmail}</strong>. Open the email and confirm your account, then sign in.</p>
+    <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg p-3 text-sm mb-4" aria-live="polite">If you don't see it, check your spam folder or resend the confirmation email.</div>
+    <div aria-live="polite">{err && <p role="alert" className="text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-3 mb-3">{err}</p>}{resent && !err && <p className="text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-3 mb-3">Confirmation email resent.</p>}</div>
+    <div className="flex flex-col gap-2">
+      <button type="button" disabled={resending} onClick={async()=>{ setErr(''); setResent(false); setResending(true); const r = await auth.resendSignupConfirmation?.(confirmEmail); setResending(false); if (r?.ok) setResent(true); else setErr(r?.error || authErrorMessages.GENERIC) }} className="w-full h-11 rounded-lg border border-slate-300 text-slate-800 hover:bg-slate-50 disabled:opacity-50">{resending?'Resending...':'Resend confirmation email'}</button>
+      <Link to={`/login${next?`?next=${encodeURIComponent(next)}`:''}`} className="w-full h-11 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 inline-flex items-center justify-center">Go to sign in</Link>
+    </div>
+  </div>
   return <div>
     <h1 className="text-2xl font-semibold mb-1">Create your account</h1>
     <p className="text-slate-600 mb-6">Start learning for free.</p>

@@ -1,28 +1,88 @@
+import { Suspense, lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { MarketingLayout, AuthLayout, AppLayout, ReaderLayout } from './layouts'
 import { AdminLayout } from './admin/AdminLayout'
 import { ProtectedRoute, GuestOnlyRoute, AdminRoute } from './RouteGuards'
-import HomePage from '../pages/HomePage'
-import { CatalogPage } from '../features/catalog/CatalogPage'
-import { CourseDetailPage } from '../features/catalog/CourseDetailPage'
-import { ReaderPage } from '../features/reader/ReaderPage'
-// dashboard route redirected to portal
-import { LoginPage, SignupPage, ForgotPasswordPage, ResetPasswordPage } from '../features/auth/AuthPages'
-import { OnboardingPage } from '../features/app/OnboardingPage'
-import { MyCoursesPage } from '../features/app/MyCoursesPage'
-import { OrdersPage, OrderReceiptPage } from '../features/app/OrdersPage'
-import { AccountPage } from '../features/app/AccountPage'
-import { CertificatePage } from '../features/app/CertificatePage'
-import * as Site from '../pages/SitePages'
-import * as Prog from '../pages/ProgrammePages'
-import * as Adm from '../pages/AdmissionsPages'
-import * as Prospectus from '../pages/ProspectusPages'
-import * as Portal from '../pages/PortalPages'
-import * as Admin from '../pages/admin/AdminPages'
-import { NotFoundPage } from '../features/marketing/NotFoundPage'
+
+const HomePage = lazy(() => import('../pages/HomePage'))
+const CatalogPage = lazy(() => import('../features/catalog/CatalogPage').then(m => ({ default: m.CatalogPage })))
+const CourseDetailPage = lazy(() => import('../features/catalog/CourseDetailPage').then(m => ({ default: m.CourseDetailPage })))
+const ReaderPage = lazy(() => import('../features/reader/ReaderPage').then(m => ({ default: m.ReaderPage })))
+const LoginPage = lazy(() => import('../features/auth/AuthPages').then(m => ({ default: m.LoginPage })))
+const SignupPage = lazy(() => import('../features/auth/AuthPages').then(m => ({ default: m.SignupPage })))
+const ForgotPasswordPage = lazy(() => import('../features/auth/AuthPages').then(m => ({ default: m.ForgotPasswordPage })))
+const ResetPasswordPage = lazy(() => import('../features/auth/AuthPages').then(m => ({ default: m.ResetPasswordPage })))
+const OnboardingPage = lazy(() => import('../features/app/OnboardingPage').then(m => ({ default: m.OnboardingPage })))
+const MyCoursesPage = lazy(() => import('../features/app/MyCoursesPage').then(m => ({ default: m.MyCoursesPage })))
+const OrdersPage = lazy(() => import('../features/app/OrdersPage').then(m => ({ default: m.OrdersPage })))
+const OrderReceiptPage = lazy(() => import('../features/app/OrdersPage').then(m => ({ default: m.OrderReceiptPage })))
+const AccountPage = lazy(() => import('../features/app/AccountPage').then(m => ({ default: m.AccountPage })))
+const CertificatePage = lazy(() => import('../features/app/CertificatePage').then(m => ({ default: m.CertificatePage })))
+const NotFoundPage = lazy(() => import('../features/marketing/NotFoundPage').then(m => ({ default: m.NotFoundPage })))
+
+const Site = {
+  AboutPage: lazy(() => import('../pages/SitePages').then(m => ({ default: m.AboutPage }))),
+  AccreditationPage: lazy(() => import('../pages/SitePages').then(m => ({ default: m.AccreditationPage }))),
+  LeadershipPage: lazy(() => import('../pages/SitePages').then(m => ({ default: m.LeadershipPage }))),
+  OfficialNoticePage: lazy(() => import('../pages/SitePages').then(m => ({ default: m.OfficialNoticePage }))),
+  SimpleInfoPage: lazy(() => import('../pages/SitePages').then(m => ({ default: m.SimpleInfoPage }))),
+  DepartmentsPage: lazy(() => import('../pages/SitePages').then(m => ({ default: m.DepartmentsPage }))),
+  DepartmentDetailPage: lazy(() => import('../pages/SitePages').then(m => ({ default: m.DepartmentDetailPage }))),
+  ResearchPage: lazy(() => import('../pages/SitePages').then(m => ({ default: m.ResearchPage }))),
+  PublicationsPage: lazy(() => import('../pages/SitePages').then(m => ({ default: m.PublicationsPage }))),
+  ChaplainCorpsPage: lazy(() => import('../pages/SitePages').then(m => ({ default: m.ChaplainCorpsPage }))),
+  PartnersPage: lazy(() => import('../pages/SitePages').then(m => ({ default: m.PartnersPage }))),
+  NewsPage: lazy(() => import('../pages/SitePages').then(m => ({ default: m.NewsPage }))),
+  NewsDetailPage: lazy(() => import('../pages/SitePages').then(m => ({ default: m.NewsDetailPage }))),
+  ContactPage: lazy(() => import('../pages/SitePages').then(m => ({ default: m.ContactPage }))),
+  FaqPage: lazy(() => import('../pages/SitePages').then(m => ({ default: m.FaqPage }))),
+  TermsPage: lazy(() => import('../pages/SitePages').then(m => ({ default: m.TermsPage }))),
+  PrivacyPage: lazy(() => import('../pages/SitePages').then(m => ({ default: m.PrivacyPage }))),
+}
+const Prog = {
+  ProgrammesPage: lazy(() => import('../pages/ProgrammePages').then(m => ({ default: m.ProgrammesPage }))),
+  ProgrammeLevelPage: lazy(() => import('../pages/ProgrammePages').then(m => ({ default: m.ProgrammeLevelPage }))),
+  ProgrammeDetailPage: lazy(() => import('../pages/ProgrammePages').then(m => ({ default: m.ProgrammeDetailPage }))),
+}
+const Adm = {
+  AdmissionsPage: lazy(() => import('../pages/AdmissionsPages').then(m => ({ default: m.AdmissionsPage }))),
+  ApplyPage: lazy(() => import('../pages/AdmissionsPages').then(m => ({ default: m.ApplyPage }))),
+  StatusPage: lazy(() => import('../pages/AdmissionsPages').then(m => ({ default: m.StatusPage }))),
+}
+const Prospectus = {
+  GovernancePage: lazy(() => import('../pages/ProspectusPages').then(m => ({ default: m.GovernancePage }))),
+  HandbookPage: lazy(() => import('../pages/ProspectusPages').then(m => ({ default: m.HandbookPage }))),
+  AcademicsPage: lazy(() => import('../pages/ProspectusPages').then(m => ({ default: m.AcademicsPage }))),
+  FeesPage: lazy(() => import('../pages/ProspectusPages').then(m => ({ default: m.FeesPage }))),
+  AdmissionsRequirementsPage: lazy(() => import('../pages/ProspectusPages').then(m => ({ default: m.AdmissionsRequirementsPage }))),
+}
+const Portal = {
+  PortalPage: lazy(() => import('../pages/PortalPages').then(m => ({ default: m.PortalPage }))),
+}
+const Admin = {
+  AdminDashboardPage: lazy(() => import('../pages/admin/AdminPages').then(m => ({ default: m.AdminDashboardPage }))),
+  AdminApplicationsPage: lazy(() => import('../pages/admin/AdminPages').then(m => ({ default: m.AdminApplicationsPage }))),
+  AdminStudentsPage: lazy(() => import('../pages/admin/AdminPages').then(m => ({ default: m.AdminStudentsPage }))),
+  AdminAcademicsPage: lazy(() => import('../pages/admin/AdminPages').then(m => ({ default: m.AdminAcademicsPage }))),
+  AdminGradesPage: lazy(() => import('../pages/admin/AdminPages').then(m => ({ default: m.AdminGradesPage }))),
+  AdminAttendancePage: lazy(() => import('../pages/admin/AdminPages').then(m => ({ default: m.AdminAttendancePage }))),
+  AdminRequestsPage: lazy(() => import('../pages/admin/AdminPages').then(m => ({ default: m.AdminRequestsPage }))),
+  AdminFinancePage: lazy(() => import('../pages/admin/AdminPages').then(m => ({ default: m.AdminFinancePage }))),
+  AdminContentPage: lazy(() => import('../pages/admin/AdminPages').then(m => ({ default: m.AdminContentPage }))),
+  AdminCoursesPage: lazy(() => import('../pages/admin/AdminPages').then(m => ({ default: m.AdminCoursesPage }))),
+  AdminOrdersPage: lazy(() => import('../pages/admin/AdminPages').then(m => ({ default: m.AdminOrdersPage }))),
+  AdminInboxPage: lazy(() => import('../pages/admin/AdminPages').then(m => ({ default: m.AdminInboxPage }))),
+  AdminSettingsPage: lazy(() => import('../pages/admin/AdminPages').then(m => ({ default: m.AdminSettingsPage }))),
+  AdminStaffPage: lazy(() => import('../pages/admin/AdminPages').then(m => ({ default: m.AdminStaffPage }))),
+  AdminAiPage: lazy(() => import('../pages/admin/AdminPages').then(m => ({ default: m.AdminAiPage }))),
+  AdminAuditPage: lazy(() => import('../pages/admin/AdminPages').then(m => ({ default: m.AdminAuditPage }))),
+}
+
+function Fallback() { return <div className="min-h-[40vh] flex items-center justify-center text-slate-500">Loading…</div> }
 
 export function App() {
   return (
+    <Suspense fallback={<Fallback />}>
     <Routes>
       <Route element={<MarketingLayout />}>
         <Route index element={<HomePage />} />
@@ -105,5 +165,6 @@ export function App() {
 
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
+    </Suspense>
   )
 }

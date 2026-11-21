@@ -2,3 +2,4 @@ User-agent: *
 Disallow: /admin
 Disallow: /portal
 Disallow: /learn
+Sitemap: https://chosencollege.com.ng/sitemap.xml

@@ -92,6 +92,7 @@ export const useLmsStore = create<State>()((set, get) => {
       await ensureDemoAccount()
       const res = await auth.signIn({ email: 'demo@cctsrc.test', password: 'Demo1234!' })
       if (!res.ok) return { ok: false, error: res.error }
+      if ('needsEmailConfirmation' in res) return { ok: false, error: 'Please confirm your email before signing in.' }
       get().refreshAfterAuth(res.user as SessionUser)
       return { ok: true }
     },

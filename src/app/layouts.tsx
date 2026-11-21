@@ -1,6 +1,16 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { ShoppingCart, Menu, X, ChevronDown, Mail, MapPin, Phone } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+
+function useNoIndex() {
+  useEffect(() => {
+    const meta = document.createElement('meta')
+    meta.name = 'robots'
+    meta.content = 'noindex, nofollow'
+    document.head.appendChild(meta)
+    return () => { document.head.removeChild(meta) }
+  }, [])
+}
 import { useLmsStore } from '../store/useLmsStore'
 import { useAuth } from '../lib/auth/useAuth'
 import { CartDrawer } from '../features/cart/CartDrawer'
@@ -202,7 +212,7 @@ function Footer({ reset }: { reset: () => void }) {
           <p className="text-slate-400 leading-relaxed max-w-5xl">{officialNotice} <Link to="/official-notice" className="underline hover:text-white">Read full notice</Link></p>
           <div className="flex flex-col sm:flex-row gap-2 justify-between pt-1">
             <p>© {new Date().getFullYear()} {brand.name}. <Link to="/terms" className="underline hover:text-white">Terms</Link> · <Link to="/privacy" className="underline hover:text-white">Privacy</Link></p>
-            <p><button onClick={reset} className="underline hover:text-white">Reset demo data</button></p>
+            {demoMode && <p><button onClick={reset} className="underline hover:text-white">Reset demo data</button></p>}
           </div>
         </div>
       </div>
@@ -215,6 +225,7 @@ export function AuthLayout() {
 }
 
 export function AppLayout() { // portal
+  useNoIndex()
   const cartCount = useLmsStore(s => s.cart.length)
   const { user } = useAuth()
   const signOut = useLmsStore(s => s.signOut)

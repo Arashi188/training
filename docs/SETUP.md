@@ -38,12 +38,15 @@ This project cannot run SQL against your Supabase project automatically. Follow 
 5. Storage policies are created by `setup.sql` (section 20 of migration 002): anon may only upload under `pending/<uuid>/...`; only `super_admin`/`admissions` can read/manage documents (signed URLs). Re-running setup.sql is safe.
 
 ## 5) Configure Auth
-1. Dashboard → **Authentication** → **Providers**: ensure Email is enabled.
-2. **Authentication → URL Configuration**:
-   - Site URL: your local/dev URL (e.g. `http://localhost:5173`) and production URL when deployed.
-   - Redirect URLs: include `http://localhost:5173/**` and your production domain(s).
-3. **Disable email confirmation for instant sign-in:** Authentication → **Providers** → **Email** → turn **off** "Confirm email" (and save). The app signs users in immediately after sign-up; if confirmation remains enabled, sign-up will show: "Account created. Please contact admissions to activate it." (no automatic sign-in).
-4. **Before launch:** configure custom SMTP (Project Settings → Auth/SMTP) because built-in email is rate-limited.
+1. Dashboard -> **Authentication** -> **Providers**: ensure Email is enabled.
+2. **Authentication -> URL Configuration**:
+   - Site URL: local/dev URL (e.g. `http://localhost:5173`) and production URL (`https://chosencollege.com.ng`).
+   - Redirect URLs: include `http://localhost:5173/**`, `https://chosencollege.com.ng/**`, and `https://www.chosencollege.com.ng/**` as needed.
+3. **Email confirmation (support both modes):**
+   - **Confirmation OFF (instant sign-in):** Authentication -> Providers -> Email -> turn off "Confirm email". Users sign in immediately after sign-up.
+   - **Confirmation ON (recommended for launch):** turn on "Confirm email". The app shows a "Check your email" screen with a resend button and friendly errors. After confirming, the user signs in normally.
+4. **Custom SMTP (before launch):** configure Project Settings -> Auth/SMTP (Brevo, Resend, or other). Test sign-up confirmation, resend, and password reset emails. Built-in Supabase email is rate-limited and not suitable for production launch.
+5. **Optional captcha hook:** if you enable Cloudflare Turnstile or hCaptcha, set env vars (e.g. `VITE_CAPTCHA_PROVIDER`, `VITE_CAPTCHA_SITE_KEY`) and configure matching Supabase/Auth captcha settings. Keep keys server-side where required; only site keys belong in frontend env.
 
 ## 6) Promote the first super admin
 Roles: `super_admin`, `admissions`, `registrar`, `lecturer`, `finance`, `content_editor` (plus `student`).

@@ -15,14 +15,22 @@ import { ProgrammeTabs, type ProgrammeInfo } from '../components/home/ProgrammeT
 import { NewsCard, type HomeNewsItem } from '../components/home/NewsCard'
 import { FaqAccordion } from '../components/home/FaqAccordion'
 import { CtaBand } from '../components/home/CtaBand'
-import { useTitle } from '../lib/titles'
+import { useJsonLd, useTitle } from '../lib/titles'
 import { fetchPublicSettings, fetchPublishedNews, publishedNewsLocal, settingsLocal } from '../lib/api/admin'
 import { fmtDate } from './admin/adminUi'
 
 const demoMode = String(import.meta.env.VITE_DEMO_MODE ?? '').toLowerCase() === 'true'
 
 export default function HomePage() {
-  useTitle('Home')
+  useTitle('Home', 'Chosen College of Theological Studies, Research and Chaplaincy (CCTSRC) in Ado-Ekiti. Accredited theological education integrating faith, scholarship, and practical ministry.')
+  useJsonLd('org', {
+    '@context': 'https://schema.org',
+    '@type': 'CollegeOrUniversity',
+    name: brand.name,
+    url: 'https://chosencollege.com.ng',
+    email: brand.email,
+    address: { '@type': 'PostalAddress', streetAddress: brand.address, addressLocality: 'Ado-Ekiti', addressRegion: 'Ekiti', addressCountry: 'NG' },
+  })
   const nav = useNavigate()
   const { courses, isError, error, refetch, fallbackAllowed } = usePublicCourseCatalog()
   const preview = useMemo(() => courses.flatMap(c => c.chapters.flatMap(ch => ch.lessons.map(l => ({ c, l })))).find(x => x.l.isPreview), [courses])

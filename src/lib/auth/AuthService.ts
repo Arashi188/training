@@ -14,7 +14,10 @@ export type User = {
 
 export type Session = { userId: string; remember: boolean; createdAt: string }
 export type PublicUser = Pick<User, 'id' | 'name' | 'email' | 'avatarColor' | 'createdAt'> & { role?: AuthRole }
-export type AuthResult = { ok: true; user: PublicUser } | { ok: false; error: string }
+export type AuthResult =
+  | { ok: true; user: PublicUser }
+  | { ok: true; needsEmailConfirmation: true; email: string }
+  | { ok: false; error: string }
 export type DeleteResult = { ok: true } | { ok: false; error: string }
 
 export interface AuthService {
@@ -23,6 +26,7 @@ export interface AuthService {
   signOut(): Promise<void>
   getSession(): Promise<{ user: PublicUser | null }>
   requestPasswordReset(email: string): Promise<{ ok: true } | { ok: false; error: string }>
+  resendSignupConfirmation?(email: string): Promise<{ ok: true } | { ok: false; error: string }>
   resetPassword(data: { token: string; password: string }): Promise<{ ok: true } | { ok: false; error: string }>
   updateProfile(data: { userId: string; name: string; avatarColor?: string }): Promise<AuthResult>
   changePassword(data: { userId: string; currentPassword: string; newPassword: string }): Promise<{ ok: true } | { ok: false; error: string }>
@@ -87,6 +91,7 @@ export class LocalAuthService implements AuthService {
     this.setSession({ userId: user.id, remember: true, createdAt: new Date().toISOString() }, true)
     return { ok: true, user: { ...pub(user), role: localRoleFor(user.email) } }
   }
+  async resendSignupConfirmation(): Promise<{ ok: true } | { ok: false; error: string }> { return { ok: true } }
   async signOut(): Promise<void> { await delay(); remove(SESSION_PERSIST); remove(SESSION_TEMP) }
   async getSession(): Promise<{ user: PublicUser | null }> {
     const s = read<Session|null>(SESSION_PERSIST, null) || read<Session|null>(SESSION_TEMP, null)
@@ -167,6 +172,7 @@ class UnavailableAuthService implements AuthService {
   async signOut(): Promise<void> {}
   async getSession(): Promise<{ user: PublicUser | null }> { return { user: null } }
   async requestPasswordReset(): Promise<{ ok: false; error: string }> { return { ok: false, error: UNAVAILABLE } }
+  async resendSignupConfirmation(): Promise<{ ok: false; error: string }> { return { ok: false, error: UNAVAILABLE } }
   async resetPassword(): Promise<{ ok: false; error: string }> { return { ok: false, error: UNAVAILABLE } }
   async updateProfile(): Promise<AuthResult> { return { ok: false, error: UNAVAILABLE } }
   async changePassword(): Promise<{ ok: false; error: string }> { return { ok: false, error: UNAVAILABLE } }
