@@ -8,6 +8,8 @@ import { CourseCover } from '../../components/ui/CourseCover'
 import { useTitle } from '../../lib/titles'
 import { useAuth } from '../../lib/auth/useAuth'
 import { useCourseBySlug, useCourseCatalog } from '../../lib/courses/useCourseCatalog'
+import { supabaseConfigured } from '../../lib/supabase/client'
+import { enrollFreeCourse } from '../../lib/api/portal'
 
 export function CourseDetailPage() {
   const { slug } = useParams()
@@ -19,6 +21,8 @@ export function CourseDetailPage() {
   const enrollments = useLmsStore(s=>s.enrollments)
   const addToCart = useLmsStore(s=>s.addToCart)
   const enrollFree = useLmsStore(s=>s.enrollFree)
+  const refreshEntitlements = useLmsStore(s=>s.refreshEntitlements)
+  const pushToast = useLmsStore(s=>s.pushToast)
   const progress = useLmsStore(s=>s.progress)
   const lastVisited = useLmsStore(s=>s.lastVisited)
   const { user } = useAuth()
@@ -51,10 +55,19 @@ export function CourseDetailPage() {
   const flat = course.chapters.flatMap(ch=>ch.lessons)
   const resumeId = lastVisited[course.id] || (progress[course.id] as any)?.lastLessonId || flat.find(l=>l.isPreview || entitled)?.id || flat[0]?.id
   const start = () => nav(`/learn/${course.slug}/${resumeId}`)
-  const doEnroll = () => {
+  const doEnroll = async () => {
     if(!user){ nav(`/signup?next=${encodeURIComponent(`/courses/${course.slug}`)}`); return }
-    enrollFree(course.id, { id:`FREE-${Date.now().toString(36).toUpperCase()}`, date:new Date().toISOString(), items:[{courseId:course.id,title:course.title,priceNGN:0}], subtotal:0, discount:0, total:0, customer:{name:user.name,email:user.email}, method:'Card' })
-    start()
+    try {
+      if (supabaseConfigured) {
+        await enrollFreeCourse(course.id)
+        await refreshEntitlements()
+      } else {
+        enrollFree(course.id, { id:`FREE-${Date.now().toString(36).toUpperCase()}`, date:new Date().toISOString(), items:[{courseId:course.id,title:course.title,priceNGN:0}], subtotal:0, discount:0, total:0, customer:{name:user.name,email:user.email}, method:'Card' })
+      }
+      start()
+    } catch (e: any) {
+      pushToast(e?.message || 'Could not enroll. Please try again.', 'error')
+    }
   }
   const related = courses.filter(c=>c.category===course.category && c.id!==course.id).slice(0,3)
   const cta = () => {

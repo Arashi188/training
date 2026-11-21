@@ -141,6 +141,25 @@ function expected(table, op, role) {
     }
   }
 
+  if (table === 'course_access') {
+    if (op === 'select') return ['super_admin','finance'].includes(role) ? 'allow' : (role.startsWith('student') ? 'own' : 'deny')
+    if (['insert','update','delete'].includes(op)) return ['super_admin','finance'].includes(role) ? 'allow' : 'deny'
+  }
+  if (table === 'orders') {
+    if (op === 'select') return ['super_admin','finance'].includes(role) ? 'allow' : (role.startsWith('student') ? 'own' : 'deny')
+    if (op === 'insert') return ['super_admin','finance'].includes(role) ? 'allow' : (role.startsWith('student') ? 'own' : 'deny')
+    if (['update','delete'].includes(op)) return ['super_admin','finance'].includes(role) ? 'allow' : 'deny'
+  }
+  if (table === 'order_items') {
+    if (op === 'select') return ['super_admin','finance'].includes(role) ? 'allow' : (role.startsWith('student') ? 'own' : 'deny')
+    if (op === 'insert') return ['super_admin','finance'].includes(role) ? 'allow' : (role.startsWith('student') ? 'own' : 'deny')
+    if (['update','delete'].includes(op)) return ['super_admin','finance'].includes(role) ? 'allow' : 'deny'
+  }
+  if (table === 'coupons') {
+    if (op === 'select') return 'allow'
+    if (['insert','update','delete'].includes(op)) return ['super_admin','finance'].includes(role) ? 'allow' : 'deny'
+  }
+
   // course CMS (qa-matrix rows are draft/unpublished - visible to is_admin roles per policy)
   if (['courses', 'chapters', 'lessons'].includes(table)) {
     if (op === 'select') {
@@ -379,6 +398,49 @@ async function buildSpecs(admin) {
     }
   })
 
+
+  add({
+    ...baseSpec('course_access','id','uuid'),
+    create: async () => {
+      if (!anyUserId || !anyCourse) return { skip: 'missing user or course for course_access' }
+      const row = { user_id: studentUser || anyUserId, course_id: anyCourse.id, source: 'admin_grant', reason: `qa-matrix ${tag}` }
+      const r = await admin.from('course_access').insert(row).select('id,reason').single()
+      if (r.error) return { skip: `create failed: ${r.error.message}` }
+      return { id: r.data.id, row: r.data, cleanup: async () => safeDelete(admin,'course_access','id',r.data.id), update: { reason: `qa-matrix-updated ${tag}` }, updateField: 'reason' }
+    }
+  })
+
+  add({
+    ...baseSpec('orders','id','uuid'),
+    create: async () => {
+      const row = { user_id: studentUser || anyUserId, reference: `QA-MAT-${tag.slice(-8)}`, subtotal: 0, discount: 0, total: 0, payment_status: 'demo', method: 'demo', customer: { qa: true } }
+      const r = await admin.from('orders').insert(row).select('id,reference').single()
+      if (r.error) return { skip: `create failed: ${r.error.message}` }
+      return { id: r.data.id, row: r.data, cleanup: async () => safeDelete(admin,'orders','id',r.data.id), update: { reference: `QA-MAT-U-${tag.slice(-6)}` }, updateField: 'reference' }
+    }
+  })
+
+  add({
+    ...baseSpec('order_items','id','uuid'),
+    create: async () => {
+      const ord = await admin.from('orders').insert({ user_id: studentUser || anyUserId, reference: `QA-MAT-OI-${tag.slice(-6)}`, subtotal: 0, discount: 0, total: 0, payment_status: 'demo', method: 'demo' }).select('id').single()
+      if (ord.error) return { skip: `create order failed: ${ord.error.message}` }
+      const row = { order_id: ord.data.id, course_id: anyCourse?.id || null, title: `QA Matrix Item ${tag}`, price_ngn: 0 }
+      const r = await admin.from('order_items').insert(row).select('id,title').single()
+      if (r.error) { await safeDelete(admin,'orders','id',ord.data.id); return { skip: `create failed: ${r.error.message}` } }
+      return { id: r.data.id, row: r.data, cleanup: async () => { await safeDelete(admin,'order_items','id',r.data.id); await safeDelete(admin,'orders','id',ord.data.id) }, update: { title: `QA Matrix Item Updated ${tag}` }, updateField: 'title' }
+    }
+  })
+
+  add({
+    ...baseSpec('coupons','id','uuid'),
+    create: async () => {
+      const row = { code: `QAMAT${tag.slice(-8).toUpperCase()}`, type: 'percent', value: 0.1, active: true }
+      const r = await admin.from('coupons').insert(row).select('id,code').single()
+      if (r.error) return { skip: `create failed: ${r.error.message}` }
+      return { id: r.data.id, row: r.data, cleanup: async () => safeDelete(admin,'coupons','id',r.data.id), update: { code: `QAMU${tag.slice(-8).toUpperCase()}` }, updateField: 'code' }
+    }
+  })
   return specs
 }
 async function runOp(admin, roleClient, role, spec, op, ctx) {

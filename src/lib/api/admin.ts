@@ -1627,15 +1627,24 @@ export async function listOrders(): Promise<AdminOrder[]> {
 // ─────────────────────────────────────────────── course access grants ─────
 export async function listAccess(): Promise<AccessRow[]> {
   if (supabase) {
-    const { data, error } = await supabase.from('course_access').select('*').order('created_at', { ascending: false })
+    const { data, error } = await supabase.from('course_access').select('id,user_id,course_id,source,reason,granted_by,created_at').order('created_at', { ascending: false })
     if (error) throw error
-    return (data ?? []).map((r: any): AccessRow => ({
+    const rows = (data ?? []) as any[]
+    const userIds = Array.from(new Set(rows.map(r => r.user_id).filter(Boolean)))
+    const courseIds = Array.from(new Set(rows.map(r => r.course_id).filter(Boolean)))
+    const [profilesRes, coursesRes] = await Promise.all([
+      userIds.length ? supabase.from('profiles').select('id,email').in('id', userIds) : Promise.resolve({ data: [] as any[] }),
+      courseIds.length ? supabase.from('courses').select('id,title').in('id', courseIds) : Promise.resolve({ data: [] as any[] }),
+    ])
+    const emailById = new Map((profilesRes.data || []).map((p: any) => [p.id, p.email]))
+    const titleById = new Map((coursesRes.data || []).map((c: any) => [c.id, c.title]))
+    return rows.map((r: any): AccessRow => ({
       id: String(r.id),
-      email: r.user_id,
+      email: emailById.get(r.user_id) || r.user_id,
       courseId: r.course_id,
-      courseTitle: '',
+      courseTitle: titleById.get(r.course_id) || '',
       granted: true,
-      reason: r.reason ?? '',
+      reason: r.reason ?? r.source ?? '',
       at: r.created_at ?? '',
       by: r.granted_by ?? '',
     }))
@@ -1646,8 +1655,23 @@ export async function listAccess(): Promise<AccessRow[]> {
 export async function grantAccess(row: Omit<AccessRow, 'id' | 'at'>, actor: string) {
   const entry: AccessRow = { ...row, id: uid(), at: new Date().toISOString() }
   if (supabase) {
-    const { error } = await supabase.from('course_access').upsert({ user_id: row.email, course_id: row.courseId, granted: row.granted, reason: row.reason, at: entry.at })
-    if (error) throw error
+    // Resolve learner email to profile id
+    const email = row.email.trim().toLowerCase()
+    const { data: profile, error: pErr } = await supabase.from('profiles').select('id').ilike('email', email).maybeSingle()
+    if (pErr) throw pErr
+    if (!profile?.id) throw new Error(`No account found for ${email}`)
+    if (row.granted) {
+      const { error } = await supabase.from('course_access').upsert({
+        user_id: profile.id,
+        course_id: row.courseId,
+        source: 'admin_grant',
+        reason: row.reason || null,
+      }, { onConflict: 'user_id,course_id' })
+      if (error) throw error
+    } else {
+      const { error } = await supabase.from('course_access').delete().eq('user_id', profile.id).eq('course_id', row.courseId)
+      if (error) throw error
+    }
   } else {
     const data = readAdmin()
     const access = [entry, ...data.access.filter(a => !(a.email === row.email && a.courseId === row.courseId))]

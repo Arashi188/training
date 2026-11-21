@@ -5,6 +5,8 @@ import { todayKey } from '../lib/streak'
 import { auth } from '../lib/auth/AuthService'
 import { ensureDemoAccount } from '../lib/auth/seedDemo'
 import type { AuthRole } from '../lib/auth/roles'
+import { fetchMyCourseAccess } from '../lib/api/portal'
+import { supabaseConfigured } from '../lib/supabase/client'
 
 type CouponState = { code: string; label: string; kind: 'percent' | 'flat' | 'free'; value: number } | null
 export type SessionUser = { id: string; name: string; email: string; avatarColor: string; createdAt: string; role?: AuthRole }
@@ -63,6 +65,7 @@ interface State {
   setPreferences: (p: Partial<UserPrefs>) => void
   pushToast: (message: string, type?: 'success' | 'error' | 'info') => void
   dismissToast: (id: string) => void
+  refreshEntitlements: () => Promise<void>
   resetDemo: () => void
 }
 
@@ -83,6 +86,7 @@ export const useLmsStore = create<State>()((set, get) => {
       const user = res.user as SessionUser | null
       const data = loadData(user)
       set({ session: { loading: false, user, role: user?.role }, data, cart: data.cart, coupon: data.coupon, purchases: data.purchases, enrollments: data.enrollments, orders: data.orders, progress: data.progress, quizAnswers: data.quizAnswers, lastVisited: data.lastVisited, activity: data.activity, preferences: data.preferences })
+      if (user) void get().refreshEntitlements()
     },
     loginWithDemo: async () => {
       await ensureDemoAccount()
@@ -101,6 +105,7 @@ export const useLmsStore = create<State>()((set, get) => {
       saveData(user, data)
       writeJSON(guestKey, emptyData())
       set({ session: { loading: false, user, role: user?.role }, data, cart: data.cart, coupon: data.coupon, purchases: data.purchases, enrollments: data.enrollments, orders: data.orders, progress: data.progress, quizAnswers: data.quizAnswers, lastVisited: data.lastVisited, activity: data.activity, preferences: data.preferences })
+      void get().refreshEntitlements()
     },
     signOut: async () => { await auth.signOut(); const data = loadData(null); set({ session: { loading: false, user: null, role: undefined }, data, cart: data.cart, coupon: data.coupon, purchases: data.purchases, enrollments: data.enrollments, orders: data.orders, progress: data.progress, quizAnswers: data.quizAnswers, lastVisited: data.lastVisited, activity: data.activity, preferences: data.preferences }) },
     addToCart: (courseId) => set((s) => {
@@ -143,6 +148,18 @@ export const useLmsStore = create<State>()((set, get) => {
     setPreferences: (p) => set((s) => withData(s, { preferences: { ...s.data.preferences, ...p } })),
     pushToast: (message, type='info') => set((s) => ({ toasts: [...s.toasts, { id: Math.random().toString(36).slice(2), message, type }] })),
     dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter(t=>t.id!==id) })),
+    refreshEntitlements: async () => {
+      const user = get().session.user
+      if (!user || !supabaseConfigured) return
+      try {
+        const rows = await fetchMyCourseAccess(user.id)
+        const purchases = Array.from(new Set(rows.filter((r: any) => r.source === 'purchase' || r.source === 'admin_grant').map((r: any) => String(r.course_id))))
+        const enrollments = Array.from(new Set(rows.filter((r: any) => r.source === 'free_enroll').map((r: any) => String(r.course_id))))
+        set(s => withData(s, { purchases, enrollments }))
+      } catch {
+        // keep local display cache; do not silently invent access
+      }
+    },
     resetDemo: () => { try { localStorage.clear() } catch {}; location.reload() },
   }
 })

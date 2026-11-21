@@ -7,6 +7,8 @@ import { computeDiscount } from '../../store/useLmsStore'
 import { processPayment } from '../../lib/checkout'
 import { useAuth } from '../../lib/auth/useAuth'
 import { useCourseCatalog } from '../../lib/courses/useCourseCatalog'
+import { supabaseConfigured } from '../../lib/supabase/client'
+import { checkoutDemo } from '../../lib/api/portal'
 
 export function CheckoutModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { user } = useAuth()
@@ -14,6 +16,8 @@ export function CheckoutModal({ open, onClose }: { open: boolean; onClose: () =>
   const cart = useLmsStore(s => s.cart)
   const coupon = useLmsStore(s => s.coupon)
   const addPurchase = useLmsStore(s => s.addPurchase)
+  const refreshEntitlements = useLmsStore(s => s.refreshEntitlements)
+  const clearCart = useLmsStore(s => s.clearCart)
   const [name,setName]=useState(''); const [email,setEmail]=useState(''); const [method,setMethod]=useState<'Card'|'Bank transfer'|'USSD'>('Card')
   const [status,setStatus]=useState<'idle'|'processing'|'success'|'error'>('idle')
   const [error,setError]=useState('')
@@ -39,11 +43,39 @@ export function CheckoutModal({ open, onClose }: { open: boolean; onClose: () =>
   const submit=async(e:React.FormEvent)=>{
     e.preventDefault(); if(!canPay||status==='processing') return
     setStatus('processing'); setError('')
-    const result = total===0 ? {ok:true as const, reference:`FREE-${Date.now().toString(36).toUpperCase()}`} : await processPayment({name,email,method,amount:total})
-    if(!result.ok){ setStatus('error'); setError(result.error); return }
-    const order={ id: result.reference, date: new Date().toISOString(), items: items.map(c=>({courseId:c.id,title:c.title,priceNGN:c.priceNGN})), subtotal, discount, total, couponCode: coupon?.code, customer:{name,email}, method }
-    addPurchase(items.map(c=>c.id), order)
-    setOrderId(order.id); setStatus('success')
+    try {
+      if (supabaseConfigured) {
+        // Canonical server-backed demo checkout: prices/totals/coupon validated in DB.
+        const result = await checkoutDemo(items.map(c => ({ courseId: c.id })), coupon?.code || null)
+        await refreshEntitlements()
+        clearCart()
+        const order = {
+          id: String(result.reference || result.orderId || `DEMO-${Date.now()}`),
+          date: new Date().toISOString(),
+          items: (result.items || items.map(c=>({courseId:c.id,title:c.title,priceNGN:c.priceNGN}))).map((i: any) => ({ courseId: i.courseId || i.course_id, title: i.title, priceNGN: Number(i.priceNGN ?? i.price_ngn ?? 0) })),
+          subtotal: Number(result.subtotal ?? subtotal),
+          discount: Number(result.discount ?? discount),
+          total: Number(result.total ?? total),
+          couponCode: coupon?.code,
+          customer: { name, email },
+          method,
+          payment_status: 'demo' as const,
+        }
+        // Keep local display cache; server is canonical.
+        addPurchase((result.grantedCourseIds || items.map(c=>c.id)) as string[], order as any)
+        setOrderId(order.id); setStatus('success')
+        return
+      }
+
+      const result = total===0 ? {ok:true as const, reference:`FREE-${Date.now().toString(36).toUpperCase()}`} : await processPayment({name,email,method,amount:total})
+      if(!result.ok){ setStatus('error'); setError(result.error); return }
+      const order={ id: result.reference, date: new Date().toISOString(), items: items.map(c=>({courseId:c.id,title:c.title,priceNGN:c.priceNGN})), subtotal, discount, total, couponCode: coupon?.code, customer:{name,email}, method }
+      addPurchase(items.map(c=>c.id), order)
+      setOrderId(order.id); setStatus('success')
+    } catch (err: any) {
+      setStatus('error')
+      setError(err?.message || 'Checkout could not be completed. Please try again.')
+    }
   }
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">

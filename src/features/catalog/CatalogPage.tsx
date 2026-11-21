@@ -9,6 +9,8 @@ import { useTitle } from '../../lib/titles'
 import { useAuth } from '../../lib/auth/useAuth'
 import { usePublicCourseCatalog } from '../../lib/courses/useCourseCatalog'
 import type { Course } from '../../types'
+import { supabaseConfigured } from '../../lib/supabase/client'
+import { enrollFreeCourse } from '../../lib/api/portal'
 
 export function CatalogPage() {
   useTitle('Courses')
@@ -26,6 +28,7 @@ export function CatalogPage() {
   const progress = useLmsStore(s=>s.progress)
   const addToCart = useLmsStore(s=>s.addToCart)
   const enrollFree = useLmsStore(s=>s.enrollFree)
+  const refreshEntitlements = useLmsStore(s=>s.refreshEntitlements)
   const pushToast = useLmsStore(s=>s.pushToast)
   const { user } = useAuth()
   const nav = useNavigate()
@@ -116,7 +119,7 @@ export function CatalogPage() {
             if (entitled) return <Link to={`/courses/${c.slug}`} className="h-10 px-3 inline-flex items-center justify-center rounded-lg bg-indigo-600 text-white text-sm hover:bg-indigo-700">{done>0?'Continue':'Start'}</Link>
             if (c.priceNGN===0) {
               if (!user) return <Link to={`/signup?next=${encodeURIComponent(`/courses/${c.slug}`)}`} className="h-10 px-3 inline-flex items-center justify-center rounded-lg bg-emerald-600 text-white text-sm hover:bg-emerald-700">Free · Start free</Link>
-              return <button onClick={()=>{ enrollFree(c.id, { id:`FREE-${Date.now().toString(36).toUpperCase()}`, date:new Date().toISOString(), items:[{courseId:c.id,title:c.title,priceNGN:0}], subtotal:0, discount:0, total:0, customer:{name:user.name,email:user.email}, method:'Card' }); pushToast('Enrolled — you can start learning','success'); nav(`/learn/${c.slug}/${c.chapters[0].lessons[0].id}`) }} className="h-10 px-3 rounded-lg bg-emerald-600 text-white text-sm hover:bg-emerald-700">Enroll free</button>
+              return <button onClick={async ()=>{ try { if (supabaseConfigured) { await enrollFreeCourse(c.id); await refreshEntitlements() } else { enrollFree(c.id, { id:`FREE-${Date.now().toString(36).toUpperCase()}`, date:new Date().toISOString(), items:[{courseId:c.id,title:c.title,priceNGN:0}], subtotal:0, discount:0, total:0, customer:{name:user.name,email:user.email}, method:'Card' }) } pushToast('Enrolled — you can start learning','success'); nav(`/learn/${c.slug}/${c.chapters[0].lessons[0].id}`) } catch(e:any){ pushToast(e?.message || 'Could not enroll. Please try again.','error') } }} className="h-10 px-3 rounded-lg bg-emerald-600 text-white text-sm hover:bg-emerald-700">Enroll free</button>
             }
             return <button onClick={()=>{ addToCart(c.id); pushToast('Added to cart','success'); openCart() }} className="h-10 px-3 rounded-lg bg-slate-900 text-white text-sm hover:bg-slate-800">Add to cart</button>
           }

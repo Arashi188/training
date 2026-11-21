@@ -14,9 +14,24 @@ export async function fetchMyOrders(userId: string) {
 }
 export async function fetchMyCourseAccess(userId: string) {
   if (!supabase) return []
-  const { data, error } = await supabase.from('course_access').select('*').eq('user_id', userId)
+  const { data, error } = await supabase.from('course_access').select('course_id, source, created_at').eq('user_id', userId)
   if (error) throw error
   return data ?? []
+}
+
+export async function enrollFreeCourse(courseId: string) {
+  if (!supabase) throw new Error('Service not configured')
+  const { data, error } = await supabase.rpc('enroll_free_course', { p_course_id: courseId })
+  if (error) throw error
+  return data as { ok: boolean; alreadyEnrolled?: boolean; courseId: string; courseTitle?: string }
+}
+
+export async function checkoutDemo(items: { courseId: string }[], couponCode?: string | null) {
+  if (!supabase) throw new Error('Service not configured')
+  const payload = items.map(i => ({ course_id: i.courseId }))
+  const { data, error } = await supabase.rpc('checkout_demo', { p_items: payload, p_coupon_code: couponCode || null })
+  if (error) throw error
+  return data as { ok: boolean; alreadyOwned?: boolean; orderId?: string | null; reference?: string | null; subtotal: number; discount: number; total: number; paymentStatus: string; items: any[]; grantedCourseIds?: string[]; message?: string }
 }
 export async function upsertLessonProgress(row: { user_id: string; course_id: string; lesson_id: string; completed: boolean; last_position?: any }) {
   if (!supabase) return
