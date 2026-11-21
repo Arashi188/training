@@ -1,872 +1,525 @@
 {
-  "generatedAt": "2026-11-20T20:59:05.776Z",
+  "generatedAt": "2026-11-21T11:41:52.302Z",
   "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
   "role": "finance",
-  "roleLimitMs": 60000,
+  "roleLimitMs": 120000,
   "requestTimeoutMs": 10000,
-  "tables": [
-    "profiles",
-    "students",
-    "applications",
-    "application_checklist",
-    "application_events",
-    "programmes",
-    "units",
-    "academic_sessions",
-    "grades",
-    "attendance_records",
-    "student_requests",
-    "invoices",
-    "payments",
-    "ledger_entries",
-    "student_holds",
-    "announcements",
-    "news_posts",
-    "messages",
-    "site_settings",
-    "audit_log",
-    "unit_lecturers",
-    "registrations",
-    "courses",
-    "chapters",
-    "lessons",
-    "lesson_versions"
-  ],
   "status": "complete",
-  "durationMs": 25601,
-  "resultCount": 104,
+  "durationMs": 37202,
+  "resultCount": 57,
   "results": [
     {
       "role": "finance",
       "table": "profiles",
       "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users"
     },
     {
       "role": "finance",
       "table": "profiles",
       "op": "insert",
-      "ok": false,
-      "status": 403,
-      "error": "new row violates row-level security policy for table \"profiles\""
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users"
     },
     {
       "role": "finance",
       "table": "profiles",
       "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users"
     },
     {
       "role": "finance",
       "table": "profiles",
       "op": "delete",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users"
     },
     {
       "role": "finance",
       "table": "students",
       "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
     },
     {
       "role": "finance",
       "table": "students",
       "op": "insert",
-      "ok": false,
-      "status": 403,
-      "error": "new row violates row-level security policy for table \"students\""
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"students\""
     },
     {
       "role": "finance",
       "table": "students",
       "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "finance",
       "table": "students",
       "op": "delete",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "finance",
-      "table": "applications",
+      "table": "llm_providers",
       "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "finance",
-      "table": "applications",
+      "table": "llm_providers",
       "op": "insert",
-      "ok": false,
-      "status": 403,
-      "error": "new row violates row-level security policy for table \"applications\""
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"llm_providers\""
     },
     {
       "role": "finance",
-      "table": "applications",
+      "table": "llm_providers",
       "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "finance",
-      "table": "applications",
+      "table": "llm_providers",
       "op": "delete",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "finance",
-      "table": "application_checklist",
+      "table": "llm_provider_state",
       "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "finance",
-      "table": "application_checklist",
+      "table": "llm_provider_state",
       "op": "insert",
-      "ok": false,
-      "status": 403,
-      "error": "new row violates row-level security policy for table \"application_checklist\""
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
     },
     {
       "role": "finance",
-      "table": "application_checklist",
+      "table": "llm_provider_state",
       "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "finance",
-      "table": "application_checklist",
+      "table": "llm_provider_state",
       "op": "delete",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "finance",
-      "table": "application_events",
+      "table": "ai_conversations",
       "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "finance",
-      "table": "application_events",
+      "table": "ai_conversations",
       "op": "insert",
-      "ok": false,
-      "status": 403,
-      "error": "new row violates row-level security policy for table \"application_events\""
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"ai_conversations\""
     },
     {
       "role": "finance",
-      "table": "application_events",
+      "table": "ai_conversations",
       "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "finance",
-      "table": "application_events",
+      "table": "ai_conversations",
       "op": "delete",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "finance",
-      "table": "programmes",
+      "table": "ai_messages",
       "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "finance",
-      "table": "programmes",
+      "table": "ai_messages",
       "op": "insert",
-      "ok": false,
-      "status": 403,
-      "error": "new row violates row-level security policy for table \"programmes\""
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"ai_messages\""
     },
     {
       "role": "finance",
-      "table": "programmes",
+      "table": "ai_messages",
       "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "finance",
-      "table": "programmes",
+      "table": "ai_messages",
       "op": "delete",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "finance",
-      "table": "units",
+      "table": "ai_usage",
       "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "finance",
-      "table": "units",
+      "table": "ai_usage",
       "op": "insert",
-      "ok": false,
-      "status": 403,
-      "error": "new row violates row-level security policy for table \"units\""
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"ai_usage\""
     },
     {
       "role": "finance",
-      "table": "units",
+      "table": "ai_usage",
       "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "finance",
-      "table": "units",
+      "table": "ai_usage",
       "op": "delete",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "finance",
-      "table": "academic_sessions",
+      "table": "ai_feedback",
       "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "finance",
-      "table": "academic_sessions",
+      "table": "ai_feedback",
       "op": "insert",
-      "ok": false,
-      "status": 403,
-      "error": "new row violates row-level security policy for table \"academic_sessions\""
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"ai_feedback\""
     },
     {
       "role": "finance",
-      "table": "academic_sessions",
+      "table": "ai_feedback",
       "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "finance",
-      "table": "academic_sessions",
+      "table": "ai_feedback",
       "op": "delete",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "finance",
-      "table": "grades",
+      "table": "ai_answer_cache",
       "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "finance",
-      "table": "grades",
+      "table": "ai_answer_cache",
       "op": "insert",
-      "ok": false,
-      "status": 403,
-      "error": "new row violates row-level security policy for table \"grades\""
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"ai_answer_cache\""
     },
     {
       "role": "finance",
-      "table": "grades",
+      "table": "ai_answer_cache",
       "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "finance",
-      "table": "grades",
+      "table": "ai_answer_cache",
       "op": "delete",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "finance",
-      "table": "attendance_records",
+      "table": "pronunciations",
       "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
     },
     {
       "role": "finance",
-      "table": "attendance_records",
+      "table": "pronunciations",
       "op": "insert",
-      "ok": false,
-      "status": 403,
-      "error": "new row violates row-level security policy for table \"attendance_records\""
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"pronunciations\""
     },
     {
       "role": "finance",
-      "table": "attendance_records",
+      "table": "pronunciations",
       "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "finance",
-      "table": "attendance_records",
+      "table": "pronunciations",
       "op": "delete",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "student_requests",
-      "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "student_requests",
-      "op": "insert",
-      "ok": false,
-      "status": 403,
-      "error": "new row violates row-level security policy for table \"student_requests\""
-    },
-    {
-      "role": "finance",
-      "table": "student_requests",
-      "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "student_requests",
-      "op": "delete",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "invoices",
-      "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "invoices",
-      "op": "insert",
-      "ok": false,
-      "status": 400,
-      "error": "null value in column \"number\" of relation \"invoices\" violates not-null constraint"
-    },
-    {
-      "role": "finance",
-      "table": "invoices",
-      "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "invoices",
-      "op": "delete",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "payments",
-      "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "payments",
-      "op": "insert",
-      "ok": false,
-      "status": 400,
-      "error": "null value in column \"user_id\" of relation \"payments\" violates not-null constraint"
-    },
-    {
-      "role": "finance",
-      "table": "payments",
-      "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "payments",
-      "op": "delete",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "ledger_entries",
-      "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "ledger_entries",
-      "op": "insert",
-      "ok": false,
-      "status": 400,
-      "error": "null value in column \"user_id\" of relation \"ledger_entries\" violates not-null constraint"
-    },
-    {
-      "role": "finance",
-      "table": "ledger_entries",
-      "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "ledger_entries",
-      "op": "delete",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "student_holds",
-      "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "student_holds",
-      "op": "insert",
-      "ok": false,
-      "status": 400,
-      "error": "null value in column \"user_id\" of relation \"student_holds\" violates not-null constraint"
-    },
-    {
-      "role": "finance",
-      "table": "student_holds",
-      "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "student_holds",
-      "op": "delete",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "announcements",
-      "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "announcements",
-      "op": "insert",
-      "ok": false,
-      "status": 403,
-      "error": "new row violates row-level security policy for table \"announcements\""
-    },
-    {
-      "role": "finance",
-      "table": "announcements",
-      "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "announcements",
-      "op": "delete",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "news_posts",
-      "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "news_posts",
-      "op": "insert",
-      "ok": false,
-      "status": 403,
-      "error": "new row violates row-level security policy for table \"news_posts\""
-    },
-    {
-      "role": "finance",
-      "table": "news_posts",
-      "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "news_posts",
-      "op": "delete",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "messages",
-      "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "messages",
-      "op": "insert",
-      "ok": false,
-      "status": 400,
-      "error": "null value in column \"type\" of relation \"messages\" violates not-null constraint"
-    },
-    {
-      "role": "finance",
-      "table": "messages",
-      "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "messages",
-      "op": "delete",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "site_settings",
-      "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "site_settings",
-      "op": "insert",
-      "ok": false,
-      "status": 403,
-      "error": "new row violates row-level security policy for table \"site_settings\""
-    },
-    {
-      "role": "finance",
-      "table": "site_settings",
-      "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "site_settings",
-      "op": "delete",
-      "ok": false,
-      "status": 400,
-      "error": "column site_settings.id does not exist"
-    },
-    {
-      "role": "finance",
-      "table": "audit_log",
-      "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "audit_log",
-      "op": "insert",
-      "ok": false,
-      "status": 400,
-      "error": "null value in column \"action\" of relation \"audit_log\" violates not-null constraint"
-    },
-    {
-      "role": "finance",
-      "table": "audit_log",
-      "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "audit_log",
-      "op": "delete",
-      "ok": false,
-      "status": 400,
-      "error": "invalid input syntax for type bigint: \"00000000-0000-0000-0000-000000000000\""
-    },
-    {
-      "role": "finance",
-      "table": "unit_lecturers",
-      "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "unit_lecturers",
-      "op": "insert",
-      "ok": false,
-      "status": 403,
-      "error": "new row violates row-level security policy for table \"unit_lecturers\""
-    },
-    {
-      "role": "finance",
-      "table": "unit_lecturers",
-      "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "unit_lecturers",
-      "op": "delete",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "registrations",
-      "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "registrations",
-      "op": "insert",
-      "ok": false,
-      "status": 403,
-      "error": "new row violates row-level security policy for table \"registrations\""
-    },
-    {
-      "role": "finance",
-      "table": "registrations",
-      "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "registrations",
-      "op": "delete",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "courses",
-      "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "courses",
-      "op": "insert",
-      "ok": false,
-      "status": 403,
-      "error": "new row violates row-level security policy for table \"courses\""
-    },
-    {
-      "role": "finance",
-      "table": "courses",
-      "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "courses",
-      "op": "delete",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "chapters",
-      "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "chapters",
-      "op": "insert",
-      "ok": false,
-      "status": 403,
-      "error": "new row violates row-level security policy for table \"chapters\""
-    },
-    {
-      "role": "finance",
-      "table": "chapters",
-      "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "chapters",
-      "op": "delete",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "lessons",
-      "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "lessons",
-      "op": "insert",
-      "ok": false,
-      "status": 403,
-      "error": "new row violates row-level security policy for table \"lessons\""
-    },
-    {
-      "role": "finance",
-      "table": "lessons",
-      "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
-    },
-    {
-      "role": "finance",
-      "table": "lessons",
-      "op": "delete",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "finance",
       "table": "lesson_versions",
       "op": "select",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "finance",
       "table": "lesson_versions",
       "op": "insert",
-      "ok": false,
-      "status": 403,
-      "error": "new row violates row-level security policy for table \"lesson_versions\""
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"lesson_versions\""
     },
     {
       "role": "finance",
       "table": "lesson_versions",
       "op": "update",
-      "ok": true,
-      "status": 200,
-      "error": null
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "finance",
       "table": "lesson_versions",
       "op": "delete",
-      "ok": false,
-      "status": 400,
-      "error": "invalid input syntax for type bigint: \"00000000-0000-0000-0000-000000000000\""
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "finance",
+      "table": "courses",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "finance",
+      "table": "courses",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "finance",
+      "table": "courses",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "finance",
+      "table": "courses",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "finance",
+      "table": "chapters",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "finance",
+      "table": "chapters",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "finance",
+      "table": "chapters",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "finance",
+      "table": "chapters",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "finance",
+      "table": "lessons",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "finance",
+      "table": "lessons",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "finance",
+      "table": "lessons",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "finance",
+      "table": "lessons",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "finance",
+      "table": "storage:application-documents",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no error, no visible items (RLS-filtered or empty bucket)"
     }
   ]
 }

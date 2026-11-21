@@ -1,0 +1,525 @@
+{
+  "generatedAt": "2026-11-21T11:33:15.398Z",
+  "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
+  "role": "admissions",
+  "roleLimitMs": 120000,
+  "requestTimeoutMs": 10000,
+  "status": "complete",
+  "durationMs": 37279,
+  "resultCount": 57,
+  "results": [
+    {
+      "role": "admissions",
+      "table": "profiles",
+      "op": "select",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users"
+    },
+    {
+      "role": "admissions",
+      "table": "profiles",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users"
+    },
+    {
+      "role": "admissions",
+      "table": "profiles",
+      "op": "update",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users"
+    },
+    {
+      "role": "admissions",
+      "table": "profiles",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users"
+    },
+    {
+      "role": "admissions",
+      "table": "students",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "admissions",
+      "table": "students",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row verified via service role"
+    },
+    {
+      "role": "admissions",
+      "table": "students",
+      "op": "update",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified changed via service role (returned 1)"
+    },
+    {
+      "role": "admissions",
+      "table": "students",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "verified deleted via service role (returned 1)"
+    },
+    {
+      "role": "admissions",
+      "table": "llm_providers",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "admissions",
+      "table": "llm_providers",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"llm_providers\""
+    },
+    {
+      "role": "admissions",
+      "table": "llm_providers",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "llm_providers",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "llm_provider_state",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "admissions",
+      "table": "llm_provider_state",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "admissions",
+      "table": "llm_provider_state",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "llm_provider_state",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "ai_conversations",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "admissions",
+      "table": "ai_conversations",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"ai_conversations\""
+    },
+    {
+      "role": "admissions",
+      "table": "ai_conversations",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "ai_conversations",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "ai_messages",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "admissions",
+      "table": "ai_messages",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"ai_messages\""
+    },
+    {
+      "role": "admissions",
+      "table": "ai_messages",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "ai_messages",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "ai_usage",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "admissions",
+      "table": "ai_usage",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"ai_usage\""
+    },
+    {
+      "role": "admissions",
+      "table": "ai_usage",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "ai_usage",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "ai_feedback",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "admissions",
+      "table": "ai_feedback",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"ai_feedback\""
+    },
+    {
+      "role": "admissions",
+      "table": "ai_feedback",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "ai_feedback",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "ai_answer_cache",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "admissions",
+      "table": "ai_answer_cache",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"ai_answer_cache\""
+    },
+    {
+      "role": "admissions",
+      "table": "ai_answer_cache",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "ai_answer_cache",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "pronunciations",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "admissions",
+      "table": "pronunciations",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"pronunciations\""
+    },
+    {
+      "role": "admissions",
+      "table": "pronunciations",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "pronunciations",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "lesson_versions",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "admissions",
+      "table": "lesson_versions",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"lesson_versions\""
+    },
+    {
+      "role": "admissions",
+      "table": "lesson_versions",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "lesson_versions",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "courses",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "admissions",
+      "table": "courses",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "admissions",
+      "table": "courses",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "courses",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "chapters",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "admissions",
+      "table": "chapters",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "admissions",
+      "table": "chapters",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "chapters",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "lessons",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "admissions",
+      "table": "lessons",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "admissions",
+      "table": "lessons",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "lessons",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "storage:application-documents",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "list ok"
+    }
+  ]
+}

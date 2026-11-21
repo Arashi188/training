@@ -1,0 +1,525 @@
+{
+  "generatedAt": "2026-11-21T11:40:30.593Z",
+  "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
+  "role": "lecturer_unassigned",
+  "roleLimitMs": 120000,
+  "requestTimeoutMs": 10000,
+  "status": "complete",
+  "durationMs": 76438,
+  "resultCount": 57,
+  "results": [
+    {
+      "role": "lecturer_unassigned",
+      "table": "profiles",
+      "op": "select",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "profiles",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "profiles",
+      "op": "update",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "profiles",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "students",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "students",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"students\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "students",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "students",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "llm_providers",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "llm_providers",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"llm_providers\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "llm_providers",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "llm_providers",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "llm_provider_state",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "llm_provider_state",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "llm_provider_state",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "llm_provider_state",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "ai_conversations",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "ai_conversations",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"ai_conversations\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "ai_conversations",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "ai_conversations",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "ai_messages",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "ai_messages",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"ai_messages\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "ai_messages",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "ai_messages",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "ai_usage",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "ai_usage",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"ai_usage\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "ai_usage",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "ai_usage",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "ai_feedback",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "ai_feedback",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"ai_feedback\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "ai_feedback",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "ai_feedback",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "ai_answer_cache",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "ai_answer_cache",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"ai_answer_cache\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "ai_answer_cache",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "ai_answer_cache",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "pronunciations",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "pronunciations",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"pronunciations\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "pronunciations",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "pronunciations",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "lesson_versions",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "lesson_versions",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "new row violates row-level security policy for table \"lesson_versions\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "lesson_versions",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "lesson_versions",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "courses",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "courses",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "courses",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "courses",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "chapters",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "chapters",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "chapters",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "chapters",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "lessons",
+      "op": "select",
+      "expected": "allow",
+      "actual": "allow",
+      "pass": true,
+      "detail": "row visible"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "lessons",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "lessons",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "lessons",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "storage:application-documents",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no error, no visible items (RLS-filtered or empty bucket)"
+    }
+  ]
+}
