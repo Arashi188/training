@@ -2,9 +2,8 @@
 
 ## URL and status (2026-11-21)
 - **Preview URL:** https://training-git-feature-course-cms-arashi188s-projects.vercel.app
-- **Deployment-specific URL:** https://training-989irkwzb-arashi188s-projects.vercel.app
-- **Deployment ID:** `dpl_7YikTLcNz8E55VKjeq77MpcFHnUT` (source branch `feature/course-cms`, latest commit `8765feb`)
-- **Status:** **Ready**. Preview-only env vars were set via the Vercel REST API using `VERCEL_TOKEN` (`scripts/set-vercel-preview-env.mjs`); Production/Development variables and the Production deployment were not changed.
+- **Deployment-specific URL:** changes on every push (Vercel Git integration). The branch alias above is the stable URL and always points at the latest branch deployment.
+- **Status:** **Ready** and in sync with GitHub: local `HEAD` and `origin/feature/course-cms` match, and Vercel's latest preview deployment is for the current branch HEAD (verified READY, HTTP 200 with `X-Robots-Tag: noindex, nofollow` via the automation bypass). Preview-only env vars were set via the Vercel REST API using `VERCEL_TOKEN` (`scripts/set-vercel-preview-env.mjs`); Production/Development variables and the Production deployment were not changed.
 - **Environment:** staging Supabase project `qhadntzjzzgnfwktcbpq` (eu-west-1). `VITE_BACKEND_MODE=supabase`, `VITE_DEMO_MODE=false`, `VITE_ENV_LABEL=staging`. No service-role or AI keys in Vercel frontend variables.
 - **Safety:** test deployment. Amber banner "Test version. Do not enter real personal information." is visible on every page; `X-Robots-Tag: noindex` is present. Do not enter real personal data. H6-flagged records must not be touched.
 
