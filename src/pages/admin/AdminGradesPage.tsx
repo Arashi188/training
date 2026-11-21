@@ -250,7 +250,7 @@ export function AdminGradesPage() {
             <option value="all">All students</option>
             {(students.data ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
           </Select>
-          <Select value={stateFilter} onChange={(e) => { setStateFilter(e.target.value); setPage(0) }} className="max-w-[160px]" aria-label="Filter by state">
+          <Select value={stateFilter} onChange={(e) => { setStateFilter(e.target.value); setPage(0) }} className="max-w-[160px]" aria-label="Filter by state" data-testid="admin-grades-state-filter">
             <option value="all">Draft + published</option>
             <option value="draft">Draft only</option>
             <option value="published">Published only</option>
@@ -279,7 +279,7 @@ export function AdminGradesPage() {
         )}
         {!!rows.length && (
           <div className="overflow-x-auto -mx-4 px-4">
-            <table className="w-full text-sm min-w-[900px]">
+            <table className="w-full text-sm min-w-[900px]" data-testid="admin-grades-table">
               <thead>
                 <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-slate-200">
                   {canPublish && (
@@ -359,7 +359,7 @@ export function AdminGradesPage() {
                             {open === g.id ? 'Hide' : 'Student'}
                           </Btn>
                           {canPublish && (
-                            <Btn variant={g.published ? 'ghost' : 'gold'} onClick={() => togglePublish(g, !g.published)}>
+                            <Btn variant={g.published ? 'ghost' : 'gold'} onClick={() => togglePublish(g, !g.published)} data-testid="admin-grade-publish">
                               {g.published ? 'Unpublish' : 'Publish'}
                             </Btn>
                           )}

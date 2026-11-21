@@ -168,9 +168,9 @@ export function PortalPage() {
 
       <div className="flex flex-col lg:flex-row gap-6">
         <aside className="lg:w-56 shrink-0">
-          <nav className="bg-white border border-slate-200 rounded-xl p-2 flex lg:flex-col gap-1 overflow-auto">
+          <nav className="bg-white border border-slate-200 rounded-xl p-2 flex lg:flex-col gap-1 overflow-auto" data-testid="portal-tabs">
             {tabs.map(t => (
-              <button key={t} onClick={() => setTab(t)}
+              <button key={t} onClick={() => setTab(t)} data-testid={`portal-tab-${t.toLowerCase().replace(/[^a-z0-9]+/g,'-')}`}
                 className={`text-left px-3 py-2 rounded-lg text-sm whitespace-nowrap ${tab === t ? 'bg-[#0b2a4a] text-white' : 'hover:bg-slate-50 text-slate-700'}`}>
                 {t}
               </button>
@@ -334,11 +334,11 @@ function Grades({ grades, letterOf, cgpa, me }: { grades: GradeRow[]; letterOf: 
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" data-testid="portal-grades">
       <div className="bg-white border border-slate-200 rounded-xl p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
           <h2 className="font-semibold">Grades & GPA</h2>
-          <button onClick={printStatement} disabled={!grades.length}
+          <button onClick={printStatement} disabled={!grades.length} data-testid="portal-print-statement"
             className="h-9 px-4 rounded-lg border border-slate-300 text-sm disabled:opacity-50">
             Print statement
           </button>

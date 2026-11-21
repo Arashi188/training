@@ -6,6 +6,7 @@ import { useLmsStore } from '../../store/useLmsStore'
 import { MODULE_LABELS, ROLE_LABELS, can, canDo, moduleForPath, normalizeRole } from '../../lib/auth/roles'
 import { NAV_GROUPS, crumbFor, searchNav, visibleNav } from './nav'
 import { Toasts } from '../../components/ui/Toasts'
+import { StagingBanner } from '../../components/ui/StagingBanner'
 
 /** Shown when a staff member opens a module URL their role can't access. */
 function DeniedModule({ role, module }: { role: string; module: keyof typeof MODULE_LABELS }) {
@@ -25,7 +26,7 @@ function DeniedModule({ role, module }: { role: string; module: keyof typeof MOD
 function SidebarNav({ role, onNavigate }: { role: string; onNavigate?: () => void }) {
   const groups = visibleNav(role)
   return (
-    <nav className="p-3 space-y-4 overflow-auto">
+    <nav className="p-3 space-y-4 overflow-auto" data-testid="admin-nav">
       {groups.map((group) => (
         <div key={group.label}>
           <div className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-white/50">
@@ -38,6 +39,7 @@ function SidebarNav({ role, onNavigate }: { role: string; onNavigate?: () => voi
                 to={item.path}
                 end={item.path === '/admin'}
                 onClick={onNavigate}
+                data-testid={`admin-nav-${item.path.replace(/^\/admin\/?/, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'dashboard'}`}
                 className={({ isActive }) =>
                   `flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors ${
                     isActive
@@ -121,6 +123,7 @@ export function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
+      <StagingBanner />
       <div className="flex">
         {/* Click-away layer for the module search dropdown */}
       {searchOpen && query.trim() && (
@@ -143,6 +146,7 @@ export function AdminLayout() {
             </Link>
             <button
               onClick={() => void doSignOut()}
+              data-testid="admin-signout"
               className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-white/75 hover:bg-white/10 hover:text-white"
             >
               <LogOut size={16} /> Sign out

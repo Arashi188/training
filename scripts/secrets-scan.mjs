@@ -26,6 +26,10 @@ for (const f of envFiles) {
     let val = t.slice(i + 1).trim();
     if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) val = val.slice(1, -1);
     if (val.length < 16) continue;
+    // Supabase anon keys are public by design and are intentionally embedded in
+    // the client bundle; do not treat them as leaked secrets.
+    const publicKeys = /^(VITE_)?(STAGING_|PROD_)?SUPABASE_ANON_KEY$/i
+    if (publicKeys.test(key)) continue;
     // only consider sensitive keys
     if (/SERVICE_ROLE|SECRET|API_KEY|TOKEN|PASSWORD|SUPABASE_.*KEY/i.test(key)) {
       secretValuePatterns.push({ key, val });
@@ -34,7 +38,6 @@ for (const f of envFiles) {
 }
 
 const patterns = [
-  { name: 'Supabase service role key', re: /eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, severity: 'high' },
   { name: 'Private key block', re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/g, severity: 'high' },
   { name: 'OpenAI-style key', re: /\bsk-[A-Za-z0-9]{20,}\b/g, severity: 'high' },
   { name: 'Google API key', re: /\bAIza[0-9A-Za-z_-]{20,}\b/g, severity: 'high' },
@@ -51,6 +54,19 @@ function walk(dir) {
   return out;
 }
 
+/** Supabase anon and service-role keys are both JWTs; only flag service_role. */
+function hasServiceRoleJwt(text) {
+  const re = /eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g
+  let m
+  while ((m = re.exec(text))) {
+    try {
+      const payload = JSON.parse(Buffer.from(m[0].split('.')[1], 'base64url').toString('utf8'))
+      if (payload && payload.role === 'service_role') return true
+    } catch {}
+  }
+  return false
+}
+
 const findings = [];
 for (const dir of scanDirs) {
   if (!fs.existsSync(dir)) continue;
@@ -61,6 +77,7 @@ for (const dir of scanDirs) {
       p.re.lastIndex = 0;
       if (p.re.test(text)) findings.push({ file: rel, name: p.name, severity: p.severity });
     }
+    if (hasServiceRoleJwt(text)) findings.push({ file: rel, name: 'Supabase service role key (JWT role=service_role)', severity: 'high' });
     for (const s of secretValuePatterns) {
       if (text.includes(s.val)) findings.push({ file: rel, name: `Env secret value leaked (${s.key})`, severity: 'high' });
     }

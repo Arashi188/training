@@ -56,7 +56,7 @@ export function StatusBadge({ status }: { status: string }) {
   return <Badge tone={statusTone[status] || 'slate'}>{status}</Badge>
 }
 
-export function Btn({ variant = 'primary', className = '', ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'ghost' | 'danger' | 'gold' }) {
+export function Btn({ variant = 'primary', className = '', ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'ghost' | 'danger' | 'gold'; 'data-testid'?: string }) {
   const styles = {
     primary: 'bg-[#0b2a4a] text-white hover:brightness-110',
     gold: 'bg-[#d4a017] text-[#0b2a4a] hover:brightness-105 font-semibold',
@@ -72,7 +72,7 @@ export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`${fieldCls} ${props.className || ''}`} />
 }
 
-export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
+export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement> & { 'data-testid'?: string }) {
   return <select {...props} className={`${fieldCls} ${props.className || ''}`} />
 }
 

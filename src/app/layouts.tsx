@@ -21,6 +21,7 @@ import { WhatsAppButton } from '../components/ui/WhatsAppButton'
 import { Logo } from '../components/ui/Logo'
 import { fetchPublicSettings, settingsLocal } from '../lib/api/admin'
 import { submitMessage } from '../lib/api/content'
+import { StagingBanner } from '../components/ui/StagingBanner'
 
 const demoMode = String(import.meta.env.VITE_DEMO_MODE ?? '').toLowerCase() === 'true'
 
@@ -47,6 +48,7 @@ export function MarketingLayout() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#fffdf7] text-slate-900">
+      <StagingBanner />
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 bg-white border px-3 py-2 rounded z-50">Skip to content</a>
       {bar && barText && (
         <div className="bg-[#0b2a4a] text-white text-sm">
@@ -221,7 +223,7 @@ function Footer({ reset }: { reset: () => void }) {
 }
 
 export function AuthLayout() {
-  return <div className="min-h-screen grid lg:grid-cols-2 bg-[#fffdf7]"><div className="flex flex-col justify-center px-4 sm:px-8 py-10"><div className="w-full max-w-md mx-auto"><Link to="/" className="inline-flex items-center gap-2 mb-8"><Logo /></Link><Outlet/></div></div><div className="hidden lg:flex relative bg-gradient-to-br from-[#0b2a4a] via-[#123a63] to-slate-900 text-white p-10 items-center justify-center overflow-hidden"><div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(212,160,23,0.18),transparent_55%)]" /><div className="relative max-w-md"><p className="text-[#d4a017] font-semibold mb-2">{brand.tagline}</p><h2 className="font-display text-3xl font-semibold mb-3">{brand.heroTitle}</h2><p className="text-slate-200">{brand.heroSub}</p></div></div><Toasts/></div>
+  return <><StagingBanner /><div className="min-h-screen grid lg:grid-cols-2 bg-[#fffdf7]"><div className="flex flex-col justify-center px-4 sm:px-8 py-10"><div className="w-full max-w-md mx-auto"><Link to="/" className="inline-flex items-center gap-2 mb-8"><Logo /></Link><Outlet/></div></div><div className="hidden lg:flex relative bg-gradient-to-br from-[#0b2a4a] via-[#123a63] to-slate-900 text-white p-10 items-center justify-center overflow-hidden"><div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(212,160,23,0.18),transparent_55%)]" /><div className="relative max-w-md"><p className="text-[#d4a017] font-semibold mb-2">{brand.tagline}</p><h2 className="font-display text-3xl font-semibold mb-3">{brand.heroTitle}</h2><p className="text-slate-200">{brand.heroSub}</p></div></div><Toasts/></div></>
 }
 
 export function AppLayout() { // portal
@@ -233,6 +235,6 @@ export function AppLayout() { // portal
   const nav = useNavigate()
   const [params, setParams] = useSearchParams()
   useEffect(() => { if (params.get('checkout') === '1' && user) { setCheckoutOpen(true); params.delete('checkout'); setParams(params, { replace: true }) } }, [params, user, setParams])
-  return <div className="min-h-screen bg-[#fffdf7]"><header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur"><div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between"><Link to="/" className="flex items-center gap-2"><Logo compact /><span className="text-sm text-slate-500 ml-1">Portal</span></Link><nav className="flex items-center gap-2 text-sm"><NavLink to="/portal" end className={({isActive})=>navCls(isActive)}>Overview</NavLink><NavLink to="/my-courses" className={({isActive})=>navCls(isActive)}>My learning</NavLink><NavLink to="/courses" className={({isActive})=>navCls(isActive)}>Short Courses</NavLink><button onClick={()=>setCartOpen(true)} className="relative h-10 w-10 inline-flex items-center justify-center rounded-lg hover:bg-slate-100"><ShoppingCart size={20}/>{cartCount>0 && <span className="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-[#0b2a4a] text-white text-xs flex items-center justify-center">{cartCount}</span>}</button>{user && <button onClick={async()=>{await signOut(); nav('/')}} className="text-slate-600 hover:text-slate-900 px-2">Sign out</button>}</nav></div></header><main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 pb-24 lg:pb-8"><Outlet context={{ openCart: () => setCartOpen(true), openCheckout: () => setCheckoutOpen(true) }} /></main><CartDrawer open={cartOpen} onClose={()=>setCartOpen(false)} onCheckout={()=>{setCartOpen(false); setCheckoutOpen(true)}} /><CheckoutModal open={checkoutOpen} onClose={()=>setCheckoutOpen(false)} /><Toasts/><WhatsAppButton/></div>
+  return <div className="min-h-screen bg-[#fffdf7]"><StagingBanner /><header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur"><div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between"><Link to="/" className="flex items-center gap-2"><Logo compact /><span className="text-sm text-slate-500 ml-1">Portal</span></Link><nav className="flex items-center gap-2 text-sm" data-testid="portal-nav"><NavLink to="/portal" end className={({isActive})=>navCls(isActive)} data-testid="nav-portal-overview">Overview</NavLink><NavLink to="/my-courses" className={({isActive})=>navCls(isActive)} data-testid="nav-my-courses">My learning</NavLink><NavLink to="/courses" className={({isActive})=>navCls(isActive)} data-testid="nav-courses">Short Courses</NavLink><button onClick={()=>setCartOpen(true)} className="relative h-10 w-10 inline-flex items-center justify-center rounded-lg hover:bg-slate-100" data-testid="portal-open-cart"><ShoppingCart size={20}/>{cartCount>0 && <span className="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-[#0b2a4a] text-white text-xs flex items-center justify-center">{cartCount}</span>}</button>{user && <button onClick={async()=>{await signOut(); nav('/')}} className="text-slate-600 hover:text-slate-900 px-2" data-testid="nav-signout">Sign out</button>}</nav></div></header><main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 pb-24 lg:pb-8"><Outlet context={{ openCart: () => setCartOpen(true), openCheckout: () => setCheckoutOpen(true) }} /></main><CartDrawer open={cartOpen} onClose={()=>setCartOpen(false)} onCheckout={()=>{setCartOpen(false); setCheckoutOpen(true)}} /><CheckoutModal open={checkoutOpen} onClose={()=>setCheckoutOpen(false)} /><Toasts/><WhatsAppButton/></div>
 }
-export function ReaderLayout(){ return <Outlet/> }
+export function ReaderLayout(){ return <div><StagingBanner /><Outlet/></div> }

@@ -7,6 +7,10 @@ function flag(value: unknown): boolean {
 /** Explicit demo affordances (sample-data badges, the "Use demo account" button). */
 export const demoMode = flag(import.meta.env.VITE_DEMO_MODE)
 
+/** Deployment label. Only `staging` turns on the test-version banner and noindex. */
+export const envLabel = String(import.meta.env.VITE_ENV_LABEL ?? '').toLowerCase()
+export const isStagingLabel = envLabel === 'staging'
+
 /**
  * The browser-local backend (localStorage auth plus seeded demo accounts) is a
  * demo facility: it can only ever authenticate against data held in the

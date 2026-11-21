@@ -21,9 +21,10 @@ function loadDotEnv(file: string) {
 }
 
 // Load env for local webServer and tests (never commit secrets).
-loadDotEnv('.env.e2e.example')
-loadDotEnv('.env.agent')
+// Real values must win over the empty example template: load .env.e2e first.
 loadDotEnv('.env.e2e')
+loadDotEnv('.env.agent')
+loadDotEnv('.env.e2e.example')
 
 const PORT = Number(process.env.E2E_PORT || 4173)
 const baseURL = process.env.E2E_BASE_URL || `http://localhost:${PORT}`

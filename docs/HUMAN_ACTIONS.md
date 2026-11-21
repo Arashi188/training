@@ -44,3 +44,27 @@ Source: `docs/qa/safety-check.json` (generated 2026-11-17T19:23:28.384Z).
 - **Auth/SMTP/captcha:** configure custom SMTP and confirm email confirmation/resend flows on staging/production; optional captcha hook env vars documented in `docs/SETUP.md`.
 - **Legal:** Terms/Privacy updated in code; legal counsel must review before launch (NDPA). 
 - **H6 unchanged:** 7 suspect records untouched; no destructive cleanup/reset run.
+
+## Vercel PREVIEW deployment (2026-11-21) — owner steps required
+- **Why manual:** no `VERCEL_TOKEN` exists in `.env.agent`, so per instruction the Vercel CLI was not used. The branch `feature/course-cms` was pushed to GitHub; Vercel's Git integration automatically created a preview deployment for commit `e3e1f32` (deployment `dpl_H6YJfDu8jdzs4zWnKkHqJVnaQgSF`, page https://vercel.com/arashi188s-projects/training/H6YJfDu8jdzs4zWnKkHqJVnaQgSF). It **failed** because the required `VITE_*` preview environment variables are not set on Vercel (local build guard requires them).
+- **Exact click-by-click steps to finish the preview:**
+  1. Open https://vercel.com/arashi188s-projects/training/settings/environment-variables (log in to Vercel as a project member).
+  2. For **each** variable below: click **Add New**, choose environments **Preview** only (do **not** select Production), paste the **Name**, paste the **Value** from the staging values in `.env.agent` / the values supplied by the owner, then click **Save**.
+     - `VITE_SUPABASE_URL` = staging Supabase URL (same value as `STAGING_SUPABASE_URL` in `.env.agent`).
+     - `VITE_SUPABASE_ANON_KEY` = staging anon key (same value as `STAGING_SUPABASE_ANON_KEY` in `.env.agent`).
+     - `VITE_BACKEND_MODE` = `supabase`
+     - `VITE_DEMO_MODE` = `false`
+     - `VITE_ENV_LABEL` = `staging`
+  3. **Never** add `STAGING_SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ACCESS_TOKEN`, or any AI/Gemini/Groq key to Vercel frontend variables. Only `VITE_*` values above.
+  4. Go to https://vercel.com/arashi188s-projects/training/deployments, find the failed deployment for `feature/course-cms`, click **... → Redeploy** (or push any small follow-up commit). Wait for **Ready**.
+  5. Click the deployment to open it. Copy the preview URL (format `https://training-git-feature-course-cms-<team>.vercel.app` or the deployment-specific `*.vercel.app` URL shown). Record it in `docs/PREVIEW.md`.
+  6. **Deployment Protection / Vercel login:** open https://vercel.com/arashi188s-projects/training/settings/deployment-protection. If **Vercel Authentication** is enabled for Preview deployments, the preview URL will require a Vercel login. To make it public, click **Vercel Authentication → Preview → Disabled** (or add an allowlisted email/domain) and **Save**. Do **not** change Production Protection settings.
+  7. Confirm the slim amber banner **"Test version. Do not enter real personal information."** appears on every page, and that `X-Robots-Tag: noindex` is present (the repo now ships `middleware.ts` for this; if Vercel does not apply it for this framework, use the meta tag injected by `StagingBanner` as the guaranteed fallback).
+- **What was done automatically:** branch push, additive Supabase Auth preview redirect URLs (wildcards `https://*.vercel.app/**`, `https://training-*.vercel.app/**`, localhost), code for banner/noindex, console-check script, Playwright test, and local preview-proxy verification. No production env vars/branches touched.
+
+## Preview sign-in / registrar test outcome (2026-11-21)
+- **Student sign-in PASS:** linked student signed in, opened portal and Grades & GPA (`docs/qa/preview-playwright-result.md`).
+- **Registrar journey STOPPED after two failures (as instructed).** Exact error: `Test timeout of 45000ms exceeded` / `expect(locator).toBeVisible() failed` on `getByTestId('admin-grades-table')` at `e2e/preview-signin.spec.ts:46`. Root cause: the default session (`2025/2026 First Semester`) had **0 grades** — page showed "No grades yet for this session — Add grade to start the grade book." To resume, create a draft grade in the target session on staging (test data only; do not touch H6-flagged records), then rerun `npx playwright test e2e/preview-signin.spec.ts`.
+- **Vercel preview URL / Deployment Protection:** unknown until env vars are set and the deployment is Ready. Follow the Vercel PREVIEW steps above; if the preview asks for a Vercel login, disable Vercel Authentication for **Preview** only (do not change Production settings).
+- **CSP:** `'unsafe-eval'` was added to `script-src` solely for Zod's JIT feature detection. If a stricter CSP is required, configure Zod jitless mode in app code instead, then remove `'unsafe-eval'` from `vercel.json` and `public/_headers` and re-run `scripts/preview-console-check.mjs`.
+- **H6 unchanged:** 7 suspect records untouched; no destructive cleanup/reset run. No production environment variables or branches changed.
