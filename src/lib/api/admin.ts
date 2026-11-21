@@ -1,4 +1,5 @@
 import { supabase } from '../supabase/client'
+import { canUseCanonicalLocalFallback } from '../dataGuard'
 import { z } from 'zod'
 import { readJSON } from '../storage'
 import { ensureDemoAccount } from '../auth/seedDemo'
@@ -1365,6 +1366,7 @@ export async function deleteNews(id: string, actor: string) {
 
 /** Public-facing published news (used by the site when Supabase is not configured). */
 export function publishedNewsLocal(): NewsRow[] {
+  if (!canUseCanonicalLocalFallback()) return []
   return readAdmin().news.filter(n => n.published).sort((a, b) => (b.at || '').localeCompare(a.at || ''))
 }
 
@@ -1568,6 +1570,15 @@ export async function saveSettings(patch: Partial<SiteSettings>, actor: string) 
 
 /** Local settings for public pages (announcement bar, FAQ) when Supabase is off. */
 export function settingsLocal(): SiteSettings {
+  if (!canUseCanonicalLocalFallback()) {
+    return {
+      announcementBar: '',
+      contactEmail: 'info@cctsrc.edu.ng',
+      feeScheduleYear: new Date().getFullYear(),
+      studentIdFormat: 'CCT/{YYYY}/{SEQ}',
+      faq: [],
+    } as SiteSettings
+  }
   const s = readAdmin().settings
   // Backfill keys added after a store was first written.
   return {

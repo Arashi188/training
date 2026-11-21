@@ -4,13 +4,16 @@
 // publish or unpublish courses without a rebuild.
 
 import type { Course } from '../../types'
+import { canUseCanonicalLocalFallback } from '../dataGuard'
 import { readAdmin, writeAdmin, type CourseEdit } from './store'
 
 export function readCourseEdits(): Record<string, CourseEdit> {
+  if (!canUseCanonicalLocalFallback()) return {}
   return readAdmin().courseEdits
 }
 
 export function readCustomCourses(): Course[] {
+  if (!canUseCanonicalLocalFallback()) return []
   return readAdmin().customCourses || []
 }
 
@@ -48,6 +51,7 @@ export function slugifyCourse(s: string) {
 }
 
 export function isCustomCourse(id: string): boolean {
+  if (!canUseCanonicalLocalFallback()) return false
   return (readAdmin().customCourses || []).some(c => c.id === id)
 }
 
