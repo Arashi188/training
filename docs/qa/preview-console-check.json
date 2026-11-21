@@ -1,7 +1,7 @@
 {
   "url": "http://127.0.0.1:4174",
-  "runAt": "2026-11-21T21:17:09.475Z",
-  "target": "Local preview proxy (staging build with VITE_ENV_LABEL=staging + vercel.json headers; CSP adjusted for Zod eval detection)",
+  "runAt": "2026-11-21T21:56:07.243Z",
+  "target": "Local preview proxy (staging build, z.config jitless, no unsafe-eval)",
   "pages": [
     {
       "name": "home",

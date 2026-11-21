@@ -1,8 +1,8 @@
 # Preview console / CSP check
 
-- Target: Local preview proxy (staging build with VITE_ENV_LABEL=staging + vercel.json headers; CSP adjusted for Zod eval detection)
+- Target: Local preview proxy (staging build, z.config jitless, no unsafe-eval)
 - URL: http://127.0.0.1:4174
-- Run: 2026-11-21T21:17:09.475Z
+- Run: 2026-11-21T21:56:07.243Z
 - Total issues: 0
 
 | Page | Console errors | CSP violations | Failed requests | HTTP >=400 | Banner |

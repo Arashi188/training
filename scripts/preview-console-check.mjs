@@ -17,6 +17,12 @@ const base = (process.env.PREVIEW_URL || 'http://127.0.0.1:4174').replace(/\/$/,
 const outDir = path.resolve('docs/qa')
 fs.mkdirSync(outDir, { recursive: true })
 
+// Vercel Deployment Protection bypass (never printed or committed).
+let bypassSecret = process.env.VERCEL_BYPASS_SECRET || ''
+if (!bypassSecret && fs.existsSync(path.join(outDir, 'logs', 'vercel-bypass-secret.txt'))) {
+  bypassSecret = fs.readFileSync(path.join(outDir, 'logs', 'vercel-bypass-secret.txt'), 'utf8').trim()
+}
+
 const pages = [
   ['home', '/'],
   ['programmes', '/programmes'],
@@ -50,7 +56,9 @@ const hardTimeout = setTimeout(() => {
 try {
   console.log(`Launching msedge headless for ${base}`)
   browser = await chromium.launch({ channel: 'msedge', headless: true, timeout: 20000 })
-  const ctx = await browser.newContext()
+  const ctx = await browser.newContext({
+    ...(bypassSecret ? { extraHTTPHeaders: { 'x-vercel-protection-bypass': bypassSecret } } : {}),
+  })
   await ctx.addInitScript(() => {
     window.__cspViolations = []
     document.addEventListener('securitypolicyviolation', (e) => {

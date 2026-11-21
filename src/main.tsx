@@ -1,3 +1,5 @@
+// Must load before any module that defines Zod schemas (CSP: no eval).
+import './lib/zod-config'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
