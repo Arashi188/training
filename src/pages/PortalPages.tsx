@@ -127,9 +127,9 @@ export function PortalPage() {
     <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800 mb-4 space-y-3">
       <p>No student record is linked to this account yet. Admissions links your record once you are admitted, or you can link it with the student ID and one-time claim code provided to you.</p>
       <div className="grid sm:grid-cols-[1fr_1fr_auto] gap-2 items-end">
-        <label className="text-xs">Student ID<input className="mt-1 w-full h-9 px-3 rounded-lg border border-amber-300 bg-white" value={claimStudentId} onChange={e=>setClaimStudentId(e.target.value)} placeholder="CCT/2026/0001" /></label>
-        <label className="text-xs">Claim code<input className="mt-1 w-full h-9 px-3 rounded-lg border border-amber-300 bg-white" value={claimCode} onChange={e=>setClaimCode(e.target.value)} placeholder="One-time code" /></label>
-        <button className="h-9 px-3 rounded-lg bg-[#0b2a4a] text-white text-sm disabled:opacity-50" onClick={doClaim} disabled={claimBusy}>{claimBusy ? 'Linking…' : 'Link my student record'}</button>
+        <label className="text-xs">Student ID<input className="mt-1 w-full h-9 px-3 rounded-lg border border-amber-300 bg-[var(--surface)]" value={claimStudentId} onChange={e=>setClaimStudentId(e.target.value)} placeholder="CCT/2026/0001" /></label>
+        <label className="text-xs">Claim code<input className="mt-1 w-full h-9 px-3 rounded-lg border border-amber-300 bg-[var(--surface)]" value={claimCode} onChange={e=>setClaimCode(e.target.value)} placeholder="One-time code" /></label>
+        <button className="h-9 px-3 rounded-lg bg-[var(--ink)] text-white text-sm disabled:opacity-50" onClick={doClaim} disabled={claimBusy}>{claimBusy ? 'Linking…' : 'Link my student record'}</button>
       </div>
       {claimMsg && <p className="text-xs text-amber-900">{claimMsg}</p>}
       <p>Need help? Contact <a className="underline" href={`mailto:${brand.email}`}>{brand.email}</a>.</p>
@@ -147,7 +147,7 @@ export function PortalPage() {
           Could not load your portal data: {loadError.message}
         </p>
         <div className="mt-3">
-          <button onClick={() => window.location.reload()} className="h-10 px-4 rounded-lg border border-slate-300 text-sm">
+          <button onClick={() => window.location.reload()} className="h-10 px-4 rounded-lg border border-[var(--border)] text-sm">
             Try again
           </button>
         </div>
@@ -160,18 +160,18 @@ export function PortalPage() {
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 mb-6">
         <div>
           <p className="text-sm text-slate-500">Student Portal</p>
-          <h1 className="font-display text-3xl font-semibold text-slate-900">Welcome{user ? `, ${user.name.split(' ')[0]}` : ''}</h1>
+          <h1 className="font-display text-3xl font-semibold text-[var(--ink)]">Welcome{user ? `, ${user.name.split(' ')[0]}` : ''}</h1>
           {me && <p className="text-sm text-slate-500 mt-1">{me.programme} · {me.code ?? me.level}</p>}
         </div>
-        <Link to="/courses" className="h-10 px-4 inline-flex items-center rounded-lg bg-[#0b2a4a] text-white">Browse short courses</Link>
+        <Link to="/courses" className="h-10 px-4 inline-flex items-center rounded-lg bg-[var(--ink)] text-white">Browse short courses</Link>
       </div>
 
       <div className="flex flex-col lg:flex-row gap-6">
         <aside className="lg:w-56 shrink-0">
-          <nav className="bg-white border border-slate-200 rounded-xl p-2 flex lg:flex-col gap-1 overflow-auto" data-testid="portal-tabs">
+          <nav className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-2 flex lg:flex-col gap-1 overflow-auto" data-testid="portal-tabs">
             {tabs.map(t => (
               <button key={t} onClick={() => setTab(t)} data-testid={`portal-tab-${t.toLowerCase().replace(/[^a-z0-9]+/g,'-')}`}
-                className={`text-left px-3 py-2 rounded-lg text-sm whitespace-nowrap ${tab === t ? 'bg-[#0b2a4a] text-white' : 'hover:bg-slate-50 text-slate-700'}`}>
+                className={`text-left px-3 py-2 rounded-lg text-sm whitespace-nowrap ${tab === t ? 'bg-[var(--ink)] text-white' : 'hover:bg-[var(--surface-2)] text-[var(--muted)]'}`}>
                 {t}
               </button>
             ))}
@@ -188,11 +188,11 @@ export function PortalPage() {
           )}
           {tab === 'My learning' && (
             coursesLoadError ? (
-              <div className="bg-white border border-rose-200 rounded-xl p-5">
+              <div className="bg-[var(--surface)] border border-rose-200 rounded-xl p-5">
                 <h2 className="font-semibold mb-2">My learning</h2>
-                <p className="text-slate-900 font-medium mb-1">Unable to load short courses right now.</p>
-                <p className="text-sm text-slate-600 mb-3">{String((coursesError as any)?.message || 'Please check your connection and try again.')}</p>
-                <button type="button" onClick={() => refetchCourses?.()} className="h-10 px-4 rounded-lg border border-slate-300 text-sm hover:bg-slate-50">Retry</button>
+                <p className="text-[var(--ink)] font-medium mb-1">Unable to load short courses right now.</p>
+                <p className="text-sm text-[var(--muted)] mb-3">{String((coursesError as any)?.message || 'Please check your connection and try again.')}</p>
+                <button type="button" onClick={() => refetchCourses?.()} className="h-10 px-4 rounded-lg border border-[var(--border)] text-sm hover:bg-[var(--surface-2)]">Retry</button>
               </div>
             ) : (
               <MyLearning progress={progress} purchases={purchases} enrollments={enrollments} courses={courses} />
@@ -238,22 +238,22 @@ function Overview({ me, balance, cgpa, announcements, requests, progress, purcha
         <Card title="Open requests" value={String(openRequests)} sub={`${announcements.length} announcement(s)`} />
       </div>
       {inProg && (
-        <div className="bg-[#0b2a4a] text-white rounded-xl p-5 flex flex-col sm:flex-row justify-between gap-3">
+        <div className="bg-[var(--ink)] text-white rounded-xl p-5 flex flex-col sm:flex-row justify-between gap-3">
           <div>
             <p className="text-slate-200 text-sm">Continue learning</p>
             <h2 className="text-xl font-semibold">{inProg.c.title}</h2>
             <p className="text-slate-200 text-sm">Next: {inProg.next.title} · {inProg.pct}%</p>
           </div>
-          <Link to={`/learn/${inProg.c.slug}/${inProg.next.id}`} className="h-11 px-5 inline-flex items-center justify-center rounded-lg bg-[#d4a017] text-[#0b2a4a] font-semibold">Resume</Link>
+          <Link to={`/learn/${inProg.c.slug}/${inProg.next.id}`} className="h-11 px-5 inline-flex items-center justify-center rounded-lg bg-[var(--accent)] text-[#0b2a4a] font-semibold">Resume</Link>
         </div>
       )}
-      <div className="bg-white border border-slate-200 rounded-xl p-5">
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-5">
         <h2 className="font-semibold mb-2">Latest announcements</h2>
-        {announcements.length === 0 && <p className="text-slate-600">No announcements yet.</p>}
+        {announcements.length === 0 && <p className="text-[var(--muted)]">No announcements yet.</p>}
         {announcements.slice(0, 3).map((a: any) => (
           <div key={a.id} className="py-2 border-t border-slate-100 first:border-0">
             <p className="font-medium">{a.title}</p>
-            <p className="text-sm text-slate-600">{a.body}</p>
+            <p className="text-sm text-[var(--muted)]">{a.body}</p>
             <p className="text-xs text-slate-400 mt-0.5">{fmtDate(a.at)}</p>
           </div>
         ))}
@@ -271,19 +271,19 @@ function MyLearning({ progress, purchases, enrollments, courses = [] }: any) {
     return { c, pct: total ? Math.round((done / total) * 100) : 0, next }
   })
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5">
+    <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-5">
       <h2 className="font-semibold mb-3">My learning</h2>
       {mine.length === 0
-        ? <p className="text-slate-600">No enrolled short courses yet. <Link to="/courses" className="text-indigo-700 underline">Browse short courses</Link></p>
+        ? <p className="text-[var(--muted)]">No enrolled short courses yet. <Link to="/courses" className="text-[var(--accent-text)] underline">Browse short courses</Link></p>
         : (
           <div className="space-y-3">
             {mine.map(({ c, pct, next }: any) => (
-              <div key={c.id} className="border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div key={c.id} className="border border-[var(--border)] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <p className="font-medium">{c.title}</p>
-                  <p className="text-sm text-slate-600">{pct}% complete</p>
+                  <p className="text-sm text-[var(--muted)]">{pct}% complete</p>
                 </div>
-                <Link to={`/learn/${c.slug}/${next.id}`} className="h-10 px-4 inline-flex items-center rounded-lg bg-[#0b2a4a] text-white">Open</Link>
+                <Link to={`/learn/${c.slug}/${next.id}`} className="h-10 px-4 inline-flex items-center rounded-lg bg-[var(--ink)] text-white">Open</Link>
               </div>
             ))}
           </div>
@@ -335,11 +335,11 @@ function Grades({ grades, letterOf, cgpa, me }: { grades: GradeRow[]; letterOf: 
 
   return (
     <div className="space-y-4" data-testid="portal-grades">
-      <div className="bg-white border border-slate-200 rounded-xl p-5">
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
           <h2 className="font-semibold">Grades & GPA</h2>
           <button onClick={printStatement} disabled={!grades.length} data-testid="portal-print-statement"
-            className="h-9 px-4 rounded-lg border border-slate-300 text-sm disabled:opacity-50">
+            className="h-9 px-4 rounded-lg border border-[var(--border)] text-sm disabled:opacity-50">
             Print statement
           </button>
         </div>
@@ -347,13 +347,13 @@ function Grades({ grades, letterOf, cgpa, me }: { grades: GradeRow[]; letterOf: 
           Published grades only · scale {brand.gradingScale.type} (A 80–100 = 4.0, §3.12). Incomplete “I” grades
           become “F” 30 days after the semester ends if the work is not submitted.
         </p>
-        {!grades.length && <p className="text-slate-600 text-sm py-4 text-center border border-dashed border-slate-200 rounded-lg">No published grades yet.</p>}
+        {!grades.length && <p className="text-[var(--muted)] text-sm py-4 text-center border border-dashed border-[var(--border)] rounded-lg">No published grades yet.</p>}
         {bySession.map(([session, list]) => {
           const gpa = gpaOf(list.map(g => ({ units: g.units, letter: letterOf(g) })))
           return (
             <div key={session} className="mb-4">
               <div className="flex justify-between items-baseline">
-                <h3 className="text-sm font-semibold text-slate-700">{session}</h3>
+                <h3 className="text-sm font-semibold text-[var(--muted)]">{session}</h3>
                 <span className="text-xs text-slate-500">Semester GPA {gpa.toFixed(2)}</span>
               </div>
               <div className="overflow-auto">
@@ -435,13 +435,13 @@ function Attendance({ records }: { records: { id: string; unitCode: string; date
 
   return (
     <div className="space-y-4">
-      <div className="bg-white border border-slate-200 rounded-xl p-5">
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-5">
         <h2 className="font-semibold mb-1">Attendance</h2>
         <p className="text-xs text-slate-500 mb-3">
           §3.7 — late arrivals count as 0.5 unexcused. 1–2 unexcused absences drop the grade one letter; 3 fail the
           course. Penalties are applied by staff.
         </p>
-        {!byUnit.length && <p className="text-slate-600 text-sm py-4 text-center border border-dashed border-slate-200 rounded-lg">No attendance recorded yet.</p>}
+        {!byUnit.length && <p className="text-[var(--muted)] text-sm py-4 text-center border border-dashed border-[var(--border)] rounded-lg">No attendance recorded yet.</p>}
         <div className="space-y-4">
           {byUnit.map(([code, s]) => {
             const total = s.present + s.absent + s.excused + s.late
@@ -452,9 +452,9 @@ function Attendance({ records }: { records: { id: string; unitCode: string; date
               <div key={code}>
                 <div className="flex justify-between text-sm mb-1">
                   <span className="font-medium">{code}</span>
-                  <span className="text-slate-600">{percent}% · {s.present} present, {s.absent} absent, {s.late} late, {s.excused} excused</span>
+                  <span className="text-[var(--muted)]">{percent}% · {s.present} present, {s.absent} absent, {s.late} late, {s.excused} excused</span>
                 </div>
-                <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div className="h-2 bg-[var(--surface-2)] rounded-full overflow-hidden">
                   <div className={`h-full ${percent >= 75 ? 'bg-emerald-600' : percent >= 50 ? 'bg-amber-500' : 'bg-red-600'}`} style={{ width: `${percent}%` }} />
                 </div>
                 {unexcused > 0 && (
@@ -468,7 +468,7 @@ function Attendance({ records }: { records: { id: string; unitCode: string; date
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl p-5">
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-5">
         <h2 className="font-semibold mb-3">{now.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</h2>
         <div className="grid grid-cols-7 gap-2 text-xs">
           {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => <div key={d} className="font-medium text-slate-500 text-center">{d}</div>)}
@@ -476,7 +476,7 @@ function Attendance({ records }: { records: { id: string; unitCode: string; date
           {Array.from({ length: daysInMonth }, (_, i) => i + 1).map(d => {
             const st = markByDay.get(d)
             return (
-              <div key={d} className={`h-10 rounded-lg border flex flex-col items-center justify-center ${st ? tone[st] : 'border-slate-200 text-slate-500'}`}>
+              <div key={d} className={`h-10 rounded-lg border flex flex-col items-center justify-center ${st ? tone[st] : 'border-[var(--border)] text-slate-500'}`}>
                 <span>{d}</span>
                 {st && <span className="text-[9px] leading-none capitalize">{st}</span>}
               </div>
@@ -497,7 +497,7 @@ function Registration() {
   const days = daysLeftInWindow()
   return (
     <div className="space-y-4">
-      <div className="bg-white border border-slate-200 rounded-xl p-5">
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-5">
         <h2 className="font-semibold mb-1">Registration windows (§3.8)</h2>
         <div className="grid sm:grid-cols-2 gap-3 mt-3">
           {[
@@ -506,12 +506,12 @@ function Registration() {
           ].map(w => {
             const isOpen = open?.id === w.id
             return (
-              <div key={w.id} className={`border rounded-lg p-3 ${isOpen ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-slate-50'}`}>
+              <div key={w.id} className={`border rounded-lg p-3 ${isOpen ? 'border-emerald-300 bg-emerald-50' : 'border-[var(--border)] bg-[var(--surface-2)]'}`}>
                 <p className="font-medium flex items-center gap-2">
                   {w.label}
                   {isOpen && <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Open</span>}
                 </p>
-                <p className="text-sm text-slate-600">Registration: {w.window}</p>
+                <p className="text-sm text-[var(--muted)]">Registration: {w.window}</p>
                 {isOpen && <p className="text-xs text-slate-500 mt-1">{days} day{days === 1 ? '' : 's'} left in this window.</p>}
               </div>
             )
@@ -523,11 +523,11 @@ function Registration() {
         </p>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl p-5">
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-5">
         <h2 className="font-semibold mb-3">Add/drop refunds (§3.8)</h2>
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-xs uppercase text-slate-500 border-b border-slate-200">
+            <tr className="text-left text-xs uppercase text-slate-500 border-b border-[var(--border)]">
               <th className="py-2 pr-3">When dropped</th><th className="py-2 pr-3">Refund</th>
               <th className="py-2 pr-3">Transcript</th><th className="py-2">Grade</th>
             </tr>
@@ -537,8 +537,8 @@ function Registration() {
               <tr key={t.days} className="border-b border-slate-100">
                 <td className="py-2 pr-3">{t.days}</td>
                 <td className="py-2 pr-3 font-medium">{t.refund}%</td>
-                <td className="py-2 pr-3 text-slate-600">{t.notation}</td>
-                <td className="py-2 text-slate-600">{t.grade}</td>
+                <td className="py-2 pr-3 text-[var(--muted)]">{t.notation}</td>
+                <td className="py-2 text-[var(--muted)]">{t.grade}</td>
               </tr>
             ))}
           </tbody>
@@ -583,7 +583,7 @@ function Requests({ requests, me, submit, withdraw, studentId }: {
 
   return (
     <div className="space-y-4">
-      <div className="bg-white border border-slate-200 rounded-xl p-5">
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-5">
         <h2 className="font-semibold mb-1">File a request</h2>
         <p className="text-xs text-slate-500 mb-3">
           Appeals must be filed within 30 days of grade posting; extensions are decided within 10 business days
@@ -592,40 +592,40 @@ function Requests({ requests, me, submit, withdraw, studentId }: {
         </p>
         <div className="grid sm:grid-cols-2 gap-3">
           <label className="text-sm">
-            <span className="block text-slate-600 mb-1">Type</span>
-            <select className="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white" value={type} onChange={e => setType(e.target.value)}>
+            <span className="block text-[var(--muted)] mb-1">Type</span>
+            <select className="w-full h-9 px-3 rounded-lg border border-[var(--border)] text-sm bg-[var(--surface)]" value={type} onChange={e => setType(e.target.value)}>
               {REQUEST_TYPES.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
             </select>
           </label>
           <label className="text-sm">
-            <span className="block text-slate-600 mb-1">Subject</span>
-            <input className="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm" value={subject}
+            <span className="block text-[var(--muted)] mb-1">Subject</span>
+            <input className="w-full h-9 px-3 rounded-lg border border-[var(--border)] text-sm" value={subject}
               onChange={e => setSubject(e.target.value)} placeholder="e.g. Official transcript (1 copy)" />
           </label>
           <label className="text-sm sm:col-span-2">
-            <span className="block text-slate-600 mb-1">Details</span>
-            <textarea className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" rows={3} value={details}
+            <span className="block text-[var(--muted)] mb-1">Details</span>
+            <textarea className="w-full px-3 py-2 rounded-lg border border-[var(--border)] text-sm" rows={3} value={details}
               onChange={e => setDetails(e.target.value)} placeholder="Include unit, semester and any documentation reference." />
           </label>
         </div>
         <div className="flex justify-end mt-2">
           <button onClick={file} disabled={submit.isPending}
-            className="h-10 px-5 rounded-lg bg-[#0b2a4a] text-white text-sm disabled:opacity-50">
+            className="h-10 px-5 rounded-lg bg-[var(--ink)] text-white text-sm disabled:opacity-50">
             {submit.isPending ? 'Submitting…' : 'Submit request'}
           </button>
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl p-5">
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-5">
         <h2 className="font-semibold mb-3">My requests</h2>
-        {!requests.length && <p className="text-slate-600 text-sm py-4 text-center border border-dashed border-slate-200 rounded-lg">You have not filed any requests yet.</p>}
+        {!requests.length && <p className="text-[var(--muted)] text-sm py-4 text-center border border-dashed border-[var(--border)] rounded-lg">You have not filed any requests yet.</p>}
         <div className="space-y-3">
           {requests.map(r => {
             const decided = ['approved', 'denied', 'withdrawn'].includes(r.status)
             const overdue = isOverdue(r)
             const left = daysLeft(r)
             return (
-              <div key={r.id} className={`border rounded-xl p-4 ${overdue ? 'border-red-200 bg-red-50/40' : 'border-slate-200'}`}>
+              <div key={r.id} className={`border rounded-xl p-4 ${overdue ? 'border-red-200 bg-red-50/40' : 'border-[var(--border)]'}`}>
                 <div className="flex flex-wrap justify-between gap-2 items-start">
                   <div>
                     <p className="font-medium">{requestLabel(r.type)} — {r.subject}</p>
@@ -635,7 +635,7 @@ function Requests({ requests, me, submit, withdraw, studentId }: {
                     <span className={`text-xs px-2 py-0.5 rounded-full ${
                       r.status === 'approved' ? 'bg-emerald-100 text-emerald-800'
                         : r.status === 'denied' ? 'bg-red-100 text-red-800'
-                          : r.status === 'withdrawn' ? 'bg-slate-100 text-slate-600'
+                          : r.status === 'withdrawn' ? 'bg-[var(--surface-2)] text-[var(--muted)]'
                             : 'bg-amber-100 text-amber-800'
                     }`}>
                       {statusLabel(r.status)}
@@ -645,14 +645,14 @@ function Requests({ requests, me, submit, withdraw, studentId }: {
                     )}
                   </div>
                 </div>
-                {r.details && <p className="text-sm text-slate-600 mt-1">{r.details}</p>}
+                {r.details && <p className="text-sm text-[var(--muted)] mt-1">{r.details}</p>}
                 {!decided && (
                   <p className={`text-xs mt-2 ${overdue ? 'text-red-700 font-medium' : 'text-slate-500'}`}>
                     Decision due {fmtDateTime(dueAt(r.type, r.submittedAt))} · {overdue ? `${Math.abs(left)} day(s) overdue` : `${left} day(s) left`}
                   </p>
                 )}
                 {r.decisionNotes && (
-                  <p className="text-xs mt-2 text-slate-700 border-t border-slate-100 pt-2">
+                  <p className="text-xs mt-2 text-[var(--muted)] border-t border-slate-100 pt-2">
                     <strong>Decision:</strong> {r.decisionNotes}
                     {r.decidedAt && <span className="text-slate-400"> — {fmtDateTime(r.decidedAt)}</span>}
                   </p>
@@ -730,31 +730,31 @@ function Fees({ invoices, payments, balance, hold, me }: {
   return (
     <div className="space-y-4">
       <div className="grid sm:grid-cols-3 gap-3">
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <p className="text-sm text-slate-600">Balance</p>
+        <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4">
+          <p className="text-sm text-[var(--muted)]">Balance</p>
           <p className={`font-semibold mt-1 ${balance > 0 ? 'text-red-700' : 'text-emerald-700'}`}>₦{Math.round(balance).toLocaleString()}</p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <p className="text-sm text-slate-600">Account status</p>
+        <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4">
+          <p className="text-sm text-[var(--muted)]">Account status</p>
           <p className="font-semibold mt-1">{hold ? 'On hold' : balance > 0 ? 'Payment due' : 'Clear'}</p>
           {hold && <p className="text-xs text-red-600 mt-1">{hold.reason}</p>}
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-end">
+        <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4 flex items-end">
           <button onClick={printStatement} disabled={!invoices.length}
-            className="h-10 px-4 rounded-lg border border-slate-300 text-sm disabled:opacity-50">
+            className="h-10 px-4 rounded-lg border border-[var(--border)] text-sm disabled:opacity-50">
             Print fee statement
           </button>
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl p-5">
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-5">
         <h2 className="font-semibold mb-3">Invoices</h2>
-        {!invoices.length && <p className="text-slate-600 text-sm py-4 text-center border border-dashed border-slate-200 rounded-lg">No invoices yet.</p>}
+        {!invoices.length && <p className="text-[var(--muted)] text-sm py-4 text-center border border-dashed border-[var(--border)] rounded-lg">No invoices yet.</p>}
         {!!invoices.length && (
           <div className="overflow-auto">
             <table className="w-full text-sm min-w-[560px]">
               <thead>
-                <tr className="text-left text-xs uppercase text-slate-500 border-b border-slate-200">
+                <tr className="text-left text-xs uppercase text-slate-500 border-b border-[var(--border)]">
                   <th className="py-2 pr-3">Invoice</th><th className="py-2 pr-3">Title</th>
                   <th className="py-2 pr-3 text-right">Total</th><th className="py-2 pr-3 text-right">Paid</th>
                   <th className="py-2 pr-3 text-right">Balance</th><th className="py-2">Due</th>
@@ -766,11 +766,11 @@ function Fees({ invoices, payments, balance, hold, me }: {
                     <td className="py-2 pr-3 font-mono text-xs">{i.number}</td>
                     <td className="py-2 pr-3">{i.title}</td>
                     <td className="py-2 pr-3 text-right">₦{i.total.toLocaleString()}</td>
-                    <td className="py-2 pr-3 text-right text-slate-600">₦{i.paid.toLocaleString()}</td>
+                    <td className="py-2 pr-3 text-right text-[var(--muted)]">₦{i.paid.toLocaleString()}</td>
                     <td className={`py-2 pr-3 text-right font-medium ${i.total - i.paid > 0 ? 'text-red-700' : 'text-emerald-700'}`}>
                       ₦{(i.total - i.paid).toLocaleString()}
                     </td>
-                    <td className="py-2 text-slate-600 whitespace-nowrap">{fmtDate(i.dueDate)}</td>
+                    <td className="py-2 text-[var(--muted)] whitespace-nowrap">{fmtDate(i.dueDate)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -779,9 +779,9 @@ function Fees({ invoices, payments, balance, hold, me }: {
         )}
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl p-5">
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-5">
         <h2 className="font-semibold mb-3">Receipts</h2>
-        {!payments.length && <p className="text-slate-600 text-sm py-4 text-center border border-dashed border-slate-200 rounded-lg">No payments recorded yet.</p>}
+        {!payments.length && <p className="text-[var(--muted)] text-sm py-4 text-center border border-dashed border-[var(--border)] rounded-lg">No payments recorded yet.</p>}
         {!!payments.length && (
           <ul className="divide-y divide-slate-100">
             {payments.map((p: any) => (
@@ -792,7 +792,7 @@ function Fees({ invoices, payments, balance, hold, me }: {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="font-medium">₦{p.amount.toLocaleString()}</span>
-                  <button onClick={() => printReceipt(p)} className="h-9 px-3 rounded-lg border border-slate-300 text-xs">Print</button>
+                  <button onClick={() => printReceipt(p)} className="h-9 px-3 rounded-lg border border-[var(--border)] text-xs">Print</button>
                 </div>
               </li>
             ))}
@@ -818,14 +818,14 @@ function Timetable() {
     { day: 'Eskooly check-in', mode: 'LMS', time: 'At least every 48 hours', note: 'Course materials, assignments, quizzes, grades' },
   ]
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5">
+    <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-5">
       <h2 className="font-semibold mb-3">Weekly rhythm</h2>
       <div className="grid sm:grid-cols-2 gap-3">
         {rows.map(r => (
-          <div key={r.day} className="border border-slate-200 rounded-xl p-4">
-            <p className="font-medium">{r.day} <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 ml-1">{r.mode}</span></p>
-            <p className="text-sm text-slate-700">{r.time}</p>
-            <p className="text-sm text-slate-600">{r.note}</p>
+          <div key={r.day} className="border border-[var(--border)] rounded-xl p-4">
+            <p className="font-medium">{r.day} <span className="text-xs px-2 py-0.5 rounded-full bg-[var(--surface-2)] ml-1">{r.mode}</span></p>
+            <p className="text-sm text-[var(--muted)]">{r.time}</p>
+            <p className="text-sm text-[var(--muted)]">{r.note}</p>
           </div>
         ))}
       </div>
@@ -839,18 +839,18 @@ function Announcements({ items }: { items: any[] }) {
   const [read, setRead] = useState<Set<string>>(new Set())
   const mark = (id: string) => setRead(prev => new Set(prev).add(id))
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5">
+    <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-5">
       <h2 className="font-semibold mb-3">Announcements</h2>
-      {!items.length && <p className="text-slate-600 text-sm py-4 text-center border border-dashed border-slate-200 rounded-lg">No announcements yet.</p>}
+      {!items.length && <p className="text-[var(--muted)] text-sm py-4 text-center border border-dashed border-[var(--border)] rounded-lg">No announcements yet.</p>}
       <div className="space-y-2">
         {items.map(a => (
           <button key={a.id} onClick={() => mark(a.id)}
-            className={`w-full text-left border rounded-xl p-4 ${read.has(a.id) ? 'border-slate-200' : 'border-indigo-200 bg-indigo-50/40'}`}>
+            className={`w-full text-left border rounded-xl p-4 ${read.has(a.id) ? 'border-[var(--border)]' : 'border-indigo-200 bg-[var(--surface-2)]/40'}`}>
             <div className="flex justify-between gap-2">
               <p className="font-medium">{a.title}</p>
               <span className="text-xs text-slate-500 shrink-0">{read.has(a.id) ? 'Read' : 'Unread'} · {fmtDate(a.at)}</span>
             </div>
-            <p className="text-sm text-slate-600 mt-1">{a.body}</p>
+            <p className="text-sm text-[var(--muted)] mt-1">{a.body}</p>
             {a.target !== 'all' && <p className="text-xs text-slate-400 mt-1">For: {a.target}</p>}
           </button>
         ))}
@@ -861,16 +861,16 @@ function Announcements({ items }: { items: any[] }) {
 
 function Orders({ orders }: any) {
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5">
+    <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-5">
       <h2 className="font-semibold mb-3">Orders</h2>
       {(!orders || orders.length === 0)
-        ? <p className="text-slate-600">No orders yet.</p>
+        ? <p className="text-[var(--muted)]">No orders yet.</p>
         : (
           <div className="space-y-2">
             {orders.map((o: any) => (
-              <Link key={o.id} to={`/orders/${o.id}`} className="block border border-slate-200 rounded-lg p-3 hover:bg-slate-50">
+              <Link key={o.id} to={`/orders/${o.id}`} className="block border border-[var(--border)] rounded-lg p-3 hover:bg-[var(--surface-2)]">
                 <p className="font-medium">{o.id}</p>
-                <p className="text-sm text-slate-600">{o.items.map((i: any) => i.title).join(', ')}</p>
+                <p className="text-sm text-[var(--muted)]">{o.items.map((i: any) => i.title).join(', ')}</p>
               </Link>
             ))}
           </div>
@@ -881,28 +881,28 @@ function Orders({ orders }: any) {
 
 function Profile({ user, me }: any) {
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5">
+    <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-5">
       <h2 className="font-semibold mb-3">Profile</h2>
-      <p className="text-slate-700 mb-1"><strong>Name:</strong> {user?.name}</p>
-      <p className="text-slate-700 mb-1"><strong>Email:</strong> {user?.email}</p>
+      <p className="text-[var(--muted)] mb-1"><strong>Name:</strong> {user?.name}</p>
+      <p className="text-[var(--muted)] mb-1"><strong>Email:</strong> {user?.email}</p>
       {me && (
         <>
-          <p className="text-slate-700 mb-1"><strong>Student ID:</strong> {me.code || '—'}</p>
-          <p className="text-slate-700 mb-1"><strong>Programme:</strong> {me.programme}</p>
-          <p className="text-slate-700 mb-1"><strong>Status:</strong> {me.status}</p>
-          <p className="text-slate-700 mb-1"><strong>Advisor:</strong> {me.advisor || '—'}</p>
+          <p className="text-[var(--muted)] mb-1"><strong>Student ID:</strong> {me.code || '—'}</p>
+          <p className="text-[var(--muted)] mb-1"><strong>Programme:</strong> {me.programme}</p>
+          <p className="text-[var(--muted)] mb-1"><strong>Status:</strong> {me.status}</p>
+          <p className="text-[var(--muted)] mb-1"><strong>Advisor:</strong> {me.advisor || '—'}</p>
         </>
       )}
-      <Link to="/account" className="h-10 px-4 inline-flex items-center rounded-lg border border-slate-300 mt-2">Manage account settings</Link>
+      <Link to="/account" className="h-10 px-4 inline-flex items-center rounded-lg border border-[var(--border)] mt-2">Manage account settings</Link>
     </div>
   )
 }
 
 function Card({ title, value, sub }: { title: string; value: string; sub?: string }) {
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-4">
-      <p className="text-sm text-slate-600">{title}</p>
-      <p className="font-semibold text-slate-900 mt-1">{value}</p>
+    <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4">
+      <p className="text-sm text-[var(--muted)]">{title}</p>
+      <p className="font-semibold text-[var(--ink)] mt-1">{value}</p>
       {sub && <p className="text-xs text-slate-400 mt-0.5">{sub}</p>}
     </div>
   )

@@ -231,7 +231,7 @@ export function AdminGradesPage() {
           <p className="text-xs font-semibold text-amber-700">
             {overdueIncomplete.length} Incomplete grade(s) past the 30-day window (§3.12) — they convert to “F” when resolved.
           </p>
-          <ul className="text-xs text-slate-600 list-disc pl-4">
+          <ul className="text-xs text-[var(--muted)] list-disc pl-4">
             {overdueIncomplete.slice(0, 5).map((g) => (
               <li key={g.id}>
                 {g.unitCode} — {studentName(g.studentId)} · deadline was {fmtDate(g.gradedAt)}
@@ -281,7 +281,7 @@ export function AdminGradesPage() {
           <div className="overflow-x-auto -mx-4 px-4">
             <table className="w-full text-sm min-w-[900px]" data-testid="admin-grades-table">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-slate-200">
+                <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-[var(--border)]">
                   {canPublish && (
                     <th className="py-2 pr-2">
                       <input
@@ -324,15 +324,15 @@ export function AdminGradesPage() {
                           </td>
                         )}
                         <td className="py-2 pr-3">
-                          <p className="font-medium text-slate-900">{studentName(g.studentId)}</p>
+                          <p className="font-medium text-[var(--ink)]">{studentName(g.studentId)}</p>
                           <p className="text-xs text-slate-500">{g.session}</p>
                         </td>
                         <td className="py-2 pr-3">
                           <p className="font-mono text-xs text-slate-500">{g.unitCode}</p>
-                          <p className="text-slate-700">{g.unitTitle}</p>
+                          <p className="text-[var(--muted)]">{g.unitTitle}</p>
                           <p className="text-xs text-slate-400">{g.units} credits</p>
                         </td>
-                        <td className="py-2 pr-3 text-right text-slate-600">{isSpecial ? '—' : `${g.ca} / ${g.exam}`}</td>
+                        <td className="py-2 pr-3 text-right text-[var(--muted)]">{isSpecial ? '—' : `${g.ca} / ${g.exam}`}</td>
                         <td className="py-2 pr-3 text-right font-medium">{total}</td>
                         <td className="py-2 pr-3">
                           <Badge tone={baseLetter === 'F' || overdue ? 'red' : baseLetter === 'A' ? 'green' : baseLetter === 'D' ? 'amber' : 'navy'}>
@@ -340,7 +340,7 @@ export function AdminGradesPage() {
                           </Badge>
                           {overdue && <span className="block text-[11px] text-amber-700">I past 30 days</span>}
                         </td>
-                        <td className="py-2 pr-3 text-xs text-slate-600">
+                        <td className="py-2 pr-3 text-xs text-[var(--muted)]">
                           {retakeTreatment(baseLetter) === 'both' && 'Both attempts count'}
                           {retakeTreatment(baseLetter) === 'original_only' && 'Only the original counts'}
                           {retakeTreatment(baseLetter) === 'new_only' && 'New grade counts (W)'}
@@ -373,7 +373,7 @@ export function AdminGradesPage() {
                         </td>
                       </tr>
                       {open === g.id && (
-                        <tr className="border-b border-slate-100 bg-slate-50/60">
+                        <tr className="border-b border-slate-100 bg-[var(--surface-2)]/60">
                           <td colSpan={canPublish ? 9 : 8} className="py-3 px-2">
                             <StudentSummary
                               studentId={g.studentId}
@@ -413,9 +413,9 @@ export function AdminGradesPage() {
             <Badge key={l} tone={l === 'F' ? 'red' : l === 'A' ? 'green' : 'slate'}>{l} {pct} = {pts}</Badge>
           ))}
         </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-2 text-xs text-slate-600">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-2 text-xs text-[var(--muted)]">
           {DEGREE_CLASSES.map((c) => (
-            <p key={c.label}><span className="font-medium text-slate-700">{c.label}</span> — {c.range}</p>
+            <p key={c.label}><span className="font-medium text-[var(--muted)]">{c.label}</span> — {c.range}</p>
           ))}
         </div>
         <p className="text-xs text-slate-500 pt-1">
@@ -475,7 +475,7 @@ export function AdminGradesPage() {
 function Preview({ ca, exam, letter }: { ca: string; exam: string; letter: string }) {
   if (letter && ['W', 'I', 'AU'].includes(letter)) {
     return (
-      <p className="text-xs bg-slate-50 border border-slate-200 rounded-lg p-2 mt-1">
+      <p className="text-xs bg-[var(--surface-2)] border border-[var(--border)] rounded-lg p-2 mt-1">
         “{letter}” carries 0.0 grade points and no credit.
         {letter === 'I' && ' The student has 30 days from the semester end to finish the work — then it becomes “F”.'}
       </p>
@@ -484,7 +484,7 @@ function Preview({ ca, exam, letter }: { ca: string; exam: string; letter: strin
   const total = computeTotal(Number(ca || 0), Number(exam || 0))
   const l = letterFor(total)
   return (
-    <p className="text-xs bg-slate-50 border border-slate-200 rounded-lg p-2 mt-1">
+    <p className="text-xs bg-[var(--surface-2)] border border-[var(--border)] rounded-lg p-2 mt-1">
       Total {total} → <span className="font-medium">{l}</span> ({pointsFor(l)}.0 points)
     </p>
   )
@@ -504,7 +504,7 @@ function StudentSummary({ studentId, flags, cgpa, semesterGpa, session }: {
   return (
     <div className="grid md:grid-cols-3 gap-4 text-xs">
       <div>
-        <p className="font-medium text-slate-600 mb-1">GPA summary</p>
+        <p className="font-medium text-[var(--muted)] mb-1">GPA summary</p>
         <p><span className="text-slate-500">Student:</span> {s?.name ?? studentId}</p>
         <p><span className="text-slate-500">Programme:</span> {s?.programme || '—'} ({s?.level || '—'})</p>
         <p><span className="text-slate-500">Semester GPA ({session}):</span> <span className="font-medium">{semesterGpa.toFixed(2)}</span></p>
@@ -512,7 +512,7 @@ function StudentSummary({ studentId, flags, cgpa, semesterGpa, session }: {
         <p><span className="text-slate-500">Class of degree:</span> {cls.label} <span className="text-slate-400">({cls.range})</span></p>
       </div>
       <div>
-        <p className="font-medium text-slate-600 mb-1">Probation review (§3.16)</p>
+        <p className="font-medium text-[var(--muted)] mb-1">Probation review (§3.16)</p>
         {flags.probation ? (
           <ul className="list-disc pl-4 text-amber-700 space-y-0.5">
             {flags.probationReasons.map((r) => <li key={r}>{r}</li>)}
@@ -525,11 +525,11 @@ function StudentSummary({ studentId, flags, cgpa, semesterGpa, session }: {
         )}
       </div>
       <div>
-        <p className="font-medium text-slate-600 mb-1">Graduation (§3.17)</p>
+        <p className="font-medium text-[var(--muted)] mb-1">Graduation (§3.17)</p>
         {flags.graduationReady
           ? <p className="text-emerald-700">Meets the {flags.graduationMinCgpa.toFixed(1)} minimum CGPA — subject to completing all credit requirements.</p>
           : (
-            <ul className="list-disc pl-4 text-slate-600 space-y-0.5">
+            <ul className="list-disc pl-4 text-[var(--muted)] space-y-0.5">
               {flags.graduationBlockers.map((r) => <li key={r}>{r}</li>)}
             </ul>
           )}

@@ -6,14 +6,14 @@ import { isStaff } from '../lib/auth/roles'
 export function ProtectedRoute({ children }: { children: any }) {
   const { user, loading } = useAuth()
   const loc = useLocation()
-  if (loading) return <div className="min-h-screen flex items-center justify-center text-slate-600">Loading...</div>
+  if (loading) return <div className="min-h-screen flex items-center justify-center text-[var(--muted)]">Loading...</div>
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />
   return children
 }
 export function GuestOnlyRoute({ children }: { children: any }) {
   const { user, loading } = useAuth()
   const loc = useLocation()
-  if (loading) return <div className="min-h-screen flex items-center justify-center text-slate-600">Loading...</div>
+  if (loading) return <div className="min-h-screen flex items-center justify-center text-[var(--muted)]">Loading...</div>
   // Already signed in: send them where the page asked for (or their default
   // home). Admins must not be bounced to the student portal from here.
   if (user) {
@@ -25,7 +25,7 @@ export function GuestOnlyRoute({ children }: { children: any }) {
 export function AdminRoute({ children }: { children: any }) {
   const { user, loading } = useAuth()
   const loc = useLocation()
-  if (loading) return <div className="min-h-screen flex items-center justify-center text-slate-600">Loading...</div>
+  if (loading) return <div className="min-h-screen flex items-center justify-center text-[var(--muted)]">Loading...</div>
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />
   // Role comes from the profile (Supabase) or the local role map; RLS is the
   // real enforcement — this only keeps students out of the admin shell.

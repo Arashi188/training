@@ -5,14 +5,14 @@ import type { ReactNode } from 'react'
 
 export function Card({ title, actions, children, className = '' }: { title?: string; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`bg-white border border-slate-200 rounded-xl p-4 shadow-sm ${className}`}>
+    <section className={`bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4 shadow-sm ${className}`}>
       {(title || actions) && (
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          {title && <h2 className="font-semibold text-slate-900">{title}</h2>}
+          {title && <h2 className="font-semibold text-[var(--ink)]">{title}</h2>}
           {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
         </div>
       )}
-      <div className="text-sm text-slate-700 space-y-2">{children}</div>
+      <div className="text-sm text-[var(--muted)] space-y-2">{children}</div>
     </section>
   )
 }
@@ -21,8 +21,8 @@ export function PageTitle({ title, sub, actions }: { title: string; sub?: string
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">{title}</h1>
-        {sub && <p className="text-sm text-slate-600 mt-1 max-w-3xl">{sub}</p>}
+        <h1 className="text-2xl font-semibold text-[var(--ink)]">{title}</h1>
+        {sub && <p className="text-sm text-[var(--muted)] mt-1 max-w-3xl">{sub}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -30,12 +30,12 @@ export function PageTitle({ title, sub, actions }: { title: string; sub?: string
 }
 
 const toneClass: Record<string, string> = {
-  slate: 'bg-slate-100 text-slate-700',
+  slate: 'bg-[var(--surface-2)] text-[var(--muted)]',
   green: 'bg-emerald-100 text-emerald-800',
   amber: 'bg-amber-100 text-amber-800',
   red: 'bg-red-100 text-red-800',
-  navy: 'bg-[#0b2a4a] text-white',
-  gold: 'bg-[#d4a017]/20 text-[#7a5a05]',
+  navy: 'bg-[var(--ink)] text-white',
+  gold: 'bg-[var(--accent)]/20 text-[#7a5a05]',
 }
 
 export function Badge({ tone = 'slate', children }: { tone?: keyof typeof toneClass | string; children: ReactNode }) {
@@ -58,15 +58,15 @@ export function StatusBadge({ status }: { status: string }) {
 
 export function Btn({ variant = 'primary', className = '', ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'ghost' | 'danger' | 'gold'; 'data-testid'?: string }) {
   const styles = {
-    primary: 'bg-[#0b2a4a] text-white hover:brightness-110',
-    gold: 'bg-[#d4a017] text-[#0b2a4a] hover:brightness-105 font-semibold',
-    ghost: 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50',
-    danger: 'bg-white text-red-700 border border-red-200 hover:bg-red-50',
+    primary: 'bg-[var(--ink)] text-white hover:brightness-110',
+    gold: 'bg-[var(--accent)] text-[#0b2a4a] hover:brightness-105 font-semibold',
+    ghost: 'bg-[var(--surface)] text-[var(--muted)] border border-[var(--border)] hover:bg-[var(--surface-2)]',
+    danger: 'bg-[var(--surface)] text-red-700 border border-red-200 hover:bg-red-50',
   }
   return <button {...props} className={`h-9 px-3 rounded-lg text-sm inline-flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed ${styles[variant]} ${className}`} />
 }
 
-const fieldCls = 'w-full h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0b2a4a]/30'
+const fieldCls = 'w-full h-9 px-3 rounded-lg border border-[var(--border)] text-sm bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-[#0b2a4a]/30'
 
 export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`${fieldCls} ${props.className || ''}`} />
@@ -83,7 +83,7 @@ export function Textarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-xs font-medium text-slate-600 mb-1">{label}</span>
+      <span className="block text-xs font-medium text-[var(--muted)] mb-1">{label}</span>
       {children}
     </label>
   )
@@ -94,7 +94,7 @@ export function Loading({ text = 'Loading…' }: { text?: string }) {
 }
 
 export function Empty({ text }: { text: string }) {
-  return <p className="text-sm text-slate-500 py-6 text-center border border-dashed border-slate-200 rounded-lg">{text}</p>
+  return <p className="text-sm text-slate-500 py-6 text-center border border-dashed border-[var(--border)] rounded-lg">{text}</p>
 }
 
 export function fmtDate(iso?: string) {
@@ -130,7 +130,7 @@ export function downloadCsv(filename: string, rows: (string | number | null | un
 /** Simple tab bar used by modules with several views. */
 export function Tabs({ tabs, active, onChange }: { tabs: { key: string; label: string }[]; active: string; onChange: (k: string) => void }) {
   return (
-    <div className="flex gap-1 border-b border-slate-200 mb-4 overflow-x-auto">
+    <div className="flex gap-1 border-b border-[var(--border)] mb-4 overflow-x-auto">
       {tabs.map(t => (
         <button
           key={t.key}
@@ -147,12 +147,12 @@ export function Tabs({ tabs, active, onChange }: { tabs: { key: string; label: s
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-4 pt-16 overflow-y-auto" onClick={onClose}>
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl p-5" onClick={e => e.stopPropagation()}>
+      <div className="bg-[var(--surface)] rounded-xl shadow-xl w-full max-w-2xl p-5" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-semibold text-lg">{title}</h2>
-          <button onClick={onClose} aria-label="Close" className="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+          <button onClick={onClose} aria-label="Close" className="text-slate-400 hover:text-[var(--muted)] text-xl leading-none">&times;</button>
         </div>
-        <div className="text-sm text-slate-700 space-y-3">{children}</div>
+        <div className="text-sm text-[var(--muted)] space-y-3">{children}</div>
       </div>
     </div>
   )

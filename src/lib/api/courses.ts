@@ -80,7 +80,7 @@ function assembleCourses(rows: DbCourseRow[], chapters: DbChapterRow[], lessons:
   return rows.map(r => fromDbCourse(r, sortByPosition(chaptersByCourse.get(r.id) || []), sortByPosition(lessonsByCourse.get(r.id) || [])))
 }
 
-const COURSE_SELECT = 'id,external_id,slug,title,subtitle,description,category,level,price_ngn,instructor,tags,outcomes,is_published,status,popularity,voice_enabled,created_at,updated_at,updated_by,version,ever_published'
+const COURSE_SELECT = 'id,external_id,slug,title,subtitle,description,category,level,price_ngn,instructor,tags,outcomes,objectives,prerequisites,estimated_hours,certificate_enabled,is_published,status,popularity,voice_enabled,created_at,updated_at,updated_by,version,ever_published'
 
 function allowStaticFallback(): boolean {
   return !!import.meta.env.DEV || import.meta.env.VITE_ALLOW_STATIC_FALLBACK === 'true'

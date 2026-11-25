@@ -24,6 +24,7 @@ type Draft = {
   title: string; subtitle: string; description: string
   slug: string
   category: string; level: string; priceNGN: number; isPublished: boolean; voice_enabled: boolean
+  objectives: string; prerequisites: string; estimatedHours: number; certificateEnabled: boolean
   expectedVersion?: number | null
   original: Course
 }
@@ -112,6 +113,10 @@ export function AdminCoursesPage() {
       category: c.category, level: c.level, priceNGN: c.priceNGN,
       isPublished: st === 'published',
       voice_enabled: c.voice_enabled !== false,
+      objectives: (c.objectives || c.outcomes || []).join('\n'),
+      prerequisites: (c.prerequisites || []).join('\n'),
+      estimatedHours: c.estimatedHours || 2,
+      certificateEnabled: c.certificateEnabled !== false,
       expectedVersion: c._server?.dbVersion ?? null,
       original: c,
     })
@@ -135,6 +140,10 @@ export function AdminCoursesPage() {
         priceNGN: Number(draft.priceNGN) || 0,
         isPublished: draft.isPublished,
         voice_enabled: draft.voice_enabled,
+        objectives: draft.objectives.split('\n').map(s => s.trim()).filter(Boolean),
+        prerequisites: draft.prerequisites.split('\n').map(s => s.trim()).filter(Boolean),
+        estimatedHours: Number(draft.estimatedHours) || 2,
+        certificateEnabled: draft.certificateEnabled,
         expectedVersion: draft.expectedVersion ?? (draft.original as any)._server?.dbVersion ?? null,
         _server: (draft.original as any)._server,
       }
@@ -313,7 +322,7 @@ export function AdminCoursesPage() {
         }
       />
 
-      {(coursesQ.isLoading) && <Card><p className="text-sm text-slate-600">Loading courses…</p></Card>}
+      {(coursesQ.isLoading) && <Card><p className="text-sm text-[var(--muted)]">Loading courses…</p></Card>}
       {(actionError || (coursesQ.error as any)?.message) && (
         <div className="bg-red-50 border border-red-200 text-red-800 rounded-lg p-3 text-sm">
           {actionError || String((coursesQ.error as any)?.message || 'Could not load courses.')}
@@ -360,11 +369,11 @@ export function AdminCoursesPage() {
                   return (
                     <tr key={c.id} className="border-b border-slate-100 align-top">
                       <td className="py-2 pr-3">
-                        <p className="font-medium text-slate-900">{c.title}</p>
+                        <p className="font-medium text-[var(--ink)]">{c.title}</p>
                         <p className="text-xs text-slate-500">{c.subtitle}</p>
                         <p className="text-xs text-slate-400 font-mono">{c.slug} · added {fmtDate(c.createdAt)}{(c as any)._server?.dbVersion ? ` · v${(c as any)._server.dbVersion}` : ''}{ever ? ' · ever published' : ''}</p>
                       </td>
-                      <td className="py-2 pr-3 text-slate-700">{c.category}</td>
+                      <td className="py-2 pr-3 text-[var(--muted)]">{c.category}</td>
                       <td className="py-2 pr-3">{c.level}</td>
                       <td className="py-2 pr-3 text-right whitespace-nowrap">₦{c.priceNGN.toLocaleString('en-NG')}</td>
                       <td className="py-2 pr-3">
@@ -407,7 +416,7 @@ export function AdminCoursesPage() {
       </Card>
 
       <Card title="How it works">
-        <p className="text-slate-600">
+        <p className="text-[var(--muted)]">
           When Supabase is configured, this panel reads/writes the server-backed short-course CMS (additive schema: courses/chapters/lessons with blocks, draft/published/archived status, lesson version history). In local/dev mode it falls back to static data plus the browser admin store.
           Use <strong>Edit</strong> for details and slug, <strong>Content</strong> for curriculum (autosaved locally as a draft while editing), <strong>Publish/Unpublish</strong> for visibility, <strong>Archive</strong> to hide from learners/public while keeping it restorable, and <strong>Restore</strong> for archived courses. Permanent deletion is allowed only for super admin on archived, never-published courses. Actions are audited and saves use optimistic locking; if a conflict is reported, reload the latest course and reapply changes.
         </p>
@@ -494,6 +503,19 @@ export function AdminCoursesPage() {
             <label className="flex items-end gap-2 pb-2 text-sm">
               <input type="checkbox" checked={draft.voice_enabled} onChange={e => setDraft({ ...draft, voice_enabled: e.target.checked })} />
               Voice read-aloud enabled for this course
+            </label>
+            <div className="sm:col-span-2">
+              <Field label="Learning objectives (one per line)"><Textarea value={draft.objectives} onChange={e => setDraft({ ...draft, objectives: e.target.value })} rows={3} /></Field>
+            </div>
+            <div className="sm:col-span-2">
+              <Field label="Prerequisites (one per line)"><Textarea value={draft.prerequisites} onChange={e => setDraft({ ...draft, prerequisites: e.target.value })} rows={2} /></Field>
+            </div>
+            <Field label="Estimated hours">
+              <Input type="number" min={0} value={draft.estimatedHours} onChange={e => setDraft({ ...draft, estimatedHours: Number(e.target.value) })} />
+            </Field>
+            <label className="flex items-end gap-2 pb-2 text-sm">
+              <input type="checkbox" checked={draft.certificateEnabled} onChange={e => setDraft({ ...draft, certificateEnabled: e.target.checked })} />
+              Certificate track enabled
             </label>
             {draft.expectedVersion != null && <p className="sm:col-span-2 text-xs text-slate-500">Server version: v{draft.expectedVersion} (optimistic locking enabled).</p>}
             <div className="sm:col-span-2 flex justify-end gap-2">

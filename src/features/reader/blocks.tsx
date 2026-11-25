@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Copy, Check, Lightbulb, Info, AlertTriangle, CheckCircle2, XCircle } from 'lucide-react'
 import type { Block, Quiz } from '../../types'
 import { useLmsStore } from '../../store/useLmsStore'
+import { DiagramBlock } from './DiagramBlock'
 
 export function renderInline(text: string) {
   // simple inline parser for **bold**, *italic*, `code`, [text](url)
@@ -16,8 +17,8 @@ export function renderInline(text: string) {
     const tok = m[0]
     if (tok.startsWith('**')) push(<strong key={i++}>{tok.slice(2,-2)}</strong>)
     else if (tok.startsWith('*')) push(<em key={i++}>{tok.slice(1,-1)}</em>)
-    else if (tok.startsWith('`')) push(<code key={i++} className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 text-[0.9em]">{tok.slice(1,-1)}</code>)
-    else if (tok.startsWith('[')) { const mm = tok.match(/\[([^\]]+)\]\(([^)]+)\)/); if (mm) push(<a key={i++} href={mm[2]} className="text-indigo-700 underline" target="_blank" rel="noreferrer">{mm[1]}</a>); else push(tok) }
+    else if (tok.startsWith('`')) push(<code key={i++} className="px-1.5 py-0.5 rounded bg-[var(--surface-2)] text-slate-800 text-[0.9em]">{tok.slice(1,-1)}</code>)
+    else if (tok.startsWith('[')) { const mm = tok.match(/\[([^\]]+)\]\(([^)]+)\)/); if (mm) push(<a key={i++} href={mm[2]} className="text-[var(--accent-text)] underline" target="_blank" rel="noreferrer">{mm[1]}</a>); else push(tok) }
     last = m.index + tok.length
   }
   if (last < s.length) push(s.slice(last))
@@ -79,17 +80,17 @@ export function BlockView({ block, index = 0, speech }: { block: Block; index?: 
     onKeyDown: (e: any) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onListenFrom?.(index, speech?.sentences?.[0]?.id) } },
     title: 'Click to listen from here',
   } : {}
-  const clickableCls = clickable ? ' cursor-pointer rounded-lg hover:bg-indigo-50/40 focus:outline-none focus:ring-2 focus:ring-indigo-200' : ''
+  const clickableCls = clickable ? ' cursor-pointer rounded-lg hover:bg-[var(--surface-2)]/40 focus:outline-none focus:ring-2 focus:ring-indigo-200' : ''
   if (block.type === 'heading') {
     const Tag = block.level === 2 ? 'h2' : 'h3'
-    const cls = block.level === 2 ? 'text-2xl font-semibold text-slate-900 mt-10 mb-3 scroll-mt-24' : 'text-xl font-semibold text-slate-900 mt-8 mb-2 scroll-mt-24'
+    const cls = block.level === 2 ? 'text-2xl font-semibold text-[var(--ink)] mt-10 mb-3 scroll-mt-24' : 'text-xl font-semibold text-[var(--ink)] mt-8 mb-2 scroll-mt-24'
     const id = slugify(block.text)
     const sent = speech?.sentences?.[0]
     const active = sent && currentSentId === sent.id
     return <Tag id={id} data-sent-id={sent?.id} className={`${cls}${clickableCls}${active ? ' bg-amber-100' : ''}`} {...(clickable ? listenProps : {})}>{block.text}</Tag>
   }
   if (block.type === 'paragraph') return (
-    <p className={`my-4 text-slate-700${clickableCls}`} {...listenProps}>
+    <p className={`my-4 text-[var(--muted)]${clickableCls}`} {...listenProps}>
       <SentenceText text={block.text} sentences={speech?.sentences} currentSentId={currentSentId} />
     </p>
   )
@@ -100,7 +101,7 @@ export function BlockView({ block, index = 0, speech }: { block: Block; index?: 
     const sents = speech?.sentences || []
     const perItem = sents.length === items.length
     return (
-      <Tag className={`my-4 pl-6 space-y-1 text-slate-700 ${block.style==='numbered'?'list-decimal':'list-disc'}${!perItem && clickableCls ? clickableCls : ''}`} {...(!perItem ? listenProps : {})}>
+      <Tag className={`my-4 pl-6 space-y-1 text-[var(--muted)] ${block.style==='numbered'?'list-decimal':'list-disc'}${!perItem && clickableCls ? clickableCls : ''}`} {...(!perItem ? listenProps : {})}>
         {items.map((it,i)=>{
           const sent = perItem ? sents[i] : undefined
           const active = sent && currentSentId === sent.id
@@ -109,7 +110,7 @@ export function BlockView({ block, index = 0, speech }: { block: Block; index?: 
             onClick: () => onListenFrom?.(index, sent?.id),
             onKeyDown: (e: any) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onListenFrom?.(index, sent?.id) } },
           } : {}
-          return <li key={i} data-sent-id={sent?.id} className={`${active ? 'bg-amber-100 rounded' : ''}${perItem && clickable ? ' cursor-pointer hover:bg-indigo-50/40' : ''}`} {...liProps}>{perItem ? <SentenceText text={it} sentences={sent ? [sent] : undefined} currentSentId={currentSentId} /> : renderInline(it)}</li>
+          return <li key={i} data-sent-id={sent?.id} className={`${active ? 'bg-amber-100 rounded' : ''}${perItem && clickable ? ' cursor-pointer hover:bg-[var(--surface-2)]/40' : ''}`} {...liProps}>{perItem ? <SentenceText text={it} sentences={sent ? [sent] : undefined} currentSentId={currentSentId} /> : renderInline(it)}</li>
         })}
       </Tag>
     )
@@ -130,8 +131,9 @@ export function BlockView({ block, index = 0, speech }: { block: Block; index?: 
     return <div className={`my-6 rounded-xl border p-4 ${map.box}${clickableCls}`} {...listenProps}><div className="flex items-center gap-2 font-semibold mb-1"><Icon size={18}/> {block.title || map.title}</div><p className="text-sm leading-relaxed"><SentenceText text={block.text} sentences={speech?.sentences} currentSentId={currentSentId} /></p></div>
   }
   if (block.type === 'code') return <CodeBlock language={block.language} filename={block.filename} code={block.code} />
+  if (block.type === 'diagram') return <div {...listenProps} className={clickableCls}><DiagramBlock block={block} /></div>
   if (block.type === 'quiz') return <QuizBlock quiz={block.quiz} />
-  if (block.type === 'divider') return <hr className="my-8 border-slate-200" />
+  if (block.type === 'divider') return <hr className="my-8 border-[var(--border)]" />
   return null
 }
 
@@ -139,10 +141,10 @@ function CodeBlock({ language, filename, code }: { language: string; filename?: 
   const [copied, setCopied] = useState(false)
   const copy = async () => { try { await navigator.clipboard.writeText(code) } catch { const t=document.createElement('textarea'); t.value=code; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t) } setCopied(true); setTimeout(()=>setCopied(false),1500) }
   return (
-    <div className="my-6 rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
-      <div className="flex items-center justify-between px-3 py-2 border-b border-slate-200 bg-white text-xs text-slate-600">
-        <div className="flex items-center gap-2"><span className="font-medium uppercase tracking-wide text-slate-700">{language}</span>{filename && <span className="text-slate-500">{filename}</span>}</div>
-        <button onClick={copy} className="inline-flex items-center gap-1 px-2 py-1 rounded-md hover:bg-slate-100 text-slate-700">{copied? <><Check size={14}/> Copied</> : <><Copy size={14}/> Copy</>}</button>
+    <div className="my-6 rounded-xl border border-[var(--border)] overflow-hidden bg-[var(--surface-2)]">
+      <div className="flex items-center justify-between px-3 py-2 border-b border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--muted)]">
+        <div className="flex items-center gap-2"><span className="font-medium uppercase tracking-wide text-[var(--muted)]">{language}</span>{filename && <span className="text-slate-500">{filename}</span>}</div>
+        <button onClick={copy} className="inline-flex items-center gap-1 px-2 py-1 rounded-md hover:bg-[var(--surface-2)] text-[var(--muted)]">{copied? <><Check size={14}/> Copied</> : <><Copy size={14}/> Copy</>}</button>
       </div>
       <pre className="p-4 overflow-x-auto text-sm leading-relaxed text-slate-800"><code>{code}</code></pre>
     </div>
@@ -173,27 +175,27 @@ export function QuizBlock({ quiz }: { quiz: Quiz }) {
     return 'idle'
   }
   return (
-    <div className="my-8 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
-      <div className="text-xs font-semibold uppercase tracking-wide text-indigo-700 mb-2">Knowledge Check</div>
-      <p className="font-medium text-slate-900 mb-3">{quiz.question}</p>
+    <div className="my-8 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
+      <div className="text-xs font-semibold uppercase tracking-wide text-[var(--accent-text)] mb-2">Knowledge Check</div>
+      <p className="font-medium text-[var(--ink)] mb-3">{quiz.question}</p>
       <div className="space-y-2" role={quiz.type==='multi'?'group':'radiogroup'} aria-label="Answer options">
         {quiz.options.map(o=>{
           const st = optionState(o.id)
-          const cls = st==='correct' ? 'border-emerald-300 bg-emerald-50' : st==='incorrect' ? 'border-rose-300 bg-rose-50' : st==='selected' ? 'border-indigo-400 bg-indigo-50' : 'border-slate-200 hover:bg-slate-50'
+          const cls = st==='correct' ? 'border-emerald-300 bg-emerald-50' : st==='incorrect' ? 'border-rose-300 bg-rose-50' : st==='selected' ? 'border-indigo-400 bg-[var(--surface-2)]' : 'border-[var(--border)] hover:bg-[var(--surface-2)]'
           return (
             <button key={o.id} type="button" onClick={()=>toggle(o.id)} disabled={!!checked} className={`w-full text-left p-3 rounded-lg border flex items-start gap-2 ${cls} disabled:cursor-default`}>
-              <span className="mt-0.5">{st==='correct'?<CheckCircle2 size={18} className="text-emerald-600"/>: st==='incorrect'?<XCircle size={18} className="text-rose-600"/>:<span className={`inline-block h-4 w-4 rounded-full border ${selected.includes(o.id)?'border-indigo-600 bg-indigo-600':'border-slate-400'}`}/>}</span>
+              <span className="mt-0.5">{st==='correct'?<CheckCircle2 size={18} className="text-emerald-600"/>: st==='incorrect'?<XCircle size={18} className="text-rose-600"/>:<span className={`inline-block h-4 w-4 rounded-full border ${selected.includes(o.id)?'border-[var(--accent)] bg-[var(--accent)]':'border-slate-400'}`}/>}</span>
               <span className="text-slate-800">{o.text}</span>
             </button>
           )
         })}
       </div>
       <div className="mt-3 flex flex-wrap gap-2 items-center">
-        {quiz.type==='multi' && !checked && <button onClick={check} disabled={selected.length===0} className="h-10 px-4 rounded-lg bg-indigo-600 text-white text-sm hover:bg-indigo-700 disabled:opacity-50">Check answer</button>}
+        {quiz.type==='multi' && !checked && <button onClick={check} disabled={selected.length===0} className="h-10 px-4 rounded-lg bg-[var(--accent)] text-white text-sm hover:bg-[var(--accent-hover)] disabled:opacity-50">Check answer</button>}
         {checked && <><span className={`inline-flex items-center gap-1 text-sm font-medium ${ans?.correct?'text-emerald-700':'text-rose-700'}`}>{ans?.correct? <><CheckCircle2 size={16}/> Correct</> : <><XCircle size={16}/> Not quite</>}</span>
-          <button onClick={reset} className="h-9 px-3 rounded-lg border border-slate-300 text-sm hover:bg-slate-50">Try again</button></>}
+          <button onClick={reset} className="h-9 px-3 rounded-lg border border-[var(--border)] text-sm hover:bg-[var(--surface-2)]">Try again</button></>}
       </div>
-      {checked && <div className="mt-3 p-3 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-700"><span className="font-medium">Explanation: </span>{quiz.explanation}</div>}
+      {checked && <div className="mt-3 p-3 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-sm text-[var(--muted)]"><span className="font-medium">Explanation: </span>{quiz.explanation}</div>}
     </div>
   )
 }

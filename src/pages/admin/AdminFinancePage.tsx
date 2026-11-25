@@ -127,7 +127,7 @@ function FeesTab() {
       <div className="overflow-x-auto -mx-4 px-4">
         <table className="w-full text-sm min-w-[640px]">
           <thead>
-            <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-slate-200">
+            <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-[var(--border)]">
               <th className="py-2 pr-3">Item</th>
               {feeColumns.map((c) => <th key={c} className="py-2 pr-3 text-right">{c}</th>)}
             </tr>
@@ -135,12 +135,12 @@ function FeesTab() {
           <tbody>
             {rows.map((r) => (
               <tr key={r.label} className="border-b border-slate-100">
-                <td className="py-2 pr-3 text-slate-700">
+                <td className="py-2 pr-3 text-[var(--muted)]">
                   {r.label}
                   {r.note && <span className="block text-[11px] text-slate-400">{r.note}</span>}
                 </td>
                 {r.values.map((v, i) => (
-                  <td key={i} className="py-2 pr-3 text-right whitespace-nowrap text-slate-600">{v}</td>
+                  <td key={i} className="py-2 pr-3 text-right whitespace-nowrap text-[var(--muted)]">{v}</td>
                 ))}
               </tr>
             ))}
@@ -153,7 +153,7 @@ function FeesTab() {
   return (
     <div className="space-y-4">
       <Card>
-        <p className="text-xs text-slate-600">
+        <p className="text-xs text-[var(--muted)]">
           Published schedule for the <span className="font-medium">{year}</span> fee year (set in Settings).
           Tuition is fully subsidised — students pay maintenance and service fees only. Use these amounts when
           building invoices; “Campus” items do not apply to distance students.
@@ -163,7 +163,7 @@ function FeesTab() {
       {renderTable(additionalFees, 'Additional fees')}
 
       <Card title="Payment schedule">
-        <ul className="text-xs text-slate-600 list-disc pl-4 space-y-1">
+        <ul className="text-xs text-[var(--muted)] list-disc pl-4 space-y-1">
           {paymentSchedule.map((p) => <li key={p}>{p}</li>)}
         </ul>
         <p className="text-xs text-slate-500 pt-2">
@@ -175,7 +175,7 @@ function FeesTab() {
         <div className="overflow-x-auto -mx-4 px-4">
           <table className="w-full text-sm min-w-[480px]">
             <thead>
-              <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-slate-200">
+              <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-[var(--border)]">
                 <th className="py-2 pr-3">Situation</th>
                 <th className="py-2">Refund</th>
               </tr>
@@ -183,8 +183,8 @@ function FeesTab() {
             <tbody>
               {refundPolicy.map((r) => (
                 <tr key={r.situation} className="border-b border-slate-100">
-                  <td className="py-2 pr-3 text-slate-700">{r.situation}</td>
-                  <td className="py-2 text-slate-600">{r.refund}</td>
+                  <td className="py-2 pr-3 text-[var(--muted)]">{r.situation}</td>
+                  <td className="py-2 text-[var(--muted)]">{r.refund}</td>
                 </tr>
               ))}
             </tbody>
@@ -195,9 +195,9 @@ function FeesTab() {
       <Card title="Scholarships (§3.5)">
         <div className="grid sm:grid-cols-2 gap-3 text-xs">
           {scholarshipCopy.map((s) => (
-            <div key={s.name} className="border border-slate-200 rounded-lg p-3 bg-slate-50">
+            <div key={s.name} className="border border-[var(--border)] rounded-lg p-3 bg-[var(--surface-2)]">
               <p className="font-medium text-slate-800">{s.name} <Badge tone="gold">{s.award}</Badge></p>
-              <p className="text-slate-600 mt-1">{s.criteria}</p>
+              <p className="text-[var(--muted)] mt-1">{s.criteria}</p>
             </div>
           ))}
         </div>
@@ -309,7 +309,7 @@ function InvoicesTab({ canMoney, studentName, studentLevel }: { canMoney: boolea
           <div className="overflow-x-auto -mx-4 px-4">
             <table className="w-full text-sm min-w-[860px]">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-slate-200">
+                <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-[var(--border)]">
                   <th className="py-2 pr-3">Invoice</th>
                   <th className="py-2 pr-3">Student</th>
                   <th className="py-2 pr-3">Title</th>
@@ -324,7 +324,7 @@ function InvoicesTab({ canMoney, studentName, studentLevel }: { canMoney: boolea
               <tbody>
                 {rows.map((i) => (
                   <tr key={i.id} className="border-b border-slate-100">
-                    <td className="py-2 pr-3 font-mono text-xs text-slate-600 whitespace-nowrap">{i.number}</td>
+                    <td className="py-2 pr-3 font-mono text-xs text-[var(--muted)] whitespace-nowrap">{i.number}</td>
                     <td className="py-2 pr-3">{studentName(i.studentId)}</td>
                     <td className="py-2 pr-3">
                       <p className="text-slate-800">{i.title}</p>
@@ -334,7 +334,7 @@ function InvoicesTab({ canMoney, studentName, studentLevel }: { canMoney: boolea
                       {i.notes && <p className="text-[11px] text-slate-400">{i.notes}</p>}
                     </td>
                     <td className="py-2 pr-3 text-right whitespace-nowrap">{naira(i.total)}</td>
-                    <td className="py-2 pr-3 text-right whitespace-nowrap text-slate-600">{naira(i.paid)}</td>
+                    <td className="py-2 pr-3 text-right whitespace-nowrap text-[var(--muted)]">{naira(i.paid)}</td>
                     <td className={`py-2 pr-3 text-right whitespace-nowrap font-medium ${i.total - i.paid > 0 ? 'text-red-700' : 'text-emerald-700'}`}>
                       {naira(i.total - i.paid)}
                     </td>
@@ -343,7 +343,7 @@ function InvoicesTab({ canMoney, studentName, studentLevel }: { canMoney: boolea
                         {i.status}
                       </Badge>
                     </td>
-                    <td className="py-2 pr-3 text-slate-600 whitespace-nowrap">{fmtDate(i.dueDate)}</td>
+                    <td className="py-2 pr-3 text-[var(--muted)] whitespace-nowrap">{fmtDate(i.dueDate)}</td>
                     <td className="py-2 text-right whitespace-nowrap">
                       <Btn variant="ghost" disabled={!canMoney || i.status === 'void'} onClick={() => {
                         setDraft({
@@ -374,8 +374,8 @@ function InvoicesTab({ canMoney, studentName, studentLevel }: { canMoney: boolea
           </Field>
 
           <div>
-            <p className="text-xs font-medium text-slate-600 mb-1">§3.5 fee items for {feeColumns[draft.levelIdx] ?? 'this level'}</p>
-            <div className="max-h-48 overflow-y-auto border border-slate-200 rounded-lg p-2 space-y-1">
+            <p className="text-xs font-medium text-[var(--muted)] mb-1">§3.5 fee items for {feeColumns[draft.levelIdx] ?? 'this level'}</p>
+            <div className="max-h-48 overflow-y-auto border border-[var(--border)] rounded-lg p-2 space-y-1">
               {[...tuitionFees, ...additionalFees].map((row) => {
                 const amount = cellAmount(row.values[draft.levelIdx] ?? '0')
                 const checked = draft.lines.some((l) => l.label === row.label)
@@ -394,7 +394,7 @@ function InvoicesTab({ canMoney, studentName, studentLevel }: { canMoney: boolea
           </div>
 
           {!!draft.lines.length && (
-            <div className="border border-slate-200 rounded-lg p-2 text-xs space-y-1">
+            <div className="border border-[var(--border)] rounded-lg p-2 text-xs space-y-1">
               {draft.lines.map((l) => (
                 <div key={l.label} className="flex justify-between gap-2">
                   <span>{l.label}</span>
@@ -421,7 +421,7 @@ function InvoicesTab({ canMoney, studentName, studentLevel }: { canMoney: boolea
           <Field label="Notes (optional)">
             <Textarea rows={2} value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} />
           </Field>
-          <p className="text-xs font-medium text-slate-700">Invoice total: {naira(total)}</p>
+          <p className="text-xs font-medium text-[var(--muted)]">Invoice total: {naira(total)}</p>
           <div className="flex gap-2 justify-end pt-1">
             <Btn variant="ghost" onClick={() => setEditing(false)}>Cancel</Btn>
             <Btn onClick={submit} disabled={save.isPending}>{save.isPending ? 'Saving…' : draft.id ? 'Save invoice' : 'Create invoice'}</Btn>
@@ -540,7 +540,7 @@ function PaymentsTab({ canMoney, studentName, invoiceNo }: { canMoney: boolean; 
           <div className="overflow-x-auto -mx-4 px-4">
             <table className="w-full text-sm min-w-[860px]">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-slate-200">
+                <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-[var(--border)]">
                   <th className="py-2 pr-3">Receipt</th>
                   <th className="py-2 pr-3">Date</th>
                   <th className="py-2 pr-3">Student</th>
@@ -555,11 +555,11 @@ function PaymentsTab({ canMoney, studentName, invoiceNo }: { canMoney: boolean; 
                 {rows.map((p) => (
                   <tr key={p.id} className="border-b border-slate-100">
                     <td className="py-2 pr-3 font-mono text-xs whitespace-nowrap">{p.receiptNumber}</td>
-                    <td className="py-2 pr-3 whitespace-nowrap text-slate-600">{fmtDate(p.paidAt)}</td>
+                    <td className="py-2 pr-3 whitespace-nowrap text-[var(--muted)]">{fmtDate(p.paidAt)}</td>
                     <td className="py-2 pr-3">{studentName(p.studentId)}</td>
-                    <td className="py-2 pr-3 font-mono text-xs text-slate-600">{invoiceNo(p.invoiceId)}</td>
+                    <td className="py-2 pr-3 font-mono text-xs text-[var(--muted)]">{invoiceNo(p.invoiceId)}</td>
                     <td className="py-2 pr-3 text-right font-medium whitespace-nowrap">{naira(p.amount)}</td>
-                    <td className="py-2 pr-3 text-slate-600">{methodLabel[p.method] ?? p.method}</td>
+                    <td className="py-2 pr-3 text-[var(--muted)]">{methodLabel[p.method] ?? p.method}</td>
                     <td className="py-2 pr-3 text-xs text-slate-500">{p.reference || '—'}</td>
                     <td className="py-2 text-right whitespace-nowrap">
                       <Btn variant="ghost" onClick={() => setReceipt(p)}>Receipt</Btn>
@@ -620,8 +620,8 @@ function PaymentsTab({ canMoney, studentName, invoiceNo }: { canMoney: boolean; 
 
       {receipt && (
         <Modal title={`Receipt ${receipt.receiptNumber}`} onClose={() => setReceipt(null)}>
-          <div className="border border-slate-200 rounded-lg p-4 text-xs space-y-1 bg-slate-50">
-            <p className="font-display text-base font-semibold text-slate-900">CCTSRC Official Receipt</p>
+          <div className="border border-[var(--border)] rounded-lg p-4 text-xs space-y-1 bg-[var(--surface-2)]">
+            <p className="font-display text-base font-semibold text-[var(--ink)]">CCTSRC Official Receipt</p>
             <div className="grid grid-cols-2 gap-y-1">
               <span className="text-slate-500">Receipt number</span><span className="text-right font-mono">{receipt.receiptNumber}</span>
               <span className="text-slate-500">Date</span><span className="text-right">{fmtDate(receipt.paidAt)}</span>
@@ -690,7 +690,7 @@ function LedgerTab({ studentName }: { studentName: (id: string) => string }) {
           <div className="overflow-x-auto -mx-4 px-4">
             <table className="w-full text-sm min-w-[760px]">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-slate-200">
+                <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-[var(--border)]">
                   <th className="py-2 pr-3">Date</th>
                   <th className="py-2 pr-3">Student</th>
                   <th className="py-2 pr-3">Type</th>
@@ -701,10 +701,10 @@ function LedgerTab({ studentName }: { studentName: (id: string) => string }) {
               <tbody>
                 {rows.map((l) => (
                   <tr key={l.id} className="border-b border-slate-100">
-                    <td className="py-2 pr-3 whitespace-nowrap text-slate-600">{fmtDate(l.at)}</td>
+                    <td className="py-2 pr-3 whitespace-nowrap text-[var(--muted)]">{fmtDate(l.at)}</td>
                     <td className="py-2 pr-3">{studentName(l.studentId)}</td>
                     <td className="py-2 pr-3"><Badge tone={toneFor(l.entryType)}>{l.entryType}</Badge></td>
-                    <td className="py-2 pr-3 text-slate-700">
+                    <td className="py-2 pr-3 text-[var(--muted)]">
                       {l.description}
                       {(l.reference || l.receiptNumber) && (
                         <span className="block text-[11px] text-slate-400">{[l.reference, l.receiptNumber].filter(Boolean).join(' · ')}</span>
@@ -781,7 +781,7 @@ function BalancesTab({
           <div className="overflow-x-auto -mx-4 px-4">
             <table className="w-full text-sm min-w-[680px]">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-slate-200">
+                <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-[var(--border)]">
                   <th className="py-2 pr-3">Student</th>
                   <th className="py-2 pr-3">Level</th>
                   <th className="py-2 pr-3 text-right">Balance</th>
@@ -792,9 +792,9 @@ function BalancesTab({
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} className={`border-b border-slate-100 ${r.balance > 0 ? 'bg-amber-50/40' : ''}`}>
-                    <td className="py-2 pr-3 font-medium text-slate-900">{r.name}</td>
-                    <td className="py-2 pr-3 text-slate-600">{r.level}</td>
-                    <td className={`py-2 pr-3 text-right font-medium ${r.balance > 0 ? 'text-red-700' : r.balance < 0 ? 'text-emerald-700' : 'text-slate-600'}`}>
+                    <td className="py-2 pr-3 font-medium text-[var(--ink)]">{r.name}</td>
+                    <td className="py-2 pr-3 text-[var(--muted)]">{r.level}</td>
+                    <td className={`py-2 pr-3 text-right font-medium ${r.balance > 0 ? 'text-red-700' : r.balance < 0 ? 'text-emerald-700' : 'text-[var(--muted)]'}`}>
                       {naira(r.balance)}
                     </td>
                     <td className="py-2 pr-3">
@@ -825,7 +825,7 @@ function BalancesTab({
             {holds.map((h) => (
               <li key={h.id} className="py-2 flex flex-wrap justify-between gap-2">
                 <span>
-                  <span className="font-medium text-slate-700">{studentName(h.studentId)}</span> — {h.reason}
+                  <span className="font-medium text-[var(--muted)]">{studentName(h.studentId)}</span> — {h.reason}
                 </span>
                 <span className="text-slate-500">
                   placed {fmtDate(h.placedAt)}
@@ -908,7 +908,7 @@ function InstallmentsTab({
             const inv = invoices.find((i) => i.id === p.invoiceId)
             const paidParts = p.schedule.filter((s) => s.paid).length
             return (
-              <div key={p.id} className="border border-slate-200 rounded-lg p-3 bg-slate-50">
+              <div key={p.id} className="border border-[var(--border)] rounded-lg p-3 bg-[var(--surface-2)]">
                 <div className="flex flex-wrap justify-between gap-2 text-xs">
                   <span className="font-medium text-slate-800">
                     {invoiceNo(p.invoiceId)} · {inv ? studentName(inv.studentId) : '—'}
@@ -919,7 +919,7 @@ function InstallmentsTab({
                 </div>
                 <table className="w-full text-xs mt-2">
                   <thead>
-                    <tr className="text-left text-slate-500 border-b border-slate-200">
+                    <tr className="text-left text-slate-500 border-b border-[var(--border)]">
                       <th className="py-1 pr-3">Part</th>
                       <th className="py-1 pr-3">Due</th>
                       <th className="py-1 pr-3 text-right">Amount</th>
@@ -973,7 +973,7 @@ function InstallmentsTab({
             if (!inv) return null
             const preview = splitInstallments(inv.total - inv.paid, draft.count === '4' ? 4 : 3, new Date(draft.firstDue).toISOString())
             return (
-              <div className="text-xs bg-slate-50 border border-slate-200 rounded-lg p-2 space-y-0.5">
+              <div className="text-xs bg-[var(--surface-2)] border border-[var(--border)] rounded-lg p-2 space-y-0.5">
                 {preview.map((s, i) => (
                   <p key={i}>Part {i + 1}: {naira(s.amount)} due {fmtDate(s.dueDate)}</p>
                 ))}
@@ -1026,7 +1026,7 @@ function ScholarshipsTab({
           <div className="overflow-x-auto -mx-4 px-4">
             <table className="w-full text-sm min-w-[560px]">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-slate-200">
+                <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-[var(--border)]">
                   <th className="py-2 pr-3">Scheme</th>
                   <th className="py-2 pr-3">Criteria</th>
                   <th className="py-2 text-right">Award</th>
@@ -1035,8 +1035,8 @@ function ScholarshipsTab({
               <tbody>
                 {scholarships.map((s) => (
                   <tr key={s.id} className="border-b border-slate-100">
-                    <td className="py-2 pr-3 font-medium text-slate-900">{s.name}</td>
-                    <td className="py-2 pr-3 text-slate-600">{s.criteria}</td>
+                    <td className="py-2 pr-3 font-medium text-[var(--ink)]">{s.name}</td>
+                    <td className="py-2 pr-3 text-[var(--muted)]">{s.criteria}</td>
                     <td className="py-2 text-right"><Badge tone="gold">{s.percent}%</Badge></td>
                   </tr>
                 ))}
@@ -1058,7 +1058,7 @@ function ScholarshipsTab({
               return (
                 <li key={a.id} className="py-2 flex flex-wrap justify-between gap-2">
                   <span>
-                    <span className="font-medium text-slate-700">{studentName(a.studentId)}</span> — {sch?.name ?? 'Scholarship'}
+                    <span className="font-medium text-[var(--muted)]">{studentName(a.studentId)}</span> — {sch?.name ?? 'Scholarship'}
                     {a.session && <span className="text-slate-500"> · {a.session}</span>}
                   </span>
                   <span className="flex items-center gap-2">

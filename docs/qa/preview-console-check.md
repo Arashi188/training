@@ -1,8 +1,8 @@
 # Preview console / CSP check
 
-- Target: Vercel PREVIEW deployment (dpl_7YikTLcNz8E55VKjeq77MpcFHnUT), accessed with Protection Bypass for Automation header
-- URL: https://training-git-feature-course-cms-arashi188s-projects.vercel.app
-- Run: 2026-11-21T21:57:52.683Z
+- Target: Local staging preview (Phase 8A)
+- URL: http://127.0.0.1:4174
+- Run: 2026-11-25T22:04:09.240Z
 - Total issues: 0
 
 | Page | Console errors | CSP violations | Failed requests | HTTP >=400 | Banner |

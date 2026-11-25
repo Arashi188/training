@@ -36,6 +36,11 @@ function blockText(block: Block): string {
       return `Knowledge check. ${block.quiz.question}. ${opts}.`
     }
     case 'code': return 'a code example follows.'
+    case 'diagram': {
+      const template = block.template ? `${block.template.replace('-', ' ')} diagram. ` : 'Diagram. '
+      const parts = (block.items || []).map(i => `${i.label}${i.text ? `: ${i.text}` : ''}`).join('. ')
+      return `${template}${block.caption || ''}. ${block.alt || ''}. ${parts}`.trim()
+    }
     case 'divider': return ''
     default: return ''
   }

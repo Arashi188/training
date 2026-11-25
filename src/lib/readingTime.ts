@@ -14,6 +14,8 @@ function textOfBlock(b: Block): string {
       return b.code.split(/\s+/).slice(0, Math.ceil(b.code.split(/\s+/).length * 0.4)).join(' ')
     case 'quiz':
       return [b.quiz.question, ...b.quiz.options.map(o => o.text), b.quiz.explanation].join(' ')
+    case 'diagram':
+      return [b.caption, b.alt, ...(b.items || []).flatMap(i => [i.label, i.text || ''])].join(' ')
     default:
       return ''
   }

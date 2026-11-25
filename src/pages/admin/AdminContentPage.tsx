@@ -146,7 +146,7 @@ export function AdminContentPage() {
                   <Field label="Body"><Textarea value={ann.body} onChange={e => setAnn({ ...ann, body: e.target.value })} placeholder="Details students need to know…" /></Field>
                 </div>
                 <Field label="Target audience">
-                  <select className="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white" value={ann.target} onChange={e => setAnn({ ...ann, target: e.target.value })}>
+                  <select className="w-full h-9 px-3 rounded-lg border border-[var(--border)] text-sm bg-[var(--surface)]" value={ann.target} onChange={e => setAnn({ ...ann, target: e.target.value })}>
                     {targets.map(t => <option key={t} value={t}>{t === 'all' ? 'Everyone' : t}</option>)}
                   </select>
                 </Field>
@@ -179,12 +179,12 @@ export function AdminContentPage() {
                 {annPage.items.map(a => (
                   <li key={a.id} className="py-3 flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="font-medium text-slate-900">
+                      <p className="font-medium text-[var(--ink)]">
                         {a.pinned && <Badge tone="gold">Pinned</Badge>}{' '}
                         {a.published ? <Badge tone="green">Published</Badge> : <Badge tone="amber">Draft</Badge>}{' '}
                         <span className="ml-1">{a.title}</span>
                       </p>
-                      <p className="text-sm text-slate-600 line-clamp-2">{a.body}</p>
+                      <p className="text-sm text-[var(--muted)] line-clamp-2">{a.body}</p>
                       <p className="text-xs text-slate-400 mt-0.5">Target: {a.target === 'all' ? 'Everyone' : a.target} · {fmtDate(a.at)}</p>
                     </div>
                     <div className="flex gap-2 shrink-0">
@@ -248,13 +248,13 @@ export function AdminContentPage() {
                 {newsPage.items.map(n => (
                   <li key={n.id} className="py-3 flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="font-medium text-slate-900">
+                      <p className="font-medium text-[var(--ink)]">
                         {n.pinned && <Badge tone="gold">Pinned</Badge>}{' '}
                         {n.published ? <Badge tone="green">Published</Badge> : <Badge tone="amber">Draft</Badge>}{' '}
                         {n.isSample && <Badge tone="slate">Sample</Badge>}{' '}
                         <span className="ml-1">{n.title}</span>
                       </p>
-                      <p className="text-sm text-slate-600 line-clamp-2">{n.body}</p>
+                      <p className="text-sm text-[var(--muted)] line-clamp-2">{n.body}</p>
                       <p className="text-xs text-slate-400 mt-0.5">/{n.slug} · {n.category} · {fmtDate(n.at)}</p>
                     </div>
                     <div className="flex gap-2 shrink-0">

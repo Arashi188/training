@@ -10,12 +10,12 @@ export function FaqAccordion({ items, defaultOpen = 0 }: { items: FaqItem[]; def
       {items.map((item, i) => {
         const isOpen = open === i
         return (
-          <div key={item.q} className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <div key={item.q} className="bg-[var(--surface)] border border-[var(--border)] rounded-xl overflow-hidden">
             <button onClick={() => setOpen(isOpen ? null : i)} className="w-full flex items-center justify-between gap-4 p-4 sm:p-5 text-left" aria-expanded={isOpen}>
-              <span className="font-medium text-slate-900">{item.q}</span>
+              <span className="font-medium text-[var(--ink)]">{item.q}</span>
               <ChevronDown size={18} className={`shrink-0 text-slate-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
             </button>
-            {isOpen && <div className="px-4 sm:px-5 pb-4 sm:pb-5 text-slate-700 leading-relaxed">{item.a}</div>}
+            {isOpen && <div className="px-4 sm:px-5 pb-4 sm:pb-5 text-[var(--muted)] leading-relaxed">{item.a}</div>}
           </div>
         )
       })}

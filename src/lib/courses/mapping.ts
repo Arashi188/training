@@ -13,6 +13,10 @@ export type DbCourseRow = {
   instructor: string | null
   tags: string[] | null
   outcomes: string[] | null
+  objectives?: string[] | null
+  prerequisites?: string[] | null
+  estimated_hours?: number | null
+  certificate_enabled?: boolean | null
   is_published: boolean | null
   status?: string | null
   popularity: number | null
@@ -69,6 +73,24 @@ const CATEGORIES = new Set<string>([
 
 const LEVELS = new Set<string>(['Beginner', 'Intermediate', 'Advanced'])
 
+/** Sensible syllabus defaults used when a course has not been edited yet. */
+export function courseMetadataDefaults(course: Pick<Course, 'outcomes' | 'objectives' | 'prerequisites' | 'estimatedHours'>) {
+  const objectives = Array.isArray(course.objectives) && course.objectives.length
+    ? course.objectives
+    : (Array.isArray(course.outcomes) && course.outcomes.length ? course.outcomes : [
+        'Read each chapter carefully and note the key ideas.',
+        'Complete the end-of-chapter knowledge check.',
+        'Reflect on how the material applies in your own context.',
+      ])
+  const prerequisites = Array.isArray(course.prerequisites) && course.prerequisites.length
+    ? course.prerequisites
+    : ['Basic literacy and access to a web browser.']
+  const estimatedHours = Number.isFinite(Number(course.estimatedHours)) && Number(course.estimatedHours) > 0
+    ? Number(course.estimatedHours)
+    : 2
+  return { objectives, prerequisites, estimatedHours }
+}
+
 export function slugifyCourse(s: string): string {
   return s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'course'
 }
@@ -94,6 +116,10 @@ export function toDbCourse(course: Course, actorId?: string | null): Record<stri
     instructor: course.instructor ?? null,
     tags: Array.isArray(course.tags) ? course.tags : [],
     outcomes: Array.isArray(course.outcomes) ? course.outcomes : [],
+    objectives: Array.isArray(course.objectives) ? course.objectives : [],
+    prerequisites: Array.isArray(course.prerequisites) ? course.prerequisites : [],
+    estimated_hours: Number.isFinite(course.estimatedHours) ? Math.max(0, Number(course.estimatedHours)) : null,
+    certificate_enabled: course.certificateEnabled !== false,
     is_published: status === 'published',
     status,
     popularity: Number.isFinite(course.popularity) ? Math.round(course.popularity) : 0,
@@ -166,6 +192,7 @@ export function fromDbCourse(
   })
 
   const status = courseStatus(row)
+  const fallback = courseMetadataDefaults({ outcomes: Array.isArray(row.outcomes) ? row.outcomes : [], objectives: row.objectives || [], prerequisites: row.prerequisites || [], estimatedHours: Number(row.estimated_hours) })
   return {
     id: row.external_id || row.slug || row.id,
     slug: row.slug,
@@ -178,6 +205,10 @@ export function fromDbCourse(
     instructor: row.instructor || 'CCTSRC Faculty',
     tags: Array.isArray(row.tags) ? row.tags : [],
     outcomes: Array.isArray(row.outcomes) ? row.outcomes : [],
+    objectives: fallback.objectives,
+    prerequisites: fallback.prerequisites,
+    estimatedHours: fallback.estimatedHours,
+    certificateEnabled: row.certificate_enabled !== false,
     chapters: mappedChapters,
     createdAt: row.created_at || new Date().toISOString(),
     popularity: Number(row.popularity || 0),
@@ -226,6 +257,12 @@ export function validateCourseForSave(course: Course): string[] {
           if (!Array.isArray(q.options) || q.options.length < 2) errs.push(`Quiz in chapter ${ci + 1}, lesson ${li + 1} needs at least 2 options.`)
           if (!Array.isArray(q.correctIds) || q.correctIds.length === 0) errs.push(`Quiz in chapter ${ci + 1}, lesson ${li + 1} needs a correct answer.`)
         }
+        if (b?.type === 'diagram') {
+          if (!String(b.caption || '').trim() && !b.imageUrl) errs.push(`Diagram in chapter ${ci + 1}, lesson ${li + 1}, block ${bi + 1} needs a caption or an image.`)
+          if (!String(b.alt || '').trim()) errs.push(`Diagram in chapter ${ci + 1}, lesson ${li + 1}, block ${bi + 1} needs alt text.`)
+          if (!b.template && !b.imageUrl) errs.push(`Diagram in chapter ${ci + 1}, lesson ${li + 1}, block ${bi + 1} needs a template or an image.`)
+          if (b.imageUrl && !/^https?:\/\//i.test(String(b.imageUrl)) && !String(b.imageUrl).startsWith('/')) errs.push(`Diagram image URL must be a Storage URL in block ${bi + 1}.`)
+        }
       })
     })
   })
@@ -255,5 +292,9 @@ export function coursesFromLocalStoreSnapshot(input: {
   const seen = new Set<string>()
   return merged
     .filter(c => (seen.has(c.id) ? false : (seen.add(c.id), true)))
-    .map(c => (edits[c.id] ? ({ ...c, ...edits[c.id] } as Course) : c))
+    .map(c => {
+      const merged = (edits[c.id] ? ({ ...c, ...edits[c.id] } as Course) : c)
+      const meta = courseMetadataDefaults(merged)
+      return { ...merged, ...meta, certificateEnabled: merged.certificateEnabled !== false }
+    })
 }

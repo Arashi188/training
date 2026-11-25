@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Block, Chapter, Course, Lesson, Quiz } from '../../types'
 import { saveCourseDraft } from '../../lib/admin/courseDrafts'
 import { Btn, Card, Field, Input, Select, Textarea } from './adminUi'
+import { supabase } from '../../lib/supabase/client'
+import { sanitizeSvg, DIAGRAM_TEMPLATES } from '../../features/reader/DiagramBlock'
 
 type Props = {
   course: Course
@@ -46,6 +48,10 @@ function defaultBlock(type: Block['type'], courseId: string): Block {
     case 'note': return { type: 'note', variant: 'info', title: '', text: 'Note text.' }
     case 'code': return { type: 'code', language: 'text', filename: '', code: '' }
     case 'quiz': return { type: 'quiz', quiz: defaultQuiz(courseId) }
+    case 'diagram': return {
+      type: 'diagram', template: 'timeline', caption: 'Diagram caption', alt: 'Describe the diagram for screen readers',
+      items: [{ label: 'First', text: 'Description' }, { label: 'Second', text: 'Description' }],
+    }
     case 'divider': return { type: 'divider' }
   }
 }
@@ -59,6 +65,7 @@ function blockLabel(b: Block): string {
     case 'note': return `Note (${b.variant})`
     case 'code': return `Code${b.language ? ` (${b.language})` : ''}`
     case 'quiz': return `Quiz (${b.quiz.type})`
+    case 'diagram': return `Diagram (${b.template || 'image'})`
     case 'divider': return 'Divider'
   }
 }
@@ -107,6 +114,18 @@ function normalizeBlock(b: Block): Block | null {
     }
     case 'quiz':
       return { type: 'quiz', quiz: normalizeQuiz(b.quiz) }
+    case 'diagram': {
+      const template = (DIAGRAM_TEMPLATES as readonly string[]).includes(String(b.template)) ? b.template : undefined
+      const out: any = {
+        type: 'diagram',
+        caption: String(b.caption || '').trim(),
+        alt: String(b.alt || '').trim(),
+        items: (b.items || []).map(i => ({ label: String(i?.label || '').trim(), text: String(i?.text || '').trim() })).filter(i => i.label),
+      }
+      if (template) out.template = template
+      if (b.imageUrl && /^(https?:\/\/|\/)/.test(String(b.imageUrl))) out.imageUrl = String(b.imageUrl)
+      return out
+    }
     case 'divider':
       return { type: 'divider' }
     default:
@@ -157,6 +176,14 @@ function validateCourse(course: Course): string[] {
       })
     })
   })
+  return errs
+}
+
+function validateDiagram(b: Extract<Block, { type: 'diagram' }>, label: string): string[] {
+  const errs: string[] = []
+  if (!String(b.caption || '').trim() && !b.imageUrl) errs.push(`${label} needs a caption or image.`)
+  if (!String(b.alt || '').trim()) errs.push(`${label} needs alt text.`)
+  if (!b.template && !b.imageUrl) errs.push(`${label} needs a template or an image.`)
   return errs
 }
 
@@ -216,10 +243,10 @@ export function CourseContentEditor({ course, onSave, onCancel }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-100 flex flex-col">
-      <div className="bg-white border-b border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div className="fixed inset-0 z-50 bg-[var(--surface-2)] flex flex-col">
+      <div className="bg-[var(--surface)] border-b border-[var(--border)] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-semibold text-lg text-slate-900 truncate">Edit curriculum: {draft.title}</h2>
+          <h2 className="font-semibold text-lg text-[var(--ink)] truncate">Edit curriculum: {draft.title}</h2>
           <p className="text-xs text-slate-500">
             {stats.chapters} chapters · {stats.lessons} lessons · {stats.blocks} blocks · <span className="font-mono">{draft.slug}</span>
             {autosaveAt ? ` · local draft autosaved ${new Date(autosaveAt).toLocaleTimeString()}` : ''}
@@ -255,13 +282,13 @@ export function CourseContentEditor({ course, onSave, onCancel }: Props) {
 
                 <div className="space-y-3">
                   {ch.lessons.map((l, li) => (
-                    <div key={l.id} className="border border-slate-200 rounded-lg bg-slate-50">
-                      <div className="flex flex-wrap items-center gap-2 p-3 border-b border-slate-200 bg-white rounded-t-lg">
-                        <button className="text-left font-medium text-slate-900 flex-1 min-w-[180px]" onClick={() => setExpandedLesson(expandedLesson === l.id ? null : l.id)}>
+                    <div key={l.id} className="border border-[var(--border)] rounded-lg bg-[var(--surface-2)]">
+                      <div className="flex flex-wrap items-center gap-2 p-3 border-b border-[var(--border)] bg-[var(--surface)] rounded-t-lg">
+                        <button className="text-left font-medium text-[var(--ink)] flex-1 min-w-[180px]" onClick={() => setExpandedLesson(expandedLesson === l.id ? null : l.id)}>
                           <span className="text-slate-400 mr-2">{expandedLesson === l.id ? '▾' : '▸'}</span>
                           Lesson {li + 1}: {l.title || '(untitled)'}
                         </button>
-                        <label className="flex items-center gap-1 text-xs text-slate-700">
+                        <label className="flex items-center gap-1 text-xs text-[var(--muted)]">
                           <input type="checkbox" checked={!!l.isPreview} onChange={e => update(d => { d.chapters[ci].lessons[li].isPreview = e.target.checked; return d })} /> Preview
                         </label>
                         <Btn variant="ghost" onClick={() => update(d => { d.chapters[ci].lessons = move(d.chapters[ci].lessons, li, li - 1); return d })} disabled={li === 0}>↑</Btn>
@@ -284,9 +311,9 @@ export function CourseContentEditor({ course, onSave, onCancel }: Props) {
                               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Blocks</p>
                             </div>
                             {l.blocks.map((b, bi) => (
-                              <div key={bi} className="border border-slate-200 rounded-lg bg-white p-3 space-y-2">
+                              <div key={bi} className="border border-[var(--border)] rounded-lg bg-[var(--surface)] p-3 space-y-2">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <span className="text-xs font-medium text-slate-700">{bi + 1}. {blockLabel(b)}</span>
+                                  <span className="text-xs font-medium text-[var(--muted)]">{bi + 1}. {blockLabel(b)}</span>
                                   <div className="flex gap-1">
                                     <Btn variant="ghost" onClick={() => update(d => { d.chapters[ci].lessons[li].blocks = move(d.chapters[ci].lessons[li].blocks, bi, bi - 1); return d })} disabled={bi === 0}>↑</Btn>
                                     <Btn variant="ghost" onClick={() => update(d => { d.chapters[ci].lessons[li].blocks = move(d.chapters[ci].lessons[li].blocks, bi, bi + 1); return d })} disabled={bi === l.blocks.length - 1}>↓</Btn>
@@ -335,6 +362,7 @@ function AddBlockBar({ onAdd }: { onAdd: (type: Block['type']) => void }) {
     { type: 'note', label: 'Note' },
     { type: 'code', label: 'Code' },
     { type: 'quiz', label: 'Quiz' },
+    { type: 'diagram', label: 'Diagram' },
     { type: 'divider', label: 'Divider' },
   ]
   return (
@@ -406,7 +434,7 @@ function BlockEditor({ block, onChange, courseId }: { block: Block; onChange: (b
           </Select>
         </Field>
         <div className="space-y-2">
-          <p className="text-xs font-medium text-slate-600">Items</p>
+          <p className="text-xs font-medium text-[var(--muted)]">Items</p>
           {block.items.map((it, i) => (
             <div key={i} className="flex gap-2 items-start">
               <Textarea value={it} onChange={e => {
@@ -427,7 +455,80 @@ function BlockEditor({ block, onChange, courseId }: { block: Block; onChange: (b
   if (block.type === 'quiz') {
     return <QuizEditor quiz={block.quiz} onChange={(q) => onChange({ ...block, quiz: q })} courseId={courseId} />
   }
+  if (block.type === 'diagram') return <DiagramEditor block={block} onChange={onChange} />
   return null
+}
+
+type DiagramBlockType = Extract<Block, { type: 'diagram' }>
+
+function DiagramEditor({ block, onChange }: { block: DiagramBlockType; onChange: (b: Block) => void }) {
+  const [uploading, setUploading] = useState(false)
+  const [uploadError, setUploadError] = useState('')
+  const upload = async (file: File) => {
+    setUploadError('')
+    if (file.size > 2 * 1024 * 1024) { setUploadError('Images must be 2 MB or smaller.'); return }
+    if (!/image\/(png|jpeg|webp|svg\+xml)/.test(file.type)) { setUploadError('Use PNG, JPG, WebP or SVG.'); return }
+    if (!supabase) { setUploadError('Storage is not configured.'); return }
+    setUploading(true)
+    try {
+      let body: Blob = file
+      if (file.type === 'image/svg+xml' || /\.svg$/i.test(file.name)) {
+        body = new Blob([sanitizeSvg(await file.text())], { type: 'image/svg+xml' })
+      }
+      const name = `diagram-${Date.now().toString(36)}-${file.name.replace(/[^a-z0-9._-]/gi, '_')}`
+      const { error } = await supabase.storage.from('course-diagrams').upload(name, body, { contentType: body.type, upsert: false })
+      if (error) throw error
+      const { data } = supabase.storage.from('course-diagrams').getPublicUrl(name)
+      onChange({ ...block, template: undefined, imageUrl: data.publicUrl })
+    } catch (e: any) {
+      setUploadError(e?.message || 'Upload failed.')
+    } finally { setUploading(false) }
+  }
+  const items = block.items || []
+  const setItems = (next: DiagramBlockType['items']) => onChange({ ...block, items: next })
+  return (
+    <div className="space-y-3">
+      <div className="grid sm:grid-cols-2 gap-2">
+        <Field label="Template">
+          <Select value={block.template || 'image'} onChange={e => {
+            const template = e.target.value === 'image' ? undefined : e.target.value as DiagramBlockType['template']
+            onChange({ ...block, template, imageUrl: template ? undefined : block.imageUrl })
+          }}>
+            <option value="image">Uploaded image</option>
+            {DIAGRAM_TEMPLATES.map(t => <option key={t} value={t}>{t.replace('-', ' ')}</option>)}
+          </Select>
+        </Field>
+        <Field label="Caption"><Input value={block.caption} onChange={e => onChange({ ...block, caption: e.target.value })} /></Field>
+        <div className="sm:col-span-2"><Field label="Alt text (for screen readers and read-aloud)"><Input value={block.alt} onChange={e => onChange({ ...block, alt: e.target.value })} /></Field></div>
+      </div>
+      {!block.template && (
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
+          <label className="text-sm font-medium">Upload image (PNG/JPG/WebP/SVG, max 2 MB)</label>
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" disabled={uploading}
+            onChange={e => { const f = e.target.files?.[0]; if (f) void upload(f) }} className="mt-2 block text-sm" />
+          {uploading && <p className="text-xs text-[var(--muted)] mt-1">Uploading…</p>}
+          {block.imageUrl && <p className="text-xs text-[var(--muted)] mt-1 break-all">Current: {block.imageUrl}</p>}
+          {uploadError && <p className="text-xs text-rose-700 mt-1">{uploadError}</p>}
+        </div>
+      )}
+      {block.template && (
+        <div className="space-y-2">
+          <p className="text-xs font-medium text-[var(--muted)]">Structured items</p>
+          {items.map((it, i) => (
+            <div key={i} className="grid sm:grid-cols-[1fr_2fr_auto] gap-2">
+              <Input value={it.label} placeholder="Label" onChange={e => { const n = items.slice(); n[i] = { ...n[i], label: e.target.value }; setItems(n) }} />
+              <Input value={it.text || ''} placeholder="Description" onChange={e => { const n = items.slice(); n[i] = { ...n[i], text: e.target.value }; setItems(n) }} />
+              <Btn variant="danger" onClick={() => setItems(items.filter((_, idx) => idx !== i))} disabled={items.length <= 1}>✕</Btn>
+            </div>
+          ))}
+          <Btn variant="ghost" onClick={() => setItems([...items, { label: 'New item', text: '' }])}>+ Add item</Btn>
+        </div>
+      )}
+      {validateDiagram(block, 'Diagram').length > 0 && (
+        <p className="text-xs text-amber-700">{validateDiagram(block, 'Diagram').join(' ')}</p>
+      )}
+    </div>
+  )
 }
 
 function QuizEditor({ quiz, onChange, courseId }: { quiz: Quiz; onChange: (q: Quiz) => void; courseId: string }) {
@@ -484,7 +585,7 @@ function QuizEditor({ quiz, onChange, courseId }: { quiz: Quiz; onChange: (q: Qu
       <Field label="Question"><Textarea value={quiz.question} onChange={e => onChange({ ...quiz, question: e.target.value })} rows={2} /></Field>
 
       <div className="space-y-2">
-        <p className="text-xs font-medium text-slate-600">Options {quiz.type === 'multi' ? '(check all correct answers)' : '(select the correct answer)'}</p>
+        <p className="text-xs font-medium text-[var(--muted)]">Options {quiz.type === 'multi' ? '(check all correct answers)' : '(select the correct answer)'}</p>
         {quiz.options.map((o, i) => (
           <div key={o.id} className="flex gap-2 items-center">
             <input

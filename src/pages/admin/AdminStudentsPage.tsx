@@ -181,7 +181,7 @@ export function AdminStudentsPage() {
 
       {!canEdit && (
         <Card>
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-[var(--muted)]">
             Your role can view student records but not edit them. Contact the registrar or super admin for changes.
           </p>
         </Card>
@@ -210,7 +210,7 @@ export function AdminStudentsPage() {
           <div className="overflow-x-auto -mx-4 px-4">
             <table className="w-full text-sm min-w-[880px]">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-slate-200">
+                <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-[var(--border)]">
                   <th className="py-2 pr-3 cursor-pointer select-none" onClick={() => toggleSort('name')}>Student{sortIndicator('name')}</th>
                   <th className="py-2 pr-3">ID</th>
                   <th className="py-2 pr-3 cursor-pointer select-none" onClick={() => toggleSort('programme')}>Programme{sortIndicator('programme')}</th>
@@ -226,12 +226,12 @@ export function AdminStudentsPage() {
                   <Fragment key={s.id}>
                     <tr className="border-b border-slate-100 align-top">
                       <td className="py-2 pr-3">
-                        <p className="font-medium text-slate-900">{s.name}</p>
+                        <p className="font-medium text-[var(--ink)]">{s.name}</p>
                         <p className="text-xs text-slate-500">{s.email}</p>
                         {s.sourceRef && <p className="text-xs text-slate-400">from {s.sourceRef}</p>}
                       </td>
                       <td className="py-2 pr-3 font-mono text-xs whitespace-nowrap">{s.code ?? s.id}</td>
-                      <td className="py-2 pr-3 text-slate-700">
+                      <td className="py-2 pr-3 text-[var(--muted)]">
                         {s.programme || '—'}
                         <span className="block text-xs text-slate-500">
                           {s.track === 'distance' ? 'Distance' : 'Residential'} · {s.studyMode === 'part_time' ? 'Part-time' : 'Full-time'}
@@ -241,7 +241,7 @@ export function AdminStudentsPage() {
                       <td className="py-2 pr-3">{s.level}</td>
                       <td className="py-2 pr-3"><StatusBadge status={s.status} /></td>
                       <td className="py-2 pr-3 text-xs">{s.linked ? <span className="text-green-700 font-medium">Linked</span> : <span className="text-amber-700 font-medium">Unlinked</span>}</td>
-                      <td className="py-2 pr-3 whitespace-nowrap text-slate-600">{fmtDate(s.admittedAt)}</td>
+                      <td className="py-2 pr-3 whitespace-nowrap text-[var(--muted)]">{fmtDate(s.admittedAt)}</td>
                       <td className="py-2 text-right whitespace-nowrap">
                         <Btn variant="ghost" onClick={() => setOpen(open === s.id ? null : s.id)} className="mr-2">
                           {open === s.id ? 'Hide' : 'Record'}
@@ -250,13 +250,13 @@ export function AdminStudentsPage() {
                       </td>
                     </tr>
                     {open === s.id && (
-                      <tr className="border-b border-slate-100 bg-slate-50/60">
+                      <tr className="border-b border-slate-100 bg-[var(--surface-2)]/60">
                         <td colSpan={8} className="py-3 px-2 space-y-4">
                           <div className="grid md:grid-cols-2 gap-4">
                             <div className="space-y-3">
                               <div>
-                                <p className="text-xs font-medium text-slate-600 mb-1">Portal linkage</p>
-                                <p className="text-xs text-slate-700">
+                                <p className="text-xs font-medium text-[var(--muted)] mb-1">Portal linkage</p>
+                                <p className="text-xs text-[var(--muted)]">
                                   {s.linked ? <>Linked to user <span className="font-mono">{s.linkedUserId}</span></> : 'Unlinked (no portal account linked)'}
                                 </p>
                                 {canManageLinks && (
@@ -274,15 +274,15 @@ export function AdminStudentsPage() {
                                 )}
                               </div>
                               <div>
-                                <p className="text-xs font-medium text-slate-600 mb-1">Status history (§3.4)</p>
+                                <p className="text-xs font-medium text-[var(--muted)] mb-1">Status history (§3.4)</p>
                                 <ol className="space-y-2">
                                   {(s.history ?? []).slice().reverse().map((h, i) => (
-                                    <li key={`${h.at}-${i}`} className="text-xs border-l-2 border-slate-200 pl-2">
-                                      <span className="font-medium text-slate-700">
+                                    <li key={`${h.at}-${i}`} className="text-xs border-l-2 border-[var(--border)] pl-2">
+                                      <span className="font-medium text-[var(--muted)]">
                                         {h.from ? `${h.from} → ${h.to}` : h.to}
                                       </span>
                                       <span className="block text-slate-500">{fmtDateTime(h.at)}</span>
-                                      {h.note && <span className="block text-slate-600">{h.note}</span>}
+                                      {h.note && <span className="block text-[var(--muted)]">{h.note}</span>}
                                     </li>
                                   ))}
                                   {!s.history?.length && <li className="text-xs text-slate-500">No status changes recorded.</li>}
@@ -291,11 +291,11 @@ export function AdminStudentsPage() {
                               </div>
                             </div>
                             <div>
-                              <p className="text-xs font-medium text-slate-600 mb-1">Recorded grades</p>
+                              <p className="text-xs font-medium text-[var(--muted)] mb-1">Recorded grades</p>
                               {gradesFor(s.id).length ? (
                                 <table className="w-full text-xs">
                                   <thead>
-                                    <tr className="text-left text-slate-500 border-b border-slate-200">
+                                    <tr className="text-left text-slate-500 border-b border-[var(--border)]">
                                       <th className="py-1 pr-3 font-medium">Session</th>
                                       <th className="py-1 pr-3 font-medium">Unit</th>
                                       <th className="py-1 pr-3 font-medium text-right">Total</th>
@@ -309,7 +309,7 @@ export function AdminStudentsPage() {
                                       const { letter, points } = letterAndPoints(total)
                                       return (
                                         <tr key={g.id} className="border-b border-slate-100">
-                                          <td className="py-1 pr-3 text-slate-600 whitespace-nowrap">{g.session}</td>
+                                          <td className="py-1 pr-3 text-[var(--muted)] whitespace-nowrap">{g.session}</td>
                                           <td className="py-1 pr-3">{g.unitCode} — {g.unitTitle} ({g.units} cr)</td>
                                           <td className="py-1 pr-3 text-right font-medium">{total}</td>
                                           <td className="py-1 pr-3">{letter} ({points}.0)</td>
@@ -407,8 +407,8 @@ export function AdminStudentsPage() {
 
       {claimResult && (
         <Modal title={`Claim code — ${claimResult.studentId}`} onClose={() => setClaimResult(null)}>
-          <p className="text-xs text-slate-600">Share this one-time claim code with the learner. It is shown once.</p>
-          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-sm space-y-1">
+          <p className="text-xs text-[var(--muted)]">Share this one-time claim code with the learner. It is shown once.</p>
+          <div className="bg-[var(--surface-2)] border border-[var(--border)] rounded-lg p-3 text-sm space-y-1">
             <p><span className="text-slate-500">Student ID:</span> <span className="font-mono font-semibold">{claimResult.studentId}</span></p>
             <p><span className="text-slate-500">Claim code:</span> <span className="font-mono font-semibold tracking-wide">{claimResult.claimCode}</span></p>
             {claimResult.expiresAt && <p className="text-xs text-slate-500">Expires: {fmtDate(claimResult.expiresAt)}</p>}
@@ -419,7 +419,7 @@ export function AdminStudentsPage() {
 
       {linkTarget && (
         <Modal title={`Manual link — ${linkTarget.code ?? linkTarget.id}`} onClose={() => setLinkTarget(null)}>
-          <p className="text-xs text-slate-600">Link this student record to an existing authenticated user/profile UUID. Use only for verified accounts.</p>
+          <p className="text-xs text-[var(--muted)]">Link this student record to an existing authenticated user/profile UUID. Use only for verified accounts.</p>
           <Field label="User/Profile UUID">
             <Input value={linkUserId} onChange={(e) => setLinkUserId(e.target.value)} placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" />
           </Field>

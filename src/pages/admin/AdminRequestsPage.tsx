@@ -163,7 +163,7 @@ export function AdminRequestsPage() {
           <div className="overflow-x-auto -mx-4 px-4">
             <table className="w-full text-sm min-w-[860px]">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-slate-200">
+                <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-[var(--border)]">
                   <th className="py-2 pr-3 cursor-pointer select-none" onClick={() => toggleSort('student')}>Student{sortIndicator('student')}</th>
                   <th className="py-2 pr-3 cursor-pointer select-none" onClick={() => toggleSort('type')}>Type{sortIndicator('type')}</th>
                   <th className="py-2 pr-3">Subject</th>
@@ -181,9 +181,9 @@ export function AdminRequestsPage() {
                   return (
                     <tr key={r.id} className={`border-b border-slate-100 align-top ${overdue ? 'bg-red-50/60' : ''}`}>
                       <td className="py-2 pr-3">
-                        <p className="font-medium text-slate-900">{studentName(r.studentId)}</p>
+                        <p className="font-medium text-[var(--ink)]">{studentName(r.studentId)}</p>
                       </td>
-                      <td className="py-2 pr-3 text-slate-600 whitespace-nowrap">{requestLabel(r.type)}</td>
+                      <td className="py-2 pr-3 text-[var(--muted)] whitespace-nowrap">{requestLabel(r.type)}</td>
                       <td className="py-2 pr-3">
                         <p className="text-slate-800">{r.subject}</p>
                         <button
@@ -193,9 +193,9 @@ export function AdminRequestsPage() {
                           {open === r.id ? 'Hide details' : 'Details'}
                         </button>
                       </td>
-                      <td className="py-2 pr-3 text-slate-600 whitespace-nowrap">{fmtDateTime(r.submittedAt)}</td>
+                      <td className="py-2 pr-3 text-[var(--muted)] whitespace-nowrap">{fmtDateTime(r.submittedAt)}</td>
                       <td className="py-2 pr-3 whitespace-nowrap">
-                        <span className={overdue ? 'text-red-700 font-medium' : 'text-slate-600'}>
+                        <span className={overdue ? 'text-red-700 font-medium' : 'text-[var(--muted)]'}>
                           {fmtDateTime(dueAt(r.type, r.submittedAt))}
                         </span>
                         {!decided && (
@@ -231,7 +231,7 @@ export function AdminRequestsPage() {
           const r = (requests.data ?? []).find((x) => x.id === open)
           if (!r) return null
           return (
-            <div className="mt-3 bg-slate-50 border border-slate-200 rounded-lg p-4 text-xs space-y-2">
+            <div className="mt-3 bg-[var(--surface-2)] border border-[var(--border)] rounded-lg p-4 text-xs space-y-2">
               <p><span className="text-slate-500">Request:</span> {requestLabel(r.type)} — {r.subject}</p>
               <p><span className="text-slate-500">From:</span> {studentName(r.studentId)} · filed {fmtDateTime(r.submittedAt)}</p>
               <p><span className="text-slate-500">Decision due:</span> {fmtDateTime(dueAt(r.type, r.submittedAt))} ({r.type === 'appeal' ? '15 business days, §3.15' : r.type === 'extension' ? '10 business days, §3.15' : r.type === 'transcript' ? '5–7 business days, §3.15' : 'see policy'})</p>
@@ -257,7 +257,7 @@ export function AdminRequestsPage() {
       </Card>
 
       <Card title="Deadlines at a glance (§3.15 / §3.7 / §3.8)">
-        <ul className="text-xs text-slate-600 list-disc pl-4 space-y-1">
+        <ul className="text-xs text-[var(--muted)] list-disc pl-4 space-y-1">
           <li>Grade appeal: student files within 30 days of grade posting; Dean issues a written decision within 15 business days; Provost appeal within 10 business days.</li>
           <li>Assignment extension: Dean decides within 10 business days; maximum 4 weeks undergraduate / 8 weeks graduate.</li>
           <li>Excused absence: permission requested before the absence; denial may be appealed to the Dean within 48 hours.</li>
@@ -268,7 +268,7 @@ export function AdminRequestsPage() {
 
       {deciding && (
         <Modal title={`Decide — ${requestLabel(deciding.type)}`} onClose={() => setDeciding(null)}>
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-[var(--muted)]">
             {studentName(deciding.studentId)} · “{deciding.subject}” · filed {fmtDateTime(deciding.submittedAt)}
           </p>
           <p className="text-xs text-slate-500 whitespace-pre-wrap">{deciding.details}</p>

@@ -247,15 +247,15 @@ export function ReadAloudPlayer(props: {
   const [open, setOpen] = useState(true)
   if (!courseVoiceEnabled) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-sm text-[var(--muted)]">
         Read-aloud is turned off for this course.
       </div>
     )
   }
   if (!c.supported) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
-        <p className="font-medium text-slate-900 mb-1">Read aloud</p>
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-sm text-[var(--muted)]">
+        <p className="font-medium text-[var(--ink)] mb-1">Read aloud</p>
         <p>Your browser does not support speech synthesis. You can continue reading the lesson text.</p>
       </div>
     )
@@ -267,13 +267,13 @@ export function ReadAloudPlayer(props: {
 
   return (
     <div className="space-y-3">
-      <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-slate-900 flex items-center gap-2"><Volume2 size={16}/> Read aloud</p>
-            <p className="text-xs text-slate-600 mt-0.5">Voice uses more data than reading. {currentLabel}.</p>
+            <p className="text-sm font-semibold text-[var(--ink)] flex items-center gap-2"><Volume2 size={16}/> Read aloud</p>
+            <p className="text-xs text-[var(--muted)] mt-0.5">Voice uses more data than reading. {currentLabel}.</p>
           </div>
-          <button type="button" className="h-9 w-9 inline-flex items-center justify-center rounded-lg hover:bg-slate-100" onClick={() => setOpen(v=>!v)} aria-label={open ? 'Collapse read aloud controls' : 'Expand read aloud controls'}>
+          <button type="button" className="h-9 w-9 inline-flex items-center justify-center rounded-lg hover:bg-[var(--surface-2)]" onClick={() => setOpen(v=>!v)} aria-label={open ? 'Collapse read aloud controls' : 'Expand read aloud controls'}>
             {open ? <ChevronUp size={16}/> : <ChevronDown size={16}/>}
           </button>
         </div>
@@ -281,28 +281,28 @@ export function ReadAloudPlayer(props: {
           <div className="mt-3 space-y-3">
             {noVoices && <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">No usable voices were found on this device. You can continue reading the lesson text.</p>}
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => c.prev()} className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-slate-300 hover:bg-slate-50" aria-label="Previous sentence"><SkipBack size={16}/></button>
+              <button type="button" onClick={() => c.prev()} className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-[var(--border)] hover:bg-[var(--surface-2)]" aria-label="Previous sentence"><SkipBack size={16}/></button>
               {c.playing ? (
-                <button type="button" onClick={() => c.pause()} className="h-10 px-4 inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700" aria-label="Pause"><Pause size={16}/> Pause</button>
+                <button type="button" onClick={() => c.pause()} className="h-10 px-4 inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]" aria-label="Pause"><Pause size={16}/> Pause</button>
               ) : (
-                <button type="button" onClick={() => c.play()} disabled={c.items.length===0} className="h-10 px-4 inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50" aria-label="Play"><Play size={16}/> {c.paused ? 'Resume' : c.quizGateId ? 'Continue listening' : 'Play'}</button>
+                <button type="button" onClick={() => c.play()} disabled={c.items.length===0} className="h-10 px-4 inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] disabled:opacity-50" aria-label="Play"><Play size={16}/> {c.paused ? 'Resume' : c.quizGateId ? 'Continue listening' : 'Play'}</button>
               )}
-              <button type="button" onClick={() => c.next()} className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-slate-300 hover:bg-slate-50" aria-label="Next sentence"><SkipForward size={16}/></button>
-              <button type="button" onClick={() => c.playFrom(0)} className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-slate-300 hover:bg-slate-50" aria-label="Restart lesson"><RotateCcw size={16}/></button>
+              <button type="button" onClick={() => c.next()} className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-[var(--border)] hover:bg-[var(--surface-2)]" aria-label="Next sentence"><SkipForward size={16}/></button>
+              <button type="button" onClick={() => c.playFrom(0)} className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-[var(--border)] hover:bg-[var(--surface-2)]" aria-label="Restart lesson"><RotateCcw size={16}/></button>
             </div>
             <div>
-              <div className="h-2 bg-slate-100 rounded-full overflow-hidden" aria-label="Read-aloud progress"><div className="h-full bg-indigo-600" style={{width:`${progress}%`}}/></div>
+              <div className="h-2 bg-[var(--surface-2)] rounded-full overflow-hidden" aria-label="Read-aloud progress"><div className="h-full bg-[var(--accent)]" style={{width:`${progress}%`}}/></div>
               <p className="text-xs text-slate-500 mt-1">Tip: click a paragraph to listen from there. Shortcuts: P play/pause.</p>
             </div>
             <div className="grid sm:grid-cols-2 gap-3">
-              <label className="text-sm text-slate-700">Speed
-                <select className="mt-1 w-full h-10 border border-slate-300 rounded-lg px-2" value={String(c.prefs.rate)} onChange={(e)=>c.setRate(Number(e.target.value))}>
+              <label className="text-sm text-[var(--muted)]">Speed
+                <select className="mt-1 w-full h-10 border border-[var(--border)] rounded-lg px-2" value={String(c.prefs.rate)} onChange={(e)=>c.setRate(Number(e.target.value))}>
                   {[0.75,0.9,1,1.1,1.25,1.5].map(r => <option key={r} value={r}>{r}x</option>)}
                 </select>
               </label>
-              <div className="text-sm text-slate-700">
-                <div className="flex items-center justify-between"><span>Voice</span><button type="button" className="text-xs text-indigo-700 underline" onClick={()=>c.previewVoice()}>Preview</button></div>
-                <select className="mt-1 w-full h-10 border border-slate-300 rounded-lg px-2" value={c.prefs.voiceURI} onChange={(e)=>c.setVoice(e.target.value)} disabled={noVoices}>
+              <div className="text-sm text-[var(--muted)]">
+                <div className="flex items-center justify-between"><span>Voice</span><button type="button" className="text-xs text-[var(--accent-text)] underline" onClick={()=>c.previewVoice()}>Preview</button></div>
+                <select className="mt-1 w-full h-10 border border-[var(--border)] rounded-lg px-2" value={c.prefs.voiceURI} onChange={(e)=>c.setVoice(e.target.value)} disabled={noVoices}>
                   <option value="">Auto (preferred)</option>
                   {groups.map(g => (
                     <optgroup key={g.lang} label={g.lang}>
@@ -312,20 +312,20 @@ export function ReadAloudPlayer(props: {
                 </select>
               </div>
             </div>
-            {c.quizGateId && <div className="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-lg p-3">Knowledge check read aloud. Review the question, then press <strong>Continue listening</strong> to resume.</div>}
+            {c.quizGateId && <div className="text-sm text-indigo-900 bg-[var(--surface-2)] border border-indigo-200 rounded-lg p-3">Knowledge check read aloud. Review the question, then press <strong>Continue listening</strong> to resume.</div>}
             <p className="text-xs text-slate-500">On phones, playback must start from a tap and may stop when the screen locks. Your selected voice and speed are saved for this device/account.</p>
           </div>
         )}
       </div>
       {(c.playing || c.paused) && (
-        <div className="fixed bottom-3 left-3 right-3 sm:left-auto sm:right-4 sm:w-[360px] z-40 rounded-xl border border-slate-200 bg-white shadow-lg p-3">
+        <div className="fixed bottom-3 left-3 right-3 sm:left-auto sm:right-4 sm:w-[360px] z-40 rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-lg p-3">
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => c.playing ? c.pause() : c.play()} className="h-10 w-10 inline-flex items-center justify-center rounded-lg bg-indigo-600 text-white" aria-label={c.playing ? 'Pause' : 'Play'}>{c.playing ? <Pause size={16}/> : <Play size={16}/>}</button>
+            <button type="button" onClick={() => c.playing ? c.pause() : c.play()} className="h-10 w-10 inline-flex items-center justify-center rounded-lg bg-[var(--accent)] text-white" aria-label={c.playing ? 'Pause' : 'Play'}>{c.playing ? <Pause size={16}/> : <Play size={16}/>}</button>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-slate-900 truncate">{lessonTitle}</p>
-              <p className="text-xs text-slate-600 truncate">Read aloud · {currentLabel}</p>
+              <p className="text-sm font-medium text-[var(--ink)] truncate">{lessonTitle}</p>
+              <p className="text-xs text-[var(--muted)] truncate">Read aloud · {currentLabel}</p>
             </div>
-            <button type="button" onClick={() => c.stop()} className="text-xs text-slate-600 hover:text-slate-900 underline">Stop</button>
+            <button type="button" onClick={() => c.stop()} className="text-xs text-[var(--muted)] hover:text-[var(--ink)] underline">Stop</button>
           </div>
         </div>
       )}

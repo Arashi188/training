@@ -64,7 +64,7 @@ export function AdminDashboardPage() {
       {stats.length > 0 && (
         <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {stats.map((s) => (
-            <Link key={s.label} to={s.to} className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow">
+            <Link key={s.label} to={s.to} className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow">
               <p className="text-xs uppercase tracking-wide text-slate-500">{s.label}</p>
               <p className="text-3xl font-semibold text-[#0b2a4a] mt-1">{counts.isLoading ? '…' : (s.value ?? 0)}</p>
             </Link>
@@ -96,7 +96,7 @@ export function AdminDashboardPage() {
                       <td className="py-2 pr-3 whitespace-nowrap text-slate-500">{fmtDateTime(r.at)}</td>
                       <td className="py-2 pr-3">{r.actor}</td>
                       <td className="py-2 pr-3 font-mono text-xs">{r.action}</td>
-                      <td className="py-2 text-slate-600">{r.detail || r.entityId}</td>
+                      <td className="py-2 text-[var(--muted)]">{r.detail || r.entityId}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -105,7 +105,7 @@ export function AdminDashboardPage() {
           )}
           {can(role, 'audit') && (
             <p className="text-xs pt-2">
-              <Link to="/admin/audit" className="text-indigo-700 underline">View full audit log →</Link>
+              <Link to="/admin/audit" className="text-[var(--accent-text)] underline">View full audit log →</Link>
             </p>
           )}
         </Card>
@@ -117,7 +117,7 @@ export function AdminDashboardPage() {
             <ul className="space-y-1">
               {quick.map((a) => (
                 <li key={a.to}>
-                  <Link to={a.to} className="text-indigo-700 hover:underline">{a.label} →</Link>
+                  <Link to={a.to} className="text-[var(--accent-text)] hover:underline">{a.label} →</Link>
                 </li>
               ))}
             </ul>

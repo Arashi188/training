@@ -1,27 +1,20 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
 @import "@fontsource/fraunces/700.css";
-
-:root {
-  color-scheme: light;
-  --c-navy: #0b2a4a;
-  --c-navy-700: #123a63;
-  --c-gold: #d4a017;
-  --c-ivory: #fffdf7;
-  --c-surface: #ffffff;
-}
+@import "./styles/themes.css";
 
 html, body, #root {
   min-height: 100%;
 }
 
 body {
-  font-family: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
-  background: #f8fafc;
-  color: #0f172a;
+  font-family: var(--reading-font);
+  background: var(--bg);
+  color: var(--ink);
 }
 
-.font-display { font-family: "Fraunces", "Source Serif 4", Georgia, serif; }
+.font-display { font-family: var(--heading-font); }
+.reading-text { font-family: var(--reading-font); }
 
 code, pre, .font-mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;

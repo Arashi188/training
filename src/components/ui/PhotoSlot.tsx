@@ -64,7 +64,7 @@ export function PhotoSlot({
       <div className="absolute bottom-6 left-6 right-6 h-px bg-gradient-to-l from-[#d4a017]/50 via-[#d4a017]/10 to-transparent" />
       <div className="relative h-full w-full flex flex-col items-center justify-center gap-3 p-6 text-center">
         <MotifSvg motif={motif} />
-        <span className="text-xs uppercase tracking-[0.2em] text-[#d4a017]/90 font-medium">CCTSRC</span>
+        <span className="text-xs uppercase tracking-[0.2em] text-[var(--accent)]/90 font-medium">CCTSRC</span>
       </div>
       {overlay}
       {children}

@@ -100,7 +100,7 @@ export type SiteSettings = {
   faq: { q: string; a: string }[]
 }
 // Admin edits applied on top of the static short-course catalogue (src/data/courses.ts)
-export type CourseEdit = Partial<Pick<Course, 'title' | 'subtitle' | 'description' | 'category' | 'level' | 'priceNGN' | 'isPublished' | 'voice_enabled'>>
+export type CourseEdit = Partial<Pick<Course, 'title' | 'subtitle' | 'description' | 'category' | 'level' | 'priceNGN' | 'isPublished' | 'voice_enabled' | 'objectives' | 'prerequisites' | 'estimatedHours' | 'certificateEnabled'>>
 export type CouponOverride = { expired?: boolean }
 
 export type PronunciationRow = {

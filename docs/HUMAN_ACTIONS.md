@@ -82,3 +82,9 @@ Source: `docs/qa/safety-check.json` (generated 2026-11-17T19:23:28.384Z).
 - **Root cause:** the seeded grade was created in the first session from `academic_sessions ORDER BY start_date DESC` (2026/2027 First Semester), but the grades UI defaults to `2025/2026 First Semester`, where the grade book showed "0 of 0 shown / No grades yet for this session". Fixture/grade insert succeeded (no RLS error); only the UI session filter mismatched.
 - **Cleanup verified:** 0 remaining `qa-` units; grade count back to the 1 pre-existing grade. H6-flagged records untouched.
 - **To resume:** seed the grade in session name `2025/2026 First Semester` (or set the UI filter before asserting), then rerun once. No third attempt was made in this pass.
+
+## Phase 8A owner review (2026-11-25)
+- **Pick a theme:** set `VITE_THEME` to `scholar` (default), `modern` or `warm` for the next build. On staging only, append `?theme=<name>` to any URL for an instant preview. See `docs/design/HOW_TO_CHANGE_THEME.md` and the side-by-side screenshots in `docs/design/THEME_COMPARISON.md`.
+- **Review interfaith wording:** confirm the "Our Approach" modal (purpose, short Interfaith Ethics Pledge, accreditation disclosure) and balanced Christianity/Islam/African Traditional Religion examples are acceptable. No Statement of Faith was added.
+- **Review new content tools:** the diagram block supports built-in templates and sanitised image uploads (bucket `course-diagrams`, 2 MB limit); reflection notes are private by default and only readable by instructors when the learner explicitly shares a note.
+- **H6 unchanged:** 7 suspect records untouched; no destructive cleanup/reset run. No production environment variables, branches or deployments were changed.

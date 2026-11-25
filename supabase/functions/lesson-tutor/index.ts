@@ -84,6 +84,11 @@ function blocksToText(blocks: any[]): string {
         if (text) lines.push(`Option ${i + 1}: ${text}`)
       })
       lines.push('(Do not reveal the correct answer; help the learner think through it.)')
+    } else if (t === 'diagram') {
+      const caption = String(b.caption || '').trim()
+      const alt = String(b.alt || '').trim()
+      const items = Array.isArray(b.items) ? b.items.map((i: any) => `${i?.label || ''}${i?.text ? `: ${i.text}` : ''}`).join('. ') : ''
+      lines.push(`Diagram${caption ? `: ${caption}` : ''}${alt ? `. ${alt}` : ''}${items ? `. ${items}` : ''}`)
     } else if (t === 'divider') {
       // skip
     } else if (typeof b.text === 'string') {

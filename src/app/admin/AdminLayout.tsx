@@ -11,14 +11,14 @@ import { StagingBanner } from '../../components/ui/StagingBanner'
 /** Shown when a staff member opens a module URL their role can't access. */
 function DeniedModule({ role, module }: { role: string; module: keyof typeof MODULE_LABELS }) {
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-8 shadow-sm max-w-lg mx-auto text-center space-y-3">
+    <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-8 shadow-sm max-w-lg mx-auto text-center space-y-3">
       <ShieldAlert size={28} className="mx-auto text-amber-600" />
-      <h1 className="text-lg font-semibold text-slate-900">No access to {MODULE_LABELS[module]}</h1>
-      <p className="text-sm text-slate-600">
+      <h1 className="text-lg font-semibold text-[var(--ink)]">No access to {MODULE_LABELS[module]}</h1>
+      <p className="text-sm text-[var(--muted)]">
         Your role ({ROLE_LABELS[normalizeRole(role)]}) cannot open this module. Ask a super admin if you
         think this is wrong — access is enforced by the database, not just this menu.
       </p>
-      <Link to="/admin" className="inline-block text-sm text-indigo-700 underline">← Back to dashboard</Link>
+      <Link to="/admin" className="inline-block text-sm text-[var(--accent-text)] underline">← Back to dashboard</Link>
     </div>
   )
 }
@@ -63,7 +63,7 @@ function RoleBadge({ role, tone = 'light' }: { role: string; tone?: 'light' | 'd
   const skin =
     tone === 'dark'
       ? 'bg-white/10 border-white/15 text-white'
-      : 'bg-slate-100 border-slate-200 text-slate-700'
+      : 'bg-[var(--surface-2)] border-[var(--border)] text-[var(--muted)]'
   return (
     <span
       className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium ${skin}`}
@@ -122,7 +122,7 @@ export function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900">
+    <div className="min-h-screen bg-[var(--surface-2)] text-[var(--ink)]">
       <StagingBanner />
       <div className="flex">
         {/* Click-away layer for the module search dropdown */}
@@ -131,7 +131,7 @@ export function AdminLayout() {
       )}
 
       {/* Desktop sidebar */}
-        <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-[#0b2a4a] text-white">
+        <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-[var(--ink)] text-white">
           <div className="px-4 py-5 border-b border-white/10">
             <Link to="/" className="block font-semibold">{brand.shortName} Admin</Link>
             <div className="text-xs text-white/70">Role-gated panel (RLS enforced)</div>
@@ -158,7 +158,7 @@ export function AdminLayout() {
         {mobileOpen && (
           <div className="fixed inset-0 z-40 md:hidden">
             <div className="absolute inset-0 bg-black/50" onClick={closeMobile} />
-            <div className="absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-[#0b2a4a] text-white flex flex-col">
+            <div className="absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-[var(--ink)] text-white flex flex-col">
               <div className="flex items-center justify-between px-4 py-4 border-b border-white/10">
                 <span className="font-semibold">{brand.shortName} Admin</span>
                 <button onClick={closeMobile} aria-label="Close menu" className="p-1 rounded hover:bg-white/10">
@@ -188,12 +188,12 @@ export function AdminLayout() {
         {/* Main column */}
         <div className="flex-1 md:ml-64 min-w-0">
           {/* Top bar: menu + breadcrumbs, search, role badge */}
-          <header className="sticky top-0 z-30 bg-white border-b border-slate-200">
+          <header className="sticky top-0 z-30 bg-[var(--surface)] border-b border-[var(--border)]">
             <div className="flex items-center gap-3 px-4 py-2.5">
               <button
                 onClick={() => setMobileOpen(true)}
                 aria-label="Open menu"
-                className="md:hidden p-2 -ml-2 rounded-lg hover:bg-slate-100"
+                className="md:hidden p-2 -ml-2 rounded-lg hover:bg-[var(--surface-2)]"
               >
                 <Menu size={18} />
               </button>
@@ -223,11 +223,11 @@ export function AdminLayout() {
                     }}
                     placeholder="Search modules…"
                     aria-label="Search admin modules"
-                    className="w-40 sm:w-56 rounded-lg border border-slate-200 bg-slate-50 pl-8 pr-3 py-1.5 text-sm focus:bg-white focus:border-slate-400 focus:outline-none"
+                    className="w-40 sm:w-56 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] pl-8 pr-3 py-1.5 text-sm focus:bg-[var(--surface)] focus:border-slate-400 focus:outline-none"
                   />
                 </div>
                 {searchOpen && query.trim() && (
-                  <div className="absolute right-0 mt-1 w-60 rounded-lg border border-slate-200 bg-white shadow-lg overflow-hidden z-40">
+                  <div className="absolute right-0 mt-1 w-60 rounded-lg border border-[var(--border)] bg-[var(--surface)] shadow-lg overflow-hidden z-40">
                     {results.length === 0 ? (
                       <div className="px-3 py-2.5 text-sm text-slate-500">No matching modules</div>
                     ) : (
@@ -235,7 +235,7 @@ export function AdminLayout() {
                         <button
                           key={r.path}
                           onClick={() => pickResult(r.path)}
-                          className="w-full flex items-center gap-2 px-3 py-2 text-sm text-left hover:bg-slate-50"
+                          className="w-full flex items-center gap-2 px-3 py-2 text-sm text-left hover:bg-[var(--surface-2)]"
                         >
                           <r.icon size={15} className="text-slate-400" />
                           {r.label}
@@ -257,7 +257,7 @@ export function AdminLayout() {
                 onClick={() => void doSignOut()}
                 title="Sign out"
                 aria-label="Sign out"
-                className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                className="p-2 rounded-lg text-slate-500 hover:bg-[var(--surface-2)] hover:text-slate-800"
               >
                 <LogOut size={17} />
               </button>

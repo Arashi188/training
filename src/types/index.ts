@@ -19,6 +19,17 @@ export type Block =
   | { type: 'note'; variant: 'info' | 'warning' | 'tip'; title?: string; text: string }
   | { type: 'code'; language: string; filename?: string; code: string }
   | { type: 'quiz'; quiz: Quiz }
+  | {
+      type: 'diagram'
+      caption: string
+      alt: string
+      /** Built-in structured-data template; when present, no upload is needed. */
+      template?: 'timeline' | 'comparison' | 'concept-map' | 'cycle'
+      /** Structured items used by templates: {label, text?}. */
+      items?: { label: string; text?: string }[]
+      /** Uploaded image URL (png/jpg/webp/svg) when template is not used. */
+      imageUrl?: string
+    }
   | { type: 'divider' }
 
 export type Lesson = { id: string; title: string; isPreview: boolean; blocks: Block[] }
@@ -35,6 +46,14 @@ export type Course = {
   instructor: string
   tags: string[]
   outcomes: string[]
+  /** Learning objectives shown in the syllabus drawer. */
+  objectives?: string[]
+  /** Prerequisites shown in the syllabus drawer. */
+  prerequisites?: string[]
+  /** Estimated study time in hours. */
+  estimatedHours?: number
+  /** When true, the reader shows the certificate link (certificate itself is Phase 8B). */
+  certificateEnabled?: boolean
   chapters: Chapter[]
   createdAt: string
   popularity: number

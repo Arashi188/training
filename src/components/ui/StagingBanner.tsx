@@ -23,7 +23,7 @@ export function StagingBanner() {
 
   if (!isStagingLabel) return null
   return (
-    <div data-testid="staging-banner" role="status" className="bg-[#d4a017] text-[#0b2a4a] text-center text-xs sm:text-sm font-semibold py-1 px-3">
+    <div data-testid="staging-banner" role="status" className="bg-[var(--accent)] text-[#0b2a4a] text-center text-xs sm:text-sm font-semibold py-1 px-3">
       Test version. Do not enter real personal information.
     </div>
   )

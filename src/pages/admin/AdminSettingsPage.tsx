@@ -122,7 +122,7 @@ export function AdminSettingsPage() {
             </Field>
             <div className="self-end">
               <p className="text-xs text-slate-500">
-                Preview: <span className="font-mono text-slate-700">{formatStudentId(idFormat, 7)}</span>
+                Preview: <span className="font-mono text-[var(--muted)]">{formatStudentId(idFormat, 7)}</span>
                 {' '}— {'{YYYY}'} is the admission year, {'{SEQ}'} the next sequence number.
               </p>
             </div>
@@ -143,7 +143,7 @@ export function AdminSettingsPage() {
         {!faq.length && <Empty text="No FAQ entries yet — add the first question." />}
         <div className="space-y-4">
           {faq.map((item, i) => (
-            <div key={i} className="border border-slate-200 rounded-lg p-3 space-y-2">
+            <div key={i} className="border border-[var(--border)] rounded-lg p-3 space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs text-slate-400">#{i + 1}</span>
                 <Btn variant="danger" onClick={() => setFaq(faq.filter((_, j) => j !== i))}>Remove</Btn>
@@ -163,7 +163,7 @@ export function AdminSettingsPage() {
         title={`Pronunciation dictionary overrides (${pronunciations.data?.length ?? 0})`}
         actions={<Btn variant="ghost" onClick={resetPron}>{editingPronId ? 'Cancel edit' : 'Clear'}</Btn>}
       >
-        <p className="text-sm text-slate-600 mb-3">Read-aloud uses a built-in dictionary for Hebrew, Greek, Arabic, and Yoruba terms, then applies these overrides. Add a term (matched case-insensitively) and a phonetic respelling to control how it is spoken.</p>
+        <p className="text-sm text-[var(--muted)] mb-3">Read-aloud uses a built-in dictionary for Hebrew, Greek, Arabic, and Yoruba terms, then applies these overrides. Add a term (matched case-insensitively) and a phonetic respelling to control how it is spoken.</p>
         <div className="grid sm:grid-cols-2 gap-3 mb-3">
           <Field label="Term">
             <Input value={pronDraft.term} onChange={e => setPronDraft({ ...pronDraft, term: e.target.value })} placeholder="e.g. Torah or John 3:16 context term" />
@@ -189,7 +189,7 @@ export function AdminSettingsPage() {
           <div className="overflow-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-slate-500 border-b border-slate-200">
+                <tr className="text-left text-slate-500 border-b border-[var(--border)]">
                   <th className="py-2 pr-3 font-medium">Term</th>
                   <th className="py-2 pr-3 font-medium">Phonetic</th>
                   <th className="py-2 pr-3 font-medium">Language</th>
@@ -200,10 +200,10 @@ export function AdminSettingsPage() {
               <tbody>
                 {pronunciations.data.map(row => (
                   <tr key={row.id} className="border-b border-slate-100">
-                    <td className="py-2 pr-3 font-medium text-slate-900">{row.term}</td>
-                    <td className="py-2 pr-3 text-slate-700">{row.phonetic}</td>
-                    <td className="py-2 pr-3 text-slate-600">{row.language || '—'}</td>
-                    <td className="py-2 pr-3 text-slate-600">{row.notes || '—'}</td>
+                    <td className="py-2 pr-3 font-medium text-[var(--ink)]">{row.term}</td>
+                    <td className="py-2 pr-3 text-[var(--muted)]">{row.phonetic}</td>
+                    <td className="py-2 pr-3 text-[var(--muted)]">{row.language || '—'}</td>
+                    <td className="py-2 pr-3 text-[var(--muted)]">{row.notes || '—'}</td>
                     <td className="py-2">
                       <div className="flex gap-2">
                         <Btn variant="ghost" onClick={() => editPron(row)}>Edit</Btn>
@@ -219,7 +219,7 @@ export function AdminSettingsPage() {
       </Card>
 
       <Card title="Other settings">
-        <ul className="list-disc pl-5 text-slate-600 space-y-1 text-xs">
+        <ul className="list-disc pl-5 text-[var(--muted)] space-y-1 text-xs">
           <li>Branding, colours and fonts live in <code>src/config/brand.ts</code> (deploy-time change).</li>
           <li>Official Notice wording is set in <code>brand.officialNotice</code> and appended to every programme/apply flow.</li>
           <li>Payments remain demo-only; no gateway is configured (by design).</li>

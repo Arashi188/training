@@ -1,5 +1,6 @@
 // Must load before any module that defines Zod schemas (CSP: no eval).
 import './lib/zod-config'
+import { applyTheme } from './lib/theme'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
@@ -9,6 +10,8 @@ import './index.css'
 import { App } from './app/App'
 import { AuthProvider } from './lib/auth/useAuth'
 import { queryClient } from './lib/queryClient'
+
+applyTheme()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

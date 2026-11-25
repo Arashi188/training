@@ -79,9 +79,9 @@ export function AdminOrdersPage() {
                   {(orders.data ?? []).map(o => (
                     <tr key={o.id} className="border-b border-slate-100 align-top">
                       <td className="py-2 pr-3 font-mono text-xs">{o.id}</td>
-                      <td className="py-2 pr-3 whitespace-nowrap text-slate-600">{fmtDate(o.date)}</td>
+                      <td className="py-2 pr-3 whitespace-nowrap text-[var(--muted)]">{fmtDate(o.date)}</td>
                       <td className="py-2 pr-3">{o.userEmail}</td>
-                      <td className="py-2 pr-3 text-slate-700">{o.items.map(i => i.title).join(', ')}</td>
+                      <td className="py-2 pr-3 text-[var(--muted)]">{o.items.map(i => i.title).join(', ')}</td>
                       <td className="py-2 pr-3 text-right whitespace-nowrap">₦{(o.total || 0).toLocaleString('en-NG')}</td>
                       <td className="py-2"><Badge tone="gold">{o.payment_status}</Badge></td>
                     </tr>
@@ -139,11 +139,11 @@ export function AdminOrdersPage() {
                   <tbody>
                     {(access.data ?? []).map(a => (
                       <tr key={a.id} className="border-b border-slate-100 align-top">
-                        <td className="py-2 pr-3 whitespace-nowrap text-slate-600">{fmtDate(a.at)}</td>
+                        <td className="py-2 pr-3 whitespace-nowrap text-[var(--muted)]">{fmtDate(a.at)}</td>
                         <td className="py-2 pr-3">{a.email}</td>
-                        <td className="py-2 pr-3 text-slate-700">{a.courseTitle}</td>
+                        <td className="py-2 pr-3 text-[var(--muted)]">{a.courseTitle}</td>
                         <td className="py-2 pr-3">{a.granted ? <Badge tone="green">Granted</Badge> : <Badge tone="red">Revoked</Badge>}</td>
-                        <td className="py-2 pr-3 text-slate-600">{a.reason}</td>
+                        <td className="py-2 pr-3 text-[var(--muted)]">{a.reason}</td>
                         <td className="py-2 text-xs text-slate-500">{a.by}</td>
                       </tr>
                     ))}
@@ -173,7 +173,7 @@ export function AdminOrdersPage() {
                   return (
                     <tr key={c.code} className="border-b border-slate-100">
                       <td className="py-2 pr-3 font-mono">{c.code}</td>
-                      <td className="py-2 pr-3 text-slate-700">{c.label}</td>
+                      <td className="py-2 pr-3 text-[var(--muted)]">{c.label}</td>
                       <td className="py-2 pr-3">{expired ? <Badge tone="red">Inactive</Badge> : <Badge tone="green">Active</Badge>}</td>
                       <td className="py-2 text-right">
                         <Btn

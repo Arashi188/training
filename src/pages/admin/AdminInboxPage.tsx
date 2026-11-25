@@ -76,7 +76,7 @@ export function AdminInboxPage() {
         <div className="flex flex-wrap gap-2 items-center">
           <Input placeholder="Search sender, subject, text…" value={q} onChange={e => { setQ(e.target.value); setPage(0) }} className="max-w-sm" />
           <select
-            className="h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white"
+            className="h-9 px-3 rounded-lg border border-[var(--border)] text-sm bg-[var(--surface)]"
             value={sortKey}
             onChange={(e) => { setSortKey(e.target.value as typeof sortKey); setPage(0) }}
             aria-label="Sort messages"
@@ -98,18 +98,18 @@ export function AdminInboxPage() {
             {pageRows.map(m => (
               <li key={m.id} className="py-3 space-y-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-medium text-slate-900">
+                  <p className="font-medium text-[var(--ink)]">
                     <Badge tone={typeTone[m.type] || 'slate'}>{m.type}</Badge>{' '}
                     {m.status === 'new' ? <Badge tone="amber">New</Badge> : <Badge>Archived</Badge>}{' '}
                     <span className="ml-1">{m.subject || (m.type === 'newsletter' ? 'Newsletter signup' : '(no subject)')}</span>
                   </p>
                   <span className="text-xs text-slate-400">{fmtDateTime(m.at)}</span>
                 </div>
-                <p className="text-sm text-slate-600">
-                  From <span className="font-medium text-slate-700">{m.name || '—'}</span>{' '}
-                  <a className="text-indigo-700 underline" href={`mailto:${m.email}`}>{m.email}</a>
+                <p className="text-sm text-[var(--muted)]">
+                  From <span className="font-medium text-[var(--muted)]">{m.name || '—'}</span>{' '}
+                  <a className="text-[var(--accent-text)] underline" href={`mailto:${m.email}`}>{m.email}</a>
                 </p>
-                <p className="text-sm text-slate-700 whitespace-pre-line">{m.body}</p>
+                <p className="text-sm text-[var(--muted)] whitespace-pre-line">{m.body}</p>
                 <div className="flex gap-2 pt-1">
                   <a href={`mailto:${m.email}?subject=${encodeURIComponent(m.subject || 'Re: your message to CCTSRC')}`}>
                     <Btn variant="ghost">Reply</Btn>

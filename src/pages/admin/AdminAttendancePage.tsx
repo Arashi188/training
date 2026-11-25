@@ -136,7 +136,7 @@ export function AdminAttendancePage() {
 
       {role === 'lecturer' && !allowedCodes?.length && (
         <Card>
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-[var(--muted)]">
             You are not assigned to any unit yet. The registrar assigns units in Academics → Units & lecturers.
           </p>
         </Card>
@@ -157,7 +157,7 @@ export function AdminAttendancePage() {
           </Field>
           <div className="pb-1 text-xs text-slate-500">
             {currentSession
-              ? <span>Current session: <span className="text-slate-700">{currentSession.name}</span></span>
+              ? <span>Current session: <span className="text-[var(--muted)]">{currentSession.name}</span></span>
               : <span>No current session set — marks are saved without a session link.</span>}
           </div>
         </div>
@@ -182,7 +182,7 @@ export function AdminAttendancePage() {
           <div className="overflow-x-auto -mx-4 px-4">
             <table className="w-full text-sm min-w-[760px]">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-slate-200">
+                <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-[var(--border)]">
                   <th className="py-2 pr-3">Student</th>
                   <th className="py-2 pr-3">Mark</th>
                   <th className="py-2 pr-3">Unexcused (all dates)</th>
@@ -199,7 +199,7 @@ export function AdminAttendancePage() {
                   return (
                     <tr key={s.id} className="border-b border-slate-100">
                       <td className="py-2 pr-3">
-                        <p className="font-medium text-slate-900">{s.name}</p>
+                        <p className="font-medium text-[var(--ink)]">{s.name}</p>
                         <p className="text-xs text-slate-500">{s.code ?? s.id} · {s.programme || '—'}</p>
                       </td>
                       <td className="py-2 pr-3">
@@ -211,7 +211,7 @@ export function AdminAttendancePage() {
                                 : st === 'absent' ? 'bg-red-600 text-white border-red-600'
                                 : st === 'late' ? 'bg-amber-500 text-white border-amber-500'
                                 : 'bg-sky-600 text-white border-sky-600'
-                              : 'bg-white text-slate-600 border-slate-200'
+                              : 'bg-[var(--surface)] text-[var(--muted)] border-[var(--border)]'
                             return (
                               <button
                                 key={st}
@@ -228,7 +228,7 @@ export function AdminAttendancePage() {
                         </div>
                       </td>
                       <td className="py-2 pr-3">
-                        <span className={`font-medium ${total >= 3 ? 'text-red-600' : total >= 1 ? 'text-amber-600' : 'text-slate-600'}`}>
+                        <span className={`font-medium ${total >= 3 ? 'text-red-600' : total >= 1 ? 'text-amber-600' : 'text-[var(--muted)]'}`}>
                           {total}
                         </span>
                         <span className="text-xs text-slate-400"> (late = {LATE_ABSENCE_EQUIVALENT})</span>
@@ -264,7 +264,7 @@ export function AdminAttendancePage() {
           <div className="overflow-x-auto -mx-4 px-4">
             <table className="w-full text-sm min-w-[640px]">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-slate-200">
+                <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-[var(--border)]">
                   <th className="py-2 pr-3">Date</th>
                   <th className="py-2 pr-3">Student</th>
                   <th className="py-2 pr-3">Status</th>
@@ -280,7 +280,7 @@ export function AdminAttendancePage() {
                     return (
                       <Fragment key={r.id}>
                         <tr className="border-b border-slate-100">
-                          <td className="py-2 pr-3 whitespace-nowrap text-slate-600">{fmtDate(r.date)}</td>
+                          <td className="py-2 pr-3 whitespace-nowrap text-[var(--muted)]">{fmtDate(r.date)}</td>
                           <td className="py-2 pr-3">{s?.name ?? r.studentId}</td>
                           <td className="py-2 pr-3">
                             <Badge tone={r.status === 'present' ? 'green' : r.status === 'absent' ? 'red' : r.status === 'late' ? 'amber' : 'navy'}>
@@ -299,7 +299,7 @@ export function AdminAttendancePage() {
       </Card>
 
       <Card title="Policy reference (§3.7 / §3.9)">
-        <ul className="text-xs text-slate-600 list-disc pl-4 space-y-1">
+        <ul className="text-xs text-[var(--muted)] list-disc pl-4 space-y-1">
           <li>Expected attendance: 100% of class sessions, in person or via Zoom.</li>
           <li>Excused only for: hospitalisation/serious illness (doctor’s note), death or critical illness of immediate family, natural disaster, military/jury duty, religious holy days (14 days’ pre-approval).</li>
           <li>Not excused: work, family vacations, ministry services, transport difficulties, minor illness.</li>

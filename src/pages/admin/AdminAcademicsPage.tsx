@@ -80,19 +80,19 @@ function ProgrammesTab() {
               <li key={p.slug} className="py-2">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <p className="font-medium text-slate-900">{p.name} <span className="text-xs text-slate-400">({p.code})</span></p>
+                    <p className="font-medium text-[var(--ink)]">{p.name} <span className="text-xs text-slate-400">({p.code})</span></p>
                     <p className="text-xs text-slate-500">
                       <Badge>{p.level}</Badge> {p.duration} · {p.credits}
                       {unitCount > 0 && ` · ${unitCount} units, ${creditTotal} credit hours catalogued`}
                     </p>
-                    {p.focus && <p className="text-xs text-slate-600 mt-1">{p.focus}</p>}
+                    {p.focus && <p className="text-xs text-[var(--muted)] mt-1">{p.focus}</p>}
                   </div>
                   <Btn variant="ghost" onClick={() => setOpen(open === p.slug ? null : p.slug)}>
                     {open === p.slug ? 'Hide curriculum' : 'View curriculum'}
                   </Btn>
                 </div>
                 {open === p.slug && (
-                  <div className="mt-3 space-y-3 bg-slate-50 border border-slate-200 rounded-lg p-3">
+                  <div className="mt-3 space-y-3 bg-[var(--surface-2)] border border-[var(--border)] rounded-lg p-3">
                     {units.length === 0 && (
                       <p className="text-xs text-slate-500">
                         The prospectus does not publish a semester-by-semester curriculum for this programme.
@@ -100,13 +100,13 @@ function ProgrammesTab() {
                     )}
                     {units.map((block) => (
                       <div key={block.label}>
-                        <p className="text-xs font-semibold text-slate-700 mb-1">{block.label}</p>
+                        <p className="text-xs font-semibold text-[var(--muted)] mb-1">{block.label}</p>
                         <table className="w-full text-xs">
                           <tbody>
                             {(block.courses ?? []).map(([code, title, credits]) => (
                               <tr key={code} className="border-b border-slate-100 last:border-0">
-                                <td className="py-1 pr-3 font-mono whitespace-nowrap text-slate-600">{code}</td>
-                                <td className="py-1 pr-3 text-slate-700">{title}</td>
+                                <td className="py-1 pr-3 font-mono whitespace-nowrap text-[var(--muted)]">{code}</td>
+                                <td className="py-1 pr-3 text-[var(--muted)]">{title}</td>
                                 <td className="py-1 text-right text-slate-500 whitespace-nowrap">{credits} cr</td>
                               </tr>
                             ))}
@@ -178,12 +178,12 @@ function SessionsTab({ canManage }: { canManage: boolean }) {
           {REGISTRATION_WINDOWS.map((w) => {
             const isOpen = open?.id === w.id
             return (
-              <div key={w.id} className={`border rounded-lg p-3 ${isOpen ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-slate-50'}`}>
-                <p className="font-medium text-slate-900 flex items-center gap-2">
+              <div key={w.id} className={`border rounded-lg p-3 ${isOpen ? 'border-emerald-300 bg-emerald-50' : 'border-[var(--border)] bg-[var(--surface-2)]'}`}>
+                <p className="font-medium text-[var(--ink)] flex items-center gap-2">
                   {w.label}
                   {isOpen && <Badge tone="green">Open</Badge>}
                 </p>
-                <p className="text-xs text-slate-600">Registration: {w.opens.replace('-', '/')} – {w.closes.replace('-', '/')} (inclusive)</p>
+                <p className="text-xs text-[var(--muted)]">Registration: {w.opens.replace('-', '/')} – {w.closes.replace('-', '/')} (inclusive)</p>
                 <p className="text-xs text-slate-500 mt-1">
                   {isOpen
                     ? `${days} day${days === 1 ? '' : 's'} left in this window.`
@@ -203,7 +203,7 @@ function SessionsTab({ canManage }: { canManage: boolean }) {
         <div className="overflow-x-auto -mx-4 px-4">
           <table className="w-full text-sm min-w-[560px]">
             <thead>
-              <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-slate-200">
+              <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-[var(--border)]">
                 <th className="py-2 pr-3">When the course is dropped</th>
                 <th className="py-2 pr-3">Refund</th>
                 <th className="py-2 pr-3">Transcript notation</th>
@@ -213,10 +213,10 @@ function SessionsTab({ canManage }: { canManage: boolean }) {
             <tbody>
               {DROP_REFUNDS.map((t) => (
                 <tr key={t.days} className="border-b border-slate-100">
-                  <td className="py-2 pr-3 text-slate-700">{t.days}</td>
+                  <td className="py-2 pr-3 text-[var(--muted)]">{t.days}</td>
                   <td className="py-2 pr-3 font-medium">{t.refund}%</td>
-                  <td className="py-2 pr-3 text-slate-600">{t.notation}</td>
-                  <td className="py-2 text-slate-600">{t.grade}</td>
+                  <td className="py-2 pr-3 text-[var(--muted)]">{t.notation}</td>
+                  <td className="py-2 text-[var(--muted)]">{t.grade}</td>
                 </tr>
               ))}
             </tbody>
@@ -234,9 +234,9 @@ function SessionsTab({ canManage }: { canManage: boolean }) {
             ([true, false] as const).map((ft) => {
               const load = courseLoad(lvl, ft)
               return (
-                <div key={`${lvl}-${ft}`} className="border border-slate-200 rounded-lg p-3 bg-slate-50">
+                <div key={`${lvl}-${ft}`} className="border border-[var(--border)] rounded-lg p-3 bg-[var(--surface-2)]">
                   <p className="font-medium text-slate-800 capitalize">{lvl} {ft ? 'full-time' : 'part-time'}</p>
-                  <p className="text-slate-600 mt-1">{load.min}–{load.max} credits</p>
+                  <p className="text-[var(--muted)] mt-1">{load.min}–{load.max} credits</p>
                   <p className="text-slate-500">Overload ceiling {load.overloadMax} (CGPA 3.5+ + Dean approval)</p>
                 </div>
               )
@@ -262,7 +262,7 @@ function SessionsTab({ canManage }: { canManage: boolean }) {
           <div className="overflow-x-auto -mx-4 px-4">
             <table className="w-full text-sm min-w-[640px]">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-slate-200">
+                <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-[var(--border)]">
                   <th className="py-2 pr-3">Session</th>
                   <th className="py-2 pr-3">Semester</th>
                   <th className="py-2 pr-3">Runs</th>
@@ -276,9 +276,9 @@ function SessionsTab({ canManage }: { canManage: boolean }) {
                   const sinceStart = startDate ? Math.floor((Date.now() - startDate.getTime()) / 86400000) : null
                   return (
                     <tr key={s.id} className="border-b border-slate-100">
-                      <td className="py-2 pr-3 font-medium text-slate-900">{s.name}</td>
+                      <td className="py-2 pr-3 font-medium text-[var(--ink)]">{s.name}</td>
                       <td className="py-2 pr-3">{s.semester === 1 ? 'First' : 'Second'}</td>
-                      <td className="py-2 pr-3 text-slate-600 whitespace-nowrap">
+                      <td className="py-2 pr-3 text-[var(--muted)] whitespace-nowrap">
                         {s.startDate ? fmtDate(s.startDate) : '—'} → {s.endDate ? fmtDate(s.endDate) : '—'}
                         {sinceStart !== null && sinceStart >= 0 && (
                           <span className="block text-xs text-slate-400">day {sinceStart} of semester</span>
@@ -366,7 +366,7 @@ function LoadChecker() {
         </Select>
       </Field>
       <Field label="CGPA"><Input className="w-24" inputMode="decimal" value={cgpa} onChange={(e) => setCgpa(e.target.value)} /></Field>
-      <label className="flex items-center gap-1.5 text-xs text-slate-600 pb-2">
+      <label className="flex items-center gap-1.5 text-xs text-[var(--muted)] pb-2">
         <input type="checkbox" className="h-4 w-4 rounded accent-[#0b2a4a]" checked={dean} onChange={(e) => setDean(e.target.checked)} />
         Dean approved the overload
       </label>
@@ -463,7 +463,7 @@ function UnitsTab({ canManage, role }: { canManage: boolean; role: string }) {
                     <Fragment key={u.key}>
                       <li className="py-2 flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <p className="text-sm font-medium text-slate-900">
+                          <p className="text-sm font-medium text-[var(--ink)]">
                             <span className="font-mono text-xs text-slate-500 mr-2">{u.code}</span>{u.title}
                           </p>
                           <p className="text-xs text-slate-500">{u.credits} credits · {u.term || '—'}</p>
@@ -486,7 +486,7 @@ function UnitsTab({ canManage, role }: { canManage: boolean; role: string }) {
                         </div>
                       </li>
                       {open === u.key && (
-                        <li className="py-2 bg-slate-50 border-l-2 border-slate-200 pl-3 text-xs text-slate-600">
+                        <li className="py-2 bg-[var(--surface-2)] border-l-2 border-[var(--border)] pl-3 text-xs text-[var(--muted)]">
                           <p><span className="text-slate-500">Programme:</span> {u.programmeName}</p>
                           <p><span className="text-slate-500">Catalogue block:</span> {u.term || '—'}</p>
                           <p><span className="text-slate-500">Credit hours:</span> {u.credits}</p>
@@ -507,7 +507,7 @@ function UnitsTab({ canManage, role }: { canManage: boolean; role: string }) {
 
       {assignFor && (
         <Modal title={`Assign lecturer — ${assignFor.code}`} onClose={() => setAssignFor(null)}>
-          <p className="text-xs text-slate-600">{assignFor.title}</p>
+          <p className="text-xs text-[var(--muted)]">{assignFor.title}</p>
           <Field label="Lecturer email (the account they sign in with)">
             <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="lecturer@cctsrc.test" />
           </Field>

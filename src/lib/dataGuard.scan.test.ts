@@ -26,6 +26,8 @@ const ALLOWED_FILES = new Set([
   'src/lib/auth/seedDemo.test.ts',
   'src/features/app/AccountPage.tsx', // local export/reset UI; no canonical server fallback
   'src/pages/AdmissionsPages.tsx', // cct:apply-draft allowed; cct:applications local fallback guarded by canUseCanonicalLocalFallback() (demo only)
+  'src/lib/api/notes.ts', // offline-only reflection-note cache, queued to server
+  'src/lib/api/notes.test.ts',
 ])
 
 function walk(dir: string): string[] {
@@ -51,7 +53,7 @@ describe('dataGuard localStorage scan', () => {
       /sessionStorage\s*\[[^\]]+\]\s*=/,
     ]
     const allowedKeyPatterns = [
-      /cct:bar/, /cct:cookie/, /cct:apply-draft/, /cctsrc:voice:/, /lumen:v2:/, /lumen:sync:queue/, /cct:admin:course-draft:/,
+      /cct:bar/, /cct:cookie/, /cct:apply-draft/, /cctsrc:voice:/, /lumen:v2:/, /lumen:sync:queue/, /cct:admin:course-draft:/, /cct:notes:/,
       /DRAFT_KEY/, /\bDRAFT\b/, /VOICE_PREF/, /SYNC_QUEUE/,
     ]
     const canonicalOffenderHints = [/cct:applications/, /cct:admin:v1/, /APPLICATIONS_KEY/, /\bwriteApps\b/, /\breadApps\b/]

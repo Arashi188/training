@@ -90,11 +90,11 @@ export function AdminAuditPage() {
               <tbody>
                 {pageRows.map(r => (
                   <tr key={r.id} className="border-b border-slate-100 align-top">
-                    <td className="py-2 pr-3 whitespace-nowrap text-slate-600">{fmtDateTime(r.at)}</td>
+                    <td className="py-2 pr-3 whitespace-nowrap text-[var(--muted)]">{fmtDateTime(r.at)}</td>
                     <td className="py-2 pr-3">{r.actor}</td>
                     <td className="py-2 pr-3"><Badge>{r.action}</Badge></td>
-                    <td className="py-2 pr-3 font-mono text-xs text-slate-600">{r.entity}<br />{r.entityId}</td>
-                    <td className="py-2 text-slate-700">
+                    <td className="py-2 pr-3 font-mono text-xs text-[var(--muted)]">{r.entity}<br />{r.entityId}</td>
+                    <td className="py-2 text-[var(--muted)]">
                       {r.detail
                         ? (
                           <>
@@ -112,10 +112,10 @@ export function AdminAuditPage() {
                   const r = pageRows.find(x => x.id === open)
                   if (!r) return null
                   return (
-                    <tr className="border-b border-slate-100 bg-slate-50">
+                    <tr className="border-b border-slate-100 bg-[var(--surface-2)]">
                       <td colSpan={5} className="py-3 text-xs">
-                        <p className="font-medium text-slate-600 mb-1">Change detail — {r.action} on {r.entity} ({r.entityId})</p>
-                        <p className="whitespace-pre-wrap text-slate-700">{r.detail}</p>
+                        <p className="font-medium text-[var(--muted)] mb-1">Change detail — {r.action} on {r.entity} ({r.entityId})</p>
+                        <p className="whitespace-pre-wrap text-[var(--muted)]">{r.detail}</p>
                         <p className="text-slate-400 mt-1">by {r.actor} at {fmtDateTime(r.at)}</p>
                       </td>
                     </tr>

@@ -1,7 +1,7 @@
 // Minimal offline queue for progress/quiz/study writes.
 // Stores pending mutations in localStorage and retries when back online.
 
-export type QueuedWrite = { id: string; kind: 'lesson_progress' | 'quiz_attempt' | 'study_day'; payload: any; createdAt: string }
+export type QueuedWrite = { id: string; kind: 'lesson_progress' | 'quiz_attempt' | 'study_day' | 'reflection_note'; payload: any; createdAt: string }
 
 const KEY = 'lumen:sync:queue'
 const EVT = 'cct:sync-queue-changed'

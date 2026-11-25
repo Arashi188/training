@@ -16,10 +16,10 @@ function Toast({ id, message, type='info', onClose }: { id: string; message: str
   const Icon = type === 'success' ? CheckCircle2 : type === 'error' ? AlertCircle : Info
   const color = type === 'success' ? 'text-emerald-600' : type === 'error' ? 'text-rose-600' : 'text-sky-600'
   return (
-    <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-3 flex items-start gap-2">
+    <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl shadow-sm p-3 flex items-start gap-2">
       <Icon size={18} className={color} />
       <p className="text-sm text-slate-800 flex-1">{message}</p>
-      <button onClick={onClose} className="text-slate-400 hover:text-slate-700" aria-label="Dismiss"><X size={16}/></button>
+      <button onClick={onClose} className="text-slate-400 hover:text-[var(--muted)]" aria-label="Dismiss"><X size={16}/></button>
     </div>
   )
 }

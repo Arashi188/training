@@ -41,7 +41,7 @@ function DocList({ paths }: { paths: string[] }) {
         <Fragment key={d.name + i}>
           {i > 0 && ', '}
           {d.url ? (
-            <a className="text-indigo-700 underline" href={d.url} target="_blank" rel="noreferrer">{d.name}</a>
+            <a className="text-[var(--accent-text)] underline" href={d.url} target="_blank" rel="noreferrer">{d.name}</a>
           ) : (
             <span>{d.name}</span>
           )}
@@ -61,7 +61,7 @@ function Checklist({ app }: { app: ApplicationRow }) {
   const done = list.filter((i) => i.done).length
   return (
     <div>
-      <p className="text-xs font-medium text-slate-600 mb-1">
+      <p className="text-xs font-medium text-[var(--muted)] mb-1">
         §2.1 requirements ({done}/{list.length} satisfied)
       </p>
       <ul className="space-y-1">
@@ -69,7 +69,7 @@ function Checklist({ app }: { app: ApplicationRow }) {
           <li key={item.key} className="flex items-start gap-2 text-xs">
             <input
               type="checkbox"
-              className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-[#0b2a4a]"
+              className="mt-0.5 h-4 w-4 rounded border-[var(--border)] accent-[#0b2a4a]"
               checked={item.done}
               aria-label={item.label}
               onChange={(e) => toggle.mutate(
@@ -80,7 +80,7 @@ function Checklist({ app }: { app: ApplicationRow }) {
                 },
               )}
             />
-            <span className={item.done ? 'text-slate-500 line-through' : 'text-slate-700'}>{item.label}</span>
+            <span className={item.done ? 'text-slate-500 line-through' : 'text-[var(--muted)]'}>{item.label}</span>
           </li>
         ))}
       </ul>
@@ -223,7 +223,7 @@ export function AdminApplicationsPage() {
           <div className="overflow-x-auto -mx-4 px-4">
             <table className="w-full text-sm min-w-[900px]">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-slate-200">
+                <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-[var(--border)]">
                   <th className="py-2 pr-3 cursor-pointer select-none" onClick={() => toggleSort('ref')}>Ref{sortIndicator('ref')}</th>
                   <th className="py-2 pr-3 cursor-pointer select-none" onClick={() => toggleSort('name')}>Applicant{sortIndicator('name')}</th>
                   <th className="py-2 pr-3">Programme</th>
@@ -243,14 +243,14 @@ export function AdminApplicationsPage() {
                       <tr className="border-b border-slate-100 align-top">
                         <td className="py-2 pr-3 font-mono text-xs whitespace-nowrap">{a.ref}</td>
                         <td className="py-2 pr-3">
-                          <p className="font-medium text-slate-900">{a.name}</p>
+                          <p className="font-medium text-[var(--ink)]">{a.name}</p>
                           <p className="text-xs text-slate-500">{a.email}</p>
                         </td>
-                        <td className="py-2 pr-3 text-slate-700">
+                        <td className="py-2 pr-3 text-[var(--muted)]">
                           {a.programmeLevel}{a.specialization ? ` · ${a.specialization}` : ''}
                           <span className="block text-xs text-slate-500">{a.mode}</span>
                         </td>
-                        <td className="py-2 pr-3 whitespace-nowrap text-slate-600">
+                        <td className="py-2 pr-3 whitespace-nowrap text-[var(--muted)]">
                           {fmtDate(a.submittedAt)}
                           {expired && !closed && (
                             <span className="block text-xs text-red-600">Expired {fmtDate(expiry ?? undefined)}</span>
@@ -291,7 +291,7 @@ export function AdminApplicationsPage() {
                         </td>
                       </tr>
                       {open === a.ref && (
-                        <tr className="border-b border-slate-100 bg-slate-50/60">
+                        <tr className="border-b border-slate-100 bg-[var(--surface-2)]/60">
                           <td colSpan={7} className="py-3 px-2">
                             <div className="grid md:grid-cols-3 gap-4">
                               <div className="space-y-2">
@@ -307,8 +307,8 @@ export function AdminApplicationsPage() {
                                 {a.faith && <p className="text-xs"><span className="text-slate-500">Faith tradition:</span> {a.faith}</p>}
                                 {!!a.docs?.length && <DocList paths={a.docs} />}
                                 <div className="flex flex-wrap gap-3 pt-1">
-                                  <a className="text-xs text-indigo-700 underline" href={`mailto:${a.email}?subject=${encodeURIComponent(`CCTSRC application ${a.ref}`)}`}>Email applicant</a>
-                                  <a className="text-xs text-indigo-700 underline" target="_blank" rel="noreferrer"
+                                  <a className="text-xs text-[var(--accent-text)] underline" href={`mailto:${a.email}?subject=${encodeURIComponent(`CCTSRC application ${a.ref}`)}`}>Email applicant</a>
+                                  <a className="text-xs text-[var(--accent-text)] underline" target="_blank" rel="noreferrer"
                                      href={waLink(a.phone || undefined, `Hello ${a.name}, regarding your CCTSRC application ${a.ref}…`)}>WhatsApp</a>
                                 </div>
                               </div>
@@ -353,7 +353,7 @@ export function AdminApplicationsPage() {
 
       {admitFor && (
         <Modal title={`Admit ${admitFor.name} (${admitFor.ref})`} onClose={() => setAdmitFor(null)}>
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-[var(--muted)]">
             Choose the §2.2 classification. This creates a student record with a generated student ID and marks the application “Admitted”.
           </p>
           <Field label="Classification of admission (§2.2)">
@@ -364,7 +364,7 @@ export function AdminApplicationsPage() {
               {CLASSIFICATIONS.map((c) => <option key={c} value={c}>{CLASSIFICATION_INFO[c].label}</option>)}
             </Select>
           </Field>
-          <p className="text-xs bg-slate-50 border border-slate-200 rounded-lg p-2">
+          <p className="text-xs bg-[var(--surface-2)] border border-[var(--border)] rounded-lg p-2">
             {CLASSIFICATION_INFO[admitForm.classification].condition}
           </p>
           {admitForm.classification === 'provisional' && (
@@ -391,15 +391,15 @@ export function AdminApplicationsPage() {
 
       {claimInfo && (
         <Modal title={`Student record created — ${claimInfo.studentId}`} onClose={() => setClaimInfo(null)}>
-          <p className="text-xs text-slate-600">Share this one-time claim code with the admitted learner so they can link their portal account. It is shown once.</p>
-          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-sm space-y-1">
+          <p className="text-xs text-[var(--muted)]">Share this one-time claim code with the admitted learner so they can link their portal account. It is shown once.</p>
+          <div className="bg-[var(--surface-2)] border border-[var(--border)] rounded-lg p-3 text-sm space-y-1">
             <p><span className="text-slate-500">Student ID:</span> <span className="font-mono font-semibold">{claimInfo.studentId}</span></p>
             <p><span className="text-slate-500">Claim code:</span> <span className="font-mono font-semibold tracking-wide">{claimInfo.claimCode}</span></p>
             {claimInfo.expiresAt && <p className="text-xs text-slate-500">Expires: {fmtDate(claimInfo.expiresAt)}</p>}
           </div>
           <div className="flex flex-wrap gap-3 pt-1">
-            <a className="text-xs text-indigo-700 underline" href={`mailto:${claimInfo.email}?subject=${encodeURIComponent('CCTSRC student record claim details')}&body=${encodeURIComponent(`Hello ${claimInfo.name},\n\nYour student record has been created.\nStudent ID: ${claimInfo.studentId}\nClaim code: ${claimInfo.claimCode}\n\nSign in to the portal and use "Link my student record" with these details.`)}`}>Email claim details</a>
-            <a className="text-xs text-indigo-700 underline" target="_blank" rel="noreferrer" href={waLink(claimInfo.phone || undefined, `Hello ${claimInfo.name}, your CCTSRC student ID is ${claimInfo.studentId} and claim code is ${claimInfo.claimCode}. Sign in to the portal and use "Link my student record".`)}>WhatsApp</a>
+            <a className="text-xs text-[var(--accent-text)] underline" href={`mailto:${claimInfo.email}?subject=${encodeURIComponent('CCTSRC student record claim details')}&body=${encodeURIComponent(`Hello ${claimInfo.name},\n\nYour student record has been created.\nStudent ID: ${claimInfo.studentId}\nClaim code: ${claimInfo.claimCode}\n\nSign in to the portal and use "Link my student record" with these details.`)}`}>Email claim details</a>
+            <a className="text-xs text-[var(--accent-text)] underline" target="_blank" rel="noreferrer" href={waLink(claimInfo.phone || undefined, `Hello ${claimInfo.name}, your CCTSRC student ID is ${claimInfo.studentId} and claim code is ${claimInfo.claimCode}. Sign in to the portal and use "Link my student record".`)}>WhatsApp</a>
           </div>
           <div className="flex justify-end pt-2"><Btn onClick={() => setClaimInfo(null)}>Done</Btn></div>
         </Modal>

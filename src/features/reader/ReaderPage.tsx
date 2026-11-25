@@ -15,6 +15,9 @@ import { useCourseBySlug } from '../../lib/courses/useCourseCatalog'
 import { TutorDrawer } from './TutorDrawer'
 import { SyncQueueIndicator } from '../../components/SyncQueueIndicator'
 import { upsertLessonProgress, upsertQuizAttempt, upsertStudyDay } from '../../lib/api/portal'
+import { replayQueuedNote } from '../../lib/api/notes'
+import { ReflectionNotes } from './ReflectionNotes'
+import { isStagingLabel, demoMode } from '../../lib/env'
 
 export function ReaderPage() {
   const params = useParams()
@@ -59,6 +62,8 @@ export function ReaderPage() {
   const isComplete = lesson ? completed.includes(lesson.id) : false
   const totalL = course ? courseLessonCount(course) : 0
   const pct = totalL ? Math.round((completed.length / totalL) * 100) : 0
+  const lessonQuizIds = (lesson?.blocks || []).filter((b: any) => b.type === 'quiz').map((b: any) => b.quiz.id as string)
+  const quizCorrect = lessonQuizIds.filter(id => quizAnswers[id]?.checked && quizAnswers[id]?.correct).length
   const [openCh, setOpenCh] = useState<string | null>(lesson?.chapterId ?? null)
 
   useEffect(() => { if (lesson?.chapterId) setOpenCh(lesson.chapterId) }, [lesson?.chapterId])
@@ -110,6 +115,7 @@ export function ReaderPage() {
     if (item.kind === 'lesson_progress') await upsertLessonProgress({ user_id: user.id, ...item.payload })
     else if (item.kind === 'quiz_attempt') await upsertQuizAttempt({ user_id: user.id, ...item.payload })
     else if (item.kind === 'study_day') await upsertStudyDay({ user_id: user.id, ...item.payload })
+    else if (item.kind === 'reflection_note') await replayQueuedNote(item.payload)
     else throw new Error('Unknown queue item')
   }, [user?.id])
 
@@ -174,18 +180,18 @@ export function ReaderPage() {
       <div className="min-h-screen flex items-center justify-center px-4">
         <div className="text-center max-w-md">
           <h1 className="text-2xl font-semibold mb-2">Could not load course</h1>
-          <p className="text-slate-600 mb-4">{(error as any)?.message || 'We could not load this course from the server. Please try again.'}</p>
+          <p className="text-[var(--muted)] mb-4">{(error as any)?.message || 'We could not load this course from the server. Please try again.'}</p>
           <div className="flex items-center justify-center gap-3">
-            <button onClick={() => refetch?.()} className="h-10 px-4 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">Retry</button>
-            <Link to="/courses" className="text-indigo-700 underline">Back to courses</Link>
+            <button onClick={() => refetch?.()} className="h-10 px-4 rounded-lg bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]">Retry</button>
+            <Link to="/courses" className="text-[var(--accent-text)] underline">Back to courses</Link>
           </div>
         </div>
       </div>
     )
   }
   if (!course || !lesson) {
-    if (isLoading) return <div className="min-h-screen flex items-center justify-center"><p className="text-slate-600">Loading lesson…</p></div>
-    return <div className="min-h-screen flex items-center justify-center"><div className="text-center"><h1 className="text-2xl font-semibold mb-2">Lesson not found</h1><Link to="/courses" className="text-indigo-700 underline">Back to courses</Link></div></div>
+    if (isLoading) return <div className="min-h-screen flex items-center justify-center"><p className="text-[var(--muted)]">Loading lesson…</p></div>
+    return <div className="min-h-screen flex items-center justify-center"><div className="text-center"><h1 className="text-2xl font-semibold mb-2">Lesson not found</h1><Link to="/courses" className="text-[var(--accent-text)] underline">Back to courses</Link></div></div>
   }
 
   const unanswered = lesson.blocks.filter(b => b.type === 'quiz').map(b => (b as any).quiz.id).filter(id => !quizAnswers[id]?.checked)
@@ -216,59 +222,70 @@ export function ReaderPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900" onKeyDownCapture={(e) => onKeyDown(e.nativeEvent)}>
-      <div className="fixed top-0 left-0 right-0 h-1 bg-slate-200 z-40"><div className="h-full bg-indigo-600 transition-[width] duration-150" style={{ width: `${scrollPct}%` }} /></div>
-      <header className="sticky top-1 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div className="min-h-screen bg-[var(--surface-2)] text-[var(--ink)]" onKeyDownCapture={(e) => onKeyDown(e.nativeEvent)}>
+      <div className="fixed top-0 left-0 right-0 h-1 bg-slate-200 z-40"><div className="h-full bg-[var(--accent)] transition-[width] duration-150" style={{ width: `${scrollPct}%` }} /></div>
+      <header className="sticky top-1 z-30 border-b border-[var(--border)] bg-white/95 backdrop-blur">
         <div className="px-3 sm:px-4 h-14 flex items-center gap-2">
-          <button className="lg:hidden h-10 w-10 inline-flex items-center justify-center rounded-lg hover:bg-slate-100" onClick={() => setSidebarOpen(true)} aria-label="Open lessons"><Menu size={20} /></button>
-          <div className="flex-1 min-w-0 text-sm text-slate-600 truncate">
-            <Link to={`/courses/${course.slug}`} className="hover:text-slate-900">{course.title}</Link>
-            <span className="mx-1">›</span><span className="text-slate-700">{lesson.chapterTitle}</span>
-            <span className="mx-1">›</span><span className="text-slate-900 font-medium truncate">{lesson.title}</span>
+          <button className="lg:hidden h-10 w-10 inline-flex items-center justify-center rounded-lg hover:bg-[var(--surface-2)]" onClick={() => setSidebarOpen(true)} aria-label="Open lessons"><Menu size={20} /></button>
+          <Link to="/courses" className="hidden sm:inline-flex h-9 px-3 items-center rounded-lg border border-[var(--border)] text-xs text-[var(--muted)] hover:bg-[var(--surface-2)]" data-testid="reader-back-catalog">← Catalog</Link>
+          <div className="flex-1 min-w-0 text-sm text-[var(--muted)] truncate">
+            <Link to={`/courses/${course.slug}`} className="hover:text-[var(--ink)]">{course.title}</Link>
+            <span className="mx-1">›</span><span className="text-[var(--muted)]">{lesson.chapterTitle}</span>
+            <span className="mx-1">›</span><span className="text-[var(--ink)] font-medium truncate">{lesson.title}</span>
+            <div className="mt-1 flex items-center gap-2" aria-label={`Course completion ${pct}%`} data-testid="reader-completion">
+              <div className="h-1.5 w-24 rounded-full bg-[var(--surface-2)] overflow-hidden"><div className="h-full bg-[var(--accent)]" style={{ width: `${pct}%` }} /></div>
+              <span className="text-[11px] text-[var(--muted)]">{pct}% complete</span>
+            </div>
           </div>
           <div className="flex items-center gap-1">
-            <button onClick={() => setTutorOpen(true)} className="h-10 px-3 inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-sm" aria-label="Ask tutor"><Bot size={16} /><span className="hidden sm:inline">Ask tutor</span></button>
-            <div className="hidden sm:flex items-center border border-slate-300 rounded-lg overflow-hidden text-xs">
-              {(['s', 'm', 'l'] as const).map(s => <button key={s} onClick={() => setTextSize(s)} className={`px-2 h-8 ${prefs.textSize === s ? 'bg-slate-900 text-white' : 'hover:bg-slate-100'}`}>{s.toUpperCase()}</button>)}
+            {course.certificateEnabled !== false && (isStagingLabel || demoMode) && (
+              <button type="button" disabled title="Coming next (Phase 8B)"
+                className="hidden md:inline-flex h-9 px-3 items-center rounded-lg border border-[var(--border)] text-xs text-[var(--muted)] disabled:opacity-60" data-testid="reader-certificate-link">
+                Certificate · Coming next
+              </button>
+            )}
+            <button onClick={() => setTutorOpen(true)} className="h-10 px-3 inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-[var(--surface-2)] text-[var(--accent-text)] hover:bg-indigo-100 text-sm" aria-label="Ask tutor"><Bot size={16} /><span className="hidden sm:inline">Ask tutor</span></button>
+            <div className="hidden sm:flex items-center border border-[var(--border)] rounded-lg overflow-hidden text-xs" role="group" aria-label="Font size">
+              {(['s', 'm', 'l'] as const).map(s => <button key={s} onClick={() => setTextSize(s)} aria-label={`Font size ${s === 's' ? 'Small' : s === 'm' ? 'Medium' : 'Large'}`} className={`px-2 h-8 ${prefs.textSize === s ? 'bg-[var(--ink)] text-white' : 'hover:bg-[var(--surface-2)]'}`}>{s.toUpperCase()}</button>)}
             </div>
-            <button onClick={() => setHelpOpen(v => !v)} className="h-10 w-10 inline-flex items-center justify-center rounded-lg hover:bg-slate-100" aria-label="Shortcuts"><HelpCircle size={18} /></button>
-            <button onClick={() => setFocusMode(!prefs.focusMode)} className="h-10 w-10 inline-flex items-center justify-center rounded-lg hover:bg-slate-100" aria-label="Toggle focus mode">{prefs.focusMode ? <Minimize2 size={18} /> : <Maximize2 size={18} />}</button>
+            <button onClick={() => setHelpOpen(v => !v)} className="h-10 w-10 inline-flex items-center justify-center rounded-lg hover:bg-[var(--surface-2)]" aria-label="Shortcuts"><HelpCircle size={18} /></button>
+            <button onClick={() => setFocusMode(!prefs.focusMode)} className="h-10 w-10 inline-flex items-center justify-center rounded-lg hover:bg-[var(--surface-2)]" aria-label="Toggle focus mode">{prefs.focusMode ? <Minimize2 size={18} /> : <Maximize2 size={18} />}</button>
           </div>
         </div>
-        {helpOpen && <div className="absolute right-3 top-14 bg-white border border-slate-200 rounded-xl shadow-sm p-3 text-sm w-64 z-40"><p className="font-medium mb-1">Keyboard shortcuts</p><ul className="text-slate-700 space-y-1"><li><kbd className="px-1 border rounded">←</kbd>/<kbd className="px-1 border rounded">→</kbd> Previous/Next</li><li><kbd className="px-1 border rounded">M</kbd> Mark complete</li><li><kbd className="px-1 border rounded">F</kbd> Focus mode</li><li><kbd className="px-1 border rounded">P</kbd> Play/pause read-aloud</li><li><kbd className="px-1 border rounded">T</kbd> Open tutor</li></ul></div>}
+        {helpOpen && <div className="absolute right-3 top-14 bg-[var(--surface)] border border-[var(--border)] rounded-xl shadow-sm p-3 text-sm w-64 z-40"><p className="font-medium mb-1">Keyboard shortcuts</p><ul className="text-[var(--muted)] space-y-1"><li><kbd className="px-1 border rounded">←</kbd>/<kbd className="px-1 border rounded">→</kbd> Previous/Next</li><li><kbd className="px-1 border rounded">M</kbd> Mark complete</li><li><kbd className="px-1 border rounded">F</kbd> Focus mode</li><li><kbd className="px-1 border rounded">P</kbd> Play/pause read-aloud</li><li><kbd className="px-1 border rounded">T</kbd> Open tutor</li></ul></div>}
       </header>
 
       <div className="flex">
-        {!prefs.focusMode && <aside className="hidden lg:block w-80 shrink-0 border-r border-slate-200 bg-white sticky top-[calc(3.5rem+4px)] h-[calc(100vh-3.5rem-4px)] overflow-auto">
+        {!prefs.focusMode && <aside className="hidden lg:block w-80 shrink-0 border-r border-[var(--border)] bg-[var(--surface)] sticky top-[calc(3.5rem+4px)] h-[calc(100vh-3.5rem-4px)] overflow-auto">
           <Sidebar course={course} currentId={lesson.id} progress={progress} purchases={purchases} enrollments={enrollments} openCh={openCh} setOpenCh={setOpenCh} pct={pct} />
         </aside>}
         <main className="flex-1 min-w-0">
           <div className="mx-auto max-w-[68ch] px-4 sm:px-6 py-8 pb-28">
             <div className="mb-6">
-              <p className="text-sm text-indigo-700 font-medium mb-1">{lesson.chapterTitle}</p>
-              <h1 className="text-3xl sm:text-4xl font-semibold text-slate-900 leading-tight mb-2">{lesson.title}</h1>
-              <p className="text-sm text-slate-600">{lessonMinutes(lesson)} min read · {lesson.chapterTitle}</p>
+              <p className="text-sm text-[var(--accent-text)] font-medium mb-1">{lesson.chapterTitle}</p>
+              <h1 className="text-3xl sm:text-4xl font-semibold text-[var(--ink)] leading-tight mb-2">{lesson.title}</h1>
+              <p className="text-sm text-[var(--muted)]">{lessonMinutes(lesson)} min read · {lesson.chapterTitle}</p>
             </div>
 
             {needsLoginForNonPreview ? (
-              <div className="border border-slate-200 rounded-xl bg-white p-6 text-center"><Lock className="mx-auto text-slate-500 mb-3" /><h2 className="text-xl font-semibold mb-2">Sign in to continue</h2><p className="text-slate-600 mb-4">Create a free account or sign in to access this lesson and save your progress.</p><div className="flex gap-2 justify-center"><Link to={`/login?next=${encodeURIComponent(`/learn/${course.slug}/${lesson.id}`)}`} className="h-10 px-4 inline-flex items-center rounded-lg bg-indigo-600 text-white">Sign in</Link><Link to={`/signup?next=${encodeURIComponent(`/learn/${course.slug}/${lesson.id}`)}`} className="h-10 px-4 inline-flex items-center rounded-lg border border-slate-300">Sign up free</Link></div></div>
+              <div className="border border-[var(--border)] rounded-xl bg-[var(--surface)] p-6 text-center"><Lock className="mx-auto text-slate-500 mb-3" /><h2 className="text-xl font-semibold mb-2">Sign in to continue</h2><p className="text-[var(--muted)] mb-4">Create a free account or sign in to access this lesson and save your progress.</p><div className="flex gap-2 justify-center"><Link to={`/login?next=${encodeURIComponent(`/learn/${course.slug}/${lesson.id}`)}`} className="h-10 px-4 inline-flex items-center rounded-lg bg-[var(--accent)] text-white">Sign in</Link><Link to={`/signup?next=${encodeURIComponent(`/learn/${course.slug}/${lesson.id}`)}`} className="h-10 px-4 inline-flex items-center rounded-lg border border-[var(--border)]">Sign up free</Link></div></div>
             ) : !canRead ? (
-              <div className="relative border border-slate-200 rounded-xl overflow-hidden bg-white">
+              <div className="relative border border-[var(--border)] rounded-xl overflow-hidden bg-[var(--surface)]">
                 <div className="p-5">
                   {lesson.blocks.slice(0, 2).map((b, i) => <BlockView key={i} block={b} index={i} />)}
                 </div>
                 <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-white via-white/95 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-5 text-center">
-                  <div className="inline-flex flex-col items-center gap-3 bg-white/90 backdrop-blur border border-slate-200 rounded-xl p-5 shadow-sm">
+                  <div className="inline-flex flex-col items-center gap-3 bg-white/90 backdrop-blur border border-[var(--border)] rounded-xl p-5 shadow-sm">
                     <Lock className="text-slate-500" />
-                    <div><p className="font-semibold">This lesson is part of a paid course</p><p className="text-sm text-slate-600">Purchase the course to unlock all lessons and track your progress.</p></div>
-                    <div className="flex gap-2"><button onClick={() => { useLmsStore.getState().addToCart(course.id); nav(`/courses/${course.slug}`) }} className="h-10 px-4 rounded-lg bg-slate-900 text-white hover:bg-slate-800">Add to cart</button><button onClick={() => { useLmsStore.getState().addToCart(course.id); nav(`/courses/${course.slug}`) }} className="h-10 px-4 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">Buy now</button></div>
+                    <div><p className="font-semibold">This lesson is part of a paid course</p><p className="text-sm text-[var(--muted)]">Purchase the course to unlock all lessons and track your progress.</p></div>
+                    <div className="flex gap-2"><button onClick={() => { useLmsStore.getState().addToCart(course.id); nav(`/courses/${course.slug}`) }} className="h-10 px-4 rounded-lg bg-slate-900 text-white hover:bg-slate-800">Add to cart</button><button onClick={() => { useLmsStore.getState().addToCart(course.id); nav(`/courses/${course.slug}`) }} className="h-10 px-4 rounded-lg bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]">Buy now</button></div>
                   </div>
                 </div>
               </div>
             ) : (
               <>
-                {showSignupBanner && <div className="mb-4 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-900 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"><span>Sign up free to save your progress, track quizzes, and pick up where you left off.</span><div className="flex gap-2"><Link to={`/signup?next=${encodeURIComponent(`/learn/${course.slug}/${lesson.id}`)}`} className="h-9 px-3 inline-flex items-center rounded-lg bg-indigo-600 text-white">Sign up free</Link><Link to={`/login?next=${encodeURIComponent(`/learn/${course.slug}/${lesson.id}`)}`} className="h-9 px-3 inline-flex items-center rounded-lg border border-indigo-300">Sign in</Link></div></div>}
+                {showSignupBanner && <div className="mb-4 rounded-xl border border-indigo-200 bg-[var(--surface-2)] p-3 text-sm text-indigo-900 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"><span>Sign up free to save your progress, track quizzes, and pick up where you left off.</span><div className="flex gap-2"><Link to={`/signup?next=${encodeURIComponent(`/learn/${course.slug}/${lesson.id}`)}`} className="h-9 px-3 inline-flex items-center rounded-lg bg-[var(--accent)] text-white">Sign up free</Link><Link to={`/login?next=${encodeURIComponent(`/learn/${course.slug}/${lesson.id}`)}`} className="h-9 px-3 inline-flex items-center rounded-lg border border-[var(--accent)]">Sign in</Link></div></div>}
                 <div className="mb-6">
                   <ReadAloudPlayer controller={controller} courseVoiceEnabled={courseVoiceEnabled} lessonTitle={lesson.title} />
                 </div>
@@ -278,32 +295,34 @@ export function ReaderPage() {
                     return <BlockView key={i} block={b} index={i} speech={bs && bs.kind !== 'skip' ? { currentSentId, onListenFrom, sentences: bs.sentences?.map(s => ({ id: s.id, display: s.display })) } : { currentSentId: null }} />
                   })}
                 </article>
+                {user && <ReflectionNotes courseKey={course.id} chapterId={lesson.chapterId} lessonId={lesson.id} />}
               </>
             )}
 
-            {canRead && user && <div className="mt-10 pt-6 border-t border-slate-200 space-y-4">
+            {canRead && user && <div className="mt-10 pt-6 border-t border-[var(--border)] space-y-4">
               <SyncQueueIndicator handler={handleSyncQueueItem} />
+              {lessonQuizIds.length > 0 && <p className="text-sm text-[var(--muted)]" data-testid="reader-chapter-score">Chapter knowledge check: <strong className="text-[var(--ink)]">{quizCorrect} / {lessonQuizIds.length}</strong> correct</p>}
               {nudge && !isComplete && unanswered.length > 0 && <div className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3">You have unanswered knowledge checks in this lesson — consider trying them before moving on. (You can still mark this lesson complete.)</div>}
               {completed.length === totalL && <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900"><p className="font-semibold">Course finished</p><p className="text-sm">You’ve completed every lesson in this course. Great work.</p><Link to="/dashboard" className="inline-flex mt-2 text-sm text-emerald-800 underline">Back to dashboard</Link></div>}
               <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
-                <button onClick={toggle} className={`h-11 px-5 rounded-lg font-medium inline-flex items-center justify-center gap-2 ${isComplete ? 'bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-50' : 'bg-emerald-600 text-white hover:bg-emerald-700'}`}>
+                <button onClick={toggle} className={`h-11 px-5 rounded-lg font-medium inline-flex items-center justify-center gap-2 ${isComplete ? 'bg-[var(--surface)] border border-emerald-300 text-emerald-700 hover:bg-emerald-50' : 'bg-emerald-600 text-white hover:bg-emerald-700'}`}>
                   <CheckCircle2 size={18} />{isComplete ? 'Completed (undo)' : 'Mark as Complete'}
                 </button>
                 <div className="flex gap-2">
-                  <button onClick={() => go(-1)} disabled={idx === 0} className="flex-1 sm:flex-none h-11 px-4 rounded-lg border border-slate-300 hover:bg-slate-50 disabled:opacity-40 inline-flex items-center justify-center gap-1"><ChevronLeft size={16} /> <span className="truncate max-w-[10rem]">{idx > 0 ? flat[idx - 1].title : 'Previous'}</span></button>
-                  <button onClick={() => go(1)} disabled={idx === flat.length - 1} className="flex-1 sm:flex-none h-11 px-4 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-40 inline-flex items-center justify-center gap-1"><span className="truncate max-w-[10rem]">{idx < flat.length - 1 ? flat[idx + 1].title : 'Next'}</span> <ChevronRight size={16} /></button>
+                  <button onClick={() => go(-1)} disabled={idx === 0} className="flex-1 sm:flex-none h-11 px-4 rounded-lg border border-[var(--border)] hover:bg-[var(--surface-2)] disabled:opacity-40 inline-flex items-center justify-center gap-1"><ChevronLeft size={16} /> <span className="truncate max-w-[10rem]">{idx > 0 ? flat[idx - 1].title : 'Previous'}</span></button>
+                  <button onClick={() => go(1)} disabled={idx === flat.length - 1} className="flex-1 sm:flex-none h-11 px-4 rounded-lg bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] disabled:opacity-40 inline-flex items-center justify-center gap-1"><span className="truncate max-w-[10rem]">{idx < flat.length - 1 ? flat[idx + 1].title : 'Next'}</span> <ChevronRight size={16} /></button>
                 </div>
               </div>
             </div>}
           </div>
         </main>
-        {!prefs.focusMode && headings.length > 0 && <aside className="hidden xl:block w-56 shrink-0 sticky top-[calc(3.5rem+4px)] h-[calc(100vh-3.5rem-4px)] overflow-auto p-4 border-l border-slate-200 bg-slate-50/50">
+        {!prefs.focusMode && headings.length > 0 && <aside className="hidden xl:block w-56 shrink-0 sticky top-[calc(3.5rem+4px)] h-[calc(100vh-3.5rem-4px)] overflow-auto p-4 border-l border-[var(--border)] bg-[var(--surface-2)]/50">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">On this page</p>
-          <ul className="space-y-1 text-sm">{headings.map(h => <li key={h}><a href={`#${slugify(h)}`} className="text-slate-600 hover:text-slate-900">{h}</a></li>)}</ul>
+          <ul className="space-y-1 text-sm">{headings.map(h => <li key={h}><a href={`#${slugify(h)}`} className="text-[var(--muted)] hover:text-[var(--ink)]">{h}</a></li>)}</ul>
         </aside>}
       </div>
 
-      {sidebarOpen && <div className="fixed inset-0 z-40 lg:hidden"><div className="absolute inset-0 bg-slate-900/40" onClick={() => setSidebarOpen(false)} /><aside className="absolute left-0 top-0 h-full w-[min(92vw,340px)] bg-white border-r border-slate-200 shadow-xl flex flex-col"><div className="p-3 border-b border-slate-200 flex items-center justify-between"><span className="font-semibold">Lessons</span><button onClick={() => setSidebarOpen(false)} className="h-10 w-10 inline-flex items-center justify-center rounded-lg hover:bg-slate-100"><X size={18} /></button></div><div className="flex-1 overflow-auto"><Sidebar course={course} currentId={lesson.id} progress={progress} purchases={purchases} enrollments={enrollments} openCh={openCh} setOpenCh={setOpenCh} pct={pct} onNav={() => setSidebarOpen(false)} /></div></aside></div>}
+      {sidebarOpen && <div className="fixed inset-0 z-40 lg:hidden"><div className="absolute inset-0 bg-slate-900/40" onClick={() => setSidebarOpen(false)} /><aside className="absolute left-0 top-0 h-full w-[min(92vw,340px)] bg-[var(--surface)] border-r border-[var(--border)] shadow-xl flex flex-col"><div className="p-3 border-b border-[var(--border)] flex items-center justify-between"><span className="font-semibold">Lessons</span><button onClick={() => setSidebarOpen(false)} className="h-10 w-10 inline-flex items-center justify-center rounded-lg hover:bg-[var(--surface-2)]"><X size={18} /></button></div><div className="flex-1 overflow-auto"><Sidebar course={course} currentId={lesson.id} progress={progress} purchases={purchases} enrollments={enrollments} openCh={openCh} setOpenCh={setOpenCh} pct={pct} onNav={() => setSidebarOpen(false)} /></div></aside></div>}
       <TutorDrawer
         open={tutorOpen}
         onClose={() => setTutorOpen(false)}
@@ -322,10 +341,10 @@ function Sidebar({ course, currentId, progress, purchases, enrollments = [], ope
   const completed: string[] = progress[course.id]?.completedLessonIds ?? []
   return (
     <div className="p-4">
-      <Link to={`/courses/${course.slug}`} className="font-semibold text-slate-900 hover:text-indigo-700 block mb-2">{course.title}</Link>
+      <Link to={`/courses/${course.slug}`} className="font-semibold text-[var(--ink)] hover:text-[var(--accent-text)] block mb-2">{course.title}</Link>
       <div className="mb-4">
-        <div className="flex justify-between text-xs text-slate-600 mb-1"><span>Overall progress</span><span>{pct}%</span></div>
-        <div className="h-2 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-indigo-600" style={{ width: `${pct}%` }} /></div>
+        <div className="flex justify-between text-xs text-[var(--muted)] mb-1"><span>Overall progress</span><span>{pct}%</span></div>
+        <div className="h-2 bg-[var(--surface-2)] rounded-full overflow-hidden"><div className="h-full bg-[var(--accent)]" style={{ width: `${pct}%` }} /></div>
       </div>
       <div className="space-y-2">
         {course.chapters.map((ch: any) => {
@@ -334,10 +353,10 @@ function Sidebar({ course, currentId, progress, purchases, enrollments = [], ope
           const chPct = ids.length ? Math.round((done / ids.length) * 100) : 0
           const open = openCh === ch.id
           return (
-            <div key={ch.id} className="border border-slate-200 rounded-xl overflow-hidden">
-              <button onClick={() => setOpenCh(open ? null : ch.id)} className="w-full p-3 flex items-center gap-2 text-left hover:bg-slate-50" aria-expanded={open}>
+            <div key={ch.id} className="border border-[var(--border)] rounded-xl overflow-hidden">
+              <button onClick={() => setOpenCh(open ? null : ch.id)} className="w-full p-3 flex items-center gap-2 text-left hover:bg-[var(--surface-2)]" aria-expanded={open}>
                 <svg viewBox="0 0 36 36" className="h-8 w-8 shrink-0"><circle cx="18" cy="18" r="15" fill="none" stroke="#e2e8f0" strokeWidth="4" /><circle cx="18" cy="18" r="15" fill="none" stroke="#4f46e5" strokeWidth="4" strokeDasharray={`${chPct * 0.942} 100`} strokeLinecap="round" transform="rotate(-90 18 18)" /></svg>
-                <div className="flex-1 min-w-0"><p className="text-sm font-medium text-slate-900 truncate">{ch.title}</p><p className="text-xs text-slate-600">{done}/{ids.length} lessons</p></div>
+                <div className="flex-1 min-w-0"><p className="text-sm font-medium text-[var(--ink)] truncate">{ch.title}</p><p className="text-xs text-[var(--muted)]">{done}/{ids.length} lessons</p></div>
                 <ChevronDown size={16} className={`text-slate-500 transition-transform ${open ? 'rotate-180' : ''}`} />
               </button>
               {open && <ul className="pb-2 px-2 space-y-0.5">
@@ -346,8 +365,8 @@ function Sidebar({ course, currentId, progress, purchases, enrollments = [], ope
                   const isCurrent = l.id === currentId
                   const locked = !l.isPreview && !entitled
                   const Icon = isDone ? CheckCircle2 : isCurrent ? Circle : locked ? Lock : Eye
-                  const color = isDone ? 'text-emerald-600' : isCurrent ? 'text-indigo-600' : locked ? 'text-slate-400' : 'text-slate-400'
-                  const row = <div className={`flex items-start gap-2 p-2 rounded-lg text-sm ${isCurrent ? 'bg-indigo-50 text-indigo-900' : 'hover:bg-slate-50 text-slate-700'}`}>
+                  const color = isDone ? 'text-emerald-600' : isCurrent ? 'text-[var(--accent-text)]' : locked ? 'text-slate-400' : 'text-slate-400'
+                  const row = <div className={`flex items-start gap-2 p-2 rounded-lg text-sm ${isCurrent ? 'bg-[var(--surface-2)] text-indigo-900' : 'hover:bg-[var(--surface-2)] text-[var(--muted)]'}`}>
                     <Icon size={16} className={`mt-0.5 shrink-0 ${color}`} />
                     <div className="min-w-0 flex-1"><p className="leading-snug">{l.title}</p><p className="text-xs text-slate-500">{lessonMinutes(l)} min {l.isPreview && !entitled ? '· Preview' : ''}</p></div>
                   </div>

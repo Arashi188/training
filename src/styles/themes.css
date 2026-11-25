@@ -1,0 +1,99 @@
+/*
+ * CCTSRC theme tokens. Every themed component uses these variables only.
+ * Select a preset with data-theme on <html> (see src/lib/theme.ts).
+ * Reading text always uses Inter regardless of the display font.
+ */
+
+:root,
+[data-theme='scholar'] {
+  color-scheme: light;
+  --bg: #fffdf7;
+  --surface: #ffffff;
+  --surface-2: #f5f1e8;
+  --ink: #0b2a4a;
+  --ink-2: #123a63;
+  --muted: #4c5c6e;
+  --border: #e3dccd;
+  --accent: #d4a017;
+  --accent-hover: #b98610;
+  --accent-text: #8a6200;
+  --accent-contrast: #0b2a4a;
+  --heading-font: 'Fraunces', 'Source Serif 4', Georgia, serif;
+  --reading-font: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
+  --radius: 0.75rem;
+  --radius-lg: 1rem;
+  --shadow: 0 1px 2px rgb(11 42 74 / 0.06), 0 8px 24px rgb(11 42 74 / 0.06);
+  --ring: #b98610;
+}
+
+[data-theme='modern'] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --ink: #0f172a;
+  --ink-2: #1e293b;
+  --muted: #526075;
+  --border: #e2e8f0;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-text: #4338ca;
+  --accent-contrast: #ffffff;
+  --heading-font: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
+  --reading-font: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
+  --radius: 1rem;
+  --radius-lg: 1.25rem;
+  --shadow: 0 1px 2px rgb(15 23 42 / 0.05), 0 10px 28px rgb(15 23 42 / 0.08);
+  --ring: #4f46e5;
+}
+
+[data-theme='warm'] {
+  color-scheme: light;
+  --bg: #fffaf3;
+  --surface: #fffdf9;
+  --surface-2: #f7ede2;
+  --ink: #1f3d2b;
+  --ink-2: #2d5540;
+  --muted: #4f6255;
+  --border: #eadfd2;
+  --accent: #a8421f;
+  --accent-hover: #873317;
+  --accent-text: #8f3518;
+  --accent-contrast: #ffffff;
+  --heading-font: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
+  --reading-font: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
+  --radius: 1.25rem;
+  --radius-lg: 1.5rem;
+  --shadow: 0 2px 4px rgb(80 50 30 / 0.06), 0 12px 30px rgb(80 50 30 / 0.08);
+  --ring: #a8421f;
+}
+
+/* Accent surfaces use the correct contrast colour for the chosen theme. */
+[class*='bg-[var(--accent)]'].text-white { color: var(--accent-contrast); }
+
+/* Semantic status colours are stable across themes. */
+:root {
+  --ok: #047857;
+  --ok-bg: #ecfdf5;
+  --warn: #b45309;
+  --warn-bg: #fffbeb;
+  --danger: #b91c1c;
+  --danger-bg: #fef2f2;
+}
+
+/* Skeleton shimmer used by loading states. */
+@keyframes cct-shimmer {
+  0% { opacity: 0.55; }
+  50% { opacity: 1; }
+  100% { opacity: 0.55; }
+}
+.cct-skeleton { animation: cct-shimmer 1.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

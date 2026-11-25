@@ -166,7 +166,7 @@ export function AdminStaffPage() {
             <div className="overflow-x-auto -mx-4 px-4">
               <table className="w-full text-sm min-w-[640px]">
                 <thead>
-                  <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-slate-200">
+                  <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-[var(--border)]">
                     <th className="py-2 pr-3 cursor-pointer select-none" onClick={() => toggleSort('name')}>Name{sortIndicator('name')}</th>
                     <th className="py-2 pr-3 cursor-pointer select-none" onClick={() => toggleSort('email')}>Email{sortIndicator('email')}</th>
                     <th className="py-2 pr-3 cursor-pointer select-none" onClick={() => toggleSort('role')}>Role{sortIndicator('role')}</th>
@@ -179,13 +179,13 @@ export function AdminStaffPage() {
                     const isSelf = a.email.toLowerCase() === actorKey
                     const isSeedAdmin = a.email === ADMIN_EMAIL
                     return (
-                      <tr key={a.id} className="border-b border-slate-100 hover:bg-slate-50">
+                      <tr key={a.id} className="border-b border-slate-100 hover:bg-[var(--surface-2)]">
                         <td className="py-2 pr-3 font-medium text-slate-800">
                           {a.name}
                           {isSelf && <span className="ml-2 text-xs text-slate-400">(you)</span>}
                           {isSeedAdmin && !isSelf && <span className="ml-2 text-xs text-slate-400">(seeded)</span>}
                         </td>
-                        <td className="py-2 pr-3 text-slate-600">{a.email}</td>
+                        <td className="py-2 pr-3 text-[var(--muted)]">{a.email}</td>
                         <td className="py-2 pr-3">
                           <Badge tone={a.role === 'super_admin' ? 'navy' : a.role === 'student' ? 'slate' : 'gold'}>
                             {ROLE_LABELS[a.role]}
@@ -231,7 +231,7 @@ export function AdminStaffPage() {
         <div className="overflow-x-auto -mx-4 px-4">
           <table className="w-full text-sm min-w-[560px]">
             <thead>
-              <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-slate-200">
+              <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-[var(--border)]">
                 <th className="py-2 pr-3">Role</th>
                 <th className="py-2 pr-3">Modules</th>
               </tr>
@@ -240,7 +240,7 @@ export function AdminStaffPage() {
               {STAFF_ROLES.map((r) => (
                 <tr key={r} className="border-b border-slate-100 align-top">
                   <td className="py-2 pr-3 font-medium text-slate-800 whitespace-nowrap">{ROLE_LABELS[r]}</td>
-                  <td className="py-2 pr-3 text-slate-600">
+                  <td className="py-2 pr-3 text-[var(--muted)]">
                     {visibleModules(r).map((m) => MODULE_LABELS[m]).join(' · ')}
                   </td>
                 </tr>

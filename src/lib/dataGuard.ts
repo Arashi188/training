@@ -24,6 +24,7 @@ export const ALLOWED_LOCAL_STORAGE_PREFIXES = [
   'cct:cookie',         // UI dismissal
   'cct:apply-draft',    // draft (device-local) - must be labeled in UI
   'cctsrc:voice:',      // voice preferences
+  'cct:notes:',         // offline-only cache for reflection notes (queued to server)
 ] as const
 
 export const ALLOWED_LOCAL_STORAGE_KEYS = new Set([
@@ -51,6 +52,7 @@ export function isAllowedLocalStorageKey(key: string): boolean {
   if (key.startsWith('cctsrc:voice:')) return true
   if (key.startsWith('lumen:v2:voice:')) return true
   if (key.startsWith('cct:admin:course-draft:')) return true // draft saved on this device
+  if (key.startsWith('cct:notes:')) return true // offline queue cache, pending server write
   if (key.startsWith('lumen:sync:queue')) return true // sync queue, visible "not yet synced"
   return false
 }
