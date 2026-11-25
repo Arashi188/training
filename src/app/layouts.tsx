@@ -74,7 +74,7 @@ export function MarketingLayout() {
       <header className={`sticky top-0 z-30 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80 ${scrolled ? 'border-b border-[var(--border)] shadow-sm' : ''}`}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <Link to="/" className="shrink-0 min-w-0" aria-label={`${brand.shortName} home`}><Logo /></Link>
-          <nav className="hidden lg:flex items-center gap-1 text-[15px] whitespace-nowrap">
+          <nav className="hidden xl:flex items-center gap-0.5 text-sm whitespace-nowrap 2xl:gap-1 2xl:text-[15px]">
             <MegaMenu label="About" items={[['/about','Who we are'],['/about/accreditation','Accreditation & affiliations'],['/about/leadership','Leadership'],['/about/governance','Governance'],['/handbook','Student handbook'],['/official-notice','Official notice'],['/about/doctorate-professorial-policy','Doctorate & professorial policy']]} />
             <MegaMenu label="Programmes" items={[['/programmes','All programmes'],['/programmes/certificate-diploma','Certificate & Diploma'],['/programmes/bachelor','Bachelor'],['/programmes/graduate','Graduate'],['/programmes/professional','Professional'],['/academics','Academics & policies'],['/departments','Departments']]} />
             <MegaMenu label="Admissions" items={[['/admissions','How to apply'],['/admissions/requirements','Entry requirements'],['/fees','Fees & scholarships'],['/admissions/status','Check status'],['/faq','FAQ']]} />
@@ -84,9 +84,9 @@ export function MarketingLayout() {
           <div className="flex items-center gap-2 shrink-0">
             <HeaderSearch />
             {user ? (
-              <Link to="/portal" className="hidden lg:inline-flex h-10 px-3 items-center rounded-lg border border-[var(--border)] text-sm text-[var(--muted)] hover:bg-[var(--surface-2)] whitespace-nowrap" data-testid="header-account">{user.name.split(' ')[0]}</Link>
+              <Link to="/portal" className="hidden xl:inline-flex h-10 px-3 items-center rounded-lg border border-[var(--border)] text-sm text-[var(--muted)] hover:bg-[var(--surface-2)] whitespace-nowrap" data-testid="header-account">{user.name.split(' ')[0]}</Link>
             ) : (
-              <Link to="/login" className="hidden lg:inline-flex h-10 px-3 items-center rounded-lg border border-[var(--border)] text-sm text-[var(--muted)] hover:bg-[var(--surface-2)] whitespace-nowrap" data-testid="header-signin">Sign in</Link>
+              <Link to="/login" className="hidden xl:inline-flex h-10 px-3 items-center rounded-lg border border-[var(--border)] text-sm text-[var(--muted)] hover:bg-[var(--surface-2)] whitespace-nowrap" data-testid="header-signin">Sign in</Link>
             )}
             {showCart && <button onClick={() => setCartOpen(true)} className="relative h-10 w-10 inline-flex items-center justify-center rounded-lg hover:bg-[var(--surface-2)]" aria-label="Open cart"><ShoppingCart size={20} />{cartCount > 0 && <span className="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-[var(--ink)] text-white text-xs flex items-center justify-center">{cartCount}</span>}</button>}
             <Link to="/admissions/apply" className="hidden lg:inline-flex h-10 px-4 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-semibold hover:brightness-110 whitespace-nowrap">Apply now</Link>

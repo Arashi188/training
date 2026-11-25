@@ -35,7 +35,7 @@ export function HeaderSearch() {
   const pills = ['Biblical Studies', 'Pastoral Studies', 'Islamic Education', 'African/Yoruba Traditional Education']
 
   return (
-    <div className="hidden lg:flex items-center gap-2" ref={box}>
+    <div className="hidden 2xl:flex items-center gap-2" ref={box}>
       <div className="relative">
         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" aria-hidden />
         <input
@@ -55,7 +55,7 @@ export function HeaderSearch() {
             if (e.key === 'ArrowUp') { e.preventDefault(); setActive(a => Math.max(a - 1, 0)); return }
             if (e.key === 'Enter' && results[active]) { e.preventDefault(); nav(results[active].to); setOpen(false); setQ('') }
           }}
-          className="h-10 w-56 xl:w-72 pl-9 pr-3 rounded-full border border-[var(--border)] bg-[var(--surface)] text-sm"
+          className="h-10 w-44 xl:w-56 pl-9 pr-3 rounded-full border border-[var(--border)] bg-[var(--surface)] text-sm"
         />
         {open && q.trim() && (
           <ul id="header-search-results" role="listbox" aria-label="Search results" className="absolute left-0 top-11 z-50 w-full min-w-[20rem] rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1 shadow-lg">
@@ -73,7 +73,7 @@ export function HeaderSearch() {
           </ul>
         )}
       </div>
-      <div className="flex items-center gap-1">
+      <div className="hidden 2xl:flex items-center gap-1">
         {pills.map(p => <Link key={p} to={`/courses?cat=${encodeURIComponent(p)}`} className="rounded-full border border-[var(--border)] px-2 py-1 text-[11px] text-[var(--muted)] hover:bg-[var(--surface-2)] whitespace-nowrap">{p.split(' ')[0]}</Link>)}
       </div>
     </div>
