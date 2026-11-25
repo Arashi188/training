@@ -1,8 +1,8 @@
 # Preview console / CSP check
 
-- Target: Local staging preview (Phase 8A)
+- Target: Local staging preview (Phase 8B)
 - URL: http://127.0.0.1:4174
-- Run: 2026-11-25T22:04:09.240Z
+- Run: 2026-11-25T23:23:48.306Z
 - Total issues: 0
 
 | Page | Console errors | CSP violations | Failed requests | HTTP >=400 | Banner |

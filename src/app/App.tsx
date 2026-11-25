@@ -19,6 +19,12 @@ const OrderReceiptPage = lazy(() => import('../features/app/OrdersPage').then(m 
 const AccountPage = lazy(() => import('../features/app/AccountPage').then(m => ({ default: m.AccountPage })))
 const CertificatePage = lazy(() => import('../features/app/CertificatePage').then(m => ({ default: m.CertificatePage })))
 const NotFoundPage = lazy(() => import('../features/marketing/NotFoundPage').then(m => ({ default: m.NotFoundPage })))
+const CertificateViewPage = lazy(() => import('../pages/CertificatePage'))
+const VerifyPage = lazy(() => import('../pages/VerifyPage'))
+const CertificateRequirementsPage = lazy(() => import('../pages/CertificateRequirementsPage'))
+const AdminCertificatesPage = lazy(() => import('../pages/admin/AdminPhase8BPage').then(m => ({ default: m.AdminCertificatesPage })))
+const AdminLearnerInspectorPage = lazy(() => import('../pages/admin/AdminPhase8BPage').then(m => ({ default: m.AdminLearnerInspectorPage })))
+const AdminLedgerPage = lazy(() => import('../pages/admin/AdminPhase8BPage').then(m => ({ default: m.AdminLedgerPage })))
 
 const Site = {
   AboutPage: lazy(() => import('../pages/SitePages').then(m => ({ default: m.AboutPage }))),
@@ -88,6 +94,9 @@ export function App() {
         <Route index element={<HomePage />} />
         <Route path="/courses" element={<CatalogPage />} />
         <Route path="/courses/:slug" element={<CourseDetailPage />} />
+        <Route path="/courses/:slug/certificate" element={<CertificateRequirementsPage />} />
+        <Route path="/verify" element={<VerifyPage />} />
+        <Route path="/certificates/:code" element={<CertificateViewPage />} />
         <Route path="/about" element={<Site.AboutPage />} />
         <Route path="/about/accreditation" element={<Site.AccreditationPage />} />
         <Route path="/about/leadership" element={<Site.LeadershipPage />} />
@@ -156,6 +165,9 @@ export function App() {
         <Route path="/admin/content" element={<Admin.AdminContentPage />} />
         <Route path="/admin/courses" element={<Admin.AdminCoursesPage />} />
         <Route path="/admin/orders" element={<Admin.AdminOrdersPage />} />
+        <Route path="/admin/certificates" element={<AdminCertificatesPage />} />
+        <Route path="/admin/learners" element={<AdminLearnerInspectorPage />} />
+        <Route path="/admin/ledger" element={<AdminLedgerPage />} />
         <Route path="/admin/inbox" element={<Admin.AdminInboxPage />} />
         <Route path="/admin/settings" element={<Admin.AdminSettingsPage />} />
         <Route path="/admin/staff" element={<Admin.AdminStaffPage />} />

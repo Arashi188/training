@@ -1,13 +1,121 @@
 {
-  "generatedAt": "2026-11-21T12:19:11.156Z",
+  "generatedAt": "2026-11-25T23:15:34.665Z",
   "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
   "role": "content_editor",
   "roleLimitMs": 120000,
   "requestTimeoutMs": 10000,
   "status": "complete",
-  "durationMs": 48264,
-  "resultCount": 73,
+  "durationMs": 48387,
+  "resultCount": 86,
   "results": [
+    {
+      "role": "content_editor",
+      "table": "certificates",
+      "op": "select",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "content_editor",
+      "table": "certificates",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "content_editor",
+      "table": "certificates",
+      "op": "update",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "content_editor",
+      "table": "certificates",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "content_editor",
+      "table": "donations",
+      "op": "select",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "content_editor",
+      "table": "donations",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "content_editor",
+      "table": "donations",
+      "op": "update",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "content_editor",
+      "table": "donations",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "content_editor",
+      "table": "reflection_notes",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "content_editor",
+      "table": "reflection_notes",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "content_editor",
+      "table": "reflection_notes",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
+      "table": "reflection_notes",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
     {
       "role": "content_editor",
       "table": "profiles",
@@ -664,6 +772,15 @@
       "actual": "deny",
       "pass": true,
       "detail": "no error, no visible items (RLS-filtered or empty bucket)"
+    },
+    {
+      "role": "content_editor",
+      "table": "storage:course-diagrams",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": null,
+      "detail": "bucket empty or no visible probe object; inconclusive"
     }
   ]
 }

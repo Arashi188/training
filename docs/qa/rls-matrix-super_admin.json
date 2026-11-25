@@ -1,13 +1,121 @@
 {
-  "generatedAt": "2026-11-21T12:20:06.441Z",
+  "generatedAt": "2026-11-25T23:14:42.989Z",
   "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
   "role": "super_admin",
   "roleLimitMs": 120000,
   "requestTimeoutMs": 10000,
   "status": "complete",
-  "durationMs": 52153,
-  "resultCount": 73,
+  "durationMs": 50513,
+  "resultCount": 86,
   "results": [
+    {
+      "role": "super_admin",
+      "table": "certificates",
+      "op": "select",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "super_admin",
+      "table": "certificates",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "super_admin",
+      "table": "certificates",
+      "op": "update",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "super_admin",
+      "table": "certificates",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "super_admin",
+      "table": "donations",
+      "op": "select",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "super_admin",
+      "table": "donations",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "super_admin",
+      "table": "donations",
+      "op": "update",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "super_admin",
+      "table": "donations",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "super_admin",
+      "table": "reflection_notes",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "super_admin",
+      "table": "reflection_notes",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "super_admin",
+      "table": "reflection_notes",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "super_admin",
+      "table": "reflection_notes",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
     {
       "role": "super_admin",
       "table": "profiles",
@@ -659,6 +767,15 @@
     {
       "role": "super_admin",
       "table": "storage:application-documents",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": null,
+      "detail": "bucket empty or no visible probe object; inconclusive"
+    },
+    {
+      "role": "super_admin",
+      "table": "storage:course-diagrams",
       "op": "select",
       "expected": "allow",
       "actual": "deny",

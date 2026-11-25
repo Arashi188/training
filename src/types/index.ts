@@ -54,6 +54,7 @@ export type Course = {
   estimatedHours?: number
   /** When true, the reader shows the certificate link (certificate itself is Phase 8B). */
   certificateEnabled?: boolean
+  certificatePassMark?: number
   chapters: Chapter[]
   createdAt: string
   popularity: number

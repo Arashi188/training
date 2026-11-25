@@ -17,7 +17,6 @@ import { SyncQueueIndicator } from '../../components/SyncQueueIndicator'
 import { upsertLessonProgress, upsertQuizAttempt, upsertStudyDay } from '../../lib/api/portal'
 import { replayQueuedNote } from '../../lib/api/notes'
 import { ReflectionNotes } from './ReflectionNotes'
-import { isStagingLabel, demoMode } from '../../lib/env'
 
 export function ReaderPage() {
   const params = useParams()
@@ -238,11 +237,11 @@ export function ReaderPage() {
             </div>
           </div>
           <div className="flex items-center gap-1">
-            {course.certificateEnabled !== false && (isStagingLabel || demoMode) && (
-              <button type="button" disabled title="Coming next (Phase 8B)"
-                className="hidden md:inline-flex h-9 px-3 items-center rounded-lg border border-[var(--border)] text-xs text-[var(--muted)] disabled:opacity-60" data-testid="reader-certificate-link">
-                Certificate · Coming next
-              </button>
+            {course.certificateEnabled !== false && (
+              <Link to={`/courses/${course.slug}/certificate`}
+                className="hidden md:inline-flex h-9 px-3 items-center rounded-lg border border-[var(--border)] text-xs text-[var(--muted)] hover:bg-[var(--surface-2)]" data-testid="reader-certificate-link">
+                Certificate
+              </Link>
             )}
             <button onClick={() => setTutorOpen(true)} className="h-10 px-3 inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-[var(--surface-2)] text-[var(--accent-text)] hover:bg-indigo-100 text-sm" aria-label="Ask tutor"><Bot size={16} /><span className="hidden sm:inline">Ask tutor</span></button>
             <div className="hidden sm:flex items-center border border-[var(--border)] rounded-lg overflow-hidden text-xs" role="group" aria-label="Font size">

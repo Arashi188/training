@@ -88,3 +88,11 @@ Source: `docs/qa/safety-check.json` (generated 2026-11-17T19:23:28.384Z).
 - **Review interfaith wording:** confirm the "Our Approach" modal (purpose, short Interfaith Ethics Pledge, accreditation disclosure) and balanced Christianity/Islam/African Traditional Religion examples are acceptable. No Statement of Faith was added.
 - **Review new content tools:** the diagram block supports built-in templates and sanitised image uploads (bucket `course-diagrams`, 2 MB limit); reflection notes are private by default and only readable by instructors when the learner explicitly shares a note.
 - **H6 unchanged:** 7 suspect records untouched; no destructive cleanup/reset run. No production environment variables, branches or deployments were changed.
+
+## Phase 8B owner review (2026-11-26)
+- **Certificate signer:** the certificate uses the name/title from `brand.ts` (`brand.leader`). If the owner has not supplied a signer, it shows "Authorised signatory" with the college name — no person is invented.
+- **Score visibility:** learner-controlled via "My certificates"; verification shows the score only when the learner enabled it.
+- **Verify abuse protection:** no DB-level per-IP/global rate limiter was added; the endpoint returns only a generic limited result. Add edge/WAF rate limiting before production if abuse appears.
+- **Ledger CSV export:** currently client-side and capped at 500 rows; it is not yet written to the audit log. Add an audited export RPC before relying on it for compliance.
+- **QA accounts:** `docs/MANUAL_QA_GUIDE.md` lists the four staged certificate scenarios (passing, exactly at pass mark, below, incomplete) and how to sign in using the gitignored `.env.e2e` values.
+- **H6 unchanged:** 7 suspect records untouched; no destructive cleanup/reset run. No production environment variables, branches or deployments were changed.

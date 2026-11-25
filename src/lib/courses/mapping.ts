@@ -17,6 +17,7 @@ export type DbCourseRow = {
   prerequisites?: string[] | null
   estimated_hours?: number | null
   certificate_enabled?: boolean | null
+  certificate_pass_mark?: number | null
   is_published: boolean | null
   status?: string | null
   popularity: number | null
@@ -119,7 +120,8 @@ export function toDbCourse(course: Course, actorId?: string | null): Record<stri
     objectives: Array.isArray(course.objectives) ? course.objectives : [],
     prerequisites: Array.isArray(course.prerequisites) ? course.prerequisites : [],
     estimated_hours: Number.isFinite(course.estimatedHours) ? Math.max(0, Number(course.estimatedHours)) : null,
-    certificate_enabled: course.certificateEnabled !== false,
+    certificate_enabled: course.certificateEnabled === true,
+    certificate_pass_mark: Math.min(100, Math.max(0, Number(course.certificatePassMark ?? 70) || 70)),
     is_published: status === 'published',
     status,
     popularity: Number.isFinite(course.popularity) ? Math.round(course.popularity) : 0,
@@ -208,7 +210,8 @@ export function fromDbCourse(
     objectives: fallback.objectives,
     prerequisites: fallback.prerequisites,
     estimatedHours: fallback.estimatedHours,
-    certificateEnabled: row.certificate_enabled !== false,
+    certificateEnabled: row.certificate_enabled === true,
+    certificatePassMark: Number.isFinite(Number(row.certificate_pass_mark)) ? Number(row.certificate_pass_mark) : 70,
     chapters: mappedChapters,
     createdAt: row.created_at || new Date().toISOString(),
     popularity: Number(row.popularity || 0),
@@ -295,6 +298,6 @@ export function coursesFromLocalStoreSnapshot(input: {
     .map(c => {
       const merged = (edits[c.id] ? ({ ...c, ...edits[c.id] } as Course) : c)
       const meta = courseMetadataDefaults(merged)
-      return { ...merged, ...meta, certificateEnabled: merged.certificateEnabled !== false }
+      return { ...merged, ...meta, certificateEnabled: merged.certificateEnabled === true, certificatePassMark: merged.certificatePassMark ?? 70 }
     })
 }

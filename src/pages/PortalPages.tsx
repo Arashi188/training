@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTitle } from '../lib/titles'
 import { useLmsStore } from '../store/useLmsStore'
@@ -21,6 +21,7 @@ import {
 import { claimStudentRecord } from '../lib/api/admin'
 import type { GradeRow } from '../lib/admin/store'
 import { fmtDate, fmtDateTime } from '../pages/admin/adminUi'
+import { listMyCertificates, setScoreVisibility, type CertificateRow } from '../lib/api/certificates'
 
 // ───────────────────────────────────────────────── portal shell ───────────
 export function PortalPage() {
@@ -99,7 +100,7 @@ export function PortalPage() {
 
   const tabs = [
     'Overview', 'My learning', 'Grades & GPA', 'Attendance', 'Registration',
-    'Requests', 'Fees & receipts', 'Timetable', 'Announcements', 'Orders', 'Profile',
+    'Requests', 'Fees & receipts', 'Timetable', 'Announcements', 'Orders', 'My certificates', 'Profile',
   ]
 
   const loadError = students.error ?? gradesQ.error ?? attendanceQ.error ?? announcementsQ.error
@@ -210,6 +211,7 @@ export function PortalPage() {
           {tab === 'Timetable' && <Timetable />}
           {tab === 'Announcements' && <Announcements items={publishedAnnouncements} />}
           {tab === 'Orders' && <Orders orders={orders} />}
+          {tab === 'My certificates' && <MyCertificates />}
           {tab === 'Profile' && <Profile user={user} me={me} />}
         </section>
       </div>
@@ -904,6 +906,48 @@ function Card({ title, value, sub }: { title: string; value: string; sub?: strin
       <p className="text-sm text-[var(--muted)]">{title}</p>
       <p className="font-semibold text-[var(--ink)] mt-1">{value}</p>
       {sub && <p className="text-xs text-slate-400 mt-0.5">{sub}</p>}
+    </div>
+  )
+}
+
+function MyCertificates() {
+  const [rows, setRows] = useState<CertificateRow[]>([])
+  const [error, setError] = useState('')
+  useEffect(() => {
+    let cancelled = false
+    listMyCertificates().then(r => { if (!cancelled) setRows(r) }).catch(e => { if (!cancelled) setError(e?.message || 'Could not load certificates.') })
+    return () => { cancelled = true }
+  }, [])
+  return (
+    <div className="space-y-4" data-testid="my-certificates">
+      <div>
+        <h2 className="text-lg font-semibold text-[var(--ink)]">My certificates</h2>
+        <p className="text-sm text-[var(--muted)]">Short-course completion certificates issued by CCTSRC.</p>
+      </div>
+      {error && <p className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
+      {!error && rows.length === 0 && <p className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 text-sm text-[var(--muted)]">No certificates issued yet.</p>}
+      {rows.map(c => (
+        <div key={c.id} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="font-semibold text-[var(--ink)]">{c.course_title_snapshot}</p>
+              <p className="mt-1 font-mono text-xs text-[var(--muted)]">{c.credential_code}</p>
+              <p className="mt-1 text-xs text-[var(--muted)]">Issued {fmtDate(c.issued_at)} · {c.status}</p>
+            </div>
+            <div className="flex gap-2">
+              <Link to={`/certificates/${c.credential_code}`} className="h-9 px-3 inline-flex items-center rounded-lg border border-[var(--border)] text-sm text-[var(--ink)]">View</Link>
+              <label className="inline-flex items-center gap-2 text-xs text-[var(--muted)]">
+                <input type="checkbox" checked={c.show_score} onChange={async e => {
+                  const next = e.target.checked
+                  setRows(prev => prev.map(r => r.id === c.id ? { ...r, show_score: next } : r))
+                  try { await setScoreVisibility(c.id, next) } catch { setError('Could not update score visibility.') }
+                }} /> Show score
+              </label>
+            </div>
+          </div>
+        </div>
+      ))}
+      <p className="text-xs text-[var(--muted)]">Certificate of completion for a short course issued by CCTSRC. It is not an academic degree or diploma.</p>
     </div>
   )
 }

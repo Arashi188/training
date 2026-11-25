@@ -4,6 +4,7 @@
 // database would refuse.
 
 import {
+  Award,
   BellRing,
   BookOpen,
   Bot,
@@ -52,6 +53,8 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { module: 'applications', label: 'Applications', path: '/admin/applications', icon: FileText },
       { module: 'students', label: 'Students', path: '/admin/students', icon: Users },
+      { module: 'students', label: 'Learner inspector', path: '/admin/learners', icon: UserCog },
+      { module: 'students', label: 'Certificates', path: '/admin/certificates', icon: Award },
     ],
   },
   {
@@ -68,6 +71,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { module: 'finance', label: 'Fees & billing', path: '/admin/finance', icon: Receipt },
       { module: 'finance', label: 'Orders & access', path: '/admin/orders', icon: Wallet },
+      { module: 'finance', label: 'Ledger', path: '/admin/ledger', icon: Wallet },
     ],
   },
   {

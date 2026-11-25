@@ -84,3 +84,15 @@
 - Staging env proof passed: only `qhadntzjzzgnfwktcbpq.supabase.co` seen (`docs/qa/logs/env-proof.json`).
 - API journey spot checks: `docs/qa/logs/api-journeys.json` (partial/failures mostly due to schema assumptions/UI-required flows; not a substitute for manual/browser evidence).
 - H6 safety hold remains: do not touch the 7 suspect records in `docs/qa/safety-check.json`.
+
+## Phase 8B certificate scenarios (staging only)
+Seeded by `scripts/seed-certificate-scenarios.ts` (guarded, additive, `qa-` marked). The QA course is `introduction-to-chaplaincy`, with pass mark 50 for reproducibility. Passwords are in the gitignored `.env.e2e` (`E2E_CERT_PASSWORD`); do not commit or share them.
+
+| Scenario | Email key in `.env.e2e` | Expected result |
+|---|---|---|
+| Passing (100%) | `E2E_CERT_PASSING_EMAIL` | Requirements view shows eligible; claim issues a certificate. |
+| Exactly at pass mark (50%) | `E2E_CERT_EXACT_EMAIL` | Eligible — "at or above" includes equality. |
+| Below pass mark | `E2E_CERT_BELOW_EMAIL` | Not eligible; score still needed is shown. |
+| Incomplete chapters | `E2E_CERT_INCOMPLETE_EMAIL` | Not eligible; missing chapters are linked. |
+
+Manual checks: claim a certificate, print/save as PDF (A4 landscape), scan the QR to open `/verify?code=...`, verify a revoked code shows **revoked**, and confirm a learner cannot read another learner's certificate. Automated API checks: `docs/qa/logs/verify-certificates-staging.log` (19/19 pass).

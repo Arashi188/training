@@ -11,6 +11,7 @@ import {
 } from '../../lib/auth/roles'
 import { useLmsStore } from '../../store/useLmsStore'
 import { Card, Empty, Loading, PageTitle, fmtDateTime } from './adminUi'
+import { AdminKpiStrip } from './AdminKpiStrip'
 
 type Stat = { label: string; value: number | undefined; to: string; module: AdminModuleId }
 type QuickAction = { to: string; label: string; module: AdminModuleId; capability?: Capability }
@@ -60,6 +61,8 @@ export function AdminDashboardPage() {
         title="Dashboard"
         sub={`Live counts, recent activity and quick actions — you are signed in as ${ROLE_LABELS[role]}. Every change made in this panel is recorded in the audit log.`}
       />
+
+      <AdminKpiStrip />
 
       {stats.length > 0 && (
         <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">

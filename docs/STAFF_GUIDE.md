@@ -37,3 +37,9 @@ One-page operational guide for staff roles.
 - Do not touch H6-flagged records unless owner has explicitly cleared them.
 - Record clear notes; sensitive actions should be auditable.
 - For uncertain cases, escalate to super admin/registrar.
+
+## Phase 8B: certificates and admin upgrades
+- **Registrar / super admin:** Admin → Certificates lists issued credentials. Revoke requires a reason; reissue requires a corrected learner display name. Both are written to the audit log. Learner inspector is restricted to registrar/super admin and shows reflection-note text only for notes the learner chose to share (counts are always shown).
+- **Finance / super admin:** Admin → Ledger unifies orders, payments, invoices and donations, with status/type/date filters and a capped CSV export. Money KPIs appear only for these roles.
+- **Course editors:** the certificate toggle and pass mark are in the course metadata editor; the live student preview renders a selected lesson with the learner renderer and does not save progress or quiz answers.
+- **Learners:** "My certificates" in the portal lets them view/print a certificate and choose whether the verification page shows their score. Verification never shows email or IDs.

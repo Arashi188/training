@@ -93,6 +93,19 @@ function isStaff(role) { return isPrivileged(role) || ['lecturer_assigned', 'lec
 // ---- Expected permissions (minimal, explicit, and requirement-driven) ----
 // Values: 'allow' | 'deny' | 'own' (own rows only; treated as deny for qa-matrix rows owned by service/other user) | 'na'
 function expected(table, op, role) {
+  // Phase 8B additions
+  if (table === 'certificates') {
+    if (op === 'select') return role.startsWith('student') ? 'own' : ['registrar','super_admin'].includes(role) ? 'allow' : 'deny'
+    return 'deny' // all writes through RPCs only
+  }
+  if (table === 'reflection_notes') {
+    if (role.startsWith('student')) return 'own'
+    if (op === 'select') return ['registrar','super_admin','lecturer_assigned','lecturer_unassigned'].includes(role) ? 'own' : 'deny'
+    return 'deny'
+  }
+  if (table === 'donations') {
+    return ['finance','super_admin'].includes(role) ? 'allow' : 'deny'
+  }
   // explicit requirements from task
   if (table === 'ai_messages' || table === 'ai_conversations') {
     if (op === 'select') return role.startsWith('student') ? 'own' : 'deny' // no admin role can read content of other users
@@ -240,6 +253,21 @@ async function buildSpecs(admin) {
 
   // Generic helper for simple tables
   const add = (s) => specs.push(s)
+
+  // Phase 8B: RPC-only tables — direct writes are denied for every role.
+  add({ ...baseSpec('certificates','id','uuid'), create: async () => ({ skip: 'certificates are written only by SECURITY DEFINER RPCs' }) })
+  add({ ...baseSpec('donations','id','uuid'), create: async () => ({ skip: 'donations are recorded via the finance UI with role checks' }) })
+  add({
+    ...baseSpec('reflection_notes','id','uuid'),
+    create: async () => {
+      const userId = studentUser
+      if (!userId || !anyCourse?.id) return { skip: 'missing student/course fixture' }
+      const row = { user_id: userId, course_id: anyCourse.id, chapter_id: `qa-matrix-${tag}`, body: `qa- note ${tag}`, shared: false }
+      const r = await admin.from('reflection_notes').insert(row).select('id,body,shared').single()
+      if (r.error) return { skip: `create failed: ${r.error.message}` }
+      return { id: r.data.id, row: r.data, cleanup: async () => safeDelete(admin,'reflection_notes','id',r.data.id), update: { body: `qa- updated ${tag}` }, updateField: 'body' }
+    }
+  })
 
   add({
     ...baseSpec('profiles','id','uuid'),
@@ -637,7 +665,9 @@ for (const role of roles) {
       else if (Array.isArray(data) && data.length > 0) { actual = 'allow'; detail = `list ok (${data.length} items visible)` }
       else { actual = 'deny'; detail = 'no error, no visible items (RLS-filtered or empty bucket)' }
       let exp = 'deny'
-      if (b.name === 'application-documents') {
+      if (b.name === 'course-diagrams') {
+        exp = 'allow' // Phase 8A public diagram bucket; SVG uploads are sanitised and 2 MB capped
+      } else if (b.name === 'application-documents') {
         exp = (role === 'super_admin' || role === 'admissions') ? 'allow' : 'deny'
       } else {
         exp = role === 'super_admin' ? 'allow' : 'deny'

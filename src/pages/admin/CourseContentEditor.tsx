@@ -4,6 +4,7 @@ import { saveCourseDraft } from '../../lib/admin/courseDrafts'
 import { Btn, Card, Field, Input, Select, Textarea } from './adminUi'
 import { supabase } from '../../lib/supabase/client'
 import { sanitizeSvg, DIAGRAM_TEMPLATES } from '../../features/reader/DiagramBlock'
+import { BlockView } from '../../features/reader/blocks'
 
 type Props = {
   course: Course
@@ -192,6 +193,7 @@ export function CourseContentEditor({ course, onSave, onCancel }: Props) {
   const [errors, setErrors] = useState<string[]>([])
   const [expandedLesson, setExpandedLesson] = useState<string | null>(() => course.chapters?.[0]?.lessons?.[0]?.id || null)
   const [autosaveAt, setAutosaveAt] = useState<string | null>(null)
+  const [previewLessonId, setPreviewLessonId] = useState<string | null>(null)
   const hydratedKey = useRef<string>('')
 
   const update = (fn: (d: Course) => Course) => setDraft(d => fn(cloneCourse(d)))
@@ -253,6 +255,10 @@ export function CourseContentEditor({ course, onSave, onCancel }: Props) {
           </p>
         </div>
         <div className="flex gap-2">
+          <Select value={previewLessonId || ''} onChange={e => setPreviewLessonId(e.target.value || null)} aria-label="Preview lesson" className="max-w-[220px]">
+            <option value="">Live preview…</option>
+            {draft.chapters.flatMap(ch => ch.lessons.map(l => <option key={l.id} value={l.id}>{ch.title} · {l.title}</option>))}
+          </Select>
           <Btn variant="ghost" onClick={onCancel}>Cancel</Btn>
           <Btn onClick={save}>Save curriculum</Btn>
         </div>
@@ -349,6 +355,19 @@ export function CourseContentEditor({ course, onSave, onCancel }: Props) {
           <Btn variant="ghost" onClick={addChapter}>+ Add chapter</Btn>
         </div>
       </div>
+      {previewLessonId && (() => {
+        const lesson = draft.chapters.flatMap(ch => ch.lessons).find(l => l.id === previewLessonId)
+        if (!lesson) return null
+        return (
+          <div className="fixed inset-0 z-[60] flex justify-end bg-slate-950/50" onClick={() => setPreviewLessonId(null)}>
+            <div role="dialog" aria-modal="true" onClick={e => e.stopPropagation()} className="h-full w-full max-w-2xl overflow-auto bg-[var(--surface)] p-6">
+              <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-semibold text-[var(--ink)]">Live student preview · {lesson.title}</h2><Btn variant="ghost" onClick={() => setPreviewLessonId(null)}>Close</Btn></div>
+              <p className="mb-4 text-xs text-[var(--muted)]">Rendered with the learner block renderer. No progress or quiz results are saved to the server.</p>
+              <article className="reading-text space-y-3">{lesson.blocks.map((b, i) => <BlockView key={i} block={b} index={i} />)}</article>
+            </div>
+          </div>
+        )
+      })()}
     </div>
   )
 }

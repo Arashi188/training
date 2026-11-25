@@ -18,3 +18,9 @@
 - **Diagram block:** a built-in structured-data template (timeline, comparison table, concept map, cycle) is the default; an uploaded image (png/jpg/webp/svg, SVG sanitised, size-limited) is an alternative. Rendered from tokens (no rainbow gradients), spoken via caption + alt text in `speakable.ts`.
 - **Reflection notes:** private by default with strict RLS (`user_id = auth.uid()` for learner CRUD). Instructors read **counts only** unless the learner explicitly toggles `shared = true` on a note; then assigned lecturers/registrar/super_admin may read that note. Offline writes use the existing queue pattern with a visible pending indicator.
 - **Scope:** no changes to auth, claim codes, entitlements, tutor, or voice; no admin/certificate feature work beyond what this phase names. Staging only, no production push.
+
+## Phase 8B decisions (2026-11-26)
+- **Certificates are institutional short-course credentials**, never academic degrees; every certificate and verification result carries the disclosure line and a link to the accreditation page.
+- **Verification is public but minimal**: valid|revoked|not_found, display name, course title, dates, and score only when the learner opts in. No email or IDs are returned. A generic not-found response is used. No DB-level rate limiter was feasible; document edge/WAF protection before production.
+- **Score visibility is learner-controlled**, default off; staff revoke/reissue are RPC-only, reason-required and audit-logged.
+- **Ledger export** is currently client-side and capped; an audited RPC is needed before compliance use. Recorded in `docs/HUMAN_ACTIONS.md`.

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-21T12:20:07.040Z",
+  "generatedAt": "2026-11-25T23:16:23.453Z",
   "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
   "roles": [
     "admissions",
@@ -1330,6 +1330,114 @@
     },
     {
       "role": "content_editor",
+      "table": "certificates",
+      "op": "select",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "content_editor",
+      "table": "certificates",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "content_editor",
+      "table": "certificates",
+      "op": "update",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "content_editor",
+      "table": "certificates",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "content_editor",
+      "table": "donations",
+      "op": "select",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "content_editor",
+      "table": "donations",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "content_editor",
+      "table": "donations",
+      "op": "update",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "content_editor",
+      "table": "donations",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "content_editor",
+      "table": "reflection_notes",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "content_editor",
+      "table": "reflection_notes",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "content_editor",
+      "table": "reflection_notes",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
+      "table": "reflection_notes",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
       "table": "profiles",
       "op": "select",
       "expected": "allow",
@@ -1984,6 +2092,123 @@
       "actual": "deny",
       "pass": true,
       "detail": "no error, no visible items (RLS-filtered or empty bucket)"
+    },
+    {
+      "role": "content_editor",
+      "table": "storage:course-diagrams",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": null,
+      "detail": "bucket empty or no visible probe object; inconclusive"
+    },
+    {
+      "role": "finance",
+      "table": "certificates",
+      "op": "select",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "finance",
+      "table": "certificates",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "finance",
+      "table": "certificates",
+      "op": "update",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "finance",
+      "table": "certificates",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "finance",
+      "table": "donations",
+      "op": "select",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "finance",
+      "table": "donations",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "finance",
+      "table": "donations",
+      "op": "update",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "finance",
+      "table": "donations",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "finance",
+      "table": "reflection_notes",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "finance",
+      "table": "reflection_notes",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "finance",
+      "table": "reflection_notes",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "finance",
+      "table": "reflection_notes",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "finance",
@@ -2643,6 +2868,123 @@
       "detail": "no error, no visible items (RLS-filtered or empty bucket)"
     },
     {
+      "role": "finance",
+      "table": "storage:course-diagrams",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": null,
+      "detail": "bucket empty or no visible probe object; inconclusive"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "certificates",
+      "op": "select",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "certificates",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "certificates",
+      "op": "update",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "certificates",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "donations",
+      "op": "select",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "donations",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "donations",
+      "op": "update",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "donations",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "reflection_notes",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "reflection_notes",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "reflection_notes",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "reflection_notes",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
       "role": "lecturer_assigned",
       "table": "profiles",
       "op": "select",
@@ -3300,6 +3642,15 @@
       "detail": "no error, no visible items (RLS-filtered or empty bucket)"
     },
     {
+      "role": "lecturer_assigned",
+      "table": "storage:course-diagrams",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": null,
+      "detail": "bucket empty or no visible probe object; inconclusive"
+    },
+    {
       "role": "lecturer_unassigned",
       "table": "profiles",
       "op": "select",
@@ -3958,6 +4309,114 @@
     },
     {
       "role": "registrar",
+      "table": "certificates",
+      "op": "select",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "registrar",
+      "table": "certificates",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "registrar",
+      "table": "certificates",
+      "op": "update",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "registrar",
+      "table": "certificates",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "registrar",
+      "table": "donations",
+      "op": "select",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "registrar",
+      "table": "donations",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "registrar",
+      "table": "donations",
+      "op": "update",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "registrar",
+      "table": "donations",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "registrar",
+      "table": "reflection_notes",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "registrar",
+      "table": "reflection_notes",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "registrar",
+      "table": "reflection_notes",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "registrar",
+      "table": "reflection_notes",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "registrar",
       "table": "profiles",
       "op": "select",
       "expected": "allow",
@@ -4612,6 +5071,123 @@
       "actual": "deny",
       "pass": true,
       "detail": "no error, no visible items (RLS-filtered or empty bucket)"
+    },
+    {
+      "role": "registrar",
+      "table": "storage:course-diagrams",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": null,
+      "detail": "bucket empty or no visible probe object; inconclusive"
+    },
+    {
+      "role": "student_linked",
+      "table": "certificates",
+      "op": "select",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "student_linked",
+      "table": "certificates",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "student_linked",
+      "table": "certificates",
+      "op": "update",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "student_linked",
+      "table": "certificates",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "student_linked",
+      "table": "donations",
+      "op": "select",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "student_linked",
+      "table": "donations",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "student_linked",
+      "table": "donations",
+      "op": "update",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "student_linked",
+      "table": "donations",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "student_linked",
+      "table": "reflection_notes",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "student_linked",
+      "table": "reflection_notes",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "student_linked",
+      "table": "reflection_notes",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "student_linked",
+      "table": "reflection_notes",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "student_linked",
@@ -5271,6 +5847,15 @@
       "detail": "no error, no visible items (RLS-filtered or empty bucket)"
     },
     {
+      "role": "student_linked",
+      "table": "storage:course-diagrams",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": null,
+      "detail": "bucket empty or no visible probe object; inconclusive"
+    },
+    {
       "role": "student_unlinked",
       "table": "profiles",
       "op": "select",
@@ -5929,6 +6514,114 @@
     },
     {
       "role": "super_admin",
+      "table": "certificates",
+      "op": "select",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "super_admin",
+      "table": "certificates",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "super_admin",
+      "table": "certificates",
+      "op": "update",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "super_admin",
+      "table": "certificates",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "certificates are written only by SECURITY DEFINER RPCs"
+    },
+    {
+      "role": "super_admin",
+      "table": "donations",
+      "op": "select",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "super_admin",
+      "table": "donations",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "super_admin",
+      "table": "donations",
+      "op": "update",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "super_admin",
+      "table": "donations",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "donations are recorded via the finance UI with role checks"
+    },
+    {
+      "role": "super_admin",
+      "table": "reflection_notes",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "super_admin",
+      "table": "reflection_notes",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "super_admin",
+      "table": "reflection_notes",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "super_admin",
+      "table": "reflection_notes",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "super_admin",
       "table": "profiles",
       "op": "select",
       "expected": "allow",
@@ -6578,6 +7271,15 @@
     {
       "role": "super_admin",
       "table": "storage:application-documents",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": null,
+      "detail": "bucket empty or no visible probe object; inconclusive"
+    },
+    {
+      "role": "super_admin",
+      "table": "storage:course-diagrams",
       "op": "select",
       "expected": "allow",
       "actual": "deny",

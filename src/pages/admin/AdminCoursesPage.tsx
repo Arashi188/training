@@ -24,7 +24,7 @@ type Draft = {
   title: string; subtitle: string; description: string
   slug: string
   category: string; level: string; priceNGN: number; isPublished: boolean; voice_enabled: boolean
-  objectives: string; prerequisites: string; estimatedHours: number; certificateEnabled: boolean
+  objectives: string; prerequisites: string; estimatedHours: number; certificateEnabled: boolean; certificatePassMark: number
   expectedVersion?: number | null
   original: Course
 }
@@ -117,6 +117,7 @@ export function AdminCoursesPage() {
       prerequisites: (c.prerequisites || []).join('\n'),
       estimatedHours: c.estimatedHours || 2,
       certificateEnabled: c.certificateEnabled !== false,
+      certificatePassMark: (c as any).certificatePassMark ?? 70,
       expectedVersion: c._server?.dbVersion ?? null,
       original: c,
     })
@@ -144,6 +145,7 @@ export function AdminCoursesPage() {
         prerequisites: draft.prerequisites.split('\n').map(s => s.trim()).filter(Boolean),
         estimatedHours: Number(draft.estimatedHours) || 2,
         certificateEnabled: draft.certificateEnabled,
+        certificatePassMark: Math.min(100, Math.max(0, Number(draft.certificatePassMark) || 70)),
         expectedVersion: draft.expectedVersion ?? (draft.original as any)._server?.dbVersion ?? null,
         _server: (draft.original as any)._server,
       }
@@ -517,6 +519,9 @@ export function AdminCoursesPage() {
               <input type="checkbox" checked={draft.certificateEnabled} onChange={e => setDraft({ ...draft, certificateEnabled: e.target.checked })} />
               Certificate track enabled
             </label>
+            <Field label="Certificate pass mark (%)">
+              <Input type="number" min={0} max={100} value={draft.certificatePassMark} onChange={e => setDraft({ ...draft, certificatePassMark: Number(e.target.value) })} />
+            </Field>
             {draft.expectedVersion != null && <p className="sm:col-span-2 text-xs text-slate-500">Server version: v{draft.expectedVersion} (optimistic locking enabled).</p>}
             <div className="sm:col-span-2 flex justify-end gap-2">
               <Btn variant="ghost" onClick={() => setDraft(null)}>Cancel</Btn>
