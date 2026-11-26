@@ -7,11 +7,12 @@ export type CatalogFilters = {
   level: string
   price: string
   duration: string
+  credential: string
   sort: string
 }
 
 export const defaultCatalogFilters: CatalogFilters = {
-  q: '', cat: 'All', level: 'All', price: 'All', duration: 'All', sort: 'Popular',
+  q: '', cat: 'All', level: 'All', price: 'All', duration: 'All', credential: 'All', sort: 'Popular',
 }
 
 /** Pure catalog filter/sort used by the UI and unit tests. */
@@ -24,6 +25,10 @@ export function filterCourses(courses: Course[], f: CatalogFilters): Course[] {
     if (f.level !== 'All' && c.level !== f.level) return false
     if (f.price === 'Free' && c.priceNGN !== 0) return false
     if (f.price === 'Paid' && c.priceNGN === 0) return false
+    if (f.credential !== 'All') {
+      const cred = c.credentialType === 'diploma' ? 'Diploma' : 'Certificate'
+      if (cred !== f.credential) return false
+    }
     if (f.duration !== 'All') {
       const h = courseMetadataDefaults(c).estimatedHours
       if (f.duration === 'Under 2h' && h >= 2) return false

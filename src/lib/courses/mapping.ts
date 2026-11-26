@@ -18,6 +18,7 @@ export type DbCourseRow = {
   estimated_hours?: number | null
   certificate_enabled?: boolean | null
   certificate_pass_mark?: number | null
+  credential_type?: string | null
   is_published: boolean | null
   status?: string | null
   popularity: number | null
@@ -70,6 +71,8 @@ const CATEGORIES = new Set<string>([
   'Christian Education', 'Mission Studies', 'Religious Studies', 'Church History',
   'Islamic Education', 'African/Yoruba Traditional Education',
   'Programming', 'Business', 'Design', 'Productivity',
+  'Christianity', 'Islam', 'Judaism', 'Hinduism', 'Buddhism', 'Sikhism',
+  'African Traditional Religions', 'Indigenous Traditions', 'Comparative Interfaith Ethics',
 ])
 
 const LEVELS = new Set<string>(['Beginner', 'Intermediate', 'Advanced'])
@@ -121,7 +124,8 @@ export function toDbCourse(course: Course, actorId?: string | null): Record<stri
     prerequisites: Array.isArray(course.prerequisites) ? course.prerequisites : [],
     estimated_hours: Number.isFinite(course.estimatedHours) ? Math.max(0, Number(course.estimatedHours)) : null,
     certificate_enabled: course.certificateEnabled === true,
-    certificate_pass_mark: Math.min(100, Math.max(0, Number(course.certificatePassMark ?? 70) || 70)),
+    certificate_pass_mark: Math.min(100, Math.max(0, Number(course.certificatePassMark ?? 80) || 80)),
+    credential_type: course.credentialType === 'diploma' ? 'diploma' : 'certificate',
     is_published: status === 'published',
     status,
     popularity: Number.isFinite(course.popularity) ? Math.round(course.popularity) : 0,
@@ -212,6 +216,7 @@ export function fromDbCourse(
     estimatedHours: fallback.estimatedHours,
     certificateEnabled: row.certificate_enabled === true,
     certificatePassMark: Number.isFinite(Number(row.certificate_pass_mark)) ? Number(row.certificate_pass_mark) : 70,
+    credentialType: row.credential_type === 'diploma' ? 'diploma' : 'certificate',
     chapters: mappedChapters,
     createdAt: row.created_at || new Date().toISOString(),
     popularity: Number(row.popularity || 0),
@@ -298,6 +303,12 @@ export function coursesFromLocalStoreSnapshot(input: {
     .map(c => {
       const merged = (edits[c.id] ? ({ ...c, ...edits[c.id] } as Course) : c)
       const meta = courseMetadataDefaults(merged)
-      return { ...merged, ...meta, certificateEnabled: merged.certificateEnabled === true, certificatePassMark: merged.certificatePassMark ?? 70 }
+      return {
+        ...merged,
+        ...meta,
+        certificateEnabled: merged.certificateEnabled === true,
+        certificatePassMark: merged.certificatePassMark ?? 80,
+        credentialType: merged.credentialType === 'diploma' ? 'diploma' : 'certificate',
+      }
     })
 }

@@ -17,7 +17,8 @@ export function CatalogPage() {
   // Public catalogue: server-backed when available (published only), with static/local fallback.
   const { courses: rawCourses, isLoading: coursesLoading, isError, error, refetch, fallbackAllowed } = usePublicCourseCatalog() as any
   const courses = (rawCourses || []) as Course[]
-  const categories = useMemo(() => ['All', ...Array.from(new Set(courses.map((c)=>c.category)))] as const, [courses])
+  const requiredTraditions = ['Christianity', 'Islam', 'Judaism', 'Hinduism', 'Buddhism', 'Sikhism', 'African Traditional Religions', 'Indigenous Traditions', 'Comparative Interfaith Ethics']
+  const categories = useMemo(() => ['All', ...Array.from(new Set([...requiredTraditions, ...courses.map((c)=>c.category)]))] as const, [courses])
   const [params, setParams] = useSearchParams()
   const [q, setQ] = useState(params.get('q') ?? '')
   const [debounced, setDebounced] = useState(q)
@@ -41,12 +42,13 @@ export function CatalogPage() {
   const price = params.get('price') ?? 'All'
   const sort = params.get('sort') ?? 'Popular'
   const duration = params.get('duration') ?? 'All'
+  const credential = params.get('credential') ?? 'All'
   const [syllabusCourse, setSyllabusCourse] = useState<Course | null>(null)
   const update = (k:string,v:string)=>{ const n=new URLSearchParams(params); if(!v||v==='All'||(k==='sort'&&v==='Popular')||(k==='q'&&v==='')) n.delete(k); else n.set(k,v); setParams(n,{replace:true}) }
   useEffect(()=>{ const n=new URLSearchParams(params); if(debounced) n.set('q',debounced); else n.delete('q'); setParams(n,{replace:true}) },[debounced]) // eslint-disable-line
 
-  const list = useMemo(()=>filterCourses(courses, { q: debounced, cat, level, price, duration, sort }),
-    [courses,debounced,cat,level,price,duration,sort])
+  const list = useMemo(()=>filterCourses(courses, { q: debounced, cat, level, price, duration, credential, sort }),
+    [courses,debounced,cat,level,price,duration,credential,sort])
 
   const clearAll=()=>{ setQ(''); setParams({}, {replace:true}) }
   const chips = [
@@ -54,6 +56,7 @@ export function CatalogPage() {
     level!=='All' && {k:'level', label:`Level: ${level}`},
     price!=='All' && {k:'price', label:`Price: ${price}`},
     duration!=='All' && {k:'duration', label:`Duration: ${duration}`},
+    credential!=='All' && {k:'credential', label:`Credential: ${credential}`},
     sort!=='Popular' && {k:'sort', label:`Sort: ${sort}`},
     debounced && {k:'q', label:`Search: ${debounced}`},
   ].filter(Boolean) as {k:string,label:string}[]
@@ -73,7 +76,31 @@ export function CatalogPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
-      <div className="mb-6"><h1 className="text-2xl sm:text-3xl font-semibold text-[var(--ink)]">Course catalog</h1><p className="text-[var(--muted)]">Explore reading-first courses. No video, no audio — just focused learning.</p></div>
+      <div className="mb-6"><h1 className="text-2xl sm:text-3xl font-semibold text-[var(--ink)]">Course catalog</h1><p className="text-[var(--muted)]">Explore reading-first courses across world religions and comparative interfaith ethics. No video, no audio — just focused learning.</p></div>
+
+      <section className="mb-8">
+        <div className="flex items-end justify-between gap-3 mb-4">
+          <div>
+            <h2 className="text-xl font-semibold text-[var(--ink)]">Study Pathways</h2>
+            <p className="text-sm text-[var(--muted)]">Curated multi-course tracks for structured interfaith learning.</p>
+          </div>
+          <Link to="/programmes" className="text-sm text-[var(--accent-text)] hover:underline">All programmes</Link>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { title: 'World Religions Foundations', desc: 'Christianity, Islam, Judaism, and core beliefs in context.', cat: 'Comparative Studies' },
+            { title: 'Eastern Traditions', desc: 'Hinduism, Buddhism, Sikhism, and living practice.', cat: 'Comparative Interfaith Ethics' },
+            { title: 'Indigenous & African Traditions', desc: 'African Traditional Religions and Indigenous knowledge systems.', cat: 'African Traditional Religions' },
+            { title: 'Comparative Interfaith Ethics', desc: 'Dialogue, ethics, and respectful cross-tradition understanding.', cat: 'Comparative Interfaith Ethics' },
+          ].map((p) => (
+            <button key={p.title} onClick={() => update('cat', p.cat)} className="text-left bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4 hover:border-[var(--accent)] hover:shadow-sm transition">
+              <p className="font-medium text-[var(--ink)] mb-1">{p.title}</p>
+              <p className="text-sm text-[var(--muted)]">{p.desc}</p>
+            </button>
+          ))}
+        </div>
+      </section>
+
       <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4 mb-6 space-y-4">
         <div className="flex flex-col lg:flex-row gap-3">
           <div className="relative flex-1">
@@ -83,6 +110,7 @@ export function CatalogPage() {
           </div>
           <div className="flex gap-2 flex-wrap">
             <label className="text-sm text-[var(--muted)] flex flex-col"><span className="mb-1 font-medium">Level</span><select value={level} onChange={e=>update('level',e.target.value)} className="h-11 border border-[var(--border)] rounded-lg px-3">{['All','Beginner','Intermediate','Advanced'].map(l=><option key={l} value={l}>{l}</option>)}</select></label>
+            <label className="text-sm text-[var(--muted)] flex flex-col"><span className="mb-1 font-medium">Credential</span><select value={credential} onChange={e=>update('credential',e.target.value)} className="h-11 border border-[var(--border)] rounded-lg px-3">{['All','Certificate','Diploma'].map(l=><option key={l} value={l}>{l}</option>)}</select></label>
             <label className="text-sm text-[var(--muted)] flex flex-col"><span className="mb-1 font-medium">Price</span><select value={price} onChange={e=>update('price',e.target.value)} className="h-11 border border-[var(--border)] rounded-lg px-3">{['All','Free','Paid'].map(l=><option key={l} value={l}>{l}</option>)}</select></label>
             <label className="text-sm text-[var(--muted)] flex flex-col"><span className="mb-1 font-medium">Duration</span><select value={duration} onChange={e=>update('duration',e.target.value)} className="h-11 border border-[var(--border)] rounded-lg px-3" data-testid="filter-duration">{['All','Under 2h','2-5h','5h+'].map(l=><option key={l} value={l}>{l}</option>)}</select></label>
             <label className="text-sm text-[var(--muted)] flex flex-col"><span className="mb-1 font-medium">Sort by</span><select value={sort} onChange={e=>update('sort',e.target.value)} className="h-11 border border-[var(--border)] rounded-lg px-3">{['Popular','Newest','Price low→high','Price high→low'].map(l=><option key={l} value={l}>{l}</option>)}</select></label>

@@ -22,6 +22,7 @@ import { claimStudentRecord } from '../lib/api/admin'
 import type { GradeRow } from '../lib/admin/store'
 import { fmtDate, fmtDateTime } from '../pages/admin/adminUi'
 import { listMyCertificates, setScoreVisibility, type CertificateRow } from '../lib/api/certificates'
+import { fetchMySavedCourses, removeCourseBookmark } from '../lib/api/portal'
 
 // ───────────────────────────────────────────────── portal shell ───────────
 export function PortalPage() {
@@ -99,7 +100,7 @@ export function PortalPage() {
   const cgpa = gpaOf(myGrades.map(g => ({ units: g.units, letter: letterOf(g) })))
 
   const tabs = [
-    'Overview', 'My learning', 'Grades & GPA', 'Attendance', 'Registration',
+    'Overview', 'My learning', 'Saved courses', 'Grades & GPA', 'Attendance', 'Registration',
     'Requests', 'Fees & receipts', 'Timetable', 'Announcements', 'Orders', 'My certificates', 'Profile',
   ]
 
@@ -199,6 +200,7 @@ export function PortalPage() {
               <MyLearning progress={progress} purchases={purchases} enrollments={enrollments} courses={courses} />
             )
           )}
+          {tab === 'Saved courses' && <SavedCourses courses={courses} />}
           {tab === 'Grades & GPA' && <Grades grades={myGrades} letterOf={letterOf} cgpa={cgpa} me={me} />}
           {tab === 'Attendance' && <Attendance records={myAttendance} />}
           {tab === 'Registration' && <Registration />}
@@ -906,6 +908,49 @@ function Card({ title, value, sub }: { title: string; value: string; sub?: strin
       <p className="text-sm text-[var(--muted)]">{title}</p>
       <p className="font-semibold text-[var(--ink)] mt-1">{value}</p>
       {sub && <p className="text-xs text-slate-400 mt-0.5">{sub}</p>}
+    </div>
+  )
+}
+
+function SavedCourses({ courses = [] }: { courses: any[] }) {
+  const { user } = useAuth()
+  const [rows, setRows] = useState<Array<{ course_id: string; created_at: string }>>([])
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(true)
+  const refresh = async () => {
+    if (!user?.id) { setRows([]); setLoading(false); return }
+    try {
+      setLoading(true)
+      const data = await fetchMySavedCourses(user.id)
+      setRows(data)
+      setError('')
+    } catch (e: any) {
+      setError(e?.message || 'Could not load saved courses.')
+    } finally { setLoading(false) }
+  }
+  useEffect(() => { void refresh() }, [user?.id])
+  const saved = rows.map(r => courses.find(c => c.id === r.course_id)).filter(Boolean) as any[]
+  return (
+    <div className="space-y-4">
+      <div>
+        <h2 className="text-lg font-semibold text-[var(--ink)]">Saved courses</h2>
+        <p className="text-sm text-[var(--muted)]">Bookmark courses to study later.</p>
+      </div>
+      {error && <p className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
+      {loading && <p className="text-sm text-[var(--muted)]">Loading saved courses…</p>}
+      {!loading && saved.length === 0 && <p className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 text-sm text-[var(--muted)]">No saved courses yet. Browse the catalog and save courses you want to study later.</p>}
+      {saved.map((c: any) => (
+        <div key={c.id} className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+          <div className="flex-1 min-w-0">
+            <Link to={`/courses/${c.slug}`} className="font-semibold text-[var(--ink)] hover:text-[var(--accent-text)]">{c.title}</Link>
+            <p className="text-sm text-[var(--muted)]">{c.category} · {c.level} · {c.credentialType === 'diploma' ? 'Diploma' : 'Certificate'}</p>
+          </div>
+          <div className="flex gap-2">
+            <Link to={`/courses/${c.slug}`} className="h-9 px-3 inline-flex items-center rounded-lg border border-[var(--border)] text-sm">View</Link>
+            <button onClick={async () => { if (!user?.id) return; await removeCourseBookmark(user.id, c.id); await refresh() }} className="h-9 px-3 rounded-lg border border-rose-200 text-sm text-rose-700">Remove</button>
+          </div>
+        </div>
+      ))}
     </div>
   )
 }

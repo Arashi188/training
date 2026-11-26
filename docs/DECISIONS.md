@@ -24,3 +24,9 @@
 - **Verification is public but minimal**: valid|revoked|not_found, display name, course title, dates, and score only when the learner opts in. No email or IDs are returned. A generic not-found response is used. No DB-level rate limiter was feasible; document edge/WAF protection before production.
 - **Score visibility is learner-controlled**, default off; staff revoke/reissue are RPC-only, reason-required and audit-logged.
 - **Ledger export** is currently client-side and capped; an audited RPC is needed before compliance use. Recorded in `docs/HUMAN_ACTIONS.md`.
+
+## Interfaith Alison platform decisions (2026-11-26, feature/interfaith-alison)
+- **Credential type:** additive `courses.credential_type` (`certificate|diploma`, default `certificate`) planned; existing table names kept. No normalized quiz/enrollment table rename.
+- **80% pass mark:** do not overwrite existing `certificate_pass_mark` values. DB default for new rows set to 80 in drafted migration; Admin Course Builder defaults to 80 when enabling certificate track. Existing courses retain their current pass marks unless edited.
+- **Saved courses:** additive `saved_courses` table with strict learner-only RLS (own select/insert/delete; no update; no staff read), unique(user_id,course_id), indexes on user and course. Canonical server-backed; UI visible in portal.
+- **Gemini review blocker:** gemini-bridge MCP was unavailable in this session despite restoring `opencode.json`; required pre-migration/milestone Gemini consults were not executed. Migration must be reviewed by Gemini before staging apply.

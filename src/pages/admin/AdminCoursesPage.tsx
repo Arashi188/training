@@ -12,9 +12,12 @@ const categories = [
   'Biblical Studies', 'Pastoral Studies', 'Comparative Studies', 'Theological Studies',
   'Christian Education', 'Mission Studies', 'Religious Studies', 'Church History',
   'Islamic Education', 'African/Yoruba Traditional Education',
+  'Christianity', 'Islam', 'Judaism', 'Hinduism', 'Buddhism', 'Sikhism',
+  'African Traditional Religions', 'Indigenous Traditions', 'Comparative Interfaith Ethics',
   'Programming', 'Business', 'Design', 'Productivity',
 ]
 const levels = ['Beginner', 'Intermediate', 'Advanced']
+const credentialTypes = ['certificate', 'diploma'] as const
 const PAGE_SIZE = 12
 
 type SortKey = 'title' | 'price' | 'category'
@@ -25,6 +28,7 @@ type Draft = {
   slug: string
   category: string; level: string; priceNGN: number; isPublished: boolean; voice_enabled: boolean
   objectives: string; prerequisites: string; estimatedHours: number; certificateEnabled: boolean; certificatePassMark: number
+  credentialType: 'certificate' | 'diploma'
   expectedVersion?: number | null
   original: Course
 }
@@ -118,6 +122,7 @@ export function AdminCoursesPage() {
       estimatedHours: c.estimatedHours || 2,
       certificateEnabled: c.certificateEnabled !== false,
       certificatePassMark: (c as any).certificatePassMark ?? 70,
+      credentialType: (c as any).credentialType === 'diploma' ? 'diploma' : 'certificate',
       expectedVersion: c._server?.dbVersion ?? null,
       original: c,
     })
@@ -145,7 +150,8 @@ export function AdminCoursesPage() {
         prerequisites: draft.prerequisites.split('\n').map(s => s.trim()).filter(Boolean),
         estimatedHours: Number(draft.estimatedHours) || 2,
         certificateEnabled: draft.certificateEnabled,
-        certificatePassMark: Math.min(100, Math.max(0, Number(draft.certificatePassMark) || 70)),
+        certificatePassMark: Math.min(100, Math.max(0, Number(draft.certificatePassMark) || 80)),
+        credentialType: draft.credentialType,
         expectedVersion: draft.expectedVersion ?? (draft.original as any)._server?.dbVersion ?? null,
         _server: (draft.original as any)._server,
       }
@@ -515,11 +521,26 @@ export function AdminCoursesPage() {
             <Field label="Estimated hours">
               <Input type="number" min={0} value={draft.estimatedHours} onChange={e => setDraft({ ...draft, estimatedHours: Number(e.target.value) })} />
             </Field>
+            <Field label="Credential type">
+              <Select value={draft.credentialType} onChange={e => setDraft({ ...draft, credentialType: e.target.value as 'certificate' | 'diploma' })}>
+                {credentialTypes.map(t => <option key={t} value={t}>{t === 'diploma' ? 'Diploma' : 'Certificate'}</option>)}
+              </Select>
+            </Field>
             <label className="flex items-end gap-2 pb-2 text-sm">
-              <input type="checkbox" checked={draft.certificateEnabled} onChange={e => setDraft({ ...draft, certificateEnabled: e.target.checked })} />
-              Certificate track enabled
+              <input
+                type="checkbox"
+                checked={draft.certificateEnabled}
+                onChange={e => setDraft({
+                  ...draft,
+                  certificateEnabled: e.target.checked,
+                  certificatePassMark: e.target.checked && (!draft.certificatePassMark || draft.certificatePassMark < 80)
+                    ? 80
+                    : draft.certificatePassMark,
+                })}
+              />
+              Credential track enabled
             </label>
-            <Field label="Certificate pass mark (%)">
+            <Field label="Pass mark (%)">
               <Input type="number" min={0} max={100} value={draft.certificatePassMark} onChange={e => setDraft({ ...draft, certificatePassMark: Number(e.target.value) })} />
             </Field>
             {draft.expectedVersion != null && <p className="sm:col-span-2 text-xs text-slate-500">Server version: v{draft.expectedVersion} (optimistic locking enabled).</p>}

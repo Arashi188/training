@@ -1,5 +1,30 @@
-export type Category = 'Programming' | 'Business' | 'Design' | 'Productivity' | 'Biblical Studies' | 'Pastoral Studies' | 'Comparative Studies' | 'Theological Studies' | 'Christian Education' | 'Mission Studies' | 'Religious Studies' | 'Church History' | 'Islamic Education' | 'African/Yoruba Traditional Education'
+export type Category =
+  | 'Programming'
+  | 'Business'
+  | 'Design'
+  | 'Productivity'
+  | 'Biblical Studies'
+  | 'Pastoral Studies'
+  | 'Comparative Studies'
+  | 'Theological Studies'
+  | 'Christian Education'
+  | 'Mission Studies'
+  | 'Religious Studies'
+  | 'Church History'
+  | 'Islamic Education'
+  | 'African/Yoruba Traditional Education'
+  | 'Christianity'
+  | 'Islam'
+  | 'Judaism'
+  | 'Hinduism'
+  | 'Buddhism'
+  | 'Sikhism'
+  | 'African Traditional Religions'
+  | 'Indigenous Traditions'
+  | 'Comparative Interfaith Ethics'
+
 export type Level = 'Beginner' | 'Intermediate' | 'Advanced'
+export type CredentialType = 'certificate' | 'diploma'
 
 export type QuizOption = { id: string; text: string }
 export type Quiz = {
@@ -55,6 +80,8 @@ export type Course = {
   /** When true, the reader shows the certificate link (certificate itself is Phase 8B). */
   certificateEnabled?: boolean
   certificatePassMark?: number
+  /** Short-course credential type. Defaults to certificate. */
+  credentialType?: CredentialType
   chapters: Chapter[]
   createdAt: string
   popularity: number

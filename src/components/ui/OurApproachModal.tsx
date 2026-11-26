@@ -36,19 +36,19 @@ export function OurApproachModal({ label = 'Our Approach' }: { label?: string })
 
             <section className="space-y-2 text-sm leading-relaxed text-[var(--muted)]">
               <h3 className="flex items-center gap-2 font-semibold text-[var(--ink)]"><BookOpen size={17} /> Purpose</h3>
-              <p>We provide accessible, text-and-image theological study that is rigorous, reflective, and useful in real ministry and community life. Our courses are open to learners of faith and no particular faith: we study traditions descriptively and respectfully, and we invite students to think carefully about what they believe and how they serve others.</p>
+              <p>We provide accessible, text-and-image study across world religions and comparative interfaith ethics that is rigorous, reflective, and useful in real community life. Our courses are open to learners of any faith or none: we study traditions descriptively and respectfully, and we invite students to think carefully, compare responsibly, and serve others with dignity.</p>
             </section>
 
             <section className="mt-5 space-y-2 text-sm leading-relaxed text-[var(--muted)]">
               <h3 className="flex items-center gap-2 font-semibold text-[var(--ink)]"><Handshake size={17} /> Interfaith Ethics Pledge (short form)</h3>
               <ul className="list-disc pl-5 space-y-1">
-                <li>Study Christianity, Islam, and African Traditional Religion with accuracy and fairness, using each tradition&apos;s own terms where possible.</li>
+                <li>Study Christianity, Islam, Judaism, Hinduism, Buddhism, Sikhism, African Traditional Religions, Indigenous Traditions, and other traditions with accuracy and fairness, using each tradition&apos;s own terms where possible.</li>
                 <li>Disagree, where disagreements exist, without caricature or contempt; never claim exclusive truth for one community in shared learning spaces.</li>
                 <li>Protect the dignity and privacy of every learner; keep reflections private unless a learner chooses to share.</li>
-                <li>Flag what is contested, what is devotional, and what is historically documented — especially in interfaith dialogue.</li>
+                <li>Flag what is contested, what is devotional, and what is historically documented — especially in interfaith dialogue and comparative ethics.</li>
               </ul>
               <p className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
-                <strong className="text-[var(--ink)]">Balanced examples:</strong> a Christian learner might reflect on the parables as moral teaching; a Muslim learner on Qur&apos;anic passages about mercy and justice; a learner of African Traditional Religion on ancestral respect and communal responsibility. Each is presented as that tradition teaches it, not as a claim about the others.
+                <strong className="text-[var(--ink)]">Balanced examples:</strong> a Christian learner might reflect on parables as moral teaching; a Muslim learner on Qur&apos;anic passages about mercy and justice; a Jewish learner on covenant and ethical responsibility; a Hindu learner on dharma; a Buddhist learner on compassion; a Sikh learner on seva; a learner of African Traditional Religion on ancestral respect and communal responsibility; an Indigenous learner on relationship to land and community. Each is presented as that tradition teaches it, not as a claim about the others.
               </p>
             </section>
 

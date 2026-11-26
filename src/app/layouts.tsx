@@ -23,6 +23,7 @@ import { fetchPublicSettings, settingsLocal } from '../lib/api/admin'
 import { submitMessage } from '../lib/api/content'
 import { StagingBanner } from '../components/ui/StagingBanner'
 import { HeaderSearch } from '../features/catalog/HeaderSearch'
+import { OurApproachModal } from '../components/ui/OurApproachModal'
 
 const demoMode = String(import.meta.env.VITE_DEMO_MODE ?? '').toLowerCase() === 'true'
 
@@ -80,6 +81,8 @@ export function MarketingLayout() {
             <MegaMenu label="Admissions" items={[['/admissions','How to apply'],['/admissions/requirements','Entry requirements'],['/fees','Fees & scholarships'],['/admissions/status','Check status'],['/faq','FAQ']]} />
             <span className="hidden 2xl:inline-block"><MegaMenu label="Research & Ministry" items={[['/research','Research areas'],['/publications','Publications'],['/chaplain-corps','Chaplain Corps']]} /></span>
             <NavLink to="/courses" className={({isActive}) => navCls(isActive)}>Short Courses</NavLink>
+            <NavLink to="/verify" className={({isActive}) => navCls(isActive)}>Verify Credential</NavLink>
+            <OurApproachModal label="Our Approach" />
           </nav>
           <div className="flex items-center gap-2 shrink-0">
             <HeaderSearch />
@@ -144,6 +147,8 @@ function MobileMenu({ onClose, user, signOut }: any) {
             </div>
           ))}
           <Link to="/courses" onClick={onClose} className="px-3 py-3 rounded-lg hover:bg-[var(--surface-2)] font-medium">Short Courses</Link>
+          <Link to="/verify" onClick={onClose} className="px-3 py-3 rounded-lg hover:bg-[var(--surface-2)] font-medium">Verify Credential</Link>
+          <div className="px-3 py-2"><OurApproachModal label="Our Approach" /></div>
           <Link to="/admissions/apply" onClick={onClose} className="px-3 py-3 rounded-lg bg-[var(--accent)] text-[#0b2a4a] font-semibold text-center mt-2">Apply now</Link>
           {user ? <><Link to="/portal" onClick={onClose} className="px-3 py-3 rounded-lg hover:bg-[var(--surface-2)]">Student Portal</Link><button onClick={signOut} className="text-left px-3 py-3 rounded-lg hover:bg-[var(--surface-2)] text-rose-700">Sign out</button></> : <Link to="/login?next=/portal" onClick={onClose} className="px-3 py-3 rounded-lg hover:bg-[var(--surface-2)]">Student Portal</Link>}
         </nav>

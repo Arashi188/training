@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
-import { ChevronDown, Clock, BookOpen, CheckCircle2, Lock, Play } from 'lucide-react'
+import { ChevronDown, Clock, BookOpen, CheckCircle2, Lock, Play, Bookmark } from 'lucide-react'
 import { courseLessonCount, courseMinutes, lessonMinutes } from '../../lib/readingTime'
 import { formatNGN } from '../../lib/format'
 import { useLmsStore } from '../../store/useLmsStore'
@@ -9,7 +9,7 @@ import { useTitle } from '../../lib/titles'
 import { useAuth } from '../../lib/auth/useAuth'
 import { useCourseBySlug, useCourseCatalog } from '../../lib/courses/useCourseCatalog'
 import { supabaseConfigured } from '../../lib/supabase/client'
-import { enrollFreeCourse } from '../../lib/api/portal'
+import { enrollFreeCourse, fetchMySavedCourses, removeCourseBookmark, saveCourseBookmark } from '../../lib/api/portal'
 
 export function CourseDetailPage() {
   const { slug } = useParams()
@@ -27,7 +27,14 @@ export function CourseDetailPage() {
   const lastVisited = useLmsStore(s=>s.lastVisited)
   const { user } = useAuth()
   const [openCh, setOpenCh] = useState<string | null>(course?.chapters[0]?.id ?? null)
+  const [saved, setSaved] = useState(false)
   useTitle(course?course.title:'Course')
+  useEffect(() => {
+    if (!user?.id || !course?.id || !supabaseConfigured) { setSaved(false); return }
+    let cancelled = false
+    fetchMySavedCourses(user.id).then(rows => { if (!cancelled) setSaved(rows.some(r => r.course_id === course.id)) }).catch(() => {})
+    return () => { cancelled = true }
+  }, [user?.id, course?.id])
   if (isError && !fallbackAllowed) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16">
@@ -79,7 +86,7 @@ export function CourseDetailPage() {
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-6">
-          <div><CourseCover course={course} className="h-48 w-full mb-4"/><div className="flex flex-wrap gap-2 mb-2"><span className="text-xs px-2 py-1 rounded-full bg-[var(--surface-2)]">{course.category}</span><span className="text-xs px-2 py-1 rounded-full bg-[var(--surface-2)]">{course.level}</span>{purchased && <span className="text-xs px-2 py-1 rounded-full bg-emerald-50 text-emerald-700">Owned</span>}{enrolled && !purchased && <span className="text-xs px-2 py-1 rounded-full bg-sky-50 text-sky-700">Enrolled</span>}</div>
+          <div><CourseCover course={course} className="h-48 w-full mb-4"/><div className="flex flex-wrap gap-2 mb-2"><span className="text-xs px-2 py-1 rounded-full bg-[var(--surface-2)]">{course.category}</span><span className="text-xs px-2 py-1 rounded-full bg-[var(--surface-2)]">{course.level}</span><span className="text-xs px-2 py-1 rounded-full bg-indigo-50 text-indigo-700">{course.credentialType === 'diploma' ? 'Diploma' : 'Certificate'}</span>{purchased && <span className="text-xs px-2 py-1 rounded-full bg-emerald-50 text-emerald-700">Owned</span>}{enrolled && !purchased && <span className="text-xs px-2 py-1 rounded-full bg-sky-50 text-sky-700">Enrolled</span>}</div>
           <h1 className="text-3xl font-semibold text-[var(--ink)] mb-2">{course.title}</h1><p className="text-[var(--muted)] mb-3">{course.description}</p>
           <div className="flex flex-wrap gap-4 text-sm text-[var(--muted)]"><span className="inline-flex items-center gap-1"><BookOpen size={16}/>{totalL} lessons</span><span className="inline-flex items-center gap-1"><Clock size={16}/>{courseMinutes(course)} min</span><span>By {course.instructor}</span></div></div>
           <section className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-5"><h2 className="text-lg font-semibold mb-3">What you'll learn</h2><ul className="grid sm:grid-cols-2 gap-2">{course.outcomes.map(o=> <li key={o} className="flex gap-2 text-[var(--muted)]"><CheckCircle2 size={18} className="text-emerald-600 mt-0.5 shrink-0"/><span>{o}</span></li>)}</ul></section>
@@ -87,7 +94,7 @@ export function CourseDetailPage() {
           <section className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-5"><h2 className="text-lg font-semibold mb-2">Instructor</h2><div className="flex items-center gap-3"><div className="h-12 w-12 rounded-full bg-indigo-100 text-[var(--accent-text)] font-semibold flex items-center justify-center">{course.instructor.split(' ').map(p=>p[0]).slice(0,2).join('')}</div><div><p className="font-medium">{course.instructor}</p><p className="text-sm text-[var(--muted)]">Course author</p></div></div></section>
           {related.length>0 && <section><h2 className="text-lg font-semibold mb-3">Related courses</h2><div className="grid sm:grid-cols-3 gap-3">{related.map(r=> <Link key={r.id} to={`/courses/${r.slug}`} className="bg-[var(--surface)] border border-[var(--border)] rounded-xl overflow-hidden"><CourseCover course={r} className="h-24 w-full rounded-none"/><div className="p-3"><p className="font-medium text-sm">{r.title}</p></div></Link>)}</div></section>}
         </div>
-        <aside><div className="sticky top-24 bg-[var(--surface)] border border-[var(--border)] rounded-xl p-5 space-y-3"><p className="text-2xl font-semibold">{course.priceNGN===0?'Free':formatNGN(course.priceNGN)}</p>{entitled && done>0 && <div><div className="flex justify-between text-sm text-[var(--muted)] mb-1"><span>Progress</span><span>{pct}%</span></div><div className="h-2 bg-[var(--surface-2)] rounded-full overflow-hidden"><div className="h-full bg-[var(--accent)]" style={{width:`${pct}%`}}/></div></div>}{cta()}<div className="border-t border-[var(--border)] pt-3"><p className="font-medium mb-2">What's included</p><ul className="text-sm text-[var(--muted)] space-y-1"><li>{totalL} lessons</li><li>{courseMinutes(course)} minutes of reading</li><li>Inline quizzes with explanations</li><li>Lifetime access</li><li>Certificate at 100% completion</li></ul></div></div></aside>
+        <aside><div className="sticky top-24 bg-[var(--surface)] border border-[var(--border)] rounded-xl p-5 space-y-3"><p className="text-2xl font-semibold">{course.priceNGN===0?'Free':formatNGN(course.priceNGN)}</p>{entitled && done>0 && <div><div className="flex justify-between text-sm text-[var(--muted)] mb-1"><span>Progress</span><span>{pct}%</span></div><div className="h-2 bg-[var(--surface-2)] rounded-full overflow-hidden"><div className="h-full bg-[var(--accent)]" style={{width:`${pct}%`}}/></div></div>}{cta()}{user && <button onClick={async ()=>{ try { if (saved) { await removeCourseBookmark(user.id, course.id); setSaved(false); pushToast('Removed from saved courses','success') } else { await saveCourseBookmark(user.id, course.id); setSaved(true); pushToast('Saved course','success') } } catch(e:any){ pushToast(e?.message || 'Could not update saved course','error') } }} className="w-full h-11 rounded-lg border border-[var(--border)] text-[var(--ink)] hover:bg-[var(--surface-2)] font-medium inline-flex items-center justify-center gap-2"><Bookmark size={16} className={saved?'fill-current':''}/> {saved ? 'Saved' : 'Save course'}</button>}<div className="border-t border-[var(--border)] pt-3"><p className="font-medium mb-2">What's included</p><ul className="text-sm text-[var(--muted)] space-y-1"><li>{totalL} lessons</li><li>{courseMinutes(course)} minutes of reading</li><li>Inline quizzes with explanations</li><li>Lifetime access</li><li>{course.credentialType === 'diploma' ? 'Diploma' : 'Certificate'} when eligible</li></ul></div></div></aside>
       </div>
     </div>
   )

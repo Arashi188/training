@@ -48,3 +48,32 @@ export async function upsertStudyDay(row: { user_id: string; day: string; second
   const { error } = await supabase.from('study_days').upsert({ ...row, updated_at: new Date().toISOString() }, { onConflict: 'user_id,day' })
   if (error) throw error
 }
+
+export async function fetchMySavedCourses(userId: string) {
+  if (!supabase) return []
+  const { data, error } = await supabase
+    .from('saved_courses')
+    .select('course_id, created_at')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+  if (error) throw error
+  return (data ?? []) as Array<{ course_id: string; created_at: string }>
+}
+
+export async function saveCourseBookmark(userId: string, courseId: string) {
+  if (!supabase) throw new Error('Service not configured')
+  const { error } = await supabase
+    .from('saved_courses')
+    .upsert({ user_id: userId, course_id: courseId }, { onConflict: 'user_id,course_id' })
+  if (error) throw error
+}
+
+export async function removeCourseBookmark(userId: string, courseId: string) {
+  if (!supabase) throw new Error('Service not configured')
+  const { error } = await supabase
+    .from('saved_courses')
+    .delete()
+    .eq('user_id', userId)
+    .eq('course_id', courseId)
+  if (error) throw error
+}

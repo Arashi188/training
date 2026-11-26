@@ -6,10 +6,10 @@ import { formatNGN } from '../../lib/format'
 
 const categoryIcon = (c: string) => {
   if (/islam/i.test(c)) return Moon
-  if (/african|traditional|comparative/i.test(c)) return Landmark
-  if (/pastoral|chaplain|mission/i.test(c)) return Handshake
-  if (/ethic|research|theolog/i.test(c)) return Scale
-  if (/education|church|biblical/i.test(c)) return GraduationCap
+  if (/african|traditional|indigenous/i.test(c)) return Landmark
+  if (/pastoral|chaplain|mission|sikh/i.test(c)) return Handshake
+  if (/ethic|research|theolog|comparative|judaism|buddh/i.test(c)) return Scale
+  if (/education|church|biblical|christian|hindu/i.test(c)) return GraduationCap
   return BookOpen
 }
 
@@ -40,6 +40,10 @@ export function CourseCard({ course, onSyllabus, action }: {
         <CourseCoverVisual course={course} className="h-36 w-full" />
       </Link>
       <div className="flex flex-1 flex-col p-4">
+        <div className="flex flex-wrap gap-2 mb-2">
+          <span className="rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--muted)]">{course.category}</span>
+          <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-indigo-700">{course.credentialType === 'diploma' ? 'Diploma' : 'Certificate'}</span>
+        </div>
         <h3 className="font-semibold leading-snug text-[var(--ink)]"><Link to={`/courses/${course.slug}`} className="hover:text-[var(--accent-text)]">{course.title}</Link></h3>
         <p className="mt-1 line-clamp-2 text-sm text-[var(--muted)]">{course.subtitle}</p>
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--muted)]">
