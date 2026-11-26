@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react'
-import { Search, ShieldX, RefreshCw, UserSearch } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Search, ShieldX, RefreshCw, UserSearch, Download } from 'lucide-react'
 import { Btn, Card, Field, Input, PageTitle, Select } from './adminUi'
 import {
   listAllCertificates, revokeCertificate, reissueCertificate, adminLedger, learnerInspector,
   type CertificateRow,
 } from '../../lib/api/certificates'
 import { useAuth } from '../../lib/auth/useAuth'
+import { useStudents } from '../../lib/admin/hooks'
 
 /** Certificates list — registrar/super_admin (RPCs enforce the same). */
 export function AdminCertificatesPage() {
@@ -64,18 +65,67 @@ export function AdminCertificatesPage() {
 /** Learner inspector — registrar/super_admin only (RPC-enforced). */
 export function AdminLearnerInspectorPage() {
   const { user } = useAuth()
+  const studentsQ = useStudents()
   const [userId, setUserId] = useState('')
+  const [cohort, setCohort] = useState('all')
   const [data, setData] = useState<any>(null)
   const [error, setError] = useState('')
+
+  const cohorts = useMemo(() => ['all', ...Array.from(new Set((studentsQ.data || []).map((s: any) => String(s.programme || s.level || s.track || '').trim()).filter(Boolean)))], [studentsQ.data])
+  const filteredStudents = useMemo(() => (studentsQ.data || []).filter((s: any) => cohort === 'all' || String(s.programme || s.level || s.track || '').trim() === cohort), [studentsQ.data, cohort])
+
+  const inspect = async (id: string) => {
+    setError('')
+    try { setData(await learnerInspector(id)) } catch (e: any) { setData(null); setError(e?.message || 'Not permitted or not found.') }
+  }
+
+  const exportCsv = () => {
+    if (!data) return
+    const rows: string[][] = [['section', 'key', 'value']]
+    for (const p of data.progress || []) rows.push(['progress', p.courseId, `${p.completed}/${p.total}`])
+    for (const q of data.quizScores || []) rows.push(['quiz', q.quizId, q.correct ? 'correct' : 'incorrect'])
+    for (const c of data.certificates || []) rows.push(['certificate', c.code, `${c.title} (${c.status})`])
+    for (const n of data.notes || []) rows.push(['note', n.chapterId, n.shared ? 'shared' : 'private'])
+    const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n')
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
+    const a = document.createElement('a'); a.href = url; a.download = `learner-inspector-${userId || 'learner'}.csv`; a.click(); URL.revokeObjectURL(url)
+  }
+
   return (
     <div className="space-y-4">
-      <PageTitle title="Learner inspector" sub="Registrar and super admin only. Reflection note text appears only where the learner shared it." />
+      <PageTitle title="Learner inspector" sub="Registrar and super admin only. Reflection note text appears only where the learner shared it; unshared notes are count-only." />
       <Card title="Find a learner">
-        <div className="flex flex-wrap gap-2"><Input value={userId} onChange={e => setUserId(e.target.value)} placeholder="Learner user ID (UUID)" className="max-w-md" /><Btn onClick={() => learnerInspector(userId).then(setData).catch(e => setError(e?.message || 'Not permitted or not found.'))}><UserSearch size={15} /> Inspect</Btn></div>
-        <p className="mt-2 text-xs text-[var(--muted)]">Signed in as {user?.email}. Access is enforced by the server RPC.</p>
+        <div className="grid gap-2 sm:grid-cols-3">
+          <Field label="Cohort / group"><Select value={cohort} onChange={e => setCohort(e.target.value)}>{cohorts.map(c => <option key={c} value={c}>{c === 'all' ? 'All cohorts' : c}</option>)}</Select></Field>
+          <div className="sm:col-span-2">
+            <Field label="Learner">
+              <Select value={userId} onChange={e => setUserId(e.target.value)}>
+                <option value="">Select learner…</option>
+                {filteredStudents.map((s: any) => <option key={s.id} value={s.id}>{s.full_name || s.email || s.id} {s.programme ? `· ${s.programme}` : ''}</option>)}
+              </Select>
+            </Field>
+          </div>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Input value={userId} onChange={e => setUserId(e.target.value)} placeholder="Or paste learner user ID (UUID)" className="max-w-md" />
+          <Btn onClick={() => inspect(userId)} disabled={!userId}><UserSearch size={15} /> Inspect</Btn>
+          <Btn variant="ghost" onClick={exportCsv} disabled={!data}><Download size={15} /> Export CSV</Btn>
+        </div>
+        <p className="mt-2 text-xs text-[var(--muted)]">Signed in as {user?.email}. Access is enforced by the server RPC. Cohort filter uses available student records; server-side cohort RPC filtering can be added in a follow-up additive migration.</p>
       </Card>
       {error && <p className="text-sm text-rose-700">{error}</p>}
-      {data && <Card title="Inspector result"><pre className="overflow-auto rounded-lg bg-[var(--surface-2)] p-3 text-xs">{JSON.stringify(data, null, 2)}</pre><p className="mt-2 text-xs text-[var(--muted)]">Unshared notes are returned as null text; the count above includes all notes.</p></Card>}
+      {data && (
+        <Card title="Inspector summary">
+          <div className="grid gap-3 sm:grid-cols-4 text-sm mb-4">
+            <div className="rounded-lg border border-[var(--border)] p-3"><p className="text-[var(--muted)] text-xs">Learner</p><p className="font-medium">{data.profile?.name || 'Learner'}</p></div>
+            <div className="rounded-lg border border-[var(--border)] p-3"><p className="text-[var(--muted)] text-xs">Courses tracked</p><p className="font-medium">{(data.progress || []).length}</p></div>
+            <div className="rounded-lg border border-[var(--border)] p-3"><p className="text-[var(--muted)] text-xs">Certificates</p><p className="font-medium">{(data.certificates || []).length}</p></div>
+            <div className="rounded-lg border border-[var(--border)] p-3"><p className="text-[var(--muted)] text-xs">Reflection notes</p><p className="font-medium">{data.noteCount ?? (data.notes || []).length}</p></div>
+          </div>
+          <pre className="overflow-auto rounded-lg bg-[var(--surface-2)] p-3 text-xs">{JSON.stringify(data, null, 2)}</pre>
+          <p className="mt-2 text-xs text-[var(--muted)]">Unshared notes are returned as null text; the count includes all notes.</p>
+        </Card>
+      )}
     </div>
   )
 }
@@ -90,7 +140,8 @@ export function AdminLedgerPage() {
   useEffect(() => { adminLedger(status, type, days).then(setRows).catch(e => setError(e?.message || 'Not permitted.')) }, [status, type, days])
   const exportCsv = () => {
     const header = 'id,type,status,amount,reference,at\n'
-    const body = rows.slice(0, 500).map(r => [r.id, r.type, r.status, r.amount, `"${String(r.reference || '').replace(/"/g, '""')}"`, r.at].join(',')).join('\n')
+    const capped = rows.slice(0, 500)
+    const body = capped.map(r => [r.id, r.type, r.status, r.amount, `"${String(r.reference || '').replace(/"/g, '""')}"`, r.at].join(',')).join('\n')
     const url = URL.createObjectURL(new Blob([header + body], { type: 'text/csv' }))
     const a = document.createElement('a'); a.href = url; a.download = 'cctsrc-ledger.csv'; a.click(); URL.revokeObjectURL(url)
   }
@@ -103,8 +154,9 @@ export function AdminLedgerPage() {
           <Select value={status} onChange={e => setStatus(e.target.value)} aria-label="Status filter"><option value="all">All statuses</option><option>completed</option><option>pending</option><option>refunded</option><option>demo</option></Select>
           <Select value={type} onChange={e => setType(e.target.value)} aria-label="Type filter"><option value="all">All types</option><option>order</option><option>payment</option><option>invoice</option><option>donation</option></Select>
           <Select value={days} onChange={e => setDays(Number(e.target.value))} aria-label="Date range"><option value={7}>7 days</option><option value={30}>30 days</option><option value={90}>90 days</option></Select>
-          <Btn variant="ghost" onClick={exportCsv}>Export CSV</Btn>
+          <Btn variant="ghost" onClick={exportCsv}>Export CSV (max 500)</Btn>
         </div>
+        <p className="mb-3 text-xs text-[var(--muted)]">Showing {rows.length} transaction(s). CSV export is capped at 500 rows for safety.</p>
         <div className="overflow-x-auto"><table className="w-full text-sm" data-testid="admin-ledger"><thead><tr className="border-b border-[var(--border)] text-left text-xs uppercase text-[var(--muted)]"><th>Reference</th><th>Type</th><th>Status</th><th>Amount</th><th>Date</th></tr></thead><tbody>{rows.map(r => <tr key={`${r.type}-${r.id}`} className="border-b border-[var(--border)]"><td className="font-mono text-xs">{r.reference}</td><td>{r.type}</td><td>{r.status}</td><td>₦{Number(r.amount).toLocaleString()}</td><td>{new Date(r.at).toLocaleDateString()}</td></tr>)}</tbody></table></div>
         {rows.length === 0 && !error && <p className="py-6 text-center text-sm text-[var(--muted)]">No transactions in this range.</p>}
       </Card>

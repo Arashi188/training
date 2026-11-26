@@ -103,6 +103,10 @@ function expected(table, op, role) {
     if (op === 'select') return ['registrar','super_admin','lecturer_assigned','lecturer_unassigned'].includes(role) ? 'own' : 'deny'
     return 'deny'
   }
+  if (table === 'saved_courses') {
+    if (role.startsWith('student')) return op === 'update' ? 'deny' : 'own'
+    return 'deny'
+  }
   if (table === 'donations') {
     return ['finance','super_admin'].includes(role) ? 'allow' : 'deny'
   }
@@ -266,6 +270,18 @@ async function buildSpecs(admin) {
       const r = await admin.from('reflection_notes').insert(row).select('id,body,shared').single()
       if (r.error) return { skip: `create failed: ${r.error.message}` }
       return { id: r.data.id, row: r.data, cleanup: async () => safeDelete(admin,'reflection_notes','id',r.data.id), update: { body: `qa- updated ${tag}` }, updateField: 'body' }
+    }
+  })
+
+  add({
+    ...baseSpec('saved_courses','id','uuid'),
+    create: async () => {
+      const userId = studentUser
+      if (!userId || !anyCourse?.id) return { skip: 'missing student/course fixture' }
+      const row = { user_id: userId, course_id: anyCourse.id }
+      const r = await admin.from('saved_courses').insert(row).select('id,user_id,course_id').single()
+      if (r.error) return { skip: `create failed: ${r.error.message}` }
+      return { id: r.data.id, row: r.data, cleanup: async () => safeDelete(admin,'saved_courses','id',r.data.id), update: { course_id: anyCourse.id }, updateField: 'course_id' }
     }
   })
 
