@@ -78,7 +78,7 @@ export function MarketingLayout() {
             <MegaMenu label="About" items={[['/about','Who we are'],['/about/accreditation','Accreditation & affiliations'],['/about/leadership','Leadership'],['/about/governance','Governance'],['/handbook','Student handbook'],['/official-notice','Official notice'],['/about/doctorate-professorial-policy','Doctorate & professorial policy']]} />
             <MegaMenu label="Programmes" items={[['/programmes','All programmes'],['/programmes/certificate-diploma','Certificate & Diploma'],['/programmes/bachelor','Bachelor'],['/programmes/graduate','Graduate'],['/programmes/professional','Professional'],['/academics','Academics & policies'],['/departments','Departments']]} />
             <MegaMenu label="Admissions" items={[['/admissions','How to apply'],['/admissions/requirements','Entry requirements'],['/fees','Fees & scholarships'],['/admissions/status','Check status'],['/faq','FAQ']]} />
-            <MegaMenu label="Research & Ministry" items={[['/research','Research areas'],['/publications','Publications'],['/chaplain-corps','Chaplain Corps']]} />
+            <span className="hidden 2xl:inline-block"><MegaMenu label="Research & Ministry" items={[['/research','Research areas'],['/publications','Publications'],['/chaplain-corps','Chaplain Corps']]} /></span>
             <NavLink to="/courses" className={({isActive}) => navCls(isActive)}>Short Courses</NavLink>
           </nav>
           <div className="flex items-center gap-2 shrink-0">
