@@ -22,6 +22,7 @@ const NotFoundPage = lazy(() => import('../features/marketing/NotFoundPage').the
 const CertificateViewPage = lazy(() => import('../pages/CertificatePage'))
 const VerifyPage = lazy(() => import('../pages/VerifyPage'))
 const CertificateRequirementsPage = lazy(() => import('../pages/CertificateRequirementsPage'))
+const StudyPathwaysPage = lazy(() => import('../pages/StudyPathwaysPage'))
 const AdminCertificatesPage = lazy(() => import('../pages/admin/AdminPhase8BPage').then(m => ({ default: m.AdminCertificatesPage })))
 const AdminLearnerInspectorPage = lazy(() => import('../pages/admin/AdminPhase8BPage').then(m => ({ default: m.AdminLearnerInspectorPage })))
 const AdminLedgerPage = lazy(() => import('../pages/admin/AdminPhase8BPage').then(m => ({ default: m.AdminLedgerPage })))
@@ -93,6 +94,7 @@ export function App() {
       <Route element={<MarketingLayout />}>
         <Route index element={<HomePage />} />
         <Route path="/courses" element={<CatalogPage />} />
+        <Route path="/study-pathways" element={<StudyPathwaysPage />} />
         <Route path="/courses/:slug" element={<CourseDetailPage />} />
         <Route path="/courses/:slug/certificate" element={<CertificateRequirementsPage />} />
         <Route path="/verify" element={<VerifyPage />} />

@@ -25,8 +25,9 @@
 - **Score visibility is learner-controlled**, default off; staff revoke/reissue are RPC-only, reason-required and audit-logged.
 - **Ledger export** is currently client-side and capped; an audited RPC is needed before compliance use. Recorded in `docs/HUMAN_ACTIONS.md`.
 
-## Interfaith Alison platform decisions (2026-11-26, feature/interfaith-alison)
-- **Credential type:** additive `courses.credential_type` (`certificate|diploma`, default `certificate`) planned; existing table names kept. No normalized quiz/enrollment table rename.
-- **80% pass mark:** do not overwrite existing `certificate_pass_mark` values. DB default for new rows set to 80 in drafted migration; Admin Course Builder defaults to 80 when enabling certificate track. Existing courses retain their current pass marks unless edited.
+## Interfaith Alison platform decisions (2026-11-26/27, feature/interfaith-alison)
+- **Credential type:** additive `courses.credential_type` (`certificate|diploma`, default `certificate`) applied via 018; existing table names kept. No normalized quiz/enrollment table rename.
+- **80% pass mark:** existing `certificate_pass_mark` values were not overwritten. 018 sets default 80 for **new rows only**; Admin Course Builder defaults to 80 when enabling certificate track. Existing courses retain current pass marks unless edited. Certificate RPCs enforce eligibility server-side.
 - **Saved courses:** additive `saved_courses` table with strict learner-only RLS (own select/insert/delete; no update; no staff read), unique(user_id,course_id), indexes on user and course. Canonical server-backed; UI visible in portal.
-- **Gemini review blocker:** gemini-bridge MCP was unavailable in this session despite restoring `opencode.json`; required pre-migration/milestone Gemini consults were not executed. Migration must be reviewed by Gemini before staging apply.
+- **Study Pathways:** implemented as curated `/study-pathways` route over server-backed catalog courses (minimal safe wiring). No new study-pathways DB model added yet; a future additive 019 can be considered if CMS-managed pathways are needed.
+- **Gemini bridge:** local `opencode.json` (untracked) configured for `gemini-3-flash-preview` primary / `gemini-3.1-flash-lite-preview` fallback via node+tsx CLI bridge. Gemini SQL/RLS review was obtained before 018 apply; bridge availability depends on local MCP/config and key quota.

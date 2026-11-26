@@ -1,4 +1,4 @@
-﻿-- 018: interfaith platform additive schema
+-- 018: interfaith platform additive schema
 -- Adds courses.credential_type, sets certificate_pass_mark default to 80 for new rows,
 -- and creates saved_courses with strict learner-only RLS.
 -- Additive only. No existing rows are modified.

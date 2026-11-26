@@ -249,7 +249,9 @@ async function buildSpecs(admin) {
   const anyUserId = profiles?.[0]?.id || process.env.E2E_SUPER_ADMIN_USER_ID || null
   const studentUser = profiles?.find(p => p.role === 'student')?.id || anyUserId
   // find an existing course/chapter/lesson for lesson_versions reference (if needed)
-  const { data: anyCourse } = await admin.from('courses').select('id,external_id').limit(1).maybeSingle()
+  const { data: courseRows } = await admin.from('courses').select('id,external_id').limit(2)
+  const anyCourse = courseRows?.[0] || null
+  const otherCourse = courseRows?.find((c) => c.id !== anyCourse?.id) || null
   const { data: anyChapter } = await admin.from('chapters').select('id,course_id').limit(1).maybeSingle()
   const { data: anyLesson } = await admin.from('lessons').select('id,course_id,chapter_id,external_id,title,is_preview,blocks,position,version').limit(1).maybeSingle()
 
@@ -278,10 +280,11 @@ async function buildSpecs(admin) {
     create: async () => {
       const userId = studentUser
       if (!userId || !anyCourse?.id) return { skip: 'missing student/course fixture' }
+      if (!otherCourse?.id) return { skip: 'needs second course fixture for update check' }
       const row = { user_id: userId, course_id: anyCourse.id }
       const r = await admin.from('saved_courses').insert(row).select('id,user_id,course_id').single()
       if (r.error) return { skip: `create failed: ${r.error.message}` }
-      return { id: r.data.id, row: r.data, cleanup: async () => safeDelete(admin,'saved_courses','id',r.data.id), update: { course_id: anyCourse.id }, updateField: 'course_id' }
+      return { id: r.data.id, row: r.data, cleanup: async () => safeDelete(admin,'saved_courses','id',r.data.id), update: { course_id: otherCourse.id }, updateField: 'course_id' }
     }
   })
 

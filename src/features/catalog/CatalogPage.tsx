@@ -84,7 +84,7 @@ export function CatalogPage() {
             <h2 className="text-xl font-semibold text-[var(--ink)]">Study Pathways</h2>
             <p className="text-sm text-[var(--muted)]">Curated multi-course tracks for structured interfaith learning.</p>
           </div>
-          <Link to="/programmes" className="text-sm text-[var(--accent-text)] hover:underline">All programmes</Link>
+          <Link to="/study-pathways" className="text-sm text-[var(--accent-text)] hover:underline">All study pathways</Link>
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[

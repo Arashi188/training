@@ -1,6 +1,6 @@
 # RLS Matrix Report
 
-Generated: 2026-11-25T23:16:23.453Z
+Generated: 2026-11-26T23:15:49.957Z
 Environment: https://qhadntzjzzgnfwktcbpq.supabase.co
 Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_unassigned, registrar, student_linked, student_unlinked, super_admin
 
@@ -8,6 +8,22 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 
 | role | table | op | expected | actual | pass | detail |
 |---|---|---|---|---|---|---|
+| admissions | certificates | select | deny | setup_skipped | SKIP | certificates are written only by SECURITY DEFINER RPCs |
+| admissions | certificates | insert | deny | setup_skipped | SKIP | certificates are written only by SECURITY DEFINER RPCs |
+| admissions | certificates | update | deny | setup_skipped | SKIP | certificates are written only by SECURITY DEFINER RPCs |
+| admissions | certificates | delete | deny | setup_skipped | SKIP | certificates are written only by SECURITY DEFINER RPCs |
+| admissions | donations | select | deny | setup_skipped | SKIP | donations are recorded via the finance UI with role checks |
+| admissions | donations | insert | deny | setup_skipped | SKIP | donations are recorded via the finance UI with role checks |
+| admissions | donations | update | deny | setup_skipped | SKIP | donations are recorded via the finance UI with role checks |
+| admissions | donations | delete | deny | setup_skipped | SKIP | donations are recorded via the finance UI with role checks |
+| admissions | reflection_notes | select | deny | deny | PASS | no row / filtered by RLS |
+| admissions | reflection_notes | insert | deny | setup_skipped | SKIP | no insert template |
+| admissions | reflection_notes | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| admissions | reflection_notes | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| admissions | saved_courses | select | deny | deny | PASS | no row / filtered by RLS |
+| admissions | saved_courses | insert | deny | setup_skipped | SKIP | no insert template |
+| admissions | saved_courses | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| admissions | saved_courses | delete | deny | deny | PASS | row still exists via service role (returned 0) |
 | admissions | profiles | select | allow | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | admissions | profiles | insert | allow | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | admissions | profiles | update | allow | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
@@ -81,6 +97,23 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | admissions | coupons | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | admissions | coupons | delete | deny | deny | PASS | row still exists via service role (returned 0) |
 | admissions | storage:application-documents | select | allow | deny |  | bucket empty or no visible probe object; inconclusive |
+| admissions | storage:course-diagrams | select | allow | deny |  | bucket empty or no visible probe object; inconclusive |
+| anon | certificates | select | deny | setup_skipped | SKIP | certificates are written only by SECURITY DEFINER RPCs |
+| anon | certificates | insert | deny | setup_skipped | SKIP | certificates are written only by SECURITY DEFINER RPCs |
+| anon | certificates | update | deny | setup_skipped | SKIP | certificates are written only by SECURITY DEFINER RPCs |
+| anon | certificates | delete | deny | setup_skipped | SKIP | certificates are written only by SECURITY DEFINER RPCs |
+| anon | donations | select | deny | setup_skipped | SKIP | donations are recorded via the finance UI with role checks |
+| anon | donations | insert | deny | setup_skipped | SKIP | donations are recorded via the finance UI with role checks |
+| anon | donations | update | deny | setup_skipped | SKIP | donations are recorded via the finance UI with role checks |
+| anon | donations | delete | deny | setup_skipped | SKIP | donations are recorded via the finance UI with role checks |
+| anon | reflection_notes | select | deny | deny | PASS | no row / filtered by RLS |
+| anon | reflection_notes | insert | deny | setup_skipped | SKIP | no insert template |
+| anon | reflection_notes | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| anon | reflection_notes | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| anon | saved_courses | select | deny | deny | PASS | no row / filtered by RLS |
+| anon | saved_courses | insert | deny | setup_skipped | SKIP | no insert template |
+| anon | saved_courses | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| anon | saved_courses | delete | deny | deny | PASS | row still exists via service role (returned 0) |
 | anon | profiles | select | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | anon | profiles | insert | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | anon | profiles | update | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
@@ -154,6 +187,7 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | anon | coupons | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | anon | coupons | delete | deny | deny | PASS | row still exists via service role (returned 0) |
 | anon | storage:application-documents | select | deny | deny | PASS | no error, no visible items (RLS-filtered or empty bucket) |
+| anon | storage:course-diagrams | select | allow | deny |  | bucket empty or no visible probe object; inconclusive |
 | content_editor | certificates | select | deny | setup_skipped | SKIP | certificates are written only by SECURITY DEFINER RPCs |
 | content_editor | certificates | insert | deny | setup_skipped | SKIP | certificates are written only by SECURITY DEFINER RPCs |
 | content_editor | certificates | update | deny | setup_skipped | SKIP | certificates are written only by SECURITY DEFINER RPCs |
@@ -166,6 +200,10 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | content_editor | reflection_notes | insert | deny | setup_skipped | SKIP | no insert template |
 | content_editor | reflection_notes | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | content_editor | reflection_notes | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| content_editor | saved_courses | select | deny | deny | PASS | no row / filtered by RLS |
+| content_editor | saved_courses | insert | deny | setup_skipped | SKIP | no insert template |
+| content_editor | saved_courses | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| content_editor | saved_courses | delete | deny | deny | PASS | row still exists via service role (returned 0) |
 | content_editor | profiles | select | allow | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | content_editor | profiles | insert | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | content_editor | profiles | update | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
@@ -252,6 +290,10 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | finance | reflection_notes | insert | deny | setup_skipped | SKIP | no insert template |
 | finance | reflection_notes | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | finance | reflection_notes | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| finance | saved_courses | select | deny | deny | PASS | no row / filtered by RLS |
+| finance | saved_courses | insert | deny | setup_skipped | SKIP | no insert template |
+| finance | saved_courses | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| finance | saved_courses | delete | deny | deny | PASS | row still exists via service role (returned 0) |
 | finance | profiles | select | allow | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | finance | profiles | insert | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | finance | profiles | update | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
@@ -338,6 +380,10 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | lecturer_assigned | reflection_notes | insert | deny | setup_skipped | SKIP | no insert template |
 | lecturer_assigned | reflection_notes | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | lecturer_assigned | reflection_notes | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| lecturer_assigned | saved_courses | select | deny | deny | PASS | no row / filtered by RLS |
+| lecturer_assigned | saved_courses | insert | deny | setup_skipped | SKIP | no insert template |
+| lecturer_assigned | saved_courses | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| lecturer_assigned | saved_courses | delete | deny | deny | PASS | row still exists via service role (returned 0) |
 | lecturer_assigned | profiles | select | allow | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | lecturer_assigned | profiles | insert | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | lecturer_assigned | profiles | update | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
@@ -412,6 +458,22 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | lecturer_assigned | coupons | delete | deny | deny | PASS | row still exists via service role (returned 0) |
 | lecturer_assigned | storage:application-documents | select | deny | deny | PASS | no error, no visible items (RLS-filtered or empty bucket) |
 | lecturer_assigned | storage:course-diagrams | select | allow | deny |  | bucket empty or no visible probe object; inconclusive |
+| lecturer_unassigned | certificates | select | deny | setup_skipped | SKIP | certificates are written only by SECURITY DEFINER RPCs |
+| lecturer_unassigned | certificates | insert | deny | setup_skipped | SKIP | certificates are written only by SECURITY DEFINER RPCs |
+| lecturer_unassigned | certificates | update | deny | setup_skipped | SKIP | certificates are written only by SECURITY DEFINER RPCs |
+| lecturer_unassigned | certificates | delete | deny | setup_skipped | SKIP | certificates are written only by SECURITY DEFINER RPCs |
+| lecturer_unassigned | donations | select | deny | setup_skipped | SKIP | donations are recorded via the finance UI with role checks |
+| lecturer_unassigned | donations | insert | deny | setup_skipped | SKIP | donations are recorded via the finance UI with role checks |
+| lecturer_unassigned | donations | update | deny | setup_skipped | SKIP | donations are recorded via the finance UI with role checks |
+| lecturer_unassigned | donations | delete | deny | setup_skipped | SKIP | donations are recorded via the finance UI with role checks |
+| lecturer_unassigned | reflection_notes | select | deny | deny | PASS | no row / filtered by RLS |
+| lecturer_unassigned | reflection_notes | insert | deny | setup_skipped | SKIP | no insert template |
+| lecturer_unassigned | reflection_notes | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| lecturer_unassigned | reflection_notes | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| lecturer_unassigned | saved_courses | select | deny | deny | PASS | no row / filtered by RLS |
+| lecturer_unassigned | saved_courses | insert | deny | setup_skipped | SKIP | no insert template |
+| lecturer_unassigned | saved_courses | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| lecturer_unassigned | saved_courses | delete | deny | deny | PASS | row still exists via service role (returned 0) |
 | lecturer_unassigned | profiles | select | allow | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | lecturer_unassigned | profiles | insert | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | lecturer_unassigned | profiles | update | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
@@ -485,6 +547,7 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | lecturer_unassigned | coupons | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | lecturer_unassigned | coupons | delete | deny | deny | PASS | row still exists via service role (returned 0) |
 | lecturer_unassigned | storage:application-documents | select | deny | deny | PASS | no error, no visible items (RLS-filtered or empty bucket) |
+| lecturer_unassigned | storage:course-diagrams | select | allow | deny |  | bucket empty or no visible probe object; inconclusive |
 | registrar | certificates | select | allow | setup_skipped | SKIP | certificates are written only by SECURITY DEFINER RPCs |
 | registrar | certificates | insert | deny | setup_skipped | SKIP | certificates are written only by SECURITY DEFINER RPCs |
 | registrar | certificates | update | deny | setup_skipped | SKIP | certificates are written only by SECURITY DEFINER RPCs |
@@ -497,6 +560,10 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | registrar | reflection_notes | insert | deny | setup_skipped | SKIP | no insert template |
 | registrar | reflection_notes | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | registrar | reflection_notes | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| registrar | saved_courses | select | deny | deny | PASS | no row / filtered by RLS |
+| registrar | saved_courses | insert | deny | setup_skipped | SKIP | no insert template |
+| registrar | saved_courses | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| registrar | saved_courses | delete | deny | deny | PASS | row still exists via service role (returned 0) |
 | registrar | profiles | select | allow | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | registrar | profiles | insert | allow | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | registrar | profiles | update | allow | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
@@ -583,6 +650,10 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | student_linked | reflection_notes | insert | deny | setup_skipped | SKIP | no insert template |
 | student_linked | reflection_notes | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | student_linked | reflection_notes | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| student_linked | saved_courses | select | deny | deny | PASS | no row / filtered by RLS |
+| student_linked | saved_courses | insert | deny | setup_skipped | SKIP | no insert template |
+| student_linked | saved_courses | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| student_linked | saved_courses | delete | deny | deny | PASS | row still exists via service role (returned 0) |
 | student_linked | profiles | select | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | student_linked | profiles | insert | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | student_linked | profiles | update | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
@@ -657,6 +728,22 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | student_linked | coupons | delete | deny | deny | PASS | row still exists via service role (returned 0) |
 | student_linked | storage:application-documents | select | deny | deny | PASS | no error, no visible items (RLS-filtered or empty bucket) |
 | student_linked | storage:course-diagrams | select | allow | deny |  | bucket empty or no visible probe object; inconclusive |
+| student_unlinked | certificates | select | deny | setup_skipped | SKIP | certificates are written only by SECURITY DEFINER RPCs |
+| student_unlinked | certificates | insert | deny | setup_skipped | SKIP | certificates are written only by SECURITY DEFINER RPCs |
+| student_unlinked | certificates | update | deny | setup_skipped | SKIP | certificates are written only by SECURITY DEFINER RPCs |
+| student_unlinked | certificates | delete | deny | setup_skipped | SKIP | certificates are written only by SECURITY DEFINER RPCs |
+| student_unlinked | donations | select | deny | setup_skipped | SKIP | donations are recorded via the finance UI with role checks |
+| student_unlinked | donations | insert | deny | setup_skipped | SKIP | donations are recorded via the finance UI with role checks |
+| student_unlinked | donations | update | deny | setup_skipped | SKIP | donations are recorded via the finance UI with role checks |
+| student_unlinked | donations | delete | deny | setup_skipped | SKIP | donations are recorded via the finance UI with role checks |
+| student_unlinked | reflection_notes | select | deny | deny | PASS | no row / filtered by RLS |
+| student_unlinked | reflection_notes | insert | deny | setup_skipped | SKIP | no insert template |
+| student_unlinked | reflection_notes | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| student_unlinked | reflection_notes | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| student_unlinked | saved_courses | select | deny | deny | PASS | no row / filtered by RLS |
+| student_unlinked | saved_courses | insert | deny | setup_skipped | SKIP | no insert template |
+| student_unlinked | saved_courses | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| student_unlinked | saved_courses | delete | deny | deny | PASS | row still exists via service role (returned 0) |
 | student_unlinked | profiles | select | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | student_unlinked | profiles | insert | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | student_unlinked | profiles | update | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
@@ -730,6 +817,7 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | student_unlinked | coupons | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | student_unlinked | coupons | delete | deny | deny | PASS | row still exists via service role (returned 0) |
 | student_unlinked | storage:application-documents | select | deny | deny | PASS | no error, no visible items (RLS-filtered or empty bucket) |
+| student_unlinked | storage:course-diagrams | select | allow | deny |  | bucket empty or no visible probe object; inconclusive |
 | super_admin | certificates | select | allow | setup_skipped | SKIP | certificates are written only by SECURITY DEFINER RPCs |
 | super_admin | certificates | insert | deny | setup_skipped | SKIP | certificates are written only by SECURITY DEFINER RPCs |
 | super_admin | certificates | update | deny | setup_skipped | SKIP | certificates are written only by SECURITY DEFINER RPCs |
@@ -742,6 +830,10 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | super_admin | reflection_notes | insert | deny | setup_skipped | SKIP | no insert template |
 | super_admin | reflection_notes | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | super_admin | reflection_notes | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| super_admin | saved_courses | select | deny | deny | PASS | no row / filtered by RLS |
+| super_admin | saved_courses | insert | deny | setup_skipped | SKIP | no insert template |
+| super_admin | saved_courses | update | deny | deny | PASS | no actual change via service role (returned 0) |
+| super_admin | saved_courses | delete | deny | deny | PASS | row still exists via service role (returned 0) |
 | super_admin | profiles | select | allow | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | super_admin | profiles | insert | allow | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | super_admin | profiles | update | allow | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
@@ -819,7 +911,7 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 
 ## Summary
 
-- Results: 808
-- PASS: 626
+- Results: 900
+- PASS: 668
 - FAIL: 0
-- SKIP/NA: 182
+- SKIP/NA: 232

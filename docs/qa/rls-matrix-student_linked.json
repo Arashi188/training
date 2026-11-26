@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-11-25T23:12:06.990Z",
+  "generatedAt": "2026-11-26T23:09:00.978Z",
   "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
   "role": "student_linked",
   "roleLimitMs": 120000,
   "requestTimeoutMs": 10000,
   "status": "complete",
-  "durationMs": 47898,
-  "resultCount": 86,
+  "durationMs": 47423,
+  "resultCount": 90,
   "results": [
     {
       "role": "student_linked",
@@ -110,6 +110,42 @@
     {
       "role": "student_linked",
       "table": "reflection_notes",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "student_linked",
+      "table": "saved_courses",
+      "op": "select",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "student_linked",
+      "table": "saved_courses",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "student_linked",
+      "table": "saved_courses",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "student_linked",
+      "table": "saved_courses",
       "op": "delete",
       "expected": "deny",
       "actual": "deny",

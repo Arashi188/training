@@ -1,4 +1,4 @@
-﻿-- ======================================================================
+-- ======================================================================
 -- CCTSRC COMBINED SETUP - single idempotent script for SQL Editor
 -- = migrations/001_init.sql + migrations/002_admin_dashboard.sql
 --   + migrations/003_admissions_flow.sql
