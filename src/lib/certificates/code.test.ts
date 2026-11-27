@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { computeCourseScore, CREDENTIAL_ALPHABET, generateCredentialCode, isEligible, isValidCredentialCode, scoreNeeded } from './code'
+import { computeCourseScore, CREDENTIAL_ALPHABET, generateCredentialCode, isEligible, isVerificationCodeShape, isValidCredentialCode, scoreNeeded } from './code'
 
 describe('credential codes', () => {
   it('matches the required format and unambiguous alphabet', () => {
@@ -21,6 +21,12 @@ describe('credential codes', () => {
   it('rejects malformed codes', () => {
     expect(isValidCredentialCode('CCT-0000-1111-OOOO')).toBe(false)
     expect(isValidCredentialCode('not-a-code')).toBe(false)
+  })
+
+  it('accepts legacy codes for verification while the RPC decides validity', () => {
+    expect(isVerificationCodeShape('CCT-WYA1-BDU1-SXG3')).toBe(true)
+    expect(isVerificationCodeShape('CCT-0000-1111-OOOO')).toBe(true)
+    expect(isVerificationCodeShape('not-a-code')).toBe(false)
   })
 })
 

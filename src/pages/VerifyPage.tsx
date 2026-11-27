@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { BadgeCheck, Search, ShieldX } from 'lucide-react'
 import { useTitle } from '../lib/titles'
 import { verifyCertificate, type VerifyResult } from '../lib/api/certificates'
-import { isValidCredentialCode } from '../lib/certificates/code'
+import { isVerificationCodeShape } from '../lib/certificates/code'
 
 export default function VerifyPage() {
   useTitle('Verify a certificate')
@@ -24,7 +24,7 @@ export default function VerifyPage() {
   const verify = async (value: string) => {
     setError(''); setLoading(true); setResult(null)
     const normalised = String(value || '').trim().toUpperCase()
-    if (!isValidCredentialCode(normalised)) {
+    if (!isVerificationCodeShape(normalised)) {
       setResult({ status: 'not_found', valid: false, name: '', courseTitle: '', completedAt: null, issuedAt: null, score: null })
       setLoading(false)
       return

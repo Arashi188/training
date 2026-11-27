@@ -13,6 +13,17 @@ export function isValidCredentialCode(code: string): boolean {
   return CREDENTIAL_CODE_PATTERN.test(String(code || '').trim().toUpperCase())
 }
 
+/**
+ * Verification accepts the wider historical code shape (older credentials may
+ * contain 0/O/1/I/l). The server RPC remains the authority on whether a code
+ * is a real, active certificate; this guard only rejects obvious junk.
+ */
+export const VERIFICATION_CODE_PATTERN = /^CCT-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/
+
+export function isVerificationCodeShape(code: string): boolean {
+  return VERIFICATION_CODE_PATTERN.test(String(code || '').trim().toUpperCase())
+}
+
 /** Average of chapter scores; chapters with no quiz are treated as 100. */
 export function computeCourseScore(chapterScores: number[]): number {
   if (!chapterScores.length) return 0

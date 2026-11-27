@@ -99,9 +99,14 @@ function HubError({ message, onRetry }: { message?: string; onRetry: () => void 
 
 type ProgressMap = Record<string, { completedLessonIds?: string[]; lastLessonId?: string }>
 
+/** Server entitlements use DB UUIDs; catalog/readership uses external IDs. */
+function courseMatchesId(course: Course, id: string): boolean {
+  return course.id === id || course.slug === id || (course as any)._server?.dbId === id
+}
+
 function courseRows(courses: Course[], progress: ProgressMap, purchases: string[], enrollments: string[]) {
   return courses
-    .filter(c => purchases.includes(c.id) || enrollments.includes(c.id))
+    .filter(c => purchases.some(id => courseMatchesId(c, id)) || enrollments.some(id => courseMatchesId(c, id)))
     .map(c => {
       const flat = c.chapters.flatMap(ch => ch.lessons)
       const doneIds = progress[c.id]?.completedLessonIds || []
@@ -202,7 +207,12 @@ function SavedCourses({ courses }: { courses: Course[] }) {
   }
   useEffect(() => { void refresh() }, [user?.id])
 
-  const saved = rows.map(r => courses.find(c => c.id === r.course_id)).filter(Boolean) as Course[]
+  const saved = rows
+    .map(r => {
+      const course = courses.find(c => courseMatchesId(c, r.course_id))
+      return course ? { course, record: r } : null
+    })
+    .filter(Boolean) as Array<{ course: Course; record: { course_id: string; created_at: string } }>
 
   return (
     <section className="space-y-4">
@@ -217,8 +227,8 @@ function SavedCourses({ courses }: { courses: Course[] }) {
           No saved courses yet. Use the bookmark on any course page to add one.
         </p>
       )}
-      {saved.map(course => (
-        <article key={course.id} className="flex flex-col gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:flex-row sm:items-center">
+      {saved.map(({ course, record }) => (
+        <article key={record.course_id} className="flex flex-col gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">
             <Link to={`/courses/${course.slug}`} className="font-semibold text-[var(--ink)] hover:text-[var(--accent-text)]">{course.title}</Link>
             <p className="mt-1 text-sm text-[var(--muted)]">{course.category} · {course.level} · {course.credentialType === 'diploma' ? 'Diploma' : 'Certificate'}</p>
@@ -230,7 +240,7 @@ function SavedCourses({ courses }: { courses: Course[] }) {
               onClick={async () => {
                 if (!user?.id) return
                 try {
-                  await removeCourseBookmark(user.id, course.id)
+                  await removeCourseBookmark(user.id, record.course_id)
                   await refresh()
                 } catch (e: any) {
                   setError(e?.message || 'Could not remove saved course.')
