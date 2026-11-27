@@ -52,9 +52,19 @@ Post-fix screenshots in this directory: [`fix-stats-360.png`](fix-stats-360.png)
 - Element-level sweep: 1571 checks, 0 page overflow, 4 documented-benign signatures.
 - Preview sign-in E2E (mobile 390 + desktop 1440, staging accounts): **2 passed, 2 skipped** — sign-in, portal navigation and Grades & GPA verified at both widths; registrar publish cases skipped because staging currently has no draft grades in any semester. Evidence: [`preview-signin-responsive.txt`](preview-signin-responsive.txt).
 
-## Deferred (non-blocking)
+## Tap-target polish (completed)
 
-Sub-30px tap targets on the skip link, footer legal links, and Sign Up / Terms links. These are usability polish, not responsive overflow defects.
+The sub-30px inline links were usability issues, not overflow defects. They now have 44px hit areas without changing their inline visual role:
+
+| Target (390px) | Before | After |
+|---|---|---|
+| Skip link (focused) | ~34px | **116×44** |
+| Footer Terms / Privacy | ~16px | **43×44** / **50×44** |
+| Login "Create one" | ~20px | **81×44** |
+| Signup "Sign in" / Terms / Privacy Policy | ~20px | **53×44** / **45×44** / **97×44** |
+| Signup agreement row (checkbox + text) | 16px checkbox | **358×44** row |
+
+`inline-flex items-center min-h-11` on the inline links and `min-h-11` on the skip link / agreement row provide the hit area; `px-1 -mx-1` keeps the original text spacing. Verified `scrollWidth - clientWidth = 0` on home and signup at 390px. Evidence: [`fix-tap-footer-390.png`](fix-tap-footer-390.png), [`fix-tap-signup-390.png`](fix-tap-signup-390.png), [`fix-tap-login-390.png`](fix-tap-login-390.png).
 
 ## Safety
 

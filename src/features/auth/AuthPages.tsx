@@ -48,7 +48,7 @@ export function LoginPage() {
       <button type="submit" data-testid="login-submit" disabled={loading} className="w-full h-11 rounded-lg bg-[var(--accent)] text-white font-medium hover:bg-[var(--accent-hover)] disabled:opacity-50">{loading?'Signing in...':'Sign in'}</button>
     </form>
     {demoEnabled && <button type="button" disabled={loading} onClick={async()=>{setErr(''); setLoading(true); const r=await loginDemo(); setLoading(false); if(r.ok) nav('/portal', {replace:true}); else setErr(r.error||authErrorMessages.GENERIC)}} className="w-full h-11 mt-3 rounded-lg border border-[var(--accent)] text-[var(--accent-text)] hover:bg-[var(--surface-2)] font-medium disabled:opacity-50">Use demo account</button>}
-    <p className="text-sm text-[var(--muted)] mt-4">Don't have an account? <Link to={`/signup${next?`?next=${encodeURIComponent(next)}`:''}`} className="text-[var(--accent-text)] hover:underline">Create one</Link></p>
+    <p className="text-sm text-[var(--muted)] mt-4">Don't have an account? <Link to={`/signup${next?`?next=${encodeURIComponent(next)}`:''}`} className="inline-flex items-center min-h-11 px-1 -mx-1 text-[var(--accent-text)] hover:underline">Create one</Link></p>
   </div>
 }
 
@@ -101,12 +101,12 @@ export function SignupPage() {
         <ul className="text-xs text-[var(--muted)] mt-1 space-y-0.5">{rules.list.map(r=> <li key={r.label} className={r.ok?'text-emerald-700':'text-slate-500'}>{r.ok?'✓':'•'} {r.label}</li>)}</ul>
         {touched.password && !rules.ok && <p className="text-xs text-rose-700 mt-1">Please choose a stronger password that meets the rules above.</p>}
         </div></Field>
-      <label className="flex items-start gap-2 text-sm text-[var(--muted)]"><input type="checkbox" checked={terms} onChange={e=>setTerms(e.target.checked)} className="mt-1"/> <span>I agree to the <Link to="/terms" className="text-[var(--accent-text)] underline">Terms</Link> and <Link to="/privacy" className="text-[var(--accent-text)] underline">Privacy Policy</Link>.</span></label>
+      <label className="flex items-center gap-2 min-h-11 text-sm text-[var(--muted)]"><input type="checkbox" checked={terms} onChange={e=>setTerms(e.target.checked)} className="h-5 w-5 shrink-0"/> <span>I agree to the <Link to="/terms" className="inline-flex items-center min-h-11 px-0.5 -mx-0.5 text-[var(--accent-text)] underline">Terms</Link> and <Link to="/privacy" className="inline-flex items-center min-h-11 px-0.5 -mx-0.5 text-[var(--accent-text)] underline">Privacy Policy</Link>.</span></label>
       {touched.terms && !terms && <p className="text-sm text-rose-700">You must accept the terms to continue.</p>}
-      <div aria-live="polite">{err && <div role="alert" className="text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-3">{err} {duplicate && <Link to={`/login${next?`?next=${encodeURIComponent(next)}`:''}`} className="underline font-medium ml-1">Sign in</Link>}</div>}</div>
+      <div aria-live="polite">{err && <div role="alert" className="text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-3">{err} {duplicate && <Link to={`/login${next?`?next=${encodeURIComponent(next)}`:''}`} className="inline-flex items-center min-h-11 px-1 -mx-1 underline font-medium ml-1">Sign in</Link>}</div>}</div>
       <button type="submit" disabled={loading} className="w-full h-11 rounded-lg bg-[var(--accent)] text-white font-medium hover:bg-[var(--accent-hover)] disabled:opacity-50">{loading?'Creating account...':'Create account'}</button>
     </form>
-    <p className="text-sm text-[var(--muted)] mt-4">Already have an account? <Link to={`/login${next?`?next=${encodeURIComponent(next)}`:''}`} className="text-[var(--accent-text)] hover:underline">Sign in</Link></p>
+    <p className="text-sm text-[var(--muted)] mt-4">Already have an account? <Link to={`/login${next?`?next=${encodeURIComponent(next)}`:''}`} className="inline-flex items-center min-h-11 px-1 -mx-1 text-[var(--accent-text)] hover:underline">Sign in</Link></p>
   </div>
 }
 

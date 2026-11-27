@@ -51,7 +51,7 @@ export function MarketingLayout() {
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)]">
       <StagingBanner />
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 bg-[var(--surface)] border px-3 py-2 rounded z-50">Skip to content</a>
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:inline-flex focus:items-center focus:min-h-11 bg-[var(--surface)] border px-3 py-2 rounded z-50">Skip to content</a>
       {bar && barText && (
         <div className="bg-[var(--ink)] text-white text-sm">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3">
@@ -230,7 +230,7 @@ function Footer({ reset }: { reset: () => void }) {
           <p>Accredited by IAATI · Affiliated with TCUA (USA) · Partnered with La Plage Meta Verse, Abuja · NUC, ACTS & Nigerian Chaplaincy Council recognition in progress · Registered with CAC (RC {brand.rcNumber}) · <Link to="/about/accreditation" className="underline hover:text-white">Accreditation details</Link> · <Link to="/official-notice" className="underline hover:text-white">Official Notice</Link></p>
           <p className="text-slate-400 leading-relaxed max-w-5xl">{officialNotice} <Link to="/official-notice" className="underline hover:text-white">Read full notice</Link></p>
           <div className="flex flex-col sm:flex-row gap-2 justify-between pt-1">
-            <p>© {new Date().getFullYear()} {brand.name}. <Link to="/terms" className="underline hover:text-white">Terms</Link> · <Link to="/privacy" className="underline hover:text-white">Privacy</Link></p>
+            <p>© {new Date().getFullYear()} {brand.name}. <Link to="/terms" className="inline-flex items-center min-h-11 px-1 -mx-1 underline hover:text-white">Terms</Link> · <Link to="/privacy" className="inline-flex items-center min-h-11 px-1 -mx-1 underline hover:text-white">Privacy</Link></p>
             {demoMode && <p><button onClick={reset} className="underline hover:text-white">Reset demo data</button></p>}
           </div>
         </div>

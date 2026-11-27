@@ -38,3 +38,4 @@
 - **Stats copy, not font shrink:** big-number typography was preserved; `'5 + Professional'` became `'5+'` with the meaning moved into the label. Verified no overlap at 360px and 1366px.
 - **Admin table full-bleed retained:** `-mx-4 px-4` is intentional (table scrolls flush with the card's padding) and was classified benign rather than changed.
 - **E2E env:** `.env.e2e.example` is a template with an invalid placeholder base URL; it is now loaded only when no real `.env.e2e` exists. No `.env*` file content was edited.
+- **Small inline links:** use `inline-flex items-center min-h-11` (with negative horizontal margin to preserve text spacing) rather than hiding links or shrinking copy; the visual remains inline while the hit area meets 44px.
