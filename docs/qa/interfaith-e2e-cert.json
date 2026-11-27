@@ -1,0 +1,70 @@
+{
+  "steps": [
+    {
+      "name": "course found",
+      "ok": true,
+      "extra": "foundations-of-christianity pass=80 enabled=true"
+    },
+    {
+      "name": "quizzes found",
+      "ok": true,
+      "extra": "quizzes=6 lessons=6"
+    },
+    {
+      "name": "test user ready",
+      "ok": true,
+      "extra": "e2e.interfaith-cert@cctsrc.test"
+    },
+    {
+      "name": "below-80 not eligible",
+      "ok": true,
+      "extra": "score=50 pass=80 needed=30"
+    },
+    {
+      "name": "deficit has scoreNeeded",
+      "ok": true,
+      "extra": "scoreNeeded=30"
+    },
+    {
+      "name": "deficit pass mark 80",
+      "ok": true,
+      "extra": "passMark=80"
+    },
+    {
+      "name": "80%+ eligible",
+      "ok": true,
+      "extra": "score=100 pass=80"
+    },
+    {
+      "name": "issue_certificate ok",
+      "ok": true,
+      "extra": "code=CCT-WLAU-Y6OP-JPIV err="
+    },
+    {
+      "name": "code format CCT",
+      "ok": true,
+      "extra": "CCT-WLAU-Y6OP-JPIV"
+    },
+    {
+      "name": "issue idempotent",
+      "ok": true,
+      "extra": "idempotent=true"
+    },
+    {
+      "name": "verify returns valid",
+      "ok": true,
+      "extra": "status=valid"
+    },
+    {
+      "name": "verify has name+course",
+      "ok": true,
+      "extra": "course=Foundations of Christianity"
+    },
+    {
+      "name": "verify no email/id leak",
+      "ok": true,
+      "extra": ""
+    }
+  ],
+  "ok": true
+}

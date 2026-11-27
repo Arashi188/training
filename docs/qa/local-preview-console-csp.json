@@ -1,0 +1,73 @@
+{
+  "url": "http://127.0.0.1:4173",
+  "runAt": "2026-11-27T00:09:14.191Z",
+  "target": "local vite preview dist (VITE_THEME=modern)",
+  "pages": [
+    {
+      "name": "home",
+      "route": "/",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "cspViolations": [],
+      "failedRequests": [],
+      "httpErrors": [],
+      "title": "Home · CCTSRC",
+      "finalUrl": "http://127.0.0.1:4173/",
+      "theme": "modern",
+      "issueCount": 0
+    },
+    {
+      "name": "courses",
+      "route": "/courses",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "cspViolations": [],
+      "failedRequests": [],
+      "httpErrors": [],
+      "title": "Courses · CCTSRC",
+      "finalUrl": "http://127.0.0.1:4173/courses",
+      "theme": "modern",
+      "issueCount": 0
+    },
+    {
+      "name": "study-pathways",
+      "route": "/study-pathways",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "cspViolations": [],
+      "failedRequests": [],
+      "httpErrors": [],
+      "title": "Study pathways · CCTSRC",
+      "finalUrl": "http://127.0.0.1:4173/study-pathways",
+      "theme": "modern",
+      "issueCount": 0
+    },
+    {
+      "name": "verify",
+      "route": "/verify",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "cspViolations": [],
+      "failedRequests": [],
+      "httpErrors": [],
+      "title": "Verify a certificate · CCTSRC",
+      "finalUrl": "http://127.0.0.1:4173/verify",
+      "theme": "modern",
+      "issueCount": 0
+    },
+    {
+      "name": "portal",
+      "route": "/portal",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "cspViolations": [],
+      "failedRequests": [],
+      "httpErrors": [],
+      "title": "Sign in · CCTSRC",
+      "finalUrl": "http://127.0.0.1:4173/login?next=%2Fportal",
+      "theme": "modern",
+      "issueCount": 0
+    }
+  ],
+  "issues": 0
+}
