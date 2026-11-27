@@ -17,9 +17,9 @@ import { HeaderSearch } from './HeaderSearch'
 
 describe('HeaderSearch typeahead', () => {
   afterEach(() => cleanup())
-  it('opens results for courses and programmes and supports escape', () => {
+  it('opens course results and supports escape', () => {
     render(<MemoryRouter><HeaderSearch /></MemoryRouter>)
-    const input = screen.getByRole('combobox', { name: /search courses and programmes/i }) as HTMLInputElement
+    const input = screen.getByRole('combobox', { name: /search courses/i }) as HTMLInputElement
     expect(input.getAttribute('aria-expanded')).toBe('false')
     fireEvent.change(input, { target: { value: 'interfaith' } })
     expect(screen.getByRole('listbox')).toBeTruthy()
@@ -34,6 +34,6 @@ describe('HeaderSearch typeahead', () => {
     render(<MemoryRouter><HeaderSearch /></MemoryRouter>)
     const input = screen.getByRole('combobox')
     fireEvent.change(input, { target: { value: 'zzzznotfound' } })
-    expect(screen.getByText(/no matches/i)).toBeTruthy()
+    expect(screen.getByText(/no course matches/i)).toBeTruthy()
   })
 })

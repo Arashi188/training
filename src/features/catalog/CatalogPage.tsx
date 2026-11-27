@@ -64,7 +64,7 @@ export function CatalogPage() {
   if (showLoadError) {
     return (
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-6"><h1 className="text-2xl sm:text-3xl font-semibold text-[var(--ink)]">Course catalog</h1><p className="text-[var(--muted)]">Explore reading-first courses. No video, no audio — just focused learning.</p></div>
+        <div className="mb-6"><h1 className="text-2xl sm:text-3xl font-semibold text-[var(--ink)]">Explore courses</h1><p className="text-[var(--muted)]">The course catalog is temporarily unavailable.</p></div>
         <div className="bg-[var(--surface)] border border-red-200 rounded-xl p-8 text-center">
           <h2 className="text-lg font-semibold text-[var(--ink)] mb-2">Could not load courses</h2>
           <p className="text-[var(--muted)] mb-4">{(error as any)?.message || 'We could not load the course catalog from the server. Please try again.'}</p>
@@ -76,7 +76,7 @@ export function CatalogPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
-      <div className="mb-6"><h1 className="text-2xl sm:text-3xl font-semibold text-[var(--ink)]">Course catalog</h1><p className="text-[var(--muted)]">Explore reading-first courses across world religions and comparative interfaith ethics. No video, no audio — just focused learning.</p></div>
+      <div className="mb-6"><h1 className="text-2xl sm:text-3xl font-semibold text-[var(--ink)]">Explore courses</h1><p className="text-[var(--muted)]">Filter by tradition, credential, duration, and level. Every course is reading-first with no video required.</p></div>
 
       <section className="mb-8">
         <div className="flex items-end justify-between gap-3 mb-4">

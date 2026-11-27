@@ -1,26 +1,10 @@
-// Grouped sidebar navigation for the admin panel. Items are filtered by the
-// signed-in role (MODULE_ROLES / capabilities from src/lib/auth/roles.ts) —
-// the same map the RLS policies enforce, so the UI never promises a page the
-// database would refuse.
+// Five-view admin studio navigation. Items are filtered by the signed-in role
+// using the existing MODULE_ROLES/CAPABILITIES map — the UI never promises a
+// view the database would refuse. Legacy /admin routes redirect to these
+// canonical views in App.tsx; the permission ids themselves are unchanged.
 
 import {
-  Award,
-  BellRing,
-  BookOpen,
-  Bot,
-  CalendarCheck,
-  ClipboardList,
-  FileSignature,
-  FileText,
-  GraduationCap,
-  LayoutDashboard,
-  Mail,
-  Receipt,
-  ScrollText,
-  Settings,
-  UserCog,
-  Users,
-  Wallet,
+  Award, BookOpen, LayoutDashboard, Receipt, UserCog,
   type LucideIcon,
 } from 'lucide-react'
 import {
@@ -36,65 +20,22 @@ export type NavItem = {
   label: string
   path: string
   icon: LucideIcon
-  /** Extra capability required beyond the module itself (e.g. role assignment). */
+  /** Extra capability required beyond the module itself. */
   capability?: Capability
 }
 
 export type NavGroup = { label: string; items: NavItem[] }
 
-/** Sidebar groups in display order. Only routes that exist are listed. */
+/** The five role-filtered views in the Alison-style admin studio. */
 export const NAV_GROUPS: NavGroup[] = [
   {
-    label: 'Overview',
-    items: [{ module: 'overview', label: 'Dashboard', path: '/admin', icon: LayoutDashboard }],
-  },
-  {
-    label: 'Admissions',
+    label: 'Studio',
     items: [
-      { module: 'applications', label: 'Applications', path: '/admin/applications', icon: FileText },
-      { module: 'students', label: 'Students', path: '/admin/students', icon: Users },
-      { module: 'students', label: 'Learner inspector', path: '/admin/learners', icon: UserCog },
+      { module: 'overview', label: 'Overview', path: '/admin', icon: LayoutDashboard },
+      { module: 'courses', label: 'Course studio', path: '/admin/courses', icon: BookOpen },
+      { module: 'students', label: 'Learners', path: '/admin/learners', icon: UserCog },
       { module: 'students', label: 'Certificates', path: '/admin/certificates', icon: Award },
-    ],
-  },
-  {
-    label: 'Academics',
-    items: [
-      { module: 'academics', label: 'Programmes & sessions', path: '/admin/academics', icon: GraduationCap },
-      { module: 'grades', label: 'Grades & GPA', path: '/admin/grades', icon: ClipboardList },
-      { module: 'attendance', label: 'Attendance', path: '/admin/attendance', icon: CalendarCheck },
-      { module: 'requests', label: 'Requests', path: '/admin/requests', icon: FileSignature },
-    ],
-  },
-  {
-    label: 'Finance',
-    items: [
-      { module: 'finance', label: 'Fees & billing', path: '/admin/finance', icon: Receipt },
-      { module: 'finance', label: 'Orders & access', path: '/admin/orders', icon: Wallet },
-      { module: 'finance', label: 'Ledger', path: '/admin/ledger', icon: Wallet },
-    ],
-  },
-  {
-    label: 'Communications',
-    items: [
-      { module: 'announcements', label: 'Announcements & News', path: '/admin/content', icon: BellRing },
-      { module: 'courses', label: 'Short Courses CMS', path: '/admin/courses', icon: BookOpen },
-      { module: 'inbox', label: 'Inbox', path: '/admin/inbox', icon: Mail },
-    ],
-  },
-  {
-    label: 'Administration',
-    items: [
-      { module: 'settings', label: 'Settings', path: '/admin/settings', icon: Settings },
-      {
-        module: 'settings',
-        label: 'Staff & roles',
-        path: '/admin/staff',
-        icon: UserCog,
-        capability: 'canAssignRoles',
-      },
-      { module: 'ai', label: 'AI', path: '/admin/ai', icon: Bot },
-      { module: 'audit', label: 'Audit log', path: '/admin/audit', icon: ScrollText },
+      { module: 'finance', label: 'Orders & ledger', path: '/admin/orders', icon: Receipt },
     ],
   },
 ]
@@ -116,24 +57,28 @@ export function visibleItems(role: string | null | undefined): NavItem[] {
   return visibleNav(role).flatMap((g) => g.items)
 }
 
+/** Alias paths that share a canonical studio view. */
+const PATH_ALIASES: Record<string, string> = {
+  '/admin/ledger': '/admin/orders',
+}
+
 /** Breadcrumb for a path: { group, label } from the nav, with a safe fallback. */
 export function crumbFor(pathname: string): { group: string; label: string } {
-  const path = pathname.replace(/\/+$/, '') || '/admin'
+  const raw = pathname.replace(/\/+$/, '') || '/admin'
+  const path = PATH_ALIASES[raw] || raw
   for (const group of NAV_GROUPS) {
     for (const item of group.items) {
-      // Exact match first; prefix matches exclude the bare dashboard path so
-      // '/admin/staff' doesn't resolve to '/admin'.
       if (path === item.path || (item.path !== '/admin' && path.startsWith(item.path + '/'))) {
         return { group: group.label, label: item.label }
       }
     }
   }
   // Unknown /admin sub-path: fall back to its module name.
-  const module = moduleForPath(path)
+  const module = moduleForPath(raw)
   return { group: 'Admin', label: module.charAt(0).toUpperCase() + module.slice(1) }
 }
 
-/** Visible nav items matching a search query (case-insensitive label match). */
+/** Visible nav items matching a query (case-insensitive label match). */
 export function searchNav(role: string | null | undefined, query: string): NavItem[] {
   const q = query.trim().toLowerCase()
   if (!q) return []
