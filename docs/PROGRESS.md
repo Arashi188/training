@@ -145,3 +145,8 @@
 - **Shareable preview link (item 5):** minted an "anyone with the link" Vercel bypass on the stable branch alias (`PATCH /v1/aliases/{id}/protection-bypass`, no TTL). Verified no-token 302 → Vercel login and token-bearing request → `_vercel_jwt` cookie → HTTP 200 app shell. The URL is a bearer credential: stored only in gitignored `docs/qa/logs/vercel-shareable-link.txt` and never committed. `docs/PREVIEW.md` and `docs/HUMAN_ACTIONS.md` updated with rotation/revocation steps.
 - **Tap-target polish:** skip link, footer Terms/Privacy, login "Create one", signup "Sign in"/Terms/Privacy Policy and the agreement row now have 44px hit areas at 390px (measured via Playwright; `scrollWidth - clientWidth = 0`). Evidence: `docs/qa/mobile-audit/fix-tap-*.png`. `npm run build` and `npm test` (185/185) still pass.
 - **Safety:** no DB changes, no H6 records touched, no `approved_at`, no provider keys/evals, no main/production push, no `.env*` edits.
+
+## Promotion to parent branch (2026-11-27, item 6)
+- Fast-forward merged `feature/interfaith-alison` (12 commits, `85e043f`..`93e9d0b`) into `feature/course-cms`; no conflicts, no rewrites. `main` and Production were **not** touched, and no PR was opened.
+- Post-merge gates on `feature/course-cms`: `npm run build` PASS, `npm test` **186/186** (33 files). The staged interfaith migration `018_interfaith_platform_additive.sql` is additive and unchanged.
+- The shareable preview link and branch preview remain on the `feature/interfaith-alison` alias; no Production environment variables or deployments were changed.
