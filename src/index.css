@@ -7,6 +7,14 @@ html, body, #root {
   min-height: 100%;
 }
 
+/* Responsiveness guard: never allow a horizontal page scrollbar.
+   Layouts are designed to fit; this contains any stray overflow (fonts,
+   zoom, extensions) without creating a scroll container, so sticky
+   headers keep working. Audited element-level overflow separately. */
+html {
+  overflow-x: clip;
+}
+
 body {
   font-family: var(--reading-font);
   background: var(--bg);

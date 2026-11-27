@@ -49,7 +49,7 @@ export function PhotoSlot({
   const radius = archTop ? 'rounded-t-[999px] rounded-b-2xl' : 'rounded-2xl'
   if (resolved) {
     return (
-      <div className={`relative overflow-hidden ${radius} ${className}`} style={{ aspectRatio: aspect }}>
+      <div className={`relative overflow-hidden w-full min-w-0 ${radius} ${className}`} style={{ aspectRatio: aspect }}>
         <img src={resolved} alt={alt} loading={priority ? 'eager' : 'lazy'} width={width} height={height} className="absolute inset-0 h-full w-full object-cover" />
         {overlay}
         {children}
@@ -57,7 +57,7 @@ export function PhotoSlot({
     )
   }
   return (
-    <div className={`relative overflow-hidden ${radius} bg-gradient-to-br from-[#0b2a4a] via-[#123a63] to-[#061a30] text-[#fffdf7] ${className}`} style={{ aspectRatio: aspect }} role="img" aria-label={alt}>
+    <div className={`relative overflow-hidden w-full min-w-0 ${radius} bg-gradient-to-br from-[#0b2a4a] via-[#123a63] to-[#061a30] text-[#fffdf7] ${className}`} style={{ aspectRatio: aspect }} role="img" aria-label={alt}>
       <svg className="absolute inset-0 h-full w-full opacity-[0.08]" aria-hidden="true"><defs><pattern id="grain" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.6" fill="#fff"/></pattern></defs><rect width="100%" height="100%" fill="url(#grain)"/></svg>
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(212,160,23,0.18),transparent_55%)]" />
       <div className="absolute top-6 left-6 right-6 h-px bg-gradient-to-r from-[#d4a017]/70 via-[#d4a017]/20 to-transparent" />

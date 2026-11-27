@@ -77,7 +77,7 @@ export function AdminDashboardPage() {
       {counts.isError && <p className="text-xs text-red-600">Could not load counts.</p>}
 
       <div className="grid lg:grid-cols-3 gap-4">
-        <Card title="Recent activity" className="lg:col-span-2">
+        <Card title="Recent activity" className="lg:col-span-2 min-w-0">
           {audit.isLoading && <Loading />}
           {!audit.isLoading && !activity.length && (
             <Empty text="No activity recorded yet (or none visible to your role)." />
@@ -113,7 +113,7 @@ export function AdminDashboardPage() {
           )}
         </Card>
 
-        <Card title="Quick actions">
+        <Card title="Quick actions" className="min-w-0">
           {quick.length === 0 ? (
             <Empty text="No quick actions for your role." />
           ) : (

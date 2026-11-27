@@ -72,18 +72,9 @@ export function MarketingLayout() {
           </div>
         </div>
       </div>
-      <header className={`sticky top-0 z-30 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80 ${scrolled ? 'border-b border-[var(--border)] shadow-sm' : ''}`}>
+      <header className={`sticky top-0 z-30 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80 overflow-x-clip ${scrolled ? 'border-b border-[var(--border)] shadow-sm' : ''}`}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <Link to="/" className="shrink-0 min-w-0" aria-label={`${brand.shortName} home`}><Logo /></Link>
-          <nav className="hidden xl:flex items-center gap-0.5 text-sm whitespace-nowrap 2xl:gap-1 2xl:text-[15px]">
-            <MegaMenu label="About" items={[['/about','Who we are'],['/about/accreditation','Accreditation & affiliations'],['/about/leadership','Leadership'],['/about/governance','Governance'],['/handbook','Student handbook'],['/official-notice','Official notice'],['/about/doctorate-professorial-policy','Doctorate & professorial policy']]} />
-            <MegaMenu label="Programmes" items={[['/programmes','All programmes'],['/programmes/certificate-diploma','Certificate & Diploma'],['/programmes/bachelor','Bachelor'],['/programmes/graduate','Graduate'],['/programmes/professional','Professional'],['/academics','Academics & policies'],['/departments','Departments']]} />
-            <MegaMenu label="Admissions" items={[['/admissions','How to apply'],['/admissions/requirements','Entry requirements'],['/fees','Fees & scholarships'],['/admissions/status','Check status'],['/faq','FAQ']]} />
-            <span className="hidden 2xl:inline-block"><MegaMenu label="Research & Ministry" items={[['/research','Research areas'],['/publications','Publications'],['/chaplain-corps','Chaplain Corps']]} /></span>
-            <NavLink to="/courses" className={({isActive}) => navCls(isActive)}>Short Courses</NavLink>
-            <NavLink to="/verify" className={({isActive}) => navCls(isActive)}>Verify Credential</NavLink>
-            <OurApproachModal label="Our Approach" />
-          </nav>
           <div className="flex items-center gap-2 shrink-0">
             <HeaderSearch />
             {user ? (
@@ -94,6 +85,20 @@ export function MarketingLayout() {
             {showCart && <button onClick={() => setCartOpen(true)} className="relative h-10 w-10 inline-flex items-center justify-center rounded-lg hover:bg-[var(--surface-2)]" aria-label="Open cart"><ShoppingCart size={20} />{cartCount > 0 && <span className="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-[var(--ink)] text-white text-xs flex items-center justify-center">{cartCount}</span>}</button>}
             <Link to="/admissions/apply" className="hidden lg:inline-flex h-10 px-4 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-semibold hover:brightness-110 whitespace-nowrap">Apply now</Link>
             <button className="lg:hidden h-10 w-10 inline-flex items-center justify-center rounded-lg hover:bg-[var(--surface-2)]" onClick={() => setMobile(true)} aria-label="Open menu"><Menu size={20} /></button>
+          </div>
+        </div>
+        {/* Second tier (xl+): primary nav on its own row so it can never overflow the page */}
+        <div className="hidden xl:block border-t border-[var(--border)]">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-12 flex items-center">
+            <nav className="flex items-center gap-0.5 text-sm whitespace-nowrap 2xl:gap-1 2xl:text-[15px]">
+              <MegaMenu label="About" items={[['/about','Who we are'],['/about/accreditation','Accreditation & affiliations'],['/about/leadership','Leadership'],['/about/governance','Governance'],['/handbook','Student handbook'],['/official-notice','Official notice'],['/about/doctorate-professorial-policy','Doctorate & professorial policy']]} />
+              <MegaMenu label="Programmes" items={[['/programmes','All programmes'],['/programmes/certificate-diploma','Certificate & Diploma'],['/programmes/bachelor','Bachelor'],['/programmes/graduate','Graduate'],['/programmes/professional','Professional'],['/academics','Academics & policies'],['/departments','Departments']]} />
+              <MegaMenu label="Admissions" items={[['/admissions','How to apply'],['/admissions/requirements','Entry requirements'],['/fees','Fees & scholarships'],['/admissions/status','Check status'],['/faq','FAQ']]} />
+              <span className="hidden 2xl:inline-block"><MegaMenu label="Research & Ministry" items={[['/research','Research areas'],['/publications','Publications'],['/chaplain-corps','Chaplain Corps']]} /></span>
+              <NavLink to="/courses" className={({isActive}) => navCls(isActive)}>Short Courses</NavLink>
+              <NavLink to="/verify" className={({isActive}) => navCls(isActive)}>Verify Credential</NavLink>
+              <OurApproachModal label="Our Approach" />
+            </nav>
           </div>
         </div>
       </header>
@@ -247,6 +252,6 @@ export function AppLayout() { // portal
   const nav = useNavigate()
   const [params, setParams] = useSearchParams()
   useEffect(() => { if (params.get('checkout') === '1' && user) { setCheckoutOpen(true); params.delete('checkout'); setParams(params, { replace: true }) } }, [params, user, setParams])
-  return <div className="min-h-screen bg-[var(--bg)]"><StagingBanner /><header className="sticky top-0 z-30 border-b border-[var(--border)] bg-white/95 backdrop-blur"><div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between"><Link to="/" className="flex items-center gap-2"><Logo compact /><span className="text-sm text-slate-500 ml-1">Portal</span></Link><nav className="flex items-center gap-2 text-sm" data-testid="portal-nav"><NavLink to="/portal" end className={({isActive})=>navCls(isActive)} data-testid="nav-portal-overview">Overview</NavLink><NavLink to="/my-courses" className={({isActive})=>navCls(isActive)} data-testid="nav-my-courses">My learning</NavLink><NavLink to="/courses" className={({isActive})=>navCls(isActive)} data-testid="nav-courses">Short Courses</NavLink><button onClick={()=>setCartOpen(true)} className="relative h-10 w-10 inline-flex items-center justify-center rounded-lg hover:bg-[var(--surface-2)]" data-testid="portal-open-cart"><ShoppingCart size={20}/>{cartCount>0 && <span className="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-[var(--ink)] text-white text-xs flex items-center justify-center">{cartCount}</span>}</button>{user && <button onClick={async()=>{await signOut(); nav('/')}} className="text-[var(--muted)] hover:text-[var(--ink)] px-2" data-testid="nav-signout">Sign out</button>}</nav></div></header><main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 pb-24 lg:pb-8"><Outlet context={{ openCart: () => setCartOpen(true), openCheckout: () => setCheckoutOpen(true) }} /></main><CartDrawer open={cartOpen} onClose={()=>setCartOpen(false)} onCheckout={()=>{setCartOpen(false); setCheckoutOpen(true)}} /><CheckoutModal open={checkoutOpen} onClose={()=>setCheckoutOpen(false)} /><Toasts/><WhatsAppButton/></div>
+  return <div className="min-h-screen bg-[var(--bg)]"><StagingBanner /><header className="sticky top-0 z-30 border-b border-[var(--border)] bg-white/95 backdrop-blur"><div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between"><Link to="/" className="flex items-center gap-2 shrink-0"><Logo compact /><span className="text-sm text-slate-500 ml-1">Portal</span></Link><nav className="flex items-center gap-2 text-sm min-w-0 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-testid="portal-nav"><NavLink to="/portal" end className={({isActive})=>navCls(isActive)} data-testid="nav-portal-overview">Overview</NavLink><NavLink to="/my-courses" className={({isActive})=>navCls(isActive)} data-testid="nav-my-courses">My learning</NavLink><NavLink to="/courses" className={({isActive})=>navCls(isActive)} data-testid="nav-courses">Short Courses</NavLink><button onClick={()=>setCartOpen(true)} className="relative h-10 w-10 inline-flex items-center justify-center rounded-lg hover:bg-[var(--surface-2)]" data-testid="portal-open-cart"><ShoppingCart size={20}/>{cartCount>0 && <span className="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-[var(--ink)] text-white text-xs flex items-center justify-center">{cartCount}</span>}</button>{user && <button onClick={async()=>{await signOut(); nav('/')}} className="text-[var(--muted)] hover:text-[var(--ink)] px-2" data-testid="nav-signout">Sign out</button>}</nav></div></header><main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 pb-24 lg:pb-8"><Outlet context={{ openCart: () => setCartOpen(true), openCheckout: () => setCheckoutOpen(true) }} /></main><CartDrawer open={cartOpen} onClose={()=>setCartOpen(false)} onCheckout={()=>{setCartOpen(false); setCheckoutOpen(true)}} /><CheckoutModal open={checkoutOpen} onClose={()=>setCheckoutOpen(false)} /><Toasts/><WhatsAppButton/></div>
 }
 export function ReaderLayout(){ return <div><StagingBanner /><Outlet/></div> }

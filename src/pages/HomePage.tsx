@@ -40,7 +40,7 @@ export default function HomePage() {
   const departments = ['Biblical Studies','Theological Studies','Religious Studies','Church History','Mission Studies','Pastoral Studies','Christian Education','Islamic Education','African/Yoruba Traditional Education','Comparative Studies']
   const specializations = ['Biblical Studies','Pastoral Ministry','Church Administration','Chaplaincy','Christian Education','Mission & Evangelism','Religious Studies','Islamic Studies','African Traditional Religion Studies','Comparative Religion','Theology & Ethics','Counselling Foundations','Research in Theology','Interfaith Leadership']
   const stats = [
-    { value: '5 + Professional', label: 'Levels of study', note: 'Certificate to PhD' },
+    { value: '5+', label: 'Professional levels of study', note: 'Certificate to PhD' },
     { value: String(departments.length), label: 'Departments', note: 'Focused areas of study' },
     { value: String(specializations.length), label: 'Specializations', note: 'Across programmes' },
     { value: 'Online + On-campus', label: 'Delivery', note: 'Flexible learning modes' },
@@ -180,7 +180,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
           <div className="relative">
             <PhotoSlot alt="Learning community at CCTSRC" filename="about.webp" aspect="16/10" motif="light" className="shadow-sm" width={1600} height={1000} />
-            <div className="absolute -bottom-5 -right-2 sm:right-6 bg-[var(--ink)] text-white rounded-xl p-4 sm:p-5 shadow-lg max-w-xs">
+            <div className="absolute -bottom-5 right-0 sm:right-6 bg-[var(--ink)] text-white rounded-xl p-4 sm:p-5 shadow-lg max-w-xs">
               <p className="text-sm sm:text-base leading-relaxed">“{brand.tagline.replace(/[�"�"]/g,'').trim()}” — a commitment to truth, wisdom, and faithful service.</p>
             </div>
           </div>

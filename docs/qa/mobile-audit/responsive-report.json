@@ -1,0 +1,1800 @@
+{
+  "base": "https://training-hks7dqq0v-arashi188s-projects.vercel.app",
+  "runAt": "2026-11-27T01:38:39.356Z",
+  "issues": [
+    {
+      "name": "portal",
+      "route": "/portal",
+      "width": 360,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        }
+      ],
+      "tinyControls": [
+        {
+          "tag": "a",
+          "cls": "fixed -m-px overflow-hidden whitespace-nowrap border-0 top-1",
+          "w": 120,
+          "h": 24,
+          "text": "Skip to content"
+        },
+        {
+          "tag": "span",
+          "cls": "vercel-logo left-6 top-[23px] z-(--header-zindex) inline-fle",
+          "w": 20,
+          "h": 20,
+          "text": ""
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 58,
+          "h": 21,
+          "text": "Sign Up"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 33,
+          "h": 16,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 76,
+          "h": 16,
+          "text": "Privacy Policy"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "admin",
+      "route": "/admin",
+      "width": 360,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        }
+      ],
+      "tinyControls": [
+        {
+          "tag": "a",
+          "cls": "fixed -m-px overflow-hidden whitespace-nowrap border-0 top-1",
+          "w": 120,
+          "h": 24,
+          "text": "Skip to content"
+        },
+        {
+          "tag": "span",
+          "cls": "vercel-logo left-6 top-[23px] z-(--header-zindex) inline-fle",
+          "w": 20,
+          "h": 20,
+          "text": ""
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 58,
+          "h": 21,
+          "text": "Sign Up"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 33,
+          "h": 16,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 76,
+          "h": 16,
+          "text": "Privacy Policy"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "verify",
+      "route": "/verify",
+      "width": 360,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        }
+      ],
+      "tinyControls": [
+        {
+          "tag": "a",
+          "cls": "fixed -m-px overflow-hidden whitespace-nowrap border-0 top-1",
+          "w": 120,
+          "h": 24,
+          "text": "Skip to content"
+        },
+        {
+          "tag": "span",
+          "cls": "vercel-logo left-6 top-[23px] z-(--header-zindex) inline-fle",
+          "w": 20,
+          "h": 20,
+          "text": ""
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 58,
+          "h": 21,
+          "text": "Sign Up"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 33,
+          "h": 16,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 76,
+          "h": 16,
+          "text": "Privacy Policy"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "about",
+      "route": "/about",
+      "width": 360,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        }
+      ],
+      "tinyControls": [
+        {
+          "tag": "a",
+          "cls": "fixed -m-px overflow-hidden whitespace-nowrap border-0 top-1",
+          "w": 120,
+          "h": 24,
+          "text": "Skip to content"
+        },
+        {
+          "tag": "span",
+          "cls": "vercel-logo left-6 top-[23px] z-(--header-zindex) inline-fle",
+          "w": 20,
+          "h": 20,
+          "text": ""
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 58,
+          "h": 21,
+          "text": "Sign Up"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 33,
+          "h": 16,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 76,
+          "h": 16,
+          "text": "Privacy Policy"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "fees",
+      "route": "/fees",
+      "width": 360,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        }
+      ],
+      "tinyControls": [
+        {
+          "tag": "a",
+          "cls": "fixed -m-px overflow-hidden whitespace-nowrap border-0 top-1",
+          "w": 120,
+          "h": 24,
+          "text": "Skip to content"
+        },
+        {
+          "tag": "span",
+          "cls": "vercel-logo left-6 top-[23px] z-(--header-zindex) inline-fle",
+          "w": 20,
+          "h": 20,
+          "text": ""
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 58,
+          "h": 21,
+          "text": "Sign Up"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 33,
+          "h": 16,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 76,
+          "h": 16,
+          "text": "Privacy Policy"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "login",
+      "route": "/login",
+      "width": 360,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        }
+      ],
+      "tinyControls": [
+        {
+          "tag": "a",
+          "cls": "fixed -m-px overflow-hidden whitespace-nowrap border-0 top-1",
+          "w": 120,
+          "h": 24,
+          "text": "Skip to content"
+        },
+        {
+          "tag": "span",
+          "cls": "vercel-logo left-6 top-[23px] z-(--header-zindex) inline-fle",
+          "w": 20,
+          "h": 20,
+          "text": ""
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 58,
+          "h": 21,
+          "text": "Sign Up"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 33,
+          "h": 16,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 76,
+          "h": 16,
+          "text": "Privacy Policy"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "catalog",
+      "route": "/catalog",
+      "width": 360,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        }
+      ],
+      "tinyControls": [
+        {
+          "tag": "a",
+          "cls": "fixed -m-px overflow-hidden whitespace-nowrap border-0 top-1",
+          "w": 120,
+          "h": 24,
+          "text": "Skip to content"
+        },
+        {
+          "tag": "span",
+          "cls": "vercel-logo left-6 top-[23px] z-(--header-zindex) inline-fle",
+          "w": 20,
+          "h": 20,
+          "text": ""
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 58,
+          "h": 21,
+          "text": "Sign Up"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 33,
+          "h": 16,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 76,
+          "h": 16,
+          "text": "Privacy Policy"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "certificate-req",
+      "route": "/courses/if-christianity-foundations/certificate",
+      "width": 360,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        }
+      ],
+      "tinyControls": [
+        {
+          "tag": "a",
+          "cls": "fixed -m-px overflow-hidden whitespace-nowrap border-0 top-1",
+          "w": 120,
+          "h": 24,
+          "text": "Skip to content"
+        },
+        {
+          "tag": "span",
+          "cls": "vercel-logo left-6 top-[23px] z-(--header-zindex) inline-fle",
+          "w": 20,
+          "h": 20,
+          "text": ""
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 58,
+          "h": 21,
+          "text": "Sign Up"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 33,
+          "h": 16,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 76,
+          "h": 16,
+          "text": "Privacy Policy"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "course-detail",
+      "route": "/courses/if-christianity-foundations",
+      "width": 390,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        }
+      ],
+      "tinyControls": [
+        {
+          "tag": "a",
+          "cls": "fixed -m-px overflow-hidden whitespace-nowrap border-0 top-1",
+          "w": 120,
+          "h": 24,
+          "text": "Skip to content"
+        },
+        {
+          "tag": "span",
+          "cls": "vercel-logo left-6 top-[23px] z-(--header-zindex) inline-fle",
+          "w": 20,
+          "h": 20,
+          "text": ""
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 58,
+          "h": 21,
+          "text": "Sign Up"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 33,
+          "h": 16,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 76,
+          "h": 16,
+          "text": "Privacy Policy"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "portal",
+      "route": "/portal",
+      "width": 390,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        }
+      ],
+      "tinyControls": [
+        {
+          "tag": "a",
+          "cls": "fixed -m-px overflow-hidden whitespace-nowrap border-0 top-1",
+          "w": 120,
+          "h": 24,
+          "text": "Skip to content"
+        },
+        {
+          "tag": "span",
+          "cls": "vercel-logo left-6 top-[23px] z-(--header-zindex) inline-fle",
+          "w": 20,
+          "h": 20,
+          "text": ""
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 58,
+          "h": 21,
+          "text": "Sign Up"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 33,
+          "h": 16,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 76,
+          "h": 16,
+          "text": "Privacy Policy"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "admin",
+      "route": "/admin",
+      "width": 390,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        }
+      ],
+      "tinyControls": [
+        {
+          "tag": "a",
+          "cls": "fixed -m-px overflow-hidden whitespace-nowrap border-0 top-1",
+          "w": 120,
+          "h": 24,
+          "text": "Skip to content"
+        },
+        {
+          "tag": "span",
+          "cls": "vercel-logo left-6 top-[23px] z-(--header-zindex) inline-fle",
+          "w": 20,
+          "h": 20,
+          "text": ""
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 58,
+          "h": 21,
+          "text": "Sign Up"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 33,
+          "h": 16,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 76,
+          "h": 16,
+          "text": "Privacy Policy"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "verify",
+      "route": "/verify",
+      "width": 390,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        }
+      ],
+      "tinyControls": [
+        {
+          "tag": "a",
+          "cls": "fixed -m-px overflow-hidden whitespace-nowrap border-0 top-1",
+          "w": 120,
+          "h": 24,
+          "text": "Skip to content"
+        },
+        {
+          "tag": "span",
+          "cls": "vercel-logo left-6 top-[23px] z-(--header-zindex) inline-fle",
+          "w": 20,
+          "h": 20,
+          "text": ""
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 58,
+          "h": 21,
+          "text": "Sign Up"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 33,
+          "h": 16,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 76,
+          "h": 16,
+          "text": "Privacy Policy"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "programmes",
+      "route": "/programmes",
+      "width": 390,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        }
+      ],
+      "tinyControls": [
+        {
+          "tag": "a",
+          "cls": "fixed -m-px overflow-hidden whitespace-nowrap border-0 top-1",
+          "w": 120,
+          "h": 24,
+          "text": "Skip to content"
+        },
+        {
+          "tag": "span",
+          "cls": "vercel-logo left-6 top-[23px] z-(--header-zindex) inline-fle",
+          "w": 20,
+          "h": 20,
+          "text": ""
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 58,
+          "h": 21,
+          "text": "Sign Up"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 33,
+          "h": 16,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 76,
+          "h": 16,
+          "text": "Privacy Policy"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "admissions",
+      "route": "/admissions",
+      "width": 390,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        }
+      ],
+      "tinyControls": [
+        {
+          "tag": "a",
+          "cls": "fixed -m-px overflow-hidden whitespace-nowrap border-0 top-1",
+          "w": 120,
+          "h": 24,
+          "text": "Skip to content"
+        },
+        {
+          "tag": "span",
+          "cls": "vercel-logo left-6 top-[23px] z-(--header-zindex) inline-fle",
+          "w": 20,
+          "h": 20,
+          "text": ""
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 58,
+          "h": 21,
+          "text": "Sign Up"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 33,
+          "h": 16,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 76,
+          "h": 16,
+          "text": "Privacy Policy"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "certificate-req",
+      "route": "/courses/if-christianity-foundations/certificate",
+      "width": 390,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        }
+      ],
+      "tinyControls": [
+        {
+          "tag": "a",
+          "cls": "fixed -m-px overflow-hidden whitespace-nowrap border-0 top-1",
+          "w": 120,
+          "h": 24,
+          "text": "Skip to content"
+        },
+        {
+          "tag": "span",
+          "cls": "vercel-logo left-6 top-[23px] z-(--header-zindex) inline-fle",
+          "w": 20,
+          "h": 20,
+          "text": ""
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 58,
+          "h": 21,
+          "text": "Sign Up"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 33,
+          "h": 16,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 76,
+          "h": 16,
+          "text": "Privacy Policy"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "study-pathways",
+      "route": "/study-pathways",
+      "width": 414,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        }
+      ],
+      "tinyControls": [
+        {
+          "tag": "a",
+          "cls": "fixed -m-px overflow-hidden whitespace-nowrap border-0 top-1",
+          "w": 120,
+          "h": 24,
+          "text": "Skip to content"
+        },
+        {
+          "tag": "span",
+          "cls": "vercel-logo left-6 top-[23px] z-(--header-zindex) inline-fle",
+          "w": 20,
+          "h": 20,
+          "text": ""
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 58,
+          "h": 21,
+          "text": "Sign Up"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 33,
+          "h": 16,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 76,
+          "h": 16,
+          "text": "Privacy Policy"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "course-detail",
+      "route": "/courses/if-christianity-foundations",
+      "width": 414,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        }
+      ],
+      "tinyControls": [
+        {
+          "tag": "a",
+          "cls": "fixed -m-px overflow-hidden whitespace-nowrap border-0 top-1",
+          "w": 120,
+          "h": 24,
+          "text": "Skip to content"
+        },
+        {
+          "tag": "span",
+          "cls": "vercel-logo left-6 top-[23px] z-(--header-zindex) inline-fle",
+          "w": 20,
+          "h": 20,
+          "text": ""
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 58,
+          "h": 21,
+          "text": "Sign Up"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 33,
+          "h": 16,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 76,
+          "h": 16,
+          "text": "Privacy Policy"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "admin",
+      "route": "/admin",
+      "width": 414,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        }
+      ],
+      "tinyControls": [
+        {
+          "tag": "a",
+          "cls": "fixed -m-px overflow-hidden whitespace-nowrap border-0 top-1",
+          "w": 120,
+          "h": 24,
+          "text": "Skip to content"
+        },
+        {
+          "tag": "span",
+          "cls": "vercel-logo left-6 top-[23px] z-(--header-zindex) inline-fle",
+          "w": 20,
+          "h": 20,
+          "text": ""
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 58,
+          "h": 21,
+          "text": "Sign Up"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 33,
+          "h": 16,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 76,
+          "h": 16,
+          "text": "Privacy Policy"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "verify",
+      "route": "/verify",
+      "width": 414,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        }
+      ],
+      "tinyControls": [
+        {
+          "tag": "a",
+          "cls": "fixed -m-px overflow-hidden whitespace-nowrap border-0 top-1",
+          "w": 120,
+          "h": 24,
+          "text": "Skip to content"
+        },
+        {
+          "tag": "span",
+          "cls": "vercel-logo left-6 top-[23px] z-(--header-zindex) inline-fle",
+          "w": 20,
+          "h": 20,
+          "text": ""
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 58,
+          "h": 21,
+          "text": "Sign Up"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 33,
+          "h": 16,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 76,
+          "h": 16,
+          "text": "Privacy Policy"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "about",
+      "route": "/about",
+      "width": 414,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        }
+      ],
+      "tinyControls": [
+        {
+          "tag": "a",
+          "cls": "fixed -m-px overflow-hidden whitespace-nowrap border-0 top-1",
+          "w": 120,
+          "h": 24,
+          "text": "Skip to content"
+        },
+        {
+          "tag": "span",
+          "cls": "vercel-logo left-6 top-[23px] z-(--header-zindex) inline-fle",
+          "w": 20,
+          "h": 20,
+          "text": ""
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 58,
+          "h": 21,
+          "text": "Sign Up"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 33,
+          "h": 16,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 76,
+          "h": 16,
+          "text": "Privacy Policy"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "contact",
+      "route": "/contact",
+      "width": 414,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        }
+      ],
+      "tinyControls": [
+        {
+          "tag": "a",
+          "cls": "fixed -m-px overflow-hidden whitespace-nowrap border-0 top-1",
+          "w": 120,
+          "h": 24,
+          "text": "Skip to content"
+        },
+        {
+          "tag": "span",
+          "cls": "vercel-logo left-6 top-[23px] z-(--header-zindex) inline-fle",
+          "w": 20,
+          "h": 20,
+          "text": ""
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 58,
+          "h": 21,
+          "text": "Sign Up"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 33,
+          "h": 16,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 76,
+          "h": 16,
+          "text": "Privacy Policy"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "learn",
+      "route": "/learn/if-christianity-foundations",
+      "width": 768,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        }
+      ],
+      "tinyControls": [
+        {
+          "tag": "a",
+          "cls": "fixed -m-px overflow-hidden whitespace-nowrap border-0 top-1",
+          "w": 120,
+          "h": 24,
+          "text": "Skip to content"
+        },
+        {
+          "tag": "span",
+          "cls": "vercel-logo left-6 top-[23px] z-(--header-zindex) inline-fle",
+          "w": 20,
+          "h": 20,
+          "text": ""
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 58,
+          "h": 21,
+          "text": "Sign Up"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 33,
+          "h": 16,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 76,
+          "h": 16,
+          "text": "Privacy Policy"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "certificate-req",
+      "route": "/courses/if-christianity-foundations/certificate",
+      "width": 768,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "text": ""
+        }
+      ],
+      "tinyControls": [
+        {
+          "tag": "a",
+          "cls": "fixed -m-px overflow-hidden whitespace-nowrap border-0 top-1",
+          "w": 120,
+          "h": 24,
+          "text": "Skip to content"
+        },
+        {
+          "tag": "span",
+          "cls": "vercel-logo left-6 top-[23px] z-(--header-zindex) inline-fle",
+          "w": 20,
+          "h": 20,
+          "text": ""
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 58,
+          "h": 21,
+          "text": "Sign Up"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 33,
+          "h": 16,
+          "text": "Terms"
+        },
+        {
+          "tag": "a",
+          "cls": "cursor-pointer focus-visible:outline-2 outline-[var(--ds-foc",
+          "w": 76,
+          "h": 16,
+          "text": "Privacy Policy"
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

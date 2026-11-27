@@ -201,10 +201,10 @@ export function AdminLayout() {
               {/* Breadcrumbs */}
               <nav aria-label="Breadcrumb" className="hidden sm:flex items-center gap-1 text-sm text-slate-500 min-w-0">
                 <Link to="/admin" className="hover:text-slate-800 shrink-0">Admin</Link>
+                <ChevronRight size={14} className="hidden lg:block shrink-0 text-slate-400" />
+                <span className="hidden lg:inline min-w-0 truncate hover:text-slate-800">{crumb.group}</span>
                 <ChevronRight size={14} className="shrink-0 text-slate-400" />
-                <span className="shrink-0 hover:text-slate-800">{crumb.group}</span>
-                <ChevronRight size={14} className="shrink-0 text-slate-400" />
-                <span className="truncate font-medium text-slate-800">{crumb.label}</span>
+                <span className="min-w-0 truncate font-medium text-slate-800">{crumb.label}</span>
               </nav>
 
               <div className="flex-1" />
@@ -223,7 +223,7 @@ export function AdminLayout() {
                     }}
                     placeholder="Search modules…"
                     aria-label="Search admin modules"
-                    className="w-40 sm:w-56 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] pl-8 pr-3 py-1.5 text-sm focus:bg-[var(--surface)] focus:border-slate-400 focus:outline-none"
+                    className="w-40 sm:w-44 lg:w-56 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] pl-8 pr-3 py-1.5 text-sm focus:bg-[var(--surface)] focus:border-slate-400 focus:outline-none"
                   />
                 </div>
                 {searchOpen && query.trim() && (

@@ -31,3 +31,10 @@
 - **Saved courses:** additive `saved_courses` table with strict learner-only RLS (own select/insert/delete; no update; no staff read), unique(user_id,course_id), indexes on user and course. Canonical server-backed; UI visible in portal.
 - **Study Pathways:** implemented as curated `/study-pathways` route over server-backed catalog courses (minimal safe wiring). No new study-pathways DB model added yet; a future additive 019 can be considered if CMS-managed pathways are needed.
 - **Gemini bridge:** local `opencode.json` (untracked) configured for `gemini-3-flash-preview` primary / `gemini-3.1-flash-lite-preview` fallback via node+tsx CLI bridge. Gemini SQL/RLS review was obtained before 018 apply; bridge availability depends on local MCP/config and key quota.
+
+## Responsiveness decisions (2026-11-27)
+- **Header layout:** keep all primary-nav items but split them into a second `xl+` row instead of shrinking/hiding labels or switching to a horizontally scrolling marketing navbar. The header must never be the source of a page scrollbar.
+- **Overflow guard:** `html { overflow-x: clip }` is a safety net only — element-level overflow was still measured and fixed; `clip` (not `hidden`) keeps sticky positioning working.
+- **Stats copy, not font shrink:** big-number typography was preserved; `'5 + Professional'` became `'5+'` with the meaning moved into the label. Verified no overlap at 360px and 1366px.
+- **Admin table full-bleed retained:** `-mx-4 px-4` is intentional (table scrolls flush with the card's padding) and was classified benign rather than changed.
+- **E2E env:** `.env.e2e.example` is a template with an invalid placeholder base URL; it is now loaded only when no real `.env.e2e` exists. No `.env*` file content was edited.

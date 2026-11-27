@@ -43,7 +43,7 @@ export default function VerifyPage() {
       <p className="mt-2 text-[var(--muted)]">Enter the credential code to confirm a short-course completion certificate.</p>
       <form onSubmit={e => { e.preventDefault(); void verify(code) }} className="mt-6 flex gap-2">
         <label className="sr-only" htmlFor="verify-code">Credential code</label>
-        <input id="verify-code" data-testid="verify-code" value={code} onChange={e => setCode(e.target.value)} placeholder="CCT-8F3K-92QD-7XMA" className="h-12 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 font-mono" />
+        <input id="verify-code" data-testid="verify-code" value={code} onChange={e => setCode(e.target.value)} placeholder="CCT-8F3K-92QD-7XMA" className="h-12 flex-1 min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 font-mono" />
         <button type="submit" disabled={loading} className="h-12 px-5 rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] font-medium inline-flex items-center gap-2"><Search size={17} /> Verify</button>
       </form>
       {error && <p className="mt-3 text-sm text-rose-700">{error}</p>}

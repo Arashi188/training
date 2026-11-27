@@ -1,0 +1,2483 @@
+{
+  "base": "http://localhost:4173",
+  "startedAt": "2026-11-27T06:38:27.381Z",
+  "checked": 1571,
+  "bad": [
+    {
+      "label": "home",
+      "w": 320,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=296 cw=288 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=296 cw=288 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 328,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=304 cw=296 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=304 cw=296 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 336,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=312 cw=304 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=312 cw=304 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 344,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=320 cw=312 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=320 cw=312 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 352,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=328 cw=320 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=328 cw=320 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 360,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=336 cw=328 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=336 cw=328 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 368,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=344 cw=336 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=344 cw=336 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 376,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=352 cw=344 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=352 cw=344 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 384,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=360 cw=352 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=13 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=360 cw=352 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 392,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=368 cw=360 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=368 cw=360 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 400,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=376 cw=368 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=376 cw=368 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 408,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=384 cw=376 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=384 cw=376 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 416,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=392 cw=384 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=392 cw=384 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 424,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=400 cw=392 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=13 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=400 cw=392 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 432,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=408 cw=400 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=408 cw=400 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 440,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=416 cw=408 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=416 cw=408 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 448,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=424 cw=416 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=424 cw=416 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 456,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=432 cw=424 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=432 cw=424 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 464,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=440 cw=432 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=440 cw=432 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 472,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=448 cw=440 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=448 cw=440 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 480,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=456 cw=448 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=456 cw=448 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 488,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=464 cw=456 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=464 cw=456 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 496,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=472 cw=464 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=472 cw=464 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 504,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=480 cw=472 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=480 cw=472 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 512,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=488 cw=480 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=488 cw=480 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 520,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=496 cw=488 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=496 cw=488 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 528,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=504 cw=496 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=13 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=504 cw=496 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 536,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=512 cw=504 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=512 cw=504 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 544,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=520 cw=512 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=520 cw=512 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 552,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=528 cw=520 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=528 cw=520 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 560,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=536 cw=528 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=13 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=536 cw=528 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 568,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=544 cw=536 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=544 cw=536 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 576,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=552 cw=544 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=552 cw=544 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 584,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=560 cw=552 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=560 cw=552 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 592,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=568 cw=560 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=568 cw=560 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 600,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=576 cw=568 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=13 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=576 cw=568 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 608,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=584 cw=576 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=584 cw=576 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 616,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=592 cw=584 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=592 cw=584 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 624,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=600 cw=592 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=600 cw=592 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 632,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=608 cw=600 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=13 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=608 cw=600 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 640,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=608 cw=592 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=608 cw=592 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 648,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=616 cw=600 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=616 cw=600 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 656,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=624 cw=608 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=624 cw=608 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 664,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=632 cw=616 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=632 cw=616 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 672,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=640 cw=624 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=640 cw=624 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 680,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=648 cw=632 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=648 cw=632 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 688,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=656 cw=640 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=656 cw=640 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 696,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=664 cw=648 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=664 cw=648 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 704,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=672 cw=656 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=672 cw=656 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 712,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=680 cw=664 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=680 cw=664 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 720,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=688 cw=672 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=688 cw=672 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 728,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=696 cw=680 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=696 cw=680 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 736,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=704 cw=688 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=704 cw=688 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 744,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=712 cw=696 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=13 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=712 cw=696 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 752,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=720 cw=704 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=720 cw=704 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 760,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=728 cw=712 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=728 cw=712 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 768,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=736 cw=720 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=736 cw=720 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 776,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=744 cw=728 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=13 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=744 cw=728 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 784,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=752 cw=736 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=752 cw=736 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 792,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=760 cw=744 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=760 cw=744 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 800,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=768 cw=752 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=768 cw=752 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 808,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=776 cw=760 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=776 cw=760 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 816,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=784 cw=768 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=784 cw=768 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 824,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=792 cw=776 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=792 cw=776 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 832,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=800 cw=784 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=800 cw=784 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 840,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=808 cw=792 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=808 cw=792 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 848,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=816 cw=800 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=816 cw=800 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 856,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=824 cw=808 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=824 cw=808 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 864,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=832 cw=816 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=832 cw=816 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 872,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=840 cw=824 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=840 cw=824 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 880,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=848 cw=832 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=848 cw=832 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 888,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=856 cw=840 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=856 cw=840 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 896,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=864 cw=848 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=864 cw=848 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 904,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=872 cw=856 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=872 cw=856 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 912,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=880 cw=864 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=880 cw=864 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 920,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=888 cw=872 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=888 cw=872 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 928,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=896 cw=880 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=896 cw=880 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 936,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=904 cw=888 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=13 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=904 cw=888 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 944,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=912 cw=896 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=912 cw=896 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 952,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=920 cw=904 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=920 cw=904 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 960,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=928 cw=912 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=928 cw=912 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 968,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=936 cw=920 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=13 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=936 cw=920 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 976,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=944 cw=928 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=944 cw=928 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 984,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=952 cw=936 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=952 cw=936 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 992,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=960 cw=944 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=960 cw=944 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1000,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=968 cw=952 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=968 cw=952 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1008,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=976 cw=960 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=976 cw=960 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1016,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=984 cw=968 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=984 cw=968 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1024,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=976 cw=960 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=13 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=388 cw=372 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1032,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=984 cw=968 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=391 cw=375 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1040,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=992 cw=976 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=395 cw=379 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1048,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1000 cw=984 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=398 cw=382 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1056,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1008 cw=992 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=401 cw=385 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1064,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1016 cw=1000 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=405 cw=389 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1072,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1024 cw=1008 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=408 cw=392 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1080,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1032 cw=1016 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=411 cw=395 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1088,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1040 cw=1024 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=415 cw=399 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1096,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1048 cw=1032 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=418 cw=402 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1104,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1056 cw=1040 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=13 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=421 cw=405 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1112,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1064 cw=1048 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=425 cw=409 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1120,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1072 cw=1056 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=428 cw=412 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1128,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1080 cw=1064 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=13 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=431 cw=415 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1136,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1088 cw=1072 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=435 cw=419 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1144,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1096 cw=1080 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=438 cw=422 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1152,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1104 cw=1088 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=13 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=441 cw=425 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1160,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1112 cw=1096 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=445 cw=429 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1168,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1120 cw=1104 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=448 cw=432 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1176,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1128 cw=1112 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=451 cw=435 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1184,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1136 cw=1120 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=455 cw=439 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1192,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1144 cw=1128 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=458 cw=442 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1200,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1152 cw=1136 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=461 cw=445 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1208,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1160 cw=1144 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=465 cw=449 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1216,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1168 cw=1152 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=468 cw=452 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1224,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1176 cw=1160 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=471 cw=455 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1232,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1184 cw=1168 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=475 cw=459 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1240,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1192 cw=1176 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=478 cw=462 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1248,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1200 cw=1184 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=481 cw=465 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1256,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1208 cw=1192 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=485 cw=469 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1264,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1216 cw=1200 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=13 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=488 cw=472 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1272,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1224 cw=1208 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=491 cw=475 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1280,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1288,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1296,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1304,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1312,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1320,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1328,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1336,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1344,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1352,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=13 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1360,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1368,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1376,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=13 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1384,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1392,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1400,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1408,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1416,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1424,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1432,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1440,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1448,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1456,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1464,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1472,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1480,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1488,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1496,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1504,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1512,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1520,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1528,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1536,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1544,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=13 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1552,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1560,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1568,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1576,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1584,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1592,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1600,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1608,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1616,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1624,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1632,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=13 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1640,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1648,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1656,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=13 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1664,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1672,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1680,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=13 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1688,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1696,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1704,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1712,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1720,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1728,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1736,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1744,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1752,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1760,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1768,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=13 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1776,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1784,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1792,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1800,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1808,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1816,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1824,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1832,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1840,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1848,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1856,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1864,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1872,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=13 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1880,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1888,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1896,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=14 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1904,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1912,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1920,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: span.relative flex h-2.5 w-2.5 sw=15 cw=10 \"\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 360,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=336 cw=328 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=336 cw=328 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 390,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=366 cw=358 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=366 cw=358 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 414,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=390 cw=382 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=390 cw=382 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 768,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=736 cw=720 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=736 cw=720 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1024,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=976 cw=960 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=388 cw=372 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1280,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1366,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1536,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 1920,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 2560,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "home",
+      "w": 3840,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "modern:home",
+      "w": 1280,
+      "theme": "modern",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "modern:home",
+      "w": 1366,
+      "theme": "modern",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "modern:home",
+      "w": 1536,
+      "theme": "modern",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "modern:home",
+      "w": 1920,
+      "theme": "modern",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "warm:home",
+      "w": 1280,
+      "theme": "warm",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "warm:home",
+      "w": 1366,
+      "theme": "warm",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "warm:home",
+      "w": 1536,
+      "theme": "warm",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "warm:home",
+      "w": 1920,
+      "theme": "warm",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "scholar:home",
+      "w": 1280,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "scholar:home",
+      "w": 1366,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "scholar:home",
+      "w": 1536,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "scholar:home",
+      "w": 1920,
+      "theme": "scholar",
+      "title": "Home · CCTSRC",
+      "problems": [
+        "unfit: div.grid lg:grid-cols-12 gap-10 lg:gap-12 items-center sw=1232 cw=1216 \"Admissions open Where the spiritual meets the academic . Int\"",
+        "unfit: div.lg:col-span-5 relative sw=495 cw=479 \"CCTSRC Distance Live classes on Zoom · check Eskooly every 4\""
+      ]
+    },
+    {
+      "label": "auth:admin-courses",
+      "w": 360,
+      "theme": "scholar",
+      "title": "CCTSRC — Where the spiritual meets the academic",
+      "problems": [
+        "unfit: div.text-sm text-[var(--muted)] space-y-2 sw=310 cw=294 \"Course ▲ Category Level Price State Actions Foundations of B\""
+      ]
+    },
+    {
+      "label": "auth:admin-courses",
+      "w": 390,
+      "theme": "scholar",
+      "title": "CCTSRC — Where the spiritual meets the academic",
+      "problems": [
+        "unfit: div.text-sm text-[var(--muted)] space-y-2 sw=340 cw=324 \"Course ▲ Category Level Price State Actions Foundations of B\""
+      ]
+    },
+    {
+      "label": "auth:admin-courses",
+      "w": 768,
+      "theme": "scholar",
+      "title": "CCTSRC — Where the spiritual meets the academic",
+      "problems": [
+        "unfit: div.text-sm text-[var(--muted)] space-y-2 sw=446 cw=430 \"Course ▲ Category Level Price State Actions Foundations of B\""
+      ]
+    },
+    {
+      "label": "auth:admin-courses",
+      "w": 1024,
+      "theme": "scholar",
+      "title": "CCTSRC — Where the spiritual meets the academic",
+      "problems": [
+        "unfit: div.text-sm text-[var(--muted)] space-y-2 sw=702 cw=686 \"Course ▲ Category Level Price State Actions Foundations of B\""
+      ]
+    },
+    {
+      "label": "auth:admin-courses",
+      "w": 1280,
+      "theme": "scholar",
+      "title": "CCTSRC — Where the spiritual meets the academic",
+      "problems": [
+        "unfit: div.text-sm text-[var(--muted)] space-y-2 sw=958 cw=942 \"Course ▲ Category Level Price State Actions Foundations of B\""
+      ]
+    },
+    {
+      "label": "auth:admin-courses",
+      "w": 1366,
+      "theme": "scholar",
+      "title": "CCTSRC — Where the spiritual meets the academic",
+      "problems": [
+        "unfit: div.text-sm text-[var(--muted)] space-y-2 sw=1044 cw=1028 \"Course ▲ Category Level Price State Actions Foundations of B\""
+      ]
+    },
+    {
+      "label": "auth:admin-courses",
+      "w": 1920,
+      "theme": "scholar",
+      "title": "CCTSRC — Where the spiritual meets the academic",
+      "problems": [
+        "unfit: div.text-sm text-[var(--muted)] space-y-2 sw=1214 cw=1198 \"Course ▲ Category Level Price State Actions Foundations of B\""
+      ]
+    }
+  ],
+  "notes": [],
+  "finishedAt": "2026-11-27T06:45:46.627Z"
+}

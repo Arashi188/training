@@ -16,10 +16,12 @@ const roles: E2ERole[] = [
 
 async function login(page: import('@playwright/test').Page, email: string, password: string) {
   await page.goto('/login', { waitUntil: 'domcontentloaded' })
-  await page.getByLabel(/email/i).fill(email)
-  await page.getByLabel(/password/i).fill(password)
-  await page.getByRole('button', { name: /sign in|log in/i }).click()
-  await page.waitForLoadState('networkidle')
+  await page.getByTestId('login-email').fill(email)
+  await page.getByTestId('login-password').fill(password)
+  await page.getByTestId('login-submit').click()
+  // Wait for the app to navigate away from /login rather than for "networkidle",
+  // which never settles while the page keeps an auth/session channel open.
+  await expect(page).not.toHaveURL(/\/login(\?|$)/, { timeout: 45_000 })
 }
 
 for (const role of roles) {

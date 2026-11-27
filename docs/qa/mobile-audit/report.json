@@ -1,0 +1,479 @@
+{
+  "base": "https://training-hks7dqq0v-arashi188s-projects.vercel.app",
+  "runAt": "2026-11-27T01:16:04.311Z",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "pages": [
+    {
+      "name": "home",
+      "route": "/",
+      "url": "https://training-hks7dqq0v-arashi188s-projects.vercel.app/",
+      "overflow": false,
+      "overflowPx": 0,
+      "offenders": [],
+      "consoleErrors": [],
+      "note": ""
+    },
+    {
+      "name": "courses",
+      "route": "/courses",
+      "url": "https://training-hks7dqq0v-arashi188s-projects.vercel.app/courses",
+      "overflow": false,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "id": "",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "id": "",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "id": "",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-x-1/2 rotate-0 !tran",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "id": "",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "overflowX": "hidden",
+          "text": ""
+        }
+      ],
+      "consoleErrors": [],
+      "note": ""
+    },
+    {
+      "name": "study-pathways",
+      "route": "/study-pathways",
+      "url": "https://training-hks7dqq0v-arashi188s-projects.vercel.app/study-pathways",
+      "overflow": false,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "id": "",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "id": "",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "id": "",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-x-1/2 rotate-0 !tran",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "id": "",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "overflowX": "hidden",
+          "text": ""
+        }
+      ],
+      "consoleErrors": [],
+      "note": ""
+    },
+    {
+      "name": "verify",
+      "route": "/verify",
+      "url": "https://training-hks7dqq0v-arashi188s-projects.vercel.app/verify",
+      "overflow": false,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "id": "",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "id": "",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "id": "",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-x-1/2 rotate-0 !tran",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "id": "",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "overflowX": "hidden",
+          "text": ""
+        }
+      ],
+      "consoleErrors": [],
+      "note": ""
+    },
+    {
+      "name": "about",
+      "route": "/about",
+      "url": "https://training-hks7dqq0v-arashi188s-projects.vercel.app/about",
+      "overflow": false,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "id": "",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "id": "",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "id": "",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-x-1/2 rotate-0 !tran",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "id": "",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "overflowX": "hidden",
+          "text": ""
+        }
+      ],
+      "consoleErrors": [],
+      "note": ""
+    },
+    {
+      "name": "programmes",
+      "route": "/programmes",
+      "url": "https://training-hks7dqq0v-arashi188s-projects.vercel.app/programmes",
+      "overflow": false,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "id": "",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "id": "",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "id": "",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-x-1/2 rotate-0 !tran",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "id": "",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "overflowX": "hidden",
+          "text": ""
+        }
+      ],
+      "consoleErrors": [],
+      "note": ""
+    },
+    {
+      "name": "admissions",
+      "route": "/admissions",
+      "url": "https://training-hks7dqq0v-arashi188s-projects.vercel.app/admissions",
+      "overflow": false,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "id": "",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "id": "",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "id": "",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-x-1/2 rotate-0 !tran",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "id": "",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "overflowX": "hidden",
+          "text": ""
+        }
+      ],
+      "consoleErrors": [],
+      "note": ""
+    },
+    {
+      "name": "fees",
+      "route": "/fees",
+      "url": "https://training-hks7dqq0v-arashi188s-projects.vercel.app/fees",
+      "overflow": false,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "id": "",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "id": "",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "id": "",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-x-1/2 rotate-0 !tran",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "id": "",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "overflowX": "hidden",
+          "text": ""
+        }
+      ],
+      "consoleErrors": [],
+      "note": ""
+    },
+    {
+      "name": "contact",
+      "route": "/contact",
+      "url": "https://training-hks7dqq0v-arashi188s-projects.vercel.app/contact",
+      "overflow": false,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "id": "",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "id": "",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "id": "",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-x-1/2 rotate-0 !tran",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "id": "",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "overflowX": "hidden",
+          "text": ""
+        }
+      ],
+      "consoleErrors": [],
+      "note": ""
+    },
+    {
+      "name": "login",
+      "route": "/login",
+      "url": "https://training-hks7dqq0v-arashi188s-projects.vercel.app/login",
+      "overflow": false,
+      "overflowPx": 0,
+      "offenders": [
+        {
+          "tag": "g",
+          "id": "",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "path",
+          "id": "",
+          "cls": "",
+          "left": -8,
+          "right": 8,
+          "width": 16,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "id": "",
+          "cls": "absolute z-[999999999] grid h-[7px] w-[14px] origin-center place-content-center top-full -translate-x-1/2 rotate-0 !tran",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "overflowX": "visible",
+          "text": ""
+        },
+        {
+          "tag": "svg",
+          "id": "",
+          "cls": "",
+          "left": -7,
+          "right": 7,
+          "width": 14,
+          "overflowX": "hidden",
+          "text": ""
+        }
+      ],
+      "consoleErrors": [],
+      "note": ""
+    }
+  ]
+}

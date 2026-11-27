@@ -1,0 +1,15 @@
+Command: npx playwright test e2e/preview-signin.spec.ts --project=preview-mobile --project=preview-desktop
+Target: http://localhost:4173 (local preview of built dist, staging Supabase config)
+Date: 2026-11-27
+
+Running 4 tests using 1 worker
+
+  ok 1 [preview-mobile] › e2e/preview-signin.spec.ts:12:3 › Preview sign-in › linked student signs in, opens portal, views grades (11.2s)
+  -  2 [preview-mobile] › e2e/preview-signin.spec.ts:31:3 › Preview sign-in › registrar signs in and publishes a draft grade
+  ok 3 [preview-desktop] › e2e/preview-signin.spec.ts:12:3 › Preview sign-in › linked student signs in, opens portal, views grades (24.0s)
+  -  4 [preview-desktop] › e2e/preview-signin.spec.ts:31:3 › Preview sign-in › registrar signs in and publishes a draft grade
+
+  2 skipped
+  2 passed (1.9m)
+
+Skip reason (both registrar publish cases): no draft grades exist in any semester on staging, so there is no publishable row; the test now scans all sessions and skips explicitly rather than failing on missing fixture data. Sign-in, portal navigation and the Grades & GPA view passed at 390px and 1440px.
