@@ -1,8 +1,8 @@
 # Preview console / CSP check
 
-- Target: Local staging preview (Phase 8B)
-- URL: http://127.0.0.1:4174
-- Run: 2026-11-25T23:23:48.306Z
+- Target: live Vercel branch preview feature/interfaith-alison @ 92ed6bc (staging Supabase, modern theme)
+- URL: https://training-git-feature-interfaith-alison-arashi188s-projects.vercel.app
+- Run: 2026-11-27T20:03:10.836Z
 - Total issues: 0
 
 | Page | Console errors | CSP violations | Failed requests | HTTP >=400 | Banner |

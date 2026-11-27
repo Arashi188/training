@@ -16,6 +16,11 @@ export type UserData = {
   progress: Progress; quizAnswers: QuizAnswers; lastVisited: Record<string,string>; activity: DayActivity; preferences: UserPrefs;
 }
 
+// Bumped whenever an explicit auth action succeeds. A bootstrap `initSession`
+// that started before that action must not overwrite the fresher session when
+// it finally resolves (it used to bounce freshly signed-in users to /login).
+let sessionEpoch = 0
+
 const guestKey = 'lumen:v2:guest'
 const userKey = (id: string) => `lumen:v2:user:${id}`
 const defaultPrefs: UserPrefs = { textSize: 'm', focusMode: false, interests: [], dailyGoal: 10, onboardingDone: false, saved: [] }
@@ -82,7 +87,9 @@ export const useLmsStore = create<State>()((set, get) => {
     data, cart: data.cart, coupon: data.coupon, purchases: data.purchases, enrollments: data.enrollments, orders: data.orders, progress: data.progress, quizAnswers: data.quizAnswers, lastVisited: data.lastVisited, activity: data.activity, preferences: data.preferences,
     toasts: [],
     initSession: async () => {
+      const epoch = sessionEpoch
       const res = await auth.getSession()
+      if (epoch !== sessionEpoch) return
       const user = res.user as SessionUser | null
       const data = loadData(user)
       set({ session: { loading: false, user, role: user?.role }, data, cart: data.cart, coupon: data.coupon, purchases: data.purchases, enrollments: data.enrollments, orders: data.orders, progress: data.progress, quizAnswers: data.quizAnswers, lastVisited: data.lastVisited, activity: data.activity, preferences: data.preferences })
@@ -97,6 +104,7 @@ export const useLmsStore = create<State>()((set, get) => {
       return { ok: true }
     },
     refreshAfterAuth: (user) => {
+      sessionEpoch++
       // merge guest cart into user cart (local UI state); server-side merge handled separately when wired
       const guest = readJSON<UserData>(guestKey, emptyData())
       const udata = loadData(user)
@@ -108,7 +116,7 @@ export const useLmsStore = create<State>()((set, get) => {
       set({ session: { loading: false, user, role: user?.role }, data, cart: data.cart, coupon: data.coupon, purchases: data.purchases, enrollments: data.enrollments, orders: data.orders, progress: data.progress, quizAnswers: data.quizAnswers, lastVisited: data.lastVisited, activity: data.activity, preferences: data.preferences })
       void get().refreshEntitlements()
     },
-    signOut: async () => { await auth.signOut(); const data = loadData(null); set({ session: { loading: false, user: null, role: undefined }, data, cart: data.cart, coupon: data.coupon, purchases: data.purchases, enrollments: data.enrollments, orders: data.orders, progress: data.progress, quizAnswers: data.quizAnswers, lastVisited: data.lastVisited, activity: data.activity, preferences: data.preferences }) },
+    signOut: async () => { sessionEpoch++; await auth.signOut(); const data = loadData(null); set({ session: { loading: false, user: null, role: undefined }, data, cart: data.cart, coupon: data.coupon, purchases: data.purchases, enrollments: data.enrollments, orders: data.orders, progress: data.progress, quizAnswers: data.quizAnswers, lastVisited: data.lastVisited, activity: data.activity, preferences: data.preferences }) },
     addToCart: (courseId) => set((s) => {
       if (s.data.cart.some(c=>c.courseId===courseId) || s.data.purchases.includes(courseId)) return s
       return withData(s, { cart: [...s.data.cart, { courseId }] })

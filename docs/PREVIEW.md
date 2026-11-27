@@ -30,7 +30,7 @@ Passwords are in the gitignored `.env.e2e`. Use the matching `E2E_*_PASSWORD` va
 | Super admin | `e2e.super_admin@cctsrc.test` |
 
 ## What to test
-1. **Banner & noindex:** home, programmes, a programme detail, courses, a free preview lesson (`/learn/introduction-to-chaplaincy/ch-l1`), login, signup, apply, fees, privacy, and a bogus URL (404). Confirm no console/CSP errors (`docs/qa/preview-console-check.md` — **0 issues on all 11 pages**).
+1. **Banner & noindex:** home, programmes, a programme detail, courses, a free preview lesson (`/learn/introduction-to-chaplaincy/ch-l1`), login, signup, apply, fees, privacy, and a bogus URL (404). Confirm no console/CSP errors (`docs/qa/preview-console-check.md` — **live branch-preview sweep on 2026-11-27: 0 issues on all 11 pages**, including deployed Vercel headers/CSP and the staging banner).
 2. **Public journeys:** sign-up confirmation (on/off), check-email + resend, application form (optional faith question), status lookup, catalog/detail, free preview lesson, cart + demo checkout.
 3. **Student portal:** linked student sign-in, Grades & GPA, My learning, Requests, Fees & receipts.
 4. **Staff roles:** registrar publishes a draft grade; lecturer enters draft grades; admissions reviews applications; finance records a payment; content editor publishes news; super admin checks Staff & roles and AI settings (mock only).

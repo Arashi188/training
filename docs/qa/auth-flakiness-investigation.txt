@@ -1,0 +1,20 @@
+Staging auth flakiness investigation — 2026-11-27
+Project: qhadntzjzzgnfwktcbpq (staging). No credentials, tokens or keys recorded here.
+
+Evidence from Supabase Management API logs (GET /v1/projects/{ref}/analytics/endpoints/logs, source='auth_logs', 3-hour window covering the responsive E2E runs):
+  rows=22; password grants=11; all grants status=200; error codes=0.
+  Auth service durations (nanoseconds in the log): p50=102 ms, p90=177 ms, p99=323 ms, max=323 ms.
+Conclusion: the auth service was healthy and fast; the occasional 45s login wait was not a Supabase delay or rejection.
+
+Root cause in the client: AuthProvider calls initSession() on mount (useAuth.tsx:9). If a user submits /login before that bootstrap read resolves, signIn -> refreshAfterAuth() installs the fresh user, but the older initSession() can then resolve with the pre-login snapshot (null) and overwrite the store. ProtectedRoute/AdminRoute then sees no user and redirects back to /login, so the test keeps waiting on the login URL.
+
+Fix: src/store/useLmsStore.ts keeps a sessionEpoch counter. initSession captures it and skips applying its result if an explicit auth action (refreshAfterAuth/signOut) completed in the meantime. AccountPage's explicit post-profile initSession still applies normally.
+
+Regression test: src/store/useLmsStore.test.ts delays auth.getSession(), refreshes a fresh user while it is pending, and asserts the fresh user survives. Verified it fails when the guard is removed.
+
+Validation after fix:
+  npx playwright test e2e/auth.setup.ts --project=setup
+    8 passed (48.8s) — student_linked, student_unlinked, lecturer, registrar, admissions, finance, content_editor, super_admin; no retries or timeouts (previously several roles were flaky).
+  npx playwright test e2e/preview-signin.spec.ts --project=preview-mobile --project=preview-desktop
+    2 passed / 2 skipped (56.5s) after the fix — student sign-in and Grades & GPA still pass at 390px and 1440px.
+  npm run build PASS; npm test 186/186 (33 files).

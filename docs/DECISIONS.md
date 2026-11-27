@@ -39,3 +39,6 @@
 - **Admin table full-bleed retained:** `-mx-4 px-4` is intentional (table scrolls flush with the card's padding) and was classified benign rather than changed.
 - **E2E env:** `.env.e2e.example` is a template with an invalid placeholder base URL; it is now loaded only when no real `.env.e2e` exists. No `.env*` file content was edited.
 - **Small inline links:** use `inline-flex items-center min-h-11` (with negative horizontal margin to preserve text spacing) rather than hiding links or shrinking copy; the visual remains inline while the hit area meets 44px.
+
+## Auth flakiness decision (2026-11-27)
+- The staging auth service was **not** the cause: management logs showed all password grants HTTP 200 in 77–323 ms with no error codes. The intermittent `/login` bounce was a client race where a bootstrap `initSession()` resolved after a successful sign-in and overwrote the fresh user. Fixed with a `sessionEpoch` guard in `useLmsStore`; no auth/RLS/RPC changes. Evidence: `docs/qa/auth-flakiness-investigation.txt`.

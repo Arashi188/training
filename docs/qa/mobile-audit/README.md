@@ -50,7 +50,7 @@ Post-fix screenshots in this directory: [`fix-stats-360.png`](fix-stats-360.png)
 - `npm run build` (tsc -b && vite build): PASS.
 - `npm test`: **185/185** tests, 32 files: PASS.
 - Element-level sweep: 1571 checks, 0 page overflow, 4 documented-benign signatures.
-- Preview sign-in E2E (mobile 390 + desktop 1440, staging accounts): **2 passed, 2 skipped** — sign-in, portal navigation and Grades & GPA verified at both widths; registrar publish cases skip when staging has no draft grades in any semester. Evidence: [`preview-signin-responsive.txt`](preview-signin-responsive.txt).
+- Preview sign-in E2E (mobile 390 + desktop 1440, staging accounts): **2 passed, 2 skipped** — sign-in, portal navigation and Grades & GPA verified at both widths; registrar publish cases skip when staging has no draft grades in any semester. Re-run after the session-bootstrap race fix: still 2 passed / 2 skipped. Evidence: [`preview-signin-responsive.txt`](preview-signin-responsive.txt).
 - Registrar publish was separately exercised end-to-end at **both widths** by seeding one disposable `[QA] E2E publish check` draft grade per run (unique `QA-PUB-*` unit, linked E2E student, current session) via the staging service-role key. Both runs passed (`390px: 1 passed`, `1440px: 1 passed`) and the grade was confirmed `status=published` in Supabase after each click; both QA rows, their units and related audit entries were then deleted (`LEFTOVERS units=0 grades=0 audits=0`). No production data, H6 records or permanent fixture was touched.
 
 ## Tap-target polish (completed)
