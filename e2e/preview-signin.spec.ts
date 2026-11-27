@@ -55,6 +55,13 @@ test.describe('Preview sign-in', () => {
     for (const value of sessionValues) {
       await page.locator('select[aria-label="Filter by session"]').selectOption(value)
       await expect(page.getByTestId('admin-grades-state-filter')).toHaveValue('draft')
+      // Switching sessions re-queries; the table only mounts after the rows render.
+      // Wait for it instead of counting immediately (a stale count skips falsely).
+      try {
+        await expect(page.getByTestId('admin-grades-table')).toBeVisible({ timeout: 3_000 })
+      } catch {
+        continue
+      }
       before = await page.getByTestId('admin-grade-publish').count()
       if (before > 0) break
     }

@@ -4,12 +4,23 @@ Date: 2026-11-27
 
 Running 4 tests using 1 worker
 
-  ok 1 [preview-mobile] › e2e/preview-signin.spec.ts:12:3 › Preview sign-in › linked student signs in, opens portal, views grades (11.2s)
-  -  2 [preview-mobile] › e2e/preview-signin.spec.ts:31:3 › Preview sign-in › registrar signs in and publishes a draft grade
-  ok 3 [preview-desktop] › e2e/preview-signin.spec.ts:12:3 › Preview sign-in › linked student signs in, opens portal, views grades (24.0s)
-  -  4 [preview-desktop] › e2e/preview-signin.spec.ts:31:3 › Preview sign-in › registrar signs in and publishes a draft grade
+  ok 1 [preview-mobile] > e2e\preview-signin.spec.ts:12:3 > Preview sign-in > linked student signs in, opens portal, views grades (6.3s)
+  -  2 [preview-mobile] > e2e\preview-signin.spec.ts:31:3 > Preview sign-in > registrar signs in and publishes a draft grade
+  ok 3 [preview-desktop] > e2e\preview-signin.spec.ts:12:3 > Preview sign-in > linked student signs in, opens portal, views grades (7.0s)
+  -  4 [preview-desktop] > e2e\preview-signin.spec.ts:31:3 > Preview sign-in > registrar signs in and publishes a draft grade
 
   2 skipped
-  2 passed (1.9m)
+  2 passed (57.2s)
 
-Skip reason (both registrar publish cases): no draft grades exist in any semester on staging, so there is no publishable row; the test now scans all sessions and skips explicitly rather than failing on missing fixture data. Sign-in, portal navigation and the Grades & GPA view passed at 390px and 1440px.
+Skip reason (both registrar publish cases): staging currently has no draft grades in any semester, so there is no publishable fixture; the test scans every session and skips explicitly rather than failing on missing data. The skipped assertion was separately verified with disposable seeded drafts (see below). Sign-in, portal navigation and the Grades & GPA view passed at 390px and 1440px.
+
+Registrar publish verification (disposable fixture, then cleaned):
+
+  preview-mobile  : npx playwright test e2e/preview-signin.spec.ts --project=preview-mobile --grep "registrar"
+                    1 passed (18.3s); Supabase grade status confirmed draft -> published
+  preview-desktop : npx playwright test e2e/preview-signin.spec.ts --project=preview-desktop --grep "registrar"
+                    1 passed (18.4s); Supabase grade status confirmed draft -> published
+  cleanup         : both QA grades, their unique QA-PUB-* units and related audit rows deleted
+                    LEFTOVERS units=0 grades=0 audits=0 stateFile=false
+
+The session scan waits for the grades table to mount before counting publish buttons; counting immediately produced false skips because the Supabase query resolves after the first render.

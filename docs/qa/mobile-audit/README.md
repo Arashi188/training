@@ -29,7 +29,7 @@ The single-row desktop header (logo + search + auth + 7 primary-nav items + "Res
 | 6 | `src/app/admin/AdminLayout.tsx` | First chevron + group crumb hidden below `lg`; both crumbs `min-w-0 truncate`; search `w-40 sm:w-44 lg:w-56` | At 768px breadcrumb `147 = 147`, header overflow 0; renders `Admin › Dashbo…` |
 | 7 | `src/pages/HomePage.tsx` | Tagline quote card `-right-2` → `right-0` at base (`sm:right-6` unchanged) | 8px mobile overhang removed; card fully inside the photo column |
 
-Also fixed in the E2E harness (no `.env*` file was modified): `playwright.config.ts` no longer loads placeholder values from `.env.e2e.example` when a real `.env.e2e` exists (the example's `E2E_BASE_URL=https://staging.example.invalid` was poisoning every run), and adds `preview-mobile`/`preview-desktop` projects without the shared auth setup for self-contained specs. `e2e/auth.setup.ts` now uses stable `data-testid` locators and waits for navigation instead of `networkidle`. `e2e/preview-signin.spec.ts` no longer assumes a draft grade exists in the default semester; it scans all sessions and skips the publish assertion with an explicit reason when staging has no drafts.
+Also fixed in the E2E harness (no `.env*` file was modified): `playwright.config.ts` no longer loads placeholder values from `.env.e2e.example` when a real `.env.e2e` exists (the example's `E2E_BASE_URL=https://staging.example.invalid` was poisoning every run), and adds `preview-mobile`/`preview-desktop` projects without the shared auth setup for self-contained specs. `e2e/auth.setup.ts` now uses stable `data-testid` locators and waits for navigation instead of `networkidle`. `e2e/preview-signin.spec.ts` no longer assumes a draft grade exists in the default semester; it scans all sessions and skips the publish assertion with an explicit reason when staging has no drafts. When scanning, it waits for the grades table to mount before counting publish buttons — the Supabase query resolves after the first render, so counting immediately falsely skipped sessions that did contain drafts.
 
 ## Remaining 4 signatures — benign by design
 
@@ -50,7 +50,8 @@ Post-fix screenshots in this directory: [`fix-stats-360.png`](fix-stats-360.png)
 - `npm run build` (tsc -b && vite build): PASS.
 - `npm test`: **185/185** tests, 32 files: PASS.
 - Element-level sweep: 1571 checks, 0 page overflow, 4 documented-benign signatures.
-- Preview sign-in E2E (mobile 390 + desktop 1440, staging accounts): **2 passed, 2 skipped** — sign-in, portal navigation and Grades & GPA verified at both widths; registrar publish cases skipped because staging currently has no draft grades in any semester. Evidence: [`preview-signin-responsive.txt`](preview-signin-responsive.txt).
+- Preview sign-in E2E (mobile 390 + desktop 1440, staging accounts): **2 passed, 2 skipped** — sign-in, portal navigation and Grades & GPA verified at both widths; registrar publish cases skip when staging has no draft grades in any semester. Evidence: [`preview-signin-responsive.txt`](preview-signin-responsive.txt).
+- Registrar publish was separately exercised end-to-end at **both widths** by seeding one disposable `[QA] E2E publish check` draft grade per run (unique `QA-PUB-*` unit, linked E2E student, current session) via the staging service-role key. Both runs passed (`390px: 1 passed`, `1440px: 1 passed`) and the grade was confirmed `status=published` in Supabase after each click; both QA rows, their units and related audit entries were then deleted (`LEFTOVERS units=0 grades=0 audits=0`). No production data, H6 records or permanent fixture was touched.
 
 ## Tap-target polish (completed)
 
