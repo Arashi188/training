@@ -76,6 +76,11 @@ Source: `docs/qa/safety-check.json` (generated 2026-11-17T19:23:28.384Z).
 - **Your option 2 — Shareable Link for the client:** Vercel dashboard → select project `training` → **Deployments** → open this preview deployment → **Share** → set dropdown to **Anyone with the link** → copy the generated link and send it to the client. To revoke: set it back to **Only people with access**. (Or dashboard → Deployment Protection → Access → All Access → Shareable Links.)
 - **Automation done:** generated a *Protection Bypass for Automation* secret via `PATCH /v1/projects/{id}/protection-bypass`, stored only in gitignored `docs/qa/logs/vercel-bypass-secret.txt`, sent as `x-vercel-protection-bypass` for the console check and Playwright runs. Value never printed/committed. This does not disable Deployment Protection.
 
+## Vercel PREVIEW — shareable link delivered (2026-11-27, feature/interfaith-alison)
+- **Client link is ready:** a Vercel "Anyone with the link" bypass was minted on the stable branch alias `training-git-feature-interfaith-alison-arashi188s-projects.vercel.app` via `PATCH /v1/aliases/{id}/protection-bypass` (no expiry). The URL contains a 32-character bearer secret, so it lives only in the gitignored `docs/qa/logs/vercel-shareable-link.txt`; it is not in any committed file. Send that URL to the client/tester — no Vercel account needed.
+- **Verified:** no token → 302 to `vercel.com/login`; with `?_vercel_share=…` → 307 sets `_vercel_jwt`, then HTTP 200 with the app shell. Deployment Protection / SSO setting was **not** disabled or weakened.
+- **To rotate or revoke:** call the same PATCH with `{ "revoke": { "secret": "…", "regenerate": true|false } }`, or use the Vercel dashboard Share dialog on the deployment. The link is scoped to the branch alias and follows it to new deployments.
+
 ## Registrar seeded journey — exact errors (2026-11-21)
 - **Stopped after two attempts**, as instructed. Test: `e2e/preview-registrar.spec.ts` (lecturer via supabase-js seeds a `qa-` unit + assignment + draft grade; registrar publishes in UI; student verifies grade/GPA; cleanup in `finally`).
 - **Exact error (both attempts):** `Error: expect(locator).toBeVisible() failed` / `Locator: getByTestId('admin-grades-table')` / `Timeout: 45000ms` / `Error: element(s) not found`, at `e2e/preview-registrar.spec.ts:85`.

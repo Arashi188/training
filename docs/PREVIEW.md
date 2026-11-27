@@ -3,16 +3,17 @@
 ## URL and status (2026-11-27)
 - **Preview URL:** https://training-git-feature-interfaith-alison-arashi188s-projects.vercel.app
 - **Deployment-specific URL:** changes on every push (Vercel Git integration). The branch alias above is the stable URL and always points at the latest branch deployment.
-- **Status:** **Ready** and in sync with GitHub. The latest READY preview deployment checked on 2026-11-27 for code commit `01813a3` on `feature/interfaith-alison` (`dpl_FyEgE5Km641sJ8KijGzSjYzQu9g3`) includes the interfaith platform, the full-site responsiveness fixes, and the 44px tap targets (HTTP 200 with `X-Robots-Tag: noindex, nofollow` via the automation bypass). Preview-only env vars were set via the Vercel REST API using `VERCEL_TOKEN` (`scripts/set-vercel-preview-env.mjs`); Production/Development variables and the Production deployment were not changed.
+- **Status:** **Ready** and in sync with GitHub. The latest READY preview deployment checked on 2026-11-27 for code commit `aa48f8f` on `feature/interfaith-alison` (`dpl_E767mai1kR38LowfhF25mYDzt1xT`) includes the interfaith platform, the responsive fixes, the 44px tap targets, and the session-bootstrap auth fix (HTTP 200 with `X-Robots-Tag: noindex, nofollow` via the automation bypass). Preview-only env vars were set via the Vercel REST API using `VERCEL_TOKEN` (`scripts/set-vercel-preview-env.mjs`); Production/Development variables and the Production deployment were not changed.
 - **Environment:** staging Supabase project `qhadntzjzzgnfwktcbpq` (eu-west-1). `VITE_BACKEND_MODE=supabase`, `VITE_DEMO_MODE=false`, `VITE_ENV_LABEL=staging`. No service-role or AI keys in Vercel frontend variables.
 - **Safety:** test deployment. Amber banner "Test version. Do not enter real personal information." is visible on every page; `X-Robots-Tag: noindex` is present. Do not enter real personal data. H6-flagged records must not be touched.
 
 ## Deployment Protection
 - The project uses **SSO / Vercel Authentication** protection (`ssoProtection.deploymentType = all_except_custom_domains`). An unauthenticated request to the preview URL redirects to `https://vercel.com/login` — **the preview asks for a Vercel login**. Protection was **not disabled**.
 - For automation, a **Protection Bypass for Automation** secret was generated through the Vercel API (`PATCH /v1/projects/{id}/protection-bypass`) and stored only in the gitignored `docs/qa/logs/vercel-bypass-secret.txt`. It was passed as the `x-vercel-protection-bypass` header to the console check and Playwright runs. The secret value is never printed or committed.
+- **Shareable link (created 2026-11-27):** a Vercel "anyone with the link" bypass was minted on the branch alias via `PATCH /v1/aliases/{id}/protection-bypass` (no TTL, no protection setting change). The full URL is a bearer credential, so it is stored **only** in the gitignored `docs/qa/logs/vercel-shareable-link.txt` — it is never printed in committed docs. Verified: an unauthenticated request without the token gets 302 → `vercel.com/login`; with `?_vercel_share=…` it sets `_vercel_jwt` and loads the app (HTTP 200). To revoke/regenerate, use the same PATCH with `{ "revoke": { "secret": "…", "regenerate": false } }` or the Vercel dashboard Share dialog.
 - **Options for the owner** (details in `docs/HUMAN_ACTIONS.md`):
   1. Log in to Vercel on your phone/browser and open the preview URL (no settings change).
-  2. Create a **Shareable Link** for the client (Vercel dashboard → project → Deployments → select this deployment → **Share** → "Anyone with the link"), then send that link.
+  2. Send the shareable link above to the client. It works on any device with no Vercel login.
 
 ## Test accounts (emails only — passwords intentionally not documented here)
 Passwords are in the gitignored `.env.e2e`. Use the matching `E2E_*_PASSWORD` value for the role.
