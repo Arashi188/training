@@ -189,7 +189,7 @@ function ContinueLearning({ courses, progress, purchases, enrollments }: {
 
 function SavedCourses({ courses }: { courses: Course[] }) {
   const { user } = useAuth()
-  const [rows, setRows] = useState<Array<{ course_id: string; created_at: string }>>([])
+  const [rows, setRows] = useState<Array<{ course_id: string; created_at: string; db_course_id?: string }>>([])
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
 
@@ -212,7 +212,7 @@ function SavedCourses({ courses }: { courses: Course[] }) {
       const course = courses.find(c => courseMatchesId(c, r.course_id))
       return course ? { course, record: r } : null
     })
-    .filter(Boolean) as Array<{ course: Course; record: { course_id: string; created_at: string } }>
+    .filter(Boolean) as Array<{ course: Course; record: { course_id: string; created_at: string; db_course_id?: string } }>
 
   return (
     <section className="space-y-4">
@@ -240,7 +240,7 @@ function SavedCourses({ courses }: { courses: Course[] }) {
               onClick={async () => {
                 if (!user?.id) return
                 try {
-                  await removeCourseBookmark(user.id, record.course_id)
+                  await removeCourseBookmark(user.id, record.db_course_id || record.course_id)
                   await refresh()
                 } catch (e: any) {
                   setError(e?.message || 'Could not remove saved course.')

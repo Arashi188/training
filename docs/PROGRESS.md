@@ -160,6 +160,6 @@
 
 ### Post-deploy smoke fixes (2026-11-28, feature/interfaith-alison)
 - **Legacy credential verification:** the only staged valid credential uses a pre-ambiguity code (`CCT-WYA1-BDU1-SXG3`) containing `1`, which the strict generator validator rejects. Added `isVerificationCodeShape` (`CCT-[A-Z0-9]{4}` x3) for the public form only; the server `verify_certificate` RPC stays authoritative and rendering stays status-only. Strict `isValidCredentialCode` and its tests are unchanged.
-- **Entitlement ID bridge:** server `course_access` / `saved_courses` rows carry DB UUIDs while the catalog exposes `external_id`/slug. `courseMatchesId` now accepts either identifier in the Learner Hub; saved-course removal uses the row's DB `course_id`. No schema, RLS, or auth changes.
+- **Entitlement ID bridge:** server `course_access` / `saved_courses` rows carry DB UUIDs while the catalog exposes `external_id`/slug (and `stripServerMeta` removes `_server.dbId`). Portal API reads now resolve those UUIDs to external IDs at the boundary; saved-course rows retain `db_course_id` for deletion. `courseMatchesId` accepts either identifier as a defensive fallback. No schema, RLS, or auth changes.
 - **Gates:** `npx tsc --noEmit` PASS; `npm run build` PASS; `npm test -- --run` PASS (**33 files / 190 tests**); `npm run secrets:scan -- --dist` PASS. Gemini post-change review: **APPROVE**.
 - Removed smoke-script false positives: duplicate `Search courses` aria-label, result-heading casing, and navigation-aborted REST requests.

@@ -12,11 +12,24 @@ export async function fetchMyOrders(userId: string) {
   if (error) throw error
   return data ?? []
 }
+/** Entitlement rows store DB UUIDs; the reader/catalog use external IDs. */
+async function externalIdsFor(courseIds: string[]): Promise<Map<string, string>> {
+  if (!supabase || !courseIds.length) return new Map()
+  const { data, error } = await supabase
+    .from('courses')
+    .select('id,external_id,slug')
+    .in('id', Array.from(new Set(courseIds)))
+  if (error) throw error
+  return new Map((data ?? []).map(c => [c.id, c.external_id || c.slug || c.id]))
+}
+
 export async function fetchMyCourseAccess(userId: string) {
   if (!supabase) return []
   const { data, error } = await supabase.from('course_access').select('course_id, source, created_at').eq('user_id', userId)
   if (error) throw error
-  return data ?? []
+  const rows = data ?? []
+  const byId = await externalIdsFor(rows.map(r => r.course_id))
+  return rows.map(r => ({ ...r, course_id: byId.get(r.course_id) || r.course_id }))
 }
 
 export async function enrollFreeCourse(courseId: string) {
@@ -57,7 +70,9 @@ export async function fetchMySavedCourses(userId: string) {
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
   if (error) throw error
-  return (data ?? []) as Array<{ course_id: string; created_at: string }>
+  const rows = (data ?? []) as Array<{ course_id: string; created_at: string }>
+  const byId = await externalIdsFor(rows.map(r => r.course_id))
+  return rows.map(r => ({ ...r, db_course_id: r.course_id, course_id: byId.get(r.course_id) || r.course_id }))
 }
 
 export async function saveCourseBookmark(userId: string, courseId: string) {
