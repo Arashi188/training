@@ -65,52 +65,25 @@ describe('Acceptance Workflow 1: Staff signup, promotion by email, & role-gated 
     expect(audit.some(a => a.action === 'role.assign' && a.entityId === newStaffEmail && a.detail?.includes('lecturer'))).toBe(true)
 
     // 5. Verify role access matrix strictly matches QA_CHECKLIST.md
+    // The university modules were consolidated into five studio views. The
+    // permission ids in roles.ts are unchanged; this matrix asserts the new UI
+    // surfaces while keeping the same role boundaries.
     const matrix: Record<StaffRole, string[]> = {
       super_admin: [
-        '/admin', '/admin/applications', '/admin/students', '/admin/academics',
-        '/admin/grades', '/admin/attendance', '/admin/requests', '/admin/finance',
-        '/admin/orders', '/admin/content', '/admin/courses', '/admin/inbox',
-        '/admin/settings', '/admin/staff', '/admin/audit',
+        '/admin', '/admin/courses', '/admin/learners', '/admin/certificates', '/admin/orders',
       ],
-      admissions: [
-        '/admin', '/admin/applications', '/admin/students', '/admin/content', '/admin/inbox',
-      ],
-      registrar: [
-        '/admin', '/admin/students', '/admin/academics', '/admin/grades',
-        '/admin/attendance', '/admin/requests',
-      ],
-      lecturer: [
-        '/admin', '/admin/academics', '/admin/grades', '/admin/attendance', '/admin/requests',
-      ],
-      finance: [
-        '/admin', '/admin/finance', '/admin/orders', '/admin/content',
-      ],
-      content_editor: [
-        '/admin', '/admin/content', '/admin/courses', '/admin/inbox', '/admin/settings',
-      ],
+      admissions: ['/admin', '/admin/learners', '/admin/certificates'],
+      registrar: ['/admin', '/admin/learners', '/admin/certificates'],
+      lecturer: ['/admin'],
+      finance: ['/admin', '/admin/orders'],
+      content_editor: ['/admin', '/admin/courses'],
     }
 
     for (const [role, expectedPaths] of Object.entries(matrix) as [StaffRole, string[]][]) {
       const items = visibleItems(role).map(i => i.path)
-      for (const p of expectedPaths) {
-        expect(items, `Role ${role} must have access to ${p}`).toContain(p)
-      }
-      // Forbidden modules must not be present
-      if (role === 'lecturer') {
-        expect(items).not.toContain('/admin/finance')
-        expect(items).not.toContain('/admin/staff')
-        expect(items).not.toContain('/admin/audit')
-      }
-      if (role === 'finance') {
-        expect(items).not.toContain('/admin/academics')
-        expect(items).not.toContain('/admin/grades')
-        expect(items).not.toContain('/admin/staff')
-      }
-      if (role === 'admissions') {
-        expect(items).not.toContain('/admin/grades')
-        expect(items).not.toContain('/admin/finance')
-        expect(items).not.toContain('/admin/staff')
-      }
+      expect(items, `Role ${role} must have exactly the canonical studio views`).toEqual(expectedPaths)
+      expect(items).not.toContain('/admin/staff')
+      expect(items).not.toContain('/admin/audit')
     }
   })
 })

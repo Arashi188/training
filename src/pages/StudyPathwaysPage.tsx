@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { useTitle } from '../lib/titles'
 import { BookOpen, Compass, Globe2, HeartHandshake } from 'lucide-react'
 
-const PATHWAYS = [
+export const PATHWAYS = [
   {
     title: 'World Religions Foundations',
     description: 'Build foundational literacy in Christianity, Islam, and Judaism through respectful, context-aware study.',

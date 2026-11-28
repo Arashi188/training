@@ -34,6 +34,7 @@ const wanted = [
   ['VITE_BACKEND_MODE', 'supabase'],
   ['VITE_DEMO_MODE', 'false'],
   ['VITE_ENV_LABEL', 'staging'],
+  ['VITE_THEME', 'modern'],
 ]
 for (const [key, value] of wanted) {
   if (!value) { console.error(`Missing staging value for ${key}`); process.exit(2) }
@@ -80,13 +81,17 @@ if (toCreate.length) {
 } else console.log('CREATED=0 (all preview vars already present)')
 
 if (toUpdate.length) {
-  const patchRes = await fetch(`https://api.vercel.com/v9/projects/${project}/env/${toUpdate[0].id}?teamId=${encodeURIComponent(team)}`, {
-    method: 'PATCH',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ key: toUpdate[0].key, value: toUpdate[0].value, target: ['preview'] }),
-  })
-  if (!patchRes.ok) { console.error(`PATCH preview env failed status=${patchRes.status}`); process.exit(1) }
-  console.log(`UPDATED=${toUpdate.length} keys=[${toUpdate.map(x => x.key).join(', ')}]`)
+  let updated = 0
+  for (const item of toUpdate) {
+    const patchRes = await fetch(`https://api.vercel.com/v9/projects/${project}/env/${item.id}?teamId=${encodeURIComponent(team)}`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: item.key, value: item.value, target: ['preview'] }),
+    })
+    if (!patchRes.ok) { console.error(`PATCH preview env failed for ${item.key} status=${patchRes.status}`); process.exit(1) }
+    updated++
+  }
+  console.log(`UPDATED=${updated} keys=[${toUpdate.map(x => x.key).join(', ')}]`)
 }
 
 // Verify: print key/target only (never values).

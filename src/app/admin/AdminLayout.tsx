@@ -142,7 +142,7 @@ export function AdminLayout() {
               to="/portal"
               className="block rounded-lg px-3 py-2 text-sm text-white/75 hover:bg-white/10 hover:text-white"
             >
-              Student portal
+              Learner hub
             </Link>
             <button
               onClick={() => void doSignOut()}
@@ -172,7 +172,7 @@ export function AdminLayout() {
               <SidebarNav role={role} onNavigate={closeMobile} />
               <div className="mt-auto p-3 border-t border-white/10 space-y-1">
                 <Link to="/portal" onClick={closeMobile} className="block rounded-lg px-3 py-2 text-sm text-white/75 hover:bg-white/10">
-                  Student portal
+                  Learner hub
                 </Link>
                 <button
                   onClick={() => { closeMobile(); void doSignOut() }}
