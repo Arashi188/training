@@ -29,6 +29,6 @@ export function AdminRoute({ children }: { children: any }) {
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />
   // Role comes from the profile (Supabase) or the local role map; RLS is the
   // real enforcement — this only keeps students out of the admin shell.
-  if (!isStaff(user.role)) return <Navigate to="/portal" replace />
+  if (!isStaff(user.role)) return <Navigate to="/courses" replace />
   return children
 }

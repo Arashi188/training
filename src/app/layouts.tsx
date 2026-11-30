@@ -62,7 +62,7 @@ export function MarketingLayout() {
             <NavLink to="/community" className={({ isActive }) => navCls(isActive)}>Community</NavLink>
             <NavLink to="/verify" className={({ isActive }) => navCls(isActive)}>Verify certificate</NavLink>
             {user ? (
-              <Link to="/portal" className="inline-flex h-10 items-center rounded-lg border border-[var(--border)] px-3 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-2)]" data-testid="header-account">My learning</Link>
+              <Link to="/courses" className="inline-flex h-10 items-center rounded-lg border border-[var(--border)] px-3 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-2)]" data-testid="header-account">My courses</Link>
             ) : (
               <>
                 <Link to="/login" className="inline-flex h-10 items-center rounded-lg border border-[var(--border)] px-3 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-2)]" data-testid="header-signin">Log in</Link>
@@ -150,7 +150,7 @@ function MobileMenu({ onClose, user, signOut }: { onClose: () => void; user: any
           <Link to="/verify" onClick={onClose} className="rounded-lg px-3 py-3 font-medium hover:bg-[var(--surface-2)]">Verify a certificate</Link>
           {user ? (
             <>
-              <Link to="/portal" onClick={onClose} className="rounded-lg px-3 py-3 font-medium hover:bg-[var(--surface-2)]">My learning</Link>
+              <Link to="/courses" onClick={onClose} className="rounded-lg px-3 py-3 font-medium hover:bg-[var(--surface-2)]">My courses</Link>
               <button onClick={signOut} className="rounded-lg px-3 py-3 text-left text-rose-700 hover:bg-[var(--surface-2)]">Sign out</button>
             </>
           ) : (
@@ -190,7 +190,6 @@ function Footer({ reset }: { reset: () => void }) {
           <div>
             <h3 className="mb-3 font-semibold text-white">Learning</h3>
             <ul className="space-y-2 text-slate-300">
-              <li><Link to="/portal" className="hover:text-white">Learner hub</Link></li>
               <li><Link to="/courses" className="hover:text-white">Start a course</Link></li>
               <li><Link to="/verify" className="hover:text-white">Verify a credential</Link></li>
               <li><Link to="/account" className="hover:text-white">Account settings</Link></li>
@@ -257,12 +256,11 @@ export function AppLayout() {
       <StagingBanner />
       <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <Link to="/portal" className="flex shrink-0 items-center gap-2"><Logo compact /><span className="ml-1 text-sm text-[var(--muted)]">Learner hub</span></Link>
-          <nav className="flex min-w-0 items-center gap-1 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Learner navigation" data-testid="portal-nav">
-            <NavLink to="/portal" end className={({ isActive }) => navCls(isActive)} data-testid="nav-portal-overview">My hub</NavLink>
-            <NavLink to="/my-courses" className={({ isActive }) => navCls(isActive)} data-testid="nav-my-courses">My courses</NavLink>
-            <NavLink to="/courses" className={({ isActive }) => navCls(isActive)} data-testid="nav-courses">Explore</NavLink>
+          <Link to="/courses" className="flex shrink-0 items-center gap-2"><Logo compact /><span className="ml-1 text-sm text-[var(--muted)]">Account</span></Link>
+          <nav className="flex min-w-0 items-center gap-1 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Account navigation">
+            <NavLink to="/courses" className={({ isActive }) => navCls(isActive)}>Courses</NavLink>
             <NavLink to="/account" className={({ isActive }) => navCls(isActive)}>Account</NavLink>
+            <NavLink to="/orders" className={({ isActive }) => navCls(isActive)}>Orders</NavLink>
             {user && <button onClick={async () => { await signOut(); nav('/') }} className="px-2 text-[var(--muted)] hover:text-[var(--ink)]" data-testid="nav-signout">Sign out</button>}
           </nav>
         </div>

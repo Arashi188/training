@@ -12,14 +12,12 @@ describe('post-auth redirect', () => {
     expect(postAuthHome({ role: 'admin' }, '/admin/applications')).toBe('/admin/applications')
   })
 
-  // Regression: the header "Student Portal" link is /login?next=/portal, which
-  // used to send admins to the student dashboard after signing in.
-  it('does not send admins to the student portal via next=/portal', () => {
+  it('does not send admins to a learner dashboard path via next=/portal', () => {
     expect(postAuthHome({ role: 'admin' }, '/portal')).toBe('/admin')
   })
 
-  it('honours next for students and defaults to the portal', () => {
-    expect(postAuthHome({ role: 'student' }, null)).toBe('/portal')
+  it('honours next for students and defaults to courses', () => {
+    expect(postAuthHome({ role: 'student' }, null)).toBe('/courses')
     expect(postAuthHome({ role: 'student' }, '/courses?checkout=1')).toBe('/courses?checkout=1')
     expect(postAuthHome(null, '/learn/foundations-of-biblical-interpretation/l1')).toBe(
       '/learn/foundations-of-biblical-interpretation/l1',
@@ -32,7 +30,7 @@ describe('post-auth redirect', () => {
 
   it('ignores non-site next values', () => {
     expect(postAuthHome({ role: 'admin' }, 'https://evil.example')).toBe('/admin')
-    expect(postAuthHome({ role: 'student' }, '//evil.example')).toBe('/portal')
-    expect(postAuthHome(null, 'https://evil.example')).toBe('/portal')
+    expect(postAuthHome({ role: 'student' }, '//evil.example')).toBe('/courses')
+    expect(postAuthHome(null, 'https://evil.example')).toBe('/courses')
   })
 })

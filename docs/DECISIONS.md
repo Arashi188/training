@@ -59,3 +59,9 @@
 - **Certificate reissue audit reason:** additive `reissue_certificate_with_reason` requires a reason, writes `certificate_audit_log`, and records the reason in `audit_log.after`. Admin UI requires reason for both revoke and reissue.
 - **80% pass-mark UI enforcement:** credential-enabled courses require pass mark >= 80% in the admin UI; existing DB rows are not mutated by this change. Migration 019 sets `site_settings.default_pass_mark=80` as a config default.
 - **Community content reuse:** webinars/blogs/graduate stories use existing `news_posts` and `site_settings` (`community_webinars`) rather than new CMS tables. No commercial/community-spam surfaces were added.
+
+## Admin dashboard consolidation decisions (2026-11-30)
+- **Single admin dashboard replaces all dashboards:** per product direction, Learner Hub (`/portal`), `/my-courses`, and legacy admin studio/dashboard views were removed. A single capability-gated Admin Dashboard at `/admin` is the only dashboard surface. Removed routes redirect safely to `/courses` or `/admin`; no broken dashboard links remain.
+- **Capability-based rendering inside one dashboard:** section visibility uses existing role/capability checks (`canWriteContent`, `canInspectLearners`, `canManageCertificates`) while DB RLS/RPCs remain authoritative. This preserves least privilege without separate admin routes.
+- **Post-auth default moved to `/courses`:** with learner dashboard removed, authenticated non-admin default becomes `/courses` rather than `/portal`; admin users still land on `/admin`.
+- **No schema/RLS/RPC changes:** consolidation is route/UI only; existing tables, RLS policies, RPCs, and audit behavior remain unchanged.

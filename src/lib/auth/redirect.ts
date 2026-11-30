@@ -18,5 +18,5 @@ export function postAuthHome(
   const safe = next && next.startsWith('/') && !next.startsWith('//') ? next : null
   if (safe && safe.startsWith('/admin')) return safe
   if (isStaff(user?.role)) return '/admin'
-  return safe || '/portal'
+  return safe || '/courses'
 }

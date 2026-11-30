@@ -47,7 +47,7 @@ export function LoginPage() {
       <div aria-live="polite">{err && <p role="alert" className="text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-3">{err}</p>}</div>
       <button type="submit" data-testid="login-submit" disabled={loading} className="w-full h-11 rounded-lg bg-[var(--accent)] text-white font-medium hover:bg-[var(--accent-hover)] disabled:opacity-50">{loading?'Signing in...':'Sign in'}</button>
     </form>
-    {demoEnabled && <button type="button" disabled={loading} onClick={async()=>{setErr(''); setLoading(true); const r=await loginDemo(); setLoading(false); if(r.ok) nav('/portal', {replace:true}); else setErr(r.error||authErrorMessages.GENERIC)}} className="w-full h-11 mt-3 rounded-lg border border-[var(--accent)] text-[var(--accent-text)] hover:bg-[var(--surface-2)] font-medium disabled:opacity-50">Use demo account</button>}
+    {demoEnabled && <button type="button" disabled={loading} onClick={async()=>{setErr(''); setLoading(true); const r=await loginDemo(); setLoading(false); if(r.ok) nav('/courses', {replace:true}); else setErr(r.error||authErrorMessages.GENERIC)}} className="w-full h-11 mt-3 rounded-lg border border-[var(--accent)] text-[var(--accent-text)] hover:bg-[var(--surface-2)] font-medium disabled:opacity-50">Use demo account</button>}
     <p className="text-sm text-[var(--muted)] mt-4">Don't have an account? <Link to={`/signup${next?`?next=${encodeURIComponent(next)}`:''}`} className="inline-flex items-center min-h-11 px-1 -mx-1 text-[var(--accent-text)] hover:underline">Create one</Link></p>
   </div>
 }

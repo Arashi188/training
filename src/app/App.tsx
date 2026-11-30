@@ -13,7 +13,6 @@ const SignupPage = lazy(() => import('../features/auth/AuthPages').then(m => ({ 
 const ForgotPasswordPage = lazy(() => import('../features/auth/AuthPages').then(m => ({ default: m.ForgotPasswordPage })))
 const ResetPasswordPage = lazy(() => import('../features/auth/AuthPages').then(m => ({ default: m.ResetPasswordPage })))
 const OnboardingPage = lazy(() => import('../features/app/OnboardingPage').then(m => ({ default: m.OnboardingPage })))
-const MyCoursesPage = lazy(() => import('../features/app/MyCoursesPage').then(m => ({ default: m.MyCoursesPage })))
 const OrdersPage = lazy(() => import('../features/app/OrdersPage').then(m => ({ default: m.OrdersPage })))
 const OrderReceiptPage = lazy(() => import('../features/app/OrdersPage').then(m => ({ default: m.OrderReceiptPage })))
 const AccountPage = lazy(() => import('../features/app/AccountPage').then(m => ({ default: m.AccountPage })))
@@ -24,10 +23,7 @@ const VerifyPage = lazy(() => import('../pages/VerifyPage'))
 const CertificateRequirementsPage = lazy(() => import('../pages/CertificateRequirementsPage'))
 const StudyPathwaysPage = lazy(() => import('../pages/StudyPathwaysPage'))
 const CommunityPage = lazy(() => import('../pages/CommunityPage'))
-const AdminCoursesPage = lazy(() => import('../pages/admin/AdminPages').then(m => ({ default: m.AdminCoursesPage })))
-const AdminStudioOverviewPage = lazy(() => import('../pages/admin/AdminStudioPages').then(m => ({ default: m.AdminStudioOverviewPage })))
-const AdminCertificatesPage = lazy(() => import('../pages/admin/AdminPhase8BPage').then(m => ({ default: m.AdminCertificatesPage })))
-const AdminLearnerInspectorPage = lazy(() => import('../pages/admin/AdminPhase8BPage').then(m => ({ default: m.AdminLearnerInspectorPage })))
+const AdminDashboard = lazy(() => import('../pages/admin/AdminDashboard'))
 
 const Site = {
   FaqPage: lazy(() => import('../pages/SitePages').then(m => ({ default: m.FaqPage }))),
@@ -35,11 +31,6 @@ const Site = {
   PrivacyPage: lazy(() => import('../pages/SitePages').then(m => ({ default: m.PrivacyPage }))),
 }
 
-const Portal = {
-  PortalPage: lazy(() => import('../pages/PortalPages').then(m => ({ default: m.PortalPage }))),
-}
-
-/** Old institutional URLs keep working as silent redirects; no university UI is rendered. */
 const LEGACY_MARKETING_ROUTES = [
   ['/about', '/'],
   ['/about/accreditation', '/faq'],
@@ -62,7 +53,7 @@ const LEGACY_MARKETING_ROUTES = [
   ['/admissions/apply', '/signup'],
   ['/admissions/requirements', '/faq'],
   ['/admissions/entrance-exam', '/faq'],
-  ['/admissions/status', '/portal'],
+  ['/admissions/status', '/courses'],
   ['/research', '/courses'],
   ['/publications', '/courses'],
   ['/chaplain-corps', '/courses'],
@@ -70,26 +61,6 @@ const LEGACY_MARKETING_ROUTES = [
   ['/news', '/'],
   ['/news/:slug', '/'],
   ['/contact', '/faq'],
-] as const
-
-/** Old admin modules map to the closest studio view. Aliases are staff-gated;
- *  the target route re-applies its own role/module gate. */
-const LEGACY_ADMIN_ROUTES = [
-  ['/admin/applications', '/admin/learners'],
-  ['/admin/students', '/admin/learners'],
-  ['/admin/academics', '/admin/learners'],
-  ['/admin/grades', '/admin/learners'],
-  ['/admin/attendance', '/admin/learners'],
-  ['/admin/requests', '/admin/learners'],
-  ['/admin/finance', '/admin'],
-  ['/admin/orders', '/admin'],
-  ['/admin/ledger', '/admin'],
-  ['/admin/content', '/admin/courses'],
-  ['/admin/inbox', '/admin'],
-  ['/admin/settings', '/admin'],
-  ['/admin/staff', '/admin'],
-  ['/admin/ai', '/admin'],
-  ['/admin/audit', '/admin'],
 ] as const
 
 function Fallback() { return <div className="min-h-[40vh] flex items-center justify-center text-slate-500">Loading…</div> }
@@ -125,17 +96,14 @@ export function App() {
         <Route path="/reset-password" element={<ResetPasswordPage />} />
       </Route>
 
-      {LEGACY_ADMIN_ROUTES.map(([from, to]) => (
-        <Route key={from} path={from} element={<AdminRoute><Navigate to={to} replace /></AdminRoute>} />
-      ))}
-      <Route path="/app" element={<Navigate to="/portal" replace />} />
+      <Route path="/app" element={<Navigate to="/courses" replace />} />
+      <Route path="/portal" element={<Navigate to="/courses" replace />} />
+      <Route path="/portal/dashboard" element={<Navigate to="/courses" replace />} />
+      <Route path="/dashboard" element={<Navigate to="/courses" replace />} />
+      <Route path="/my-courses" element={<Navigate to="/courses" replace />} />
 
       <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
         <Route path="/onboarding" element={<OnboardingPage />} />
-        <Route path="/portal" element={<Portal.PortalPage />} />
-        <Route path="/portal/dashboard" element={<Navigate to="/portal" replace />} />
-        <Route path="/dashboard" element={<Navigate to="/portal" replace />} />
-        <Route path="/my-courses" element={<MyCoursesPage />} />
         <Route path="/orders" element={<OrdersPage />} />
         <Route path="/orders/:id" element={<OrderReceiptPage />} />
         <Route path="/account" element={<AccountPage />} />
@@ -147,10 +115,8 @@ export function App() {
       </Route>
 
       <Route element={<AdminRoute><AdminLayout /></AdminRoute>}>
-        <Route path="/admin" element={<AdminStudioOverviewPage />} />
-        <Route path="/admin/courses" element={<AdminCoursesPage />} />
-        <Route path="/admin/learners" element={<AdminLearnerInspectorPage />} />
-        <Route path="/admin/certificates" element={<AdminCertificatesPage />} />
+        <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/admin/*" element={<Navigate to="/admin" replace />} />
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />

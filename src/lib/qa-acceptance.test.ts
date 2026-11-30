@@ -65,23 +65,20 @@ describe('Acceptance Workflow 1: Staff signup, promotion by email, & role-gated 
     expect(audit.some(a => a.action === 'role.assign' && a.entityId === newStaffEmail && a.detail?.includes('lecturer'))).toBe(true)
 
     // 5. Verify role access matrix strictly matches QA_CHECKLIST.md
-    // The university modules were consolidated into five studio views. The
-    // permission ids in roles.ts are unchanged; this matrix asserts the new UI
-    // surfaces while keeping the same role boundaries.
+    // Admin UI is consolidated into a single dedicated dashboard. Capability
+    // gating happens inside the dashboard; the nav exposes only /admin.
     const matrix: Record<StaffRole, string[]> = {
-      super_admin: [
-        '/admin', '/admin/courses', '/admin/learners', '/admin/certificates',
-      ],
+      super_admin: ['/admin'],
       admissions: ['/admin'],
-      registrar: ['/admin', '/admin/learners', '/admin/certificates'],
+      registrar: ['/admin'],
       lecturer: ['/admin'],
       finance: ['/admin'],
-      content_editor: ['/admin', '/admin/courses'],
+      content_editor: ['/admin'],
     }
 
     for (const [role, expectedPaths] of Object.entries(matrix) as [StaffRole, string[]][]) {
       const items = visibleItems(role).map(i => i.path)
-      expect(items, `Role ${role} must have exactly the canonical studio views`).toEqual(expectedPaths)
+      expect(items, `Role ${role} must see the single admin dashboard`).toEqual(expectedPaths)
       expect(items).not.toContain('/admin/staff')
       expect(items).not.toContain('/admin/audit')
     }

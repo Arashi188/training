@@ -97,7 +97,7 @@ export default function CertificateRequirementsPage() {
           )}
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to={`/courses/${course.slug}`} className="h-11 px-5 inline-flex items-center rounded-lg border border-[var(--border)] text-[var(--ink)]">Back to the course</Link>
-            <Link to="/portal" className="h-11 px-5 inline-flex items-center rounded-lg border border-[var(--border)] text-[var(--ink)]">My portal</Link>
+            <Link to="/courses" className="h-11 px-5 inline-flex items-center rounded-lg border border-[var(--border)] text-[var(--ink)]">Browse courses</Link>
           </div>
         </>
       )}

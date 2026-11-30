@@ -1,28 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { crumbFor, visibleItems } from './nav'
 
-describe('admin studio nav', () => {
-  it('super admin sees the four studio views', () => {
-    const paths = visibleItems('super_admin').map(i => i.path)
-    expect(paths).toEqual([
-      '/admin', '/admin/courses', '/admin/learners', '/admin/certificates',
-    ])
+describe('admin nav', () => {
+  it('all staff roles see the single admin dashboard', () => {
+    for (const role of ['super_admin', 'content_editor', 'registrar', 'admissions', 'finance', 'lecturer']) {
+      expect(visibleItems(role).map(i => i.path)).toEqual(['/admin'])
+    }
   })
 
-  it('content editor sees only overview and course studio', () => {
-    const paths = visibleItems('content_editor').map(i => i.path)
-    expect(paths).toEqual(['/admin', '/admin/courses'])
-  })
-
-  it('finance role has no studio views in this commercial-free scope', () => {
-    const paths = visibleItems('finance').map(i => i.path)
-    expect(paths).toEqual(['/admin'])
-  })
-
-  it('admissions cannot see certificate inspector', () => {
-    const paths = visibleItems('admissions').map(i => i.path)
-    expect(paths).not.toContain('/admin/certificates')
-    expect(paths).not.toContain('/admin/learners')
+  it('crumb resolves dashboard path', () => {
+    expect(crumbFor('/admin')).toEqual({ group: 'Admin', label: 'Dashboard' })
   })
 
   it('crumb falls back cleanly for legacy path', () => {

@@ -1,12 +1,7 @@
-// Five-view admin studio navigation. Items are filtered by the signed-in role
-// using the existing MODULE_ROLES/CAPABILITIES map — the UI never promises a
-// view the database would refuse. Legacy /admin routes redirect to these
-// canonical views in App.tsx; the permission ids themselves are unchanged.
+// Single dedicated admin dashboard. Internal sections are capability-gated
+// inside AdminDashboard; the sidebar only exposes the dashboard itself.
 
-import {
-  Award, BookOpen, LayoutDashboard, UserCog,
-  type LucideIcon,
-} from 'lucide-react'
+import { LayoutDashboard, type LucideIcon } from 'lucide-react'
 import {
   can,
   canDo,
@@ -20,21 +15,16 @@ export type NavItem = {
   label: string
   path: string
   icon: LucideIcon
-  /** Extra capability required beyond the module itself. */
   capability?: Capability
 }
 
 export type NavGroup = { label: string; items: NavItem[] }
 
-/** The five role-filtered views in the Alison-style admin studio. */
 export const NAV_GROUPS: NavGroup[] = [
   {
-    label: 'Studio',
+    label: 'Admin',
     items: [
-      { module: 'overview', label: 'Overview', path: '/admin', icon: LayoutDashboard },
-      { module: 'courses', label: 'Course studio', path: '/admin/courses', icon: BookOpen },
-      { module: 'students', label: 'Learners', path: '/admin/learners', icon: UserCog, capability: 'canInspectLearners' },
-      { module: 'students', label: 'Certificates', path: '/admin/certificates', icon: Award, capability: 'canManageCertificates' },
+      { module: 'overview', label: 'Dashboard', path: '/admin', icon: LayoutDashboard },
     ],
   },
 ]
