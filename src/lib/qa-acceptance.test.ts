@@ -65,20 +65,20 @@ describe('Acceptance Workflow 1: Staff signup, promotion by email, & role-gated 
     expect(audit.some(a => a.action === 'role.assign' && a.entityId === newStaffEmail && a.detail?.includes('lecturer'))).toBe(true)
 
     // 5. Verify role access matrix strictly matches QA_CHECKLIST.md
-    // Admin UI is consolidated into a single dedicated dashboard. Capability
-    // gating happens inside the dashboard; the nav exposes only /admin.
+    // Alison-style publisher/admin workspace. Route visibility is role/capability
+    // gated in nav; DB RLS/RPCs remain authoritative.
     const matrix: Record<StaffRole, string[]> = {
-      super_admin: ['/admin'],
+      super_admin: ['/admin', '/admin/courses', '/admin/learners', '/admin/certificates'],
       admissions: ['/admin'],
-      registrar: ['/admin'],
+      registrar: ['/admin', '/admin/learners', '/admin/certificates'],
       lecturer: ['/admin'],
       finance: ['/admin'],
-      content_editor: ['/admin'],
+      content_editor: ['/admin', '/admin/courses'],
     }
 
     for (const [role, expectedPaths] of Object.entries(matrix) as [StaffRole, string[]][]) {
       const items = visibleItems(role).map(i => i.path)
-      expect(items, `Role ${role} must see the single admin dashboard`).toEqual(expectedPaths)
+      expect(items, `Role ${role} must see the allowed admin workspace views`).toEqual(expectedPaths)
       expect(items).not.toContain('/admin/staff')
       expect(items).not.toContain('/admin/audit')
     }

@@ -23,7 +23,10 @@ const VerifyPage = lazy(() => import('../pages/VerifyPage'))
 const CertificateRequirementsPage = lazy(() => import('../pages/CertificateRequirementsPage'))
 const StudyPathwaysPage = lazy(() => import('../pages/StudyPathwaysPage'))
 const CommunityPage = lazy(() => import('../pages/CommunityPage'))
-const AdminDashboard = lazy(() => import('../pages/admin/AdminDashboard'))
+const AdminOverviewPage = lazy(() => import('../pages/admin/AdminOverviewPage'))
+const AdminCoursesWorkspace = lazy(() => import('../pages/admin/AdminCoursesWorkspace'))
+const AdminLearnersReportPage = lazy(() => import('../pages/admin/AdminLearnersReportPage'))
+const AdminCertificatesWorkspace = lazy(() => import('../pages/admin/AdminCertificatesWorkspace'))
 
 const Site = {
   FaqPage: lazy(() => import('../pages/SitePages').then(m => ({ default: m.FaqPage }))),
@@ -115,7 +118,10 @@ export function App() {
       </Route>
 
       <Route element={<AdminRoute><AdminLayout /></AdminRoute>}>
-        <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/admin" element={<AdminOverviewPage />} />
+        <Route path="/admin/courses" element={<AdminCoursesWorkspace />} />
+        <Route path="/admin/learners" element={<AdminLearnersReportPage />} />
+        <Route path="/admin/certificates" element={<AdminCertificatesWorkspace />} />
         <Route path="/admin/*" element={<Navigate to="/admin" replace />} />
       </Route>
 

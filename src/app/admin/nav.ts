@@ -1,7 +1,7 @@
-// Single dedicated admin dashboard. Internal sections are capability-gated
-// inside AdminDashboard; the sidebar only exposes the dashboard itself.
+// Alison-style publisher/admin workspace navigation. Items are filtered by
+// role/capability; database RLS/RPCs remain authoritative.
 
-import { LayoutDashboard, type LucideIcon } from 'lucide-react'
+import { Award, BookOpen, LayoutDashboard, Users, type LucideIcon } from 'lucide-react'
 import {
   can,
   canDo,
@@ -22,9 +22,12 @@ export type NavGroup = { label: string; items: NavItem[] }
 
 export const NAV_GROUPS: NavGroup[] = [
   {
-    label: 'Admin',
+    label: 'Publisher studio',
     items: [
-      { module: 'overview', label: 'Dashboard', path: '/admin', icon: LayoutDashboard },
+      { module: 'overview', label: 'Overview', path: '/admin', icon: LayoutDashboard },
+      { module: 'courses', label: 'Courses', path: '/admin/courses', icon: BookOpen },
+      { module: 'students', label: 'Learners', path: '/admin/learners', icon: Users, capability: 'canInspectLearners' },
+      { module: 'students', label: 'Certificates', path: '/admin/certificates', icon: Award, capability: 'canManageCertificates' },
     ],
   },
 ]

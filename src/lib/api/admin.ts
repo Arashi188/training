@@ -30,22 +30,32 @@ const uid = () => Math.random().toString(36).slice(2, 10)
 
 // ─────────────────────────────────────────────────────── dashboard ────────
 export async function fetchDashboardCounts(): Promise<{
-  newApplications: number; students: number; publishedCourses: number; unreadMessages: number; orders: number
+  newApplications: number; students: number; publishedCourses: number; unreadMessages: number; orders: number;
+  activeEnrollments: number; issuedCertificates: number; assessmentPassRate: number;
 }> {
   if (supabase) {
-    const [apps, students, courses, messages, orders] = await Promise.all([
+    const [apps, students, courses, messages, orders, enrollments, certificates, attempts] = await Promise.all([
       supabase.from('applications').select('id', { count: 'exact', head: true }).eq('status', 'received'),
       supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'student'),
       supabase.from('courses').select('id', { count: 'exact', head: true }).eq('is_published', true),
       supabase.from('messages').select('id', { count: 'exact', head: true }).eq('status', 'new'),
       supabase.from('orders').select('id', { count: 'exact', head: true }),
+      supabase.from('course_access').select('id', { count: 'exact', head: true }),
+      supabase.from('certificates').select('id', { count: 'exact', head: true }).eq('status', 'valid'),
+      supabase.from('quiz_attempts').select('correct,checked').eq('checked', true).limit(2000),
     ])
+    const attemptRows = (attempts.data || []) as any[]
+    const checked = attemptRows.length
+    const passed = attemptRows.filter(a => a.correct === true).length
     return {
       newApplications: apps.count ?? 0,
       students: students.count ?? 0,
       publishedCourses: courses.count ?? 0,
       unreadMessages: messages.count ?? 0,
       orders: orders.count ?? 0,
+      activeEnrollments: enrollments.count ?? 0,
+      issuedCertificates: certificates.count ?? 0,
+      assessmentPassRate: checked ? Math.round((passed / checked) * 100) : 0,
     }
   }
   const data = readAdmin()
@@ -58,6 +68,9 @@ export async function fetchDashboardCounts(): Promise<{
     publishedCourses: catalogCourses(courses).filter(c => c.isPublished !== false).length,
     unreadMessages: data.messages.filter(m => m.status === 'new').length,
     orders: listAllOrders().length,
+    activeEnrollments: 0,
+    issuedCertificates: 0,
+    assessmentPassRate: 0,
   }
 }
 
@@ -1800,4 +1813,80 @@ export async function fetchPronunciationOverrides(): Promise<Record<string, stri
     if (r.term && r.phonetic) map[r.term] = r.phonetic
   }
   return map
+}
+
+export type LearnerProgressRow = {
+  learnerId: string
+  learnerName: string
+  learnerEmail: string
+  courseId: string
+  courseTitle: string
+  credentialType: string
+  lastStudied: string | null
+  progressPct: number
+  assessmentScore: number | null
+  passed80: boolean
+  certified: boolean
+}
+
+export async function fetchLearnerProgressReport(): Promise<LearnerProgressRow[]> {
+  if (!supabase) return []
+  const [{ data: profiles, error: pErr }, { data: access, error: aErr }, { data: courses, error: cErr }, { data: certs, error: certErr }, { data: progress, error: progErr }, { data: attempts, error: attErr }] = await Promise.all([
+    supabase.from('profiles').select('id, full_name, email').eq('role', 'student').limit(500),
+    supabase.from('course_access').select('user_id, course_id, created_at').limit(2000),
+    supabase.from('courses').select('id, external_id, slug, title, credential_type').limit(500),
+    supabase.from('certificates').select('user_id, course_id, status').eq('status', 'valid').limit(2000),
+    supabase.from('lesson_progress').select('user_id, course_id, lesson_id, completed, updated_at').eq('completed', true).limit(5000),
+    supabase.from('quiz_attempts').select('user_id, quiz_id, correct, checked, updated_at').eq('checked', true).limit(5000),
+  ])
+  if (pErr) throw pErr; if (aErr) throw aErr; if (cErr) throw cErr; if (certErr) throw certErr; if (progErr) throw progErr; if (attErr) throw attErr
+
+  const profileById = new Map((profiles || []).map((p: any) => [p.id, p]))
+  const courseById = new Map((courses || []).map((c: any) => [c.id, c]))
+  const certSet = new Set((certs || []).map((c: any) => `${c.user_id}:${c.course_id}`))
+
+  // Build course lesson counts and quiz ids from catalog if available locally; fallback to progress-based approximation.
+  let catalog: any[] = []
+  try { const mod = await import('../../data/courses'); catalog = (mod.courses || []) as any[] } catch { /* ignore */ }
+  const catalogByKey = new Map<string, any>()
+  for (const c of catalog) { catalogByKey.set(c.id, c); catalogByKey.set(c.slug, c) }
+
+  const rows: LearnerProgressRow[] = []
+  for (const a of (access || []) as any[]) {
+    const profile = profileById.get(a.user_id)
+    const course = courseById.get(a.course_id)
+    if (!profile || !course) continue
+    const cat = catalogByKey.get(course.external_id) || catalogByKey.get(course.slug)
+    const lessons = cat ? cat.chapters.flatMap((ch: any) => ch.lessons || []) : []
+    const totalLessons = lessons.length
+    const lessonIds = new Set(lessons.map((l: any) => l.id))
+    const courseProgress = (progress || []).filter((p: any) => p.user_id === a.user_id && p.course_id === a.course_id && (lessonIds.size === 0 || lessonIds.has(p.lesson_id)))
+    const completed = courseProgress.length
+    const progressPct = totalLessons ? Math.min(100, Math.round((completed / totalLessons) * 100)) : 0
+    const lastProgress = courseProgress.map((p: any) => p.updated_at).filter(Boolean).sort().slice(-1)[0] || null
+
+    const quizIds = new Set(lessons.flatMap((l: any) => (l.blocks || []).filter((b: any) => b.type === 'quiz').map((b: any) => b.quiz?.id)).filter(Boolean))
+    const courseAttempts = (attempts || []).filter((q: any) => q.user_id === a.user_id && (quizIds.size === 0 ? false : quizIds.has(q.quiz_id)))
+    const correct = courseAttempts.filter((q: any) => q.correct === true).length
+    const totalChecked = courseAttempts.length
+    const assessmentScore = totalChecked ? Math.round((correct / totalChecked) * 100) : null
+    const lastAttempt = courseAttempts.map((q: any) => q.updated_at).filter(Boolean).sort().slice(-1)[0] || null
+    const lastStudied = [lastProgress, lastAttempt, a.created_at].filter(Boolean).sort().slice(-1)[0] || null
+    const certified = certSet.has(`${a.user_id}:${a.course_id}`)
+
+    rows.push({
+      learnerId: a.user_id,
+      learnerName: profile.full_name || profile.email || 'Learner',
+      learnerEmail: profile.email || '',
+      courseId: a.course_id,
+      courseTitle: course.title || cat?.title || 'Course',
+      credentialType: course.credential_type || cat?.credentialType || 'certificate',
+      lastStudied,
+      progressPct,
+      assessmentScore,
+      passed80: (assessmentScore ?? 0) >= 80 && totalChecked > 0,
+      certified,
+    })
+  }
+  return rows.sort((a, b) => String(b.lastStudied || '').localeCompare(String(a.lastStudied || '')))
 }

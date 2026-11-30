@@ -5,6 +5,7 @@ import { courseLessonCount, lessonMinutes } from '../../lib/readingTime'
 import { BlockView, slugify } from './blocks'
 import { useLmsStore } from '../../store/useLmsStore'
 import { useAuth } from '../../lib/auth/useAuth'
+import { isStaff } from '../../lib/auth/roles'
 import { supabase } from '../../lib/supabase/client'
 import { fetchPronunciationOverrides } from '../../lib/api/admin'
 import { buildLessonSpeech } from '../../lib/speech/lessonSpeech'
@@ -57,8 +58,9 @@ export function ReaderPage() {
   const flat = useMemo(() => course ? course.chapters.flatMap(ch => ch.lessons.map(l => ({ ...l, chapterId: ch.id, chapterTitle: ch.title }))) : [], [course])
   const idx = flat.findIndex(l => l.id === lessonId)
   const lesson = flat[idx]
+  const staffPreview = isStaff(user?.role)
   const entitled = !!course && (purchases.includes(course.id) || enrollments.includes(course.id))
-  const canRead = !!lesson && (lesson.isPreview || (user ? entitled : false))
+  const canRead = !!lesson && (lesson.isPreview || staffPreview || (user ? entitled : false))
   const showSignupBanner = !!lesson && lesson.isPreview && !user
   const needsLoginForNonPreview = !!lesson && !lesson.isPreview && !user
   const completed = course ? (progress[course.id]?.completedLessonIds ?? []) : []

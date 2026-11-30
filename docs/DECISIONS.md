@@ -65,3 +65,9 @@
 - **Capability-based rendering inside one dashboard:** section visibility uses existing role/capability checks (`canWriteContent`, `canInspectLearners`, `canManageCertificates`) while DB RLS/RPCs remain authoritative. This preserves least privilege without separate admin routes.
 - **Post-auth default moved to `/courses`:** with learner dashboard removed, authenticated non-admin default becomes `/courses` rather than `/portal`; admin users still land on `/admin`.
 - **No schema/RLS/RPC changes:** consolidation is route/UI only; existing tables, RLS policies, RPCs, and audit behavior remain unchanged.
+
+## Alison-style publisher/admin workspace decisions (2026-11-30)
+- **Four-route publisher workspace:** `/admin` now uses an Alison-style left-sidebar workspace with routes for Overview, Courses, Learners, and Certificates. This supersedes the temporary single-dashboard consolidation while preserving the same role/capability boundaries and DB authority.
+- **KPI/reporting computed client-side:** dashboard KPIs and learner progress report are derived from existing Supabase tables/APIs via client queries; no new RPCs, no schema changes, and no RLS changes.
+- **Staff-only reader preview:** admins/staff may preview course reader content through an app-layer role check (`isStaff`) to support the Course Preview Generator; Supabase RLS/RPC policies remain unchanged.
+- **Privacy preserved:** learner report CSV exports exclude reflection note text; public verification remains status-only; audit feed remains role-visible and PII-minimal.

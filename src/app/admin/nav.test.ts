@@ -1,15 +1,25 @@
 import { describe, expect, it } from 'vitest'
 import { crumbFor, visibleItems } from './nav'
 
-describe('admin nav', () => {
-  it('all staff roles see the single admin dashboard', () => {
-    for (const role of ['super_admin', 'content_editor', 'registrar', 'admissions', 'finance', 'lecturer']) {
-      expect(visibleItems(role).map(i => i.path)).toEqual(['/admin'])
-    }
+describe('admin workspace nav', () => {
+  it('super admin sees all publisher studio views', () => {
+    expect(visibleItems('super_admin').map(i => i.path)).toEqual([
+      '/admin', '/admin/courses', '/admin/learners', '/admin/certificates',
+    ])
   })
 
-  it('crumb resolves dashboard path', () => {
-    expect(crumbFor('/admin')).toEqual({ group: 'Admin', label: 'Dashboard' })
+  it('content editor sees overview and courses', () => {
+    expect(visibleItems('content_editor').map(i => i.path)).toEqual(['/admin', '/admin/courses'])
+  })
+
+  it('registrar sees overview, learners, and certificates', () => {
+    expect(visibleItems('registrar').map(i => i.path)).toEqual(['/admin', '/admin/learners', '/admin/certificates'])
+  })
+
+  it('roles without inspector capabilities see overview only', () => {
+    for (const role of ['admissions', 'finance', 'lecturer']) {
+      expect(visibleItems(role).map(i => i.path)).toEqual(['/admin'])
+    }
   })
 
   it('crumb falls back cleanly for legacy path', () => {
