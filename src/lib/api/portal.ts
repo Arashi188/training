@@ -32,17 +32,29 @@ export async function fetchMyCourseAccess(userId: string) {
   return rows.map(r => ({ ...r, course_id: byId.get(r.course_id) || r.course_id }))
 }
 
+async function resolveCourseDbId(courseKey: string): Promise<string | null> {
+  if (!supabase) return null
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(courseKey)
+  if (isUuid) return courseKey
+  const { data, error } = await supabase.from('courses').select('id').or(`external_id.eq.${courseKey},slug.eq.${courseKey}`).limit(1).maybeSingle()
+  if (error) throw error
+  return (data as any)?.id ?? null
+}
+
 export async function enrollFreeCourse(courseId: string) {
   if (!supabase) throw new Error('Service not configured')
-  const { data, error } = await supabase.rpc('enroll_free_course', { p_course_id: courseId })
+  const dbId = await resolveCourseDbId(courseId)
+  if (!dbId) throw new Error('Course not found')
+  const { data, error } = await supabase.rpc('enroll_free_course', { p_course_id: dbId })
   if (error) throw error
   return data as { ok: boolean; alreadyEnrolled?: boolean; courseId: string; courseTitle?: string }
 }
 
 export async function checkoutDemo(items: { courseId: string }[], couponCode?: string | null) {
   if (!supabase) throw new Error('Service not configured')
-  const payload = items.map(i => ({ course_id: i.courseId }))
-  const { data, error } = await supabase.rpc('checkout_demo', { p_items: payload, p_coupon_code: couponCode || null })
+  const resolved = await Promise.all(items.map(async i => ({ course_id: await resolveCourseDbId(i.courseId) })))
+  if (resolved.some(i => !i.course_id)) throw new Error('Course not found')
+  const { data, error } = await supabase.rpc('checkout_demo', { p_items: resolved, p_coupon_code: couponCode || null })
   if (error) throw error
   return data as { ok: boolean; alreadyOwned?: boolean; orderId?: string | null; reference?: string | null; subtotal: number; discount: number; total: number; paymentStatus: string; items: any[]; grantedCourseIds?: string[]; message?: string }
 }
