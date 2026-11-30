@@ -93,6 +93,10 @@ export const CAPABILITIES = {
   canEditSettings: ['super_admin', 'content_editor'],
   /** profiles updates (name, level, status, advisor, study mode) — RLS + escalation trigger */
   canEditStudentRecords: ['super_admin', 'registrar'],
+  /** Certificate inspection/revoke/reissue — matches DB/RPC restriction. */
+  canManageCertificates: ['super_admin', 'registrar'],
+  /** Learner inspector — matches DB/RPC restriction. */
+  canInspectLearners: ['super_admin', 'registrar'],
 } satisfies Record<string, readonly StaffRole[]>
 
 export type Capability = keyof typeof CAPABILITIES

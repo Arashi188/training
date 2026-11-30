@@ -16,6 +16,7 @@ const ALLOWED_FILES = new Set([
   'src/lib/dataGuard.scan.test.ts',
   'src/lib/offlineQueue.ts', // sync queue (allowed, must be visible not-yet-synced)
   'src/lib/offlineQueue.test.ts',
+  'src/lib/api/notifications.ts', // local study-reminder preference cache; server sync is best-effort
   'src/lib/speech/voicePrefs.ts', // voice preferences
   'src/lib/admin/courseDrafts.ts', // device-local drafts (must be labeled in UI)
   'src/store/useLmsStore.ts', // guest cart + UI prefs + local progress/quiz cache; sync queue handles server sync

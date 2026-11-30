@@ -1,10 +1,8 @@
-import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { ChevronDown, Compass, GraduationCap, Menu, ShoppingCart, X } from 'lucide-react'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { ChevronDown, Compass, GraduationCap, Menu, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useLmsStore } from '../store/useLmsStore'
 import { useAuth } from '../lib/auth/useAuth'
-import { CartDrawer } from '../features/cart/CartDrawer'
-import { CheckoutModal } from '../features/cart/CheckoutModal'
 import { Toasts } from '../components/ui/Toasts'
 import { brand } from '../config/brand'
 import { Logo } from '../components/ui/Logo'
@@ -44,20 +42,12 @@ function useNoIndex() {
 }
 
 export function MarketingLayout() {
-  const cartCount = useLmsStore(s => s.cart.length)
   const reset = useLmsStore(s => s.resetDemo)
   const { user } = useAuth()
   const signOut = useLmsStore(s => s.signOut)
-  const [cartOpen, setCartOpen] = useState(false)
-  const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [mobile, setMobile] = useState(false)
   const [cookie, setCookie] = useState(() => localStorage.getItem('cct:cookie') !== '1')
   const nav = useNavigate()
-  const loc = useLocation()
-  const [params, setParams] = useSearchParams()
-  const showCart = cartCount > 0 || loc.pathname.startsWith('/courses')
-
-  useEffect(() => { if (params.get('checkout') === '1' && user) { setCheckoutOpen(true); params.delete('checkout'); setParams(params, { replace: true }) } }, [params, user, setParams])
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--ink)]">
@@ -69,6 +59,7 @@ export function MarketingLayout() {
           <div className="hidden md:block"><ExploreMenu /></div>
           <div className="min-w-0 flex-1"><HeaderSearch /></div>
           <nav className="hidden shrink-0 items-center gap-1 lg:flex" aria-label="Main navigation">
+            <NavLink to="/community" className={({ isActive }) => navCls(isActive)}>Community</NavLink>
             <NavLink to="/verify" className={({ isActive }) => navCls(isActive)}>Verify certificate</NavLink>
             {user ? (
               <Link to="/portal" className="inline-flex h-10 items-center rounded-lg border border-[var(--border)] px-3 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-2)]" data-testid="header-account">My learning</Link>
@@ -79,20 +70,12 @@ export function MarketingLayout() {
               </>
             )}
           </nav>
-          {showCart && (
-            <button onClick={() => setCartOpen(true)} className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg hover:bg-[var(--surface-2)]" aria-label="Open cart">
-              <ShoppingCart size={20} />
-              {cartCount > 0 && <span className="absolute -right-0.5 -top-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--ink)] px-1 text-xs text-white">{cartCount}</span>}
-            </button>
-          )}
           <button className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg hover:bg-[var(--surface-2)] lg:hidden" onClick={() => setMobile(true)} aria-label="Open menu"><Menu size={20} /></button>
         </div>
       </header>
       {mobile && <MobileMenu onClose={() => setMobile(false)} user={user} signOut={async () => { await signOut(); setMobile(false); nav('/') }} />}
-      <main id="main" className="flex-1 pb-16 lg:pb-0"><Outlet context={{ openCart: () => setCartOpen(true), openCheckout: () => setCheckoutOpen(true) }} /></main>
+      <main id="main" className="flex-1 pb-16 lg:pb-0"><Outlet /></main>
       <Footer reset={reset} />
-      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} onCheckout={() => { setCartOpen(false); if (!user) { nav('/login?next=/courses?checkout=1'); return } setCheckoutOpen(true) }} />
-      <CheckoutModal open={checkoutOpen} onClose={() => setCheckoutOpen(false)} />
       <Toasts />
       {cookie && (
         <div className="fixed bottom-4 left-4 right-4 z-40 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-sm shadow-sm lg:left-auto lg:max-w-md">
@@ -163,6 +146,7 @@ function MobileMenu({ onClose, user, signOut }: { onClose: () => void; user: any
           </div>
           <Link to="/study-pathways" onClick={onClose} className="rounded-lg px-3 py-3 font-medium hover:bg-[var(--surface-2)]">Study pathways</Link>
           <Link to="/courses?credential=Diploma" onClick={onClose} className="rounded-lg px-3 py-3 font-medium hover:bg-[var(--surface-2)]">Diploma courses</Link>
+          <Link to="/community" onClick={onClose} className="rounded-lg px-3 py-3 font-medium hover:bg-[var(--surface-2)]">Community</Link>
           <Link to="/verify" onClick={onClose} className="rounded-lg px-3 py-3 font-medium hover:bg-[var(--surface-2)]">Verify a certificate</Link>
           {user ? (
             <>
@@ -200,7 +184,7 @@ function Footer({ reset }: { reset: () => void }) {
               <li><Link to="/courses?credential=Certificate" className="hover:text-white">Certificate courses</Link></li>
               <li><Link to="/courses?credential=Diploma" className="hover:text-white">Diploma courses</Link></li>
               <li><Link to="/study-pathways" className="hover:text-white">Study pathways</Link></li>
-              <li><Link to="/courses?cat=Comparative%20Interfaith%20Ethics" className="hover:text-white">Interfaith ethics</Link></li>
+              <li><Link to="/community" className="hover:text-white">Community</Link></li>
             </ul>
           </div>
           <div>
@@ -265,14 +249,9 @@ export function AuthLayout() {
 
 export function AppLayout() {
   useNoIndex()
-  const cartCount = useLmsStore(s => s.cart.length)
   const { user } = useAuth()
   const signOut = useLmsStore(s => s.signOut)
-  const [cartOpen, setCartOpen] = useState(false)
-  const [checkoutOpen, setCheckoutOpen] = useState(false)
   const nav = useNavigate()
-  const [params, setParams] = useSearchParams()
-  useEffect(() => { if (params.get('checkout') === '1' && user) { setCheckoutOpen(true); params.delete('checkout'); setParams(params, { replace: true }) } }, [params, user, setParams])
   return (
     <div className="min-h-screen bg-[var(--bg)]">
       <StagingBanner />
@@ -283,19 +262,12 @@ export function AppLayout() {
             <NavLink to="/portal" end className={({ isActive }) => navCls(isActive)} data-testid="nav-portal-overview">My hub</NavLink>
             <NavLink to="/my-courses" className={({ isActive }) => navCls(isActive)} data-testid="nav-my-courses">My courses</NavLink>
             <NavLink to="/courses" className={({ isActive }) => navCls(isActive)} data-testid="nav-courses">Explore</NavLink>
-            <NavLink to="/orders" className={({ isActive }) => navCls(isActive)}>Orders</NavLink>
             <NavLink to="/account" className={({ isActive }) => navCls(isActive)}>Account</NavLink>
-            <button onClick={() => setCartOpen(true)} className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg hover:bg-[var(--surface-2)]" data-testid="portal-open-cart" aria-label="Open cart">
-              <ShoppingCart size={20} />
-              {cartCount > 0 && <span className="absolute -right-0.5 -top-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--ink)] px-1 text-xs text-white">{cartCount}</span>}
-            </button>
             {user && <button onClick={async () => { await signOut(); nav('/') }} className="px-2 text-[var(--muted)] hover:text-[var(--ink)]" data-testid="nav-signout">Sign out</button>}
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-8 pb-24 sm:px-6 lg:px-8 lg:pb-8"><Outlet context={{ openCart: () => setCartOpen(true), openCheckout: () => setCheckoutOpen(true) }} /></main>
-      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} onCheckout={() => { setCartOpen(false); setCheckoutOpen(true) }} />
-      <CheckoutModal open={checkoutOpen} onClose={() => setCheckoutOpen(false)} />
+      <main className="mx-auto max-w-7xl px-4 py-8 pb-24 sm:px-6 lg:px-8 lg:pb-8"><Outlet /></main>
       <Toasts />
     </div>
   )

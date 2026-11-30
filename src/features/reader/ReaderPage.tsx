@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Bot, Menu, ChevronLeft, ChevronRight, ChevronDown, CheckCircle2, Circle, Lock, Eye, X, Maximize2, Minimize2, HelpCircle } from 'lucide-react'
+import { Bot, Menu, ChevronLeft, ChevronRight, ChevronDown, CheckCircle2, Circle, Lock, Eye, X, Maximize2, Minimize2, HelpCircle, Flag } from 'lucide-react'
 import { courseLessonCount, lessonMinutes } from '../../lib/readingTime'
 import { BlockView, slugify } from './blocks'
 import { useLmsStore } from '../../store/useLmsStore'
@@ -15,6 +15,7 @@ import { useCourseBySlug } from '../../lib/courses/useCourseCatalog'
 import { TutorDrawer } from './TutorDrawer'
 import { SyncQueueIndicator } from '../../components/SyncQueueIndicator'
 import { upsertLessonProgress, upsertQuizAttempt, upsertStudyDay } from '../../lib/api/portal'
+import { reportContent } from '../../lib/api/feedback'
 import { replayQueuedNote } from '../../lib/api/notes'
 import { ReflectionNotes } from './ReflectionNotes'
 
@@ -42,6 +43,9 @@ export function ReaderPage() {
   const [tutorOpen, setTutorOpen] = useState(false)
   const [scrollPct, setScrollPct] = useState(0)
   const [nudge, setNudge] = useState(false)
+  const [reportOpen, setReportOpen] = useState(false)
+  const [reportReason, setReportReason] = useState('factual_error')
+  const [reportDetails, setReportDetails] = useState('')
   const [pronunciations, setPronunciations] = useState<Record<string, string>>({})
   const [profilePrefs, setProfilePrefs] = useState<any>(null)
   const [currentSentId, setCurrentSentId] = useState<string | null>(null)
@@ -295,11 +299,13 @@ export function ReaderPage() {
                   })}
                 </article>
                 {user && <ReflectionNotes courseKey={course.id} chapterId={lesson.chapterId} lessonId={lesson.id} />}
+                {user && <div className="mt-4"><button type="button" onClick={() => setReportOpen(true)} className="inline-flex items-center gap-2 text-sm text-[var(--muted)] hover:text-[var(--ink)]"><Flag size={14} /> Report an issue</button></div>}
               </>
             )}
 
             {canRead && user && <div className="mt-10 pt-6 border-t border-[var(--border)] space-y-4">
               <SyncQueueIndicator handler={handleSyncQueueItem} />
+              {reportOpen && <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 space-y-3"><p className="font-medium text-sm">Report a factual or editorial issue</p><label className="block text-xs text-[var(--muted)]">Reason<select value={reportReason} onChange={e => setReportReason(e.target.value)} className="mt-1 h-10 w-full rounded border border-[var(--border)] px-2"><option value="factual_error">Factual error</option><option value="editorial_issue">Editorial issue</option><option value="broken_content">Broken content</option><option value="other">Other</option></select></label><label className="block text-xs text-[var(--muted)]">Details<textarea value={reportDetails} onChange={e => setReportDetails(e.target.value)} rows={3} className="mt-1 w-full rounded border border-[var(--border)] p-2" /></label><div className="flex gap-2"><button type="button" className="h-9 px-3 rounded bg-[var(--ink)] text-white text-sm" onClick={async () => { try { await reportContent({ courseId: (course as any)._server?.dbId || course.id, lessonId: lesson.id, reason: reportReason, details: reportDetails }); setReportOpen(false); setReportDetails(''); pushToast('Report submitted. Thank you for helping improve the course.', 'success') } catch (e:any) { pushToast(e?.message || 'Could not submit report.', 'error') } }}>Submit</button><button type="button" className="h-9 px-3 rounded border border-[var(--border)] text-sm" onClick={() => setReportOpen(false)}>Cancel</button></div></div>}
               {lessonQuizIds.length > 0 && <p className="text-sm text-[var(--muted)]" data-testid="reader-chapter-score">Chapter knowledge check: <strong className="text-[var(--ink)]">{quizCorrect} / {lessonQuizIds.length}</strong> correct</p>}
               {nudge && !isComplete && unanswered.length > 0 && <div className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3">You have unanswered knowledge checks in this lesson — consider trying them before moving on. (You can still mark this lesson complete.)</div>}
               {completed.length === totalL && <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900"><p className="font-semibold">Course finished</p><p className="text-sm">You’ve completed every lesson in this course. Great work.</p><Link to="/dashboard" className="inline-flex mt-2 text-sm text-emerald-800 underline">Back to dashboard</Link></div>}

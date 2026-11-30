@@ -70,12 +70,12 @@ describe('Acceptance Workflow 1: Staff signup, promotion by email, & role-gated 
     // surfaces while keeping the same role boundaries.
     const matrix: Record<StaffRole, string[]> = {
       super_admin: [
-        '/admin', '/admin/courses', '/admin/learners', '/admin/certificates', '/admin/orders',
+        '/admin', '/admin/courses', '/admin/learners', '/admin/certificates',
       ],
-      admissions: ['/admin', '/admin/learners', '/admin/certificates'],
+      admissions: ['/admin'],
       registrar: ['/admin', '/admin/learners', '/admin/certificates'],
       lecturer: ['/admin'],
-      finance: ['/admin', '/admin/orders'],
+      finance: ['/admin'],
       content_editor: ['/admin', '/admin/courses'],
     }
 

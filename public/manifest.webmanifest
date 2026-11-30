@@ -1,0 +1,12 @@
+{
+  "name": "CCTSRC Interfaith Learning",
+  "short_name": "CCTSRC",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0b2a4a",
+  "description": "Free interfaith and world religions courses with verifiable certificates and diplomas.",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

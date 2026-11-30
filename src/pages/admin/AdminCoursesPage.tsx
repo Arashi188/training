@@ -7,6 +7,7 @@ import { useAdminCourses, useCheckCourseSlug, usePermanentlyDeleteCourse, useRes
 import { CourseConflictError } from '../../lib/api/courses'
 import { CourseContentEditor } from './CourseContentEditor'
 import { Badge, Btn, Card, Empty, Field, Input, Modal, PageTitle, Select, Textarea, downloadCsv, fmtDate } from './adminUi'
+import { listContentReports, fetchCourseReviews, hideCourseReview, type ContentReport } from '../../lib/api/feedback'
 
 const categories = [
   'Biblical Studies', 'Pastoral Studies', 'Comparative Studies', 'Theological Studies',
@@ -61,6 +62,10 @@ export function AdminCoursesPage() {
 
   const [draft, setDraft] = useState<Draft | null>(null)
   const [contentCourse, setContentCourse] = useState<Course | null>(null)
+  const [reports, setReports] = useState<ContentReport[]>([])
+  const [reviewCourseId, setReviewCourseId] = useState('')
+  const [reviews, setReviews] = useState<any[]>([])
+  useEffect(() => { listContentReports().then(setReports).catch(() => setReports([])) }, [])
   const [creating, setCreating] = useState<NewDraft | null>(null)
   const [createError, setCreateError] = useState('')
   const [actionError, setActionError] = useState('')
@@ -100,9 +105,9 @@ export function AdminCoursesPage() {
   const sortIndicator = (key: SortKey) => (sort.key === key ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : '')
 
   const exportCsv = () => downloadCsv('cctsrc-short-courses.csv', [
-    ['Title', 'Slug', 'Category', 'Level', 'Price NGN', 'State', 'Created', 'Version'],
+    ['Title', 'Slug', 'Category', 'Level', 'State', 'Created', 'Version'],
     ...visible.map((c) => [
-      c.title, c.slug, c.category, c.level, c.priceNGN,
+      c.title, c.slug, c.category, c.level,
       courseState(c), c.createdAt ?? '', (c as any)._server?.dbVersion ?? '',
     ]),
   ])
@@ -121,7 +126,7 @@ export function AdminCoursesPage() {
       prerequisites: (c.prerequisites || []).join('\n'),
       estimatedHours: c.estimatedHours || 2,
       certificateEnabled: c.certificateEnabled !== false,
-      certificatePassMark: (c as any).certificatePassMark ?? 70,
+      certificatePassMark: Math.max(80, Number((c as any).certificatePassMark ?? 80)),
       credentialType: (c as any).credentialType === 'diploma' ? 'diploma' : 'certificate',
       expectedVersion: c._server?.dbVersion ?? null,
       original: c,
@@ -150,7 +155,7 @@ export function AdminCoursesPage() {
         prerequisites: draft.prerequisites.split('\n').map(s => s.trim()).filter(Boolean),
         estimatedHours: Number(draft.estimatedHours) || 2,
         certificateEnabled: draft.certificateEnabled,
-        certificatePassMark: Math.min(100, Math.max(0, Number(draft.certificatePassMark) || 80)),
+        certificatePassMark: draft.certificateEnabled ? Math.min(100, Math.max(80, Number(draft.certificatePassMark) || 80)) : Math.min(100, Math.max(0, Number(draft.certificatePassMark) || 80)),
         credentialType: draft.credentialType,
         expectedVersion: draft.expectedVersion ?? (draft.original as any)._server?.dbVersion ?? null,
         _server: (draft.original as any)._server,
@@ -365,7 +370,7 @@ export function AdminCoursesPage() {
                   <th className="py-2 pr-3 font-medium cursor-pointer select-none" onClick={() => toggleSort('title')}>Course{sortIndicator('title')}</th>
                   <th className="py-2 pr-3 font-medium cursor-pointer select-none" onClick={() => toggleSort('category')}>Category{sortIndicator('category')}</th>
                   <th className="py-2 pr-3 font-medium">Level</th>
-                  <th className="py-2 pr-3 font-medium text-right cursor-pointer select-none" onClick={() => toggleSort('price')}>Price{sortIndicator('price')}</th>
+                  <th className="py-2 pr-3 font-medium text-right">Access</th>
                   <th className="py-2 pr-3 font-medium">State</th>
                   <th className="py-2 font-medium text-right">Actions</th>
                 </tr>
@@ -383,7 +388,7 @@ export function AdminCoursesPage() {
                       </td>
                       <td className="py-2 pr-3 text-[var(--muted)]">{c.category}</td>
                       <td className="py-2 pr-3">{c.level}</td>
-                      <td className="py-2 pr-3 text-right whitespace-nowrap">₦{c.priceNGN.toLocaleString('en-NG')}</td>
+                      <td className="py-2 pr-3 text-right whitespace-nowrap text-emerald-700">Free</td>
                       <td className="py-2 pr-3">
                         {st === 'published' ? <Badge tone="green">Published</Badge> : st === 'archived' ? <Badge tone="red">Archived</Badge> : <Badge tone="amber">Draft</Badge>}
                       </td>
@@ -446,9 +451,7 @@ export function AdminCoursesPage() {
               <Field label="Description"><Textarea value={creating.description} onChange={e => setCreating({ ...creating, description: e.target.value })} rows={4} /></Field>
             </div>
             <Field label="Instructor"><Input value={creating.instructor} onChange={e => setCreating({ ...creating, instructor: e.target.value })} /></Field>
-            <Field label="Price (₦)">
-              <Input type="number" min={0} value={creating.priceNGN} onChange={e => setCreating({ ...creating, priceNGN: Number(e.target.value) })} />
-            </Field>
+            <div className="flex items-end pb-2 text-sm text-[var(--muted)]">Courses are free to learn; no price field.</div>
             <Field label="Category">
               <Select value={creating.category} onChange={e => setCreating({ ...creating, category: e.target.value })}>
                 {categories.map(c => <option key={c} value={c}>{c}</option>)}
@@ -501,9 +504,7 @@ export function AdminCoursesPage() {
                 {levels.map(l => <option key={l} value={l}>{l}</option>)}
               </Select>
             </Field>
-            <Field label="Price (₦)">
-              <Input type="number" min={0} value={draft.priceNGN} onChange={e => setDraft({ ...draft, priceNGN: Number(e.target.value) })} />
-            </Field>
+            <div className="flex items-end pb-2 text-sm text-[var(--muted)]">Courses are free to learn; no price field.</div>
             <label className="flex items-end gap-2 pb-2 text-sm">
               <input type="checkbox" checked={draft.isPublished} onChange={e => setDraft({ ...draft, isPublished: e.target.checked })} />
               Published (visible in the public catalogue)
@@ -541,7 +542,8 @@ export function AdminCoursesPage() {
               Credential track enabled
             </label>
             <Field label="Pass mark (%)">
-              <Input type="number" min={0} max={100} value={draft.certificatePassMark} onChange={e => setDraft({ ...draft, certificatePassMark: Number(e.target.value) })} />
+              <Input type="number" min={draft.certificateEnabled ? 80 : 0} max={100} value={draft.certificatePassMark} onChange={e => setDraft({ ...draft, certificatePassMark: Number(e.target.value) })} />
+              {draft.certificateEnabled && <p className="mt-1 text-xs text-[var(--muted)]">Credential-enabled courses require a pass mark of 80% or higher.</p>}
             </Field>
             {draft.expectedVersion != null && <p className="sm:col-span-2 text-xs text-slate-500">Server version: v{draft.expectedVersion} (optimistic locking enabled).</p>}
             <div className="sm:col-span-2 flex justify-end gap-2">
@@ -559,6 +561,21 @@ export function AdminCoursesPage() {
           onCancel={() => setContentCourse(null)}
         />
       )}
+
+      <Card title="Content review">
+        <p className="text-sm text-[var(--muted)] mb-3">Review learner-submitted factual/editorial reports and manage course reviews. No commercial or personal-contact actions are shown here.</p>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div>
+            <h3 className="font-medium mb-2">Content reports</h3>
+            {reports.length === 0 ? <p className="text-sm text-[var(--muted)]">No reports.</p> : <div className="space-y-2 max-h-72 overflow-auto">{reports.slice(0, 20).map(r => <div key={r.id} className="rounded border border-[var(--border)] p-2 text-xs"><p><strong>{r.reason}</strong> · {r.status}</p><p className="text-[var(--muted)]">{r.details || 'No details'}</p></div>)}</div>}
+          </div>
+          <div>
+            <h3 className="font-medium mb-2">Course reviews</h3>
+            <div className="flex gap-2 mb-2"><Select value={reviewCourseId} onChange={e => setReviewCourseId(e.target.value)}><option value="">Select course…</option>{rows.map(c => <option key={c.id} value={(c as any)._server?.dbId || c.id}>{c.title}</option>)}</Select><Btn variant="ghost" onClick={async () => { if (!reviewCourseId) return; setReviews(await fetchCourseReviews(reviewCourseId).catch(() => [])) }}>Load</Btn></div>
+            <div className="space-y-2 max-h-72 overflow-auto">{reviews.map(rv => <div key={rv.id} className="rounded border border-[var(--border)] p-2 text-xs"><p>{rv.rating}/5 {rv.reported ? '· reported' : ''}</p><p className="text-[var(--muted)]">{rv.review_text}</p><Btn variant="ghost" onClick={async () => { await hideCourseReview(rv.id); setReviews(await fetchCourseReviews(reviewCourseId).catch(() => [])) }}>Hide</Btn></div>)}</div>
+          </div>
+        </div>
+      </Card>
     </div>
   )
 }

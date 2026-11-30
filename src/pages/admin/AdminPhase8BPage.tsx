@@ -18,6 +18,7 @@ export function AdminCertificatesPage() {
   const [reason, setReason] = useState('')
   const [reissueId, setReissueId] = useState<string | null>(null)
   const [name, setName] = useState('')
+  const [reissueReason, setReissueReason] = useState('')
 
   const load = () => listAllCertificates().then(setRows).catch(e => setError(e?.message || 'Could not load certificates.'))
   useEffect(() => { void load() }, [])
@@ -47,7 +48,7 @@ export function AdminCertificatesPage() {
                 <td><span className={`rounded-full px-2 py-0.5 text-xs ${c.status === 'valid' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>{c.status}</span></td>
                 <td className="space-x-1">
                   {c.status === 'valid' && <Btn variant="ghost" onClick={() => { setRevokeId(c.id); setReason('') }}><ShieldX size={14} /> Revoke</Btn>}
-                  <Btn variant="ghost" onClick={() => { setReissueId(c.id); setName(c.learner_name_snapshot) }}><RefreshCw size={14} /> Reissue</Btn>
+                  <Btn variant="ghost" onClick={() => { setReissueId(c.id); setName(c.learner_name_snapshot); setReissueReason('') }}><RefreshCw size={14} /> Reissue</Btn>
                 </td>
               </tr>
             ))}</tbody>
@@ -57,7 +58,7 @@ export function AdminCertificatesPage() {
       </Card>
 
       {revokeId && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4"><div role="dialog" aria-modal="true" className="w-full max-w-md rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5"><h2 className="text-lg font-semibold">Revoke certificate</h2><Field label="Reason (required)"><Input value={reason} onChange={e => setReason(e.target.value)} /></Field><div className="mt-4 flex justify-end gap-2"><Btn variant="ghost" onClick={() => setRevokeId(null)}>Cancel</Btn><Btn onClick={async () => { try { await revokeCertificate(revokeId, reason); setRevokeId(null); void load() } catch (e: any) { setError(e?.message || 'Revoke failed.') } }}>Revoke</Btn></div></div></div>}
-      {reissueId && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4"><div role="dialog" aria-modal="true" className="w-full max-w-md rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5"><h2 className="text-lg font-semibold">Reissue with corrected name</h2><Field label="Learner display name"><Input value={name} onChange={e => setName(e.target.value)} /></Field><div className="mt-4 flex justify-end gap-2"><Btn variant="ghost" onClick={() => setReissueId(null)}>Cancel</Btn><Btn onClick={async () => { try { await reissueCertificate(reissueId, name); setReissueId(null); void load() } catch (e: any) { setError(e?.message || 'Reissue failed.') } }}>Reissue</Btn></div></div></div>}
+      {reissueId && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4"><div role="dialog" aria-modal="true" className="w-full max-w-md rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5"><h2 className="text-lg font-semibold">Reissue with corrected name</h2><Field label="Learner display name"><Input value={name} onChange={e => setName(e.target.value)} /></Field><Field label="Reason (required)"><Input value={reissueReason} onChange={e => setReissueReason(e.target.value)} /></Field><div className="mt-4 flex justify-end gap-2"><Btn variant="ghost" onClick={() => setReissueId(null)}>Cancel</Btn><Btn onClick={async () => { try { await reissueCertificate(reissueId, name, reissueReason); setReissueId(null); setReissueReason(''); void load() } catch (e: any) { setError(e?.message || 'Reissue failed.') } }}>Reissue</Btn></div></div></div>}
     </div>
   )
 }

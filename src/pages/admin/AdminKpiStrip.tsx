@@ -25,7 +25,6 @@ export function AdminKpiStrip() {
     { label: 'Active learners', key: 'activeLearners', value: data.activeLearners?.value, previous: data.activeLearners?.previous },
     { label: 'Course completions', key: 'completions', value: data.completions?.value, previous: data.completions?.previous },
     { label: 'Certificates issued', key: 'certificates', value: data.certificates?.value, previous: data.certificates?.previous },
-    ...(data.canSeeMoney ? [{ label: 'Recorded payments', key: 'payments', value: data.payments?.value, previous: data.payments?.previous }] : []),
   ] : []
 
   return (

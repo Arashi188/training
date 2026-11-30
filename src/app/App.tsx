@@ -23,9 +23,9 @@ const CertificateViewPage = lazy(() => import('../pages/CertificatePage'))
 const VerifyPage = lazy(() => import('../pages/VerifyPage'))
 const CertificateRequirementsPage = lazy(() => import('../pages/CertificateRequirementsPage'))
 const StudyPathwaysPage = lazy(() => import('../pages/StudyPathwaysPage'))
+const CommunityPage = lazy(() => import('../pages/CommunityPage'))
 const AdminCoursesPage = lazy(() => import('../pages/admin/AdminPages').then(m => ({ default: m.AdminCoursesPage })))
 const AdminStudioOverviewPage = lazy(() => import('../pages/admin/AdminStudioPages').then(m => ({ default: m.AdminStudioOverviewPage })))
-const AdminOrdersStudioPage = lazy(() => import('../pages/admin/AdminStudioPages').then(m => ({ default: m.AdminOrdersStudioPage })))
 const AdminCertificatesPage = lazy(() => import('../pages/admin/AdminPhase8BPage').then(m => ({ default: m.AdminCertificatesPage })))
 const AdminLearnerInspectorPage = lazy(() => import('../pages/admin/AdminPhase8BPage').then(m => ({ default: m.AdminLearnerInspectorPage })))
 
@@ -81,7 +81,9 @@ const LEGACY_ADMIN_ROUTES = [
   ['/admin/grades', '/admin/learners'],
   ['/admin/attendance', '/admin/learners'],
   ['/admin/requests', '/admin/learners'],
-  ['/admin/finance', '/admin/orders'],
+  ['/admin/finance', '/admin'],
+  ['/admin/orders', '/admin'],
+  ['/admin/ledger', '/admin'],
   ['/admin/content', '/admin/courses'],
   ['/admin/inbox', '/admin'],
   ['/admin/settings', '/admin'],
@@ -103,6 +105,10 @@ export function App() {
         <Route index element={<HomePage />} />
         <Route path="/courses" element={<CatalogPage />} />
         <Route path="/study-pathways" element={<StudyPathwaysPage />} />
+        <Route path="/community" element={<CommunityPage kind="webinars" />} />
+        <Route path="/community/webinars" element={<CommunityPage kind="webinars" />} />
+        <Route path="/community/blog" element={<CommunityPage kind="blog" />} />
+        <Route path="/community/stories" element={<CommunityPage kind="stories" />} />
         <Route path="/courses/:slug/certificate" element={<CertificateRequirementsPage />} />
         <Route path="/courses/:slug" element={<CourseDetailPage />} />
         <Route path="/verify" element={<VerifyPage />} />
@@ -145,8 +151,6 @@ export function App() {
         <Route path="/admin/courses" element={<AdminCoursesPage />} />
         <Route path="/admin/learners" element={<AdminLearnerInspectorPage />} />
         <Route path="/admin/certificates" element={<AdminCertificatesPage />} />
-        <Route path="/admin/orders" element={<AdminOrdersStudioPage />} />
-        <Route path="/admin/ledger" element={<AdminOrdersStudioPage initialSection="ledger" />} />
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />

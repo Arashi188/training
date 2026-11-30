@@ -34,6 +34,11 @@ export type CertificateRow = {
 export type VerifyResult = {
   status: 'valid' | 'revoked' | 'not_found'
   valid: boolean
+}
+
+export type LegacyVerifyResult = {
+  status: 'valid' | 'revoked' | 'not_found'
+  valid: boolean
   name: string
   courseTitle: string
   completedAt: string | null
@@ -65,11 +70,22 @@ export async function issueCertificate(courseKey: string): Promise<{ ok: boolean
   return (data as any) || { ok: false }
 }
 
-export async function verifyCertificate(code: string): Promise<VerifyResult> {
+export async function verifyCertificateStatus(code: string): Promise<VerifyResult> {
+  if (!supabase) return { status: 'not_found', valid: false }
+  const { data, error } = await supabase.rpc('verify_certificate_status', { p_code: code })
+  if (error) throw error
+  const row = (data || {}) as { is_active?: boolean; issued_at?: string | null }
+  if (row.is_active) return { status: 'valid', valid: true }
+  if (row.issued_at) return { status: 'revoked', valid: false }
+  return { status: 'not_found', valid: false }
+}
+
+/** Legacy PII-bearing verifier. Do not use on public routes. */
+export async function verifyCertificate(code: string): Promise<LegacyVerifyResult> {
   if (!supabase) return { status: 'not_found', valid: false, name: '', courseTitle: '', completedAt: null, issuedAt: null, score: null }
   const { data, error } = await supabase.rpc('verify_certificate', { p_code: code })
   if (error) throw error
-  return (data as VerifyResult) || { status: 'not_found', valid: false, name: '', courseTitle: '', completedAt: null, issuedAt: null, score: null }
+  return (data as LegacyVerifyResult) || { status: 'not_found', valid: false, name: '', courseTitle: '', completedAt: null, issuedAt: null, score: null }
 }
 
 export async function listMyCertificates(): Promise<CertificateRow[]> {
@@ -93,9 +109,13 @@ export async function revokeCertificate(id: string, reason: string) {
   return data as any
 }
 
-export async function reissueCertificate(id: string, correctedName: string) {
+export async function reissueCertificate(id: string, correctedName: string, reason: string) {
   if (!supabase) throw new Error('Not configured')
-  const { data, error } = await supabase.rpc('reissue_certificate', { p_id: id, p_corrected_name: correctedName })
+  const { data, error } = await supabase.rpc('reissue_certificate_with_reason', {
+    p_id: id,
+    p_corrected_name: correctedName,
+    p_reason: reason,
+  })
   if (error) throw error
   return data as any
 }

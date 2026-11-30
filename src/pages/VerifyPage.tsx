@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { BadgeCheck, Search, ShieldX } from 'lucide-react'
 import { useTitle } from '../lib/titles'
-import { verifyCertificate, type VerifyResult } from '../lib/api/certificates'
+import { verifyCertificateStatus, type VerifyResult } from '../lib/api/certificates'
 import { isVerificationCodeShape } from '../lib/certificates/code'
 
 export default function VerifyPage() {
@@ -25,7 +25,7 @@ export default function VerifyPage() {
     setError(''); setLoading(true); setResult(null)
     const normalised = String(value || '').trim().toUpperCase()
     if (!isVerificationCodeShape(normalised)) {
-      setResult({ status: 'not_found', valid: false, name: '', courseTitle: '', completedAt: null, issuedAt: null, score: null })
+      setResult({ status: 'not_found', valid: false })
       setLoading(false)
       return
     }
@@ -33,9 +33,8 @@ export default function VerifyPage() {
     next.set('code', normalised)
     setParams(next, { replace: true })
     try {
-      const verified = await verifyCertificate(normalised)
-      // Privacy guard: public verification never retains or renders learner details.
-      setResult({ status: verified.status, valid: verified.valid, name: '', courseTitle: '', completedAt: null, issuedAt: null, score: null })
+      const verified = await verifyCertificateStatus(normalised)
+      setResult({ status: verified.status, valid: verified.valid })
     } catch (e: any) {
       setError(e?.message || 'Verification failed. Please try again.')
     } finally {

@@ -69,9 +69,10 @@ export type Course = {
   level: Level
   priceNGN: number
   instructor: string
+  publisher?: string
+  scholarBio?: string
   tags: string[]
-  outcomes: string[]
-  /** Learning objectives shown in the syllabus drawer. */
+  outcomes: string[]  /** Learning objectives shown in the syllabus drawer. */
   objectives?: string[]
   /** Prerequisites shown in the syllabus drawer. */
   prerequisites?: string[]

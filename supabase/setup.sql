@@ -3766,7 +3766,8 @@ begin
   );
 end $$;
 revoke all on function public.verify_certificate(text) from public;
-grant execute on function public.verify_certificate(text) to anon, authenticated;
+-- Public /verify must be status-only; anon uses verify_certificate_status instead.
+grant execute on function public.verify_certificate(text) to authenticated;
 
 -- 7. Staff revoke / reissue / score visibility ---------------------------
 create or replace function public.revoke_certificate(p_id uuid, p_reason text)

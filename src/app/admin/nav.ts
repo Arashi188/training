@@ -4,7 +4,7 @@
 // canonical views in App.tsx; the permission ids themselves are unchanged.
 
 import {
-  Award, BookOpen, LayoutDashboard, Receipt, UserCog,
+  Award, BookOpen, LayoutDashboard, UserCog,
   type LucideIcon,
 } from 'lucide-react'
 import {
@@ -33,9 +33,8 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { module: 'overview', label: 'Overview', path: '/admin', icon: LayoutDashboard },
       { module: 'courses', label: 'Course studio', path: '/admin/courses', icon: BookOpen },
-      { module: 'students', label: 'Learners', path: '/admin/learners', icon: UserCog },
-      { module: 'students', label: 'Certificates', path: '/admin/certificates', icon: Award },
-      { module: 'finance', label: 'Orders & ledger', path: '/admin/orders', icon: Receipt },
+      { module: 'students', label: 'Learners', path: '/admin/learners', icon: UserCog, capability: 'canInspectLearners' },
+      { module: 'students', label: 'Certificates', path: '/admin/certificates', icon: Award, capability: 'canManageCertificates' },
     ],
   },
 ]
@@ -58,9 +57,7 @@ export function visibleItems(role: string | null | undefined): NavItem[] {
 }
 
 /** Alias paths that share a canonical studio view. */
-const PATH_ALIASES: Record<string, string> = {
-  '/admin/ledger': '/admin/orders',
-}
+const PATH_ALIASES: Record<string, string> = {}
 
 /** Breadcrumb for a path: { group, label } from the nav, with a safe fallback. */
 export function crumbFor(pathname: string): { group: string; label: string } {
