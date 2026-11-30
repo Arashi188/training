@@ -3,7 +3,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 const base = (process.env.PREVIEW_URL || 'http://127.0.0.1:4174').replace(/\/$/, '')
-const code = process.env.CERT_CODE || 'CCT-WYA1-BDU1-SXG3'
+// No hardcoded certificate: staging QA credentials are intentionally cleaned.
+// Set CERT_CODE explicitly when a real certificate needs preview captures.
+const code = (process.env.CERT_CODE || '').trim()
 const root = path.resolve('docs/design/previews')
 const themes = ['scholar', 'modern', 'warm']
 const viewports = [{ name: '390', width: 390, height: 844 }, { name: '1440', width: 1440, height: 900 }]
@@ -24,11 +26,13 @@ try {
         console.log(`${theme}/${vp.name}-${name}.png`)
         if (print) await page.emulateMedia({ media: 'screen' })
       }
-      await page.goto(u(`/certificates/${code}`), { waitUntil: 'domcontentloaded' })
-      await shot('certificate')
-      await shot('certificate-print', true)
-      await page.goto(u(`/verify?code=${code}`), { waitUntil: 'domcontentloaded' })
-      await shot('verify')
+      if (code) {
+        await page.goto(u(`/certificates/${code}`), { waitUntil: 'domcontentloaded' })
+        await shot('certificate')
+        await shot('certificate-print', true)
+        await page.goto(u(`/verify?code=${code}`), { waitUntil: 'domcontentloaded' })
+        await shot('verify')
+      } else console.log('CERT_CODE unset - skipping certificate/verify captures')
       await page.goto(u('/courses/introduction-to-chaplaincy/certificate'), { waitUntil: 'domcontentloaded' })
       await shot('certificate-requirements')
       await page.goto(u('/admin'), { waitUntil: 'domcontentloaded' })
