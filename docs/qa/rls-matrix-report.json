@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-26T23:15:49.957Z",
+  "generatedAt": "2026-12-03T20:01:20.508Z",
   "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
   "roles": [
     "admissions",
@@ -199,36 +199,36 @@
       "table": "students",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "admissions",
       "table": "students",
       "op": "insert",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row verified via service role"
+      "actual": "deny",
+      "pass": false,
+      "detail": "new row violates row-level security policy for table \"students\""
     },
     {
       "role": "admissions",
       "table": "students",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "admissions",
       "table": "students",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "admissions",
@@ -559,121 +559,13 @@
       "table": "courses",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
-    },
-    {
-      "role": "admissions",
-      "table": "courses",
-      "op": "insert",
-      "expected": "deny",
-      "actual": "setup_skipped",
-      "pass": null,
-      "detail": "no insert template"
-    },
-    {
-      "role": "admissions",
-      "table": "courses",
-      "op": "update",
-      "expected": "deny",
       "actual": "deny",
-      "pass": true,
-      "detail": "no actual change via service role (returned 0)"
-    },
-    {
-      "role": "admissions",
-      "table": "courses",
-      "op": "delete",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
-    },
-    {
-      "role": "admissions",
-      "table": "chapters",
-      "op": "select",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
-    },
-    {
-      "role": "admissions",
-      "table": "chapters",
-      "op": "insert",
-      "expected": "deny",
-      "actual": "setup_skipped",
-      "pass": null,
-      "detail": "no insert template"
-    },
-    {
-      "role": "admissions",
-      "table": "chapters",
-      "op": "update",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no actual change via service role (returned 0)"
-    },
-    {
-      "role": "admissions",
-      "table": "chapters",
-      "op": "delete",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
-    },
-    {
-      "role": "admissions",
-      "table": "lessons",
-      "op": "select",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
-    },
-    {
-      "role": "admissions",
-      "table": "lessons",
-      "op": "insert",
-      "expected": "deny",
-      "actual": "setup_skipped",
-      "pass": null,
-      "detail": "no insert template"
-    },
-    {
-      "role": "admissions",
-      "table": "lessons",
-      "op": "update",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no actual change via service role (returned 0)"
-    },
-    {
-      "role": "admissions",
-      "table": "lessons",
-      "op": "delete",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
-    },
-    {
-      "role": "admissions",
-      "table": "course_access",
-      "op": "select",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
+      "pass": false,
       "detail": "no row / filtered by RLS"
     },
     {
       "role": "admissions",
-      "table": "course_access",
+      "table": "courses",
       "op": "insert",
       "expected": "deny",
       "actual": "setup_skipped",
@@ -682,7 +574,7 @@
     },
     {
       "role": "admissions",
-      "table": "course_access",
+      "table": "courses",
       "op": "update",
       "expected": "deny",
       "actual": "deny",
@@ -691,12 +583,120 @@
     },
     {
       "role": "admissions",
-      "table": "course_access",
+      "table": "courses",
       "op": "delete",
       "expected": "deny",
       "actual": "deny",
       "pass": true,
       "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "chapters",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "admissions",
+      "table": "chapters",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "admissions",
+      "table": "chapters",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "chapters",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "lessons",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "admissions",
+      "table": "lessons",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "admissions",
+      "table": "lessons",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "lessons",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "admissions",
+      "table": "course_access",
+      "op": "select",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
+    },
+    {
+      "role": "admissions",
+      "table": "course_access",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
+    },
+    {
+      "role": "admissions",
+      "table": "course_access",
+      "op": "update",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
+    },
+    {
+      "role": "admissions",
+      "table": "course_access",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "admissions",
@@ -1477,9 +1477,9 @@
       "table": "course_access",
       "op": "select",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no row / filtered by RLS"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "anon",
@@ -1488,25 +1488,25 @@
       "expected": "deny",
       "actual": "setup_skipped",
       "pass": null,
-      "detail": "no insert template"
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "anon",
       "table": "course_access",
       "op": "update",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no actual change via service role (returned 0)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "anon",
       "table": "course_access",
       "op": "delete",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "anon",
@@ -2116,193 +2116,49 @@
       "table": "pronunciations",
       "op": "insert",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row verified via service role"
-    },
-    {
-      "role": "content_editor",
-      "table": "pronunciations",
-      "op": "update",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
-    },
-    {
-      "role": "content_editor",
-      "table": "pronunciations",
-      "op": "delete",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
-    },
-    {
-      "role": "content_editor",
-      "table": "lesson_versions",
-      "op": "select",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
-    },
-    {
-      "role": "content_editor",
-      "table": "lesson_versions",
-      "op": "insert",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row verified via service role"
-    },
-    {
-      "role": "content_editor",
-      "table": "lesson_versions",
-      "op": "update",
-      "expected": "deny",
       "actual": "deny",
-      "pass": true,
+      "pass": false,
+      "detail": "new row violates row-level security policy for table \"pronunciations\""
+    },
+    {
+      "role": "content_editor",
+      "table": "pronunciations",
+      "op": "update",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
       "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "content_editor",
+      "table": "pronunciations",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
       "table": "lesson_versions",
-      "op": "delete",
-      "expected": "deny",
+      "op": "select",
+      "expected": "allow",
       "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
-    },
-    {
-      "role": "content_editor",
-      "table": "courses",
-      "op": "select",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
-    },
-    {
-      "role": "content_editor",
-      "table": "courses",
-      "op": "insert",
-      "expected": "allow",
-      "actual": "setup_skipped",
-      "pass": null,
-      "detail": "no insert template"
-    },
-    {
-      "role": "content_editor",
-      "table": "courses",
-      "op": "update",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
-    },
-    {
-      "role": "content_editor",
-      "table": "courses",
-      "op": "delete",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
-    },
-    {
-      "role": "content_editor",
-      "table": "chapters",
-      "op": "select",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
-    },
-    {
-      "role": "content_editor",
-      "table": "chapters",
-      "op": "insert",
-      "expected": "allow",
-      "actual": "setup_skipped",
-      "pass": null,
-      "detail": "no insert template"
-    },
-    {
-      "role": "content_editor",
-      "table": "chapters",
-      "op": "update",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
-    },
-    {
-      "role": "content_editor",
-      "table": "chapters",
-      "op": "delete",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
-    },
-    {
-      "role": "content_editor",
-      "table": "lessons",
-      "op": "select",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
-    },
-    {
-      "role": "content_editor",
-      "table": "lessons",
-      "op": "insert",
-      "expected": "allow",
-      "actual": "setup_skipped",
-      "pass": null,
-      "detail": "no insert template"
-    },
-    {
-      "role": "content_editor",
-      "table": "lessons",
-      "op": "update",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
-    },
-    {
-      "role": "content_editor",
-      "table": "lessons",
-      "op": "delete",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
-    },
-    {
-      "role": "content_editor",
-      "table": "course_access",
-      "op": "select",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
+      "pass": false,
       "detail": "no row / filtered by RLS"
     },
     {
       "role": "content_editor",
-      "table": "course_access",
+      "table": "lesson_versions",
       "op": "insert",
-      "expected": "deny",
-      "actual": "setup_skipped",
-      "pass": null,
-      "detail": "no insert template"
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "new row violates row-level security policy for table \"lesson_versions\""
     },
     {
       "role": "content_editor",
-      "table": "course_access",
+      "table": "lesson_versions",
       "op": "update",
       "expected": "deny",
       "actual": "deny",
@@ -2311,12 +2167,156 @@
     },
     {
       "role": "content_editor",
-      "table": "course_access",
+      "table": "lesson_versions",
       "op": "delete",
       "expected": "deny",
       "actual": "deny",
       "pass": true,
       "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
+      "table": "courses",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "content_editor",
+      "table": "courses",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "content_editor",
+      "table": "courses",
+      "op": "update",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
+      "table": "courses",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
+      "table": "chapters",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "content_editor",
+      "table": "chapters",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "content_editor",
+      "table": "chapters",
+      "op": "update",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
+      "table": "chapters",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
+      "table": "lessons",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "content_editor",
+      "table": "lessons",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "content_editor",
+      "table": "lessons",
+      "op": "update",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
+      "table": "lessons",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
+      "table": "course_access",
+      "op": "select",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
+    },
+    {
+      "role": "content_editor",
+      "table": "course_access",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
+    },
+    {
+      "role": "content_editor",
+      "table": "course_access",
+      "op": "update",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
+    },
+    {
+      "role": "content_editor",
+      "table": "course_access",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "content_editor",
@@ -2629,9 +2629,9 @@
       "table": "students",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "finance",
@@ -2989,9 +2989,9 @@
       "table": "courses",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "finance",
@@ -3025,9 +3025,9 @@
       "table": "chapters",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "finance",
@@ -3061,9 +3061,9 @@
       "table": "lessons",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "finance",
@@ -3097,9 +3097,9 @@
       "table": "course_access",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "finance",
@@ -3108,34 +3108,34 @@
       "expected": "allow",
       "actual": "setup_skipped",
       "pass": null,
-      "detail": "no insert template"
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "finance",
       "table": "course_access",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "finance",
       "table": "course_access",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "finance",
       "table": "orders",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "finance",
@@ -3151,27 +3151,27 @@
       "table": "orders",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "finance",
       "table": "orders",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "finance",
       "table": "order_items",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "finance",
@@ -3187,18 +3187,18 @@
       "table": "order_items",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "finance",
       "table": "order_items",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "finance",
@@ -3223,18 +3223,18 @@
       "table": "coupons",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "finance",
       "table": "coupons",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "finance",
@@ -3799,121 +3799,13 @@
       "table": "courses",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
-    },
-    {
-      "role": "lecturer_assigned",
-      "table": "courses",
-      "op": "insert",
-      "expected": "deny",
-      "actual": "setup_skipped",
-      "pass": null,
-      "detail": "no insert template"
-    },
-    {
-      "role": "lecturer_assigned",
-      "table": "courses",
-      "op": "update",
-      "expected": "deny",
       "actual": "deny",
-      "pass": true,
-      "detail": "no actual change via service role (returned 0)"
-    },
-    {
-      "role": "lecturer_assigned",
-      "table": "courses",
-      "op": "delete",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
-    },
-    {
-      "role": "lecturer_assigned",
-      "table": "chapters",
-      "op": "select",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
-    },
-    {
-      "role": "lecturer_assigned",
-      "table": "chapters",
-      "op": "insert",
-      "expected": "deny",
-      "actual": "setup_skipped",
-      "pass": null,
-      "detail": "no insert template"
-    },
-    {
-      "role": "lecturer_assigned",
-      "table": "chapters",
-      "op": "update",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no actual change via service role (returned 0)"
-    },
-    {
-      "role": "lecturer_assigned",
-      "table": "chapters",
-      "op": "delete",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
-    },
-    {
-      "role": "lecturer_assigned",
-      "table": "lessons",
-      "op": "select",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
-    },
-    {
-      "role": "lecturer_assigned",
-      "table": "lessons",
-      "op": "insert",
-      "expected": "deny",
-      "actual": "setup_skipped",
-      "pass": null,
-      "detail": "no insert template"
-    },
-    {
-      "role": "lecturer_assigned",
-      "table": "lessons",
-      "op": "update",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no actual change via service role (returned 0)"
-    },
-    {
-      "role": "lecturer_assigned",
-      "table": "lessons",
-      "op": "delete",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
-    },
-    {
-      "role": "lecturer_assigned",
-      "table": "course_access",
-      "op": "select",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
+      "pass": false,
       "detail": "no row / filtered by RLS"
     },
     {
       "role": "lecturer_assigned",
-      "table": "course_access",
+      "table": "courses",
       "op": "insert",
       "expected": "deny",
       "actual": "setup_skipped",
@@ -3922,7 +3814,7 @@
     },
     {
       "role": "lecturer_assigned",
-      "table": "course_access",
+      "table": "courses",
       "op": "update",
       "expected": "deny",
       "actual": "deny",
@@ -3931,12 +3823,120 @@
     },
     {
       "role": "lecturer_assigned",
-      "table": "course_access",
+      "table": "courses",
       "op": "delete",
       "expected": "deny",
       "actual": "deny",
       "pass": true,
       "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "chapters",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "chapters",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "chapters",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "chapters",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "lessons",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "lessons",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "lessons",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "lessons",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "course_access",
+      "op": "select",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "course_access",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "course_access",
+      "op": "update",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
+    },
+    {
+      "role": "lecturer_assigned",
+      "table": "course_access",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "lecturer_assigned",
@@ -4609,121 +4609,13 @@
       "table": "courses",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
-    },
-    {
-      "role": "lecturer_unassigned",
-      "table": "courses",
-      "op": "insert",
-      "expected": "deny",
-      "actual": "setup_skipped",
-      "pass": null,
-      "detail": "no insert template"
-    },
-    {
-      "role": "lecturer_unassigned",
-      "table": "courses",
-      "op": "update",
-      "expected": "deny",
       "actual": "deny",
-      "pass": true,
-      "detail": "no actual change via service role (returned 0)"
-    },
-    {
-      "role": "lecturer_unassigned",
-      "table": "courses",
-      "op": "delete",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
-    },
-    {
-      "role": "lecturer_unassigned",
-      "table": "chapters",
-      "op": "select",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
-    },
-    {
-      "role": "lecturer_unassigned",
-      "table": "chapters",
-      "op": "insert",
-      "expected": "deny",
-      "actual": "setup_skipped",
-      "pass": null,
-      "detail": "no insert template"
-    },
-    {
-      "role": "lecturer_unassigned",
-      "table": "chapters",
-      "op": "update",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no actual change via service role (returned 0)"
-    },
-    {
-      "role": "lecturer_unassigned",
-      "table": "chapters",
-      "op": "delete",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
-    },
-    {
-      "role": "lecturer_unassigned",
-      "table": "lessons",
-      "op": "select",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
-    },
-    {
-      "role": "lecturer_unassigned",
-      "table": "lessons",
-      "op": "insert",
-      "expected": "deny",
-      "actual": "setup_skipped",
-      "pass": null,
-      "detail": "no insert template"
-    },
-    {
-      "role": "lecturer_unassigned",
-      "table": "lessons",
-      "op": "update",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no actual change via service role (returned 0)"
-    },
-    {
-      "role": "lecturer_unassigned",
-      "table": "lessons",
-      "op": "delete",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
-    },
-    {
-      "role": "lecturer_unassigned",
-      "table": "course_access",
-      "op": "select",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
+      "pass": false,
       "detail": "no row / filtered by RLS"
     },
     {
       "role": "lecturer_unassigned",
-      "table": "course_access",
+      "table": "courses",
       "op": "insert",
       "expected": "deny",
       "actual": "setup_skipped",
@@ -4732,7 +4624,7 @@
     },
     {
       "role": "lecturer_unassigned",
-      "table": "course_access",
+      "table": "courses",
       "op": "update",
       "expected": "deny",
       "actual": "deny",
@@ -4741,12 +4633,120 @@
     },
     {
       "role": "lecturer_unassigned",
-      "table": "course_access",
+      "table": "courses",
       "op": "delete",
       "expected": "deny",
       "actual": "deny",
       "pass": true,
       "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "chapters",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "chapters",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "chapters",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "chapters",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "lessons",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "lessons",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "lessons",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "lessons",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "course_access",
+      "op": "select",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "course_access",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "course_access",
+      "op": "update",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
+    },
+    {
+      "role": "lecturer_unassigned",
+      "table": "course_access",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "lecturer_unassigned",
@@ -5059,36 +5059,36 @@
       "table": "students",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "registrar",
       "table": "students",
       "op": "insert",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row verified via service role"
+      "actual": "deny",
+      "pass": false,
+      "detail": "new row violates row-level security policy for table \"students\""
     },
     {
       "role": "registrar",
       "table": "students",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "registrar",
       "table": "students",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "registrar",
@@ -5419,121 +5419,13 @@
       "table": "courses",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
-    },
-    {
-      "role": "registrar",
-      "table": "courses",
-      "op": "insert",
-      "expected": "deny",
-      "actual": "setup_skipped",
-      "pass": null,
-      "detail": "no insert template"
-    },
-    {
-      "role": "registrar",
-      "table": "courses",
-      "op": "update",
-      "expected": "deny",
       "actual": "deny",
-      "pass": true,
-      "detail": "no actual change via service role (returned 0)"
-    },
-    {
-      "role": "registrar",
-      "table": "courses",
-      "op": "delete",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
-    },
-    {
-      "role": "registrar",
-      "table": "chapters",
-      "op": "select",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
-    },
-    {
-      "role": "registrar",
-      "table": "chapters",
-      "op": "insert",
-      "expected": "deny",
-      "actual": "setup_skipped",
-      "pass": null,
-      "detail": "no insert template"
-    },
-    {
-      "role": "registrar",
-      "table": "chapters",
-      "op": "update",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no actual change via service role (returned 0)"
-    },
-    {
-      "role": "registrar",
-      "table": "chapters",
-      "op": "delete",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
-    },
-    {
-      "role": "registrar",
-      "table": "lessons",
-      "op": "select",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
-    },
-    {
-      "role": "registrar",
-      "table": "lessons",
-      "op": "insert",
-      "expected": "deny",
-      "actual": "setup_skipped",
-      "pass": null,
-      "detail": "no insert template"
-    },
-    {
-      "role": "registrar",
-      "table": "lessons",
-      "op": "update",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no actual change via service role (returned 0)"
-    },
-    {
-      "role": "registrar",
-      "table": "lessons",
-      "op": "delete",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
-    },
-    {
-      "role": "registrar",
-      "table": "course_access",
-      "op": "select",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
+      "pass": false,
       "detail": "no row / filtered by RLS"
     },
     {
       "role": "registrar",
-      "table": "course_access",
+      "table": "courses",
       "op": "insert",
       "expected": "deny",
       "actual": "setup_skipped",
@@ -5542,7 +5434,7 @@
     },
     {
       "role": "registrar",
-      "table": "course_access",
+      "table": "courses",
       "op": "update",
       "expected": "deny",
       "actual": "deny",
@@ -5551,12 +5443,120 @@
     },
     {
       "role": "registrar",
-      "table": "course_access",
+      "table": "courses",
       "op": "delete",
       "expected": "deny",
       "actual": "deny",
       "pass": true,
       "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "registrar",
+      "table": "chapters",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "registrar",
+      "table": "chapters",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "registrar",
+      "table": "chapters",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "registrar",
+      "table": "chapters",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "registrar",
+      "table": "lessons",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "registrar",
+      "table": "lessons",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "registrar",
+      "table": "lessons",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "registrar",
+      "table": "lessons",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "registrar",
+      "table": "course_access",
+      "op": "select",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
+    },
+    {
+      "role": "registrar",
+      "table": "course_access",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
+    },
+    {
+      "role": "registrar",
+      "table": "course_access",
+      "op": "update",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
+    },
+    {
+      "role": "registrar",
+      "table": "course_access",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "registrar",
@@ -6337,9 +6337,9 @@
       "table": "course_access",
       "op": "select",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no row / filtered by RLS"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "student_linked",
@@ -6348,25 +6348,25 @@
       "expected": "deny",
       "actual": "setup_skipped",
       "pass": null,
-      "detail": "no insert template"
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "student_linked",
       "table": "course_access",
       "op": "update",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no actual change via service role (returned 0)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "student_linked",
       "table": "course_access",
       "op": "delete",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "student_linked",
@@ -7147,9 +7147,9 @@
       "table": "course_access",
       "op": "select",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no row / filtered by RLS"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "student_unlinked",
@@ -7158,25 +7158,25 @@
       "expected": "deny",
       "actual": "setup_skipped",
       "pass": null,
-      "detail": "no insert template"
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "student_unlinked",
       "table": "course_access",
       "op": "update",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no actual change via service role (returned 0)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "student_unlinked",
       "table": "course_access",
       "op": "delete",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "student_unlinked",
@@ -7489,81 +7489,81 @@
       "table": "students",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "super_admin",
       "table": "students",
       "op": "insert",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row verified via service role"
+      "actual": "deny",
+      "pass": false,
+      "detail": "new row violates row-level security policy for table \"students\""
     },
     {
       "role": "super_admin",
       "table": "students",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "students",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "llm_providers",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "super_admin",
       "table": "llm_providers",
       "op": "insert",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row verified via service role"
+      "actual": "deny",
+      "pass": false,
+      "detail": "new row violates row-level security policy for table \"llm_providers\""
     },
     {
       "role": "super_admin",
       "table": "llm_providers",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "llm_providers",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "llm_provider_state",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "super_admin",
@@ -7579,18 +7579,18 @@
       "table": "llm_provider_state",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "llm_provider_state",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "super_admin",
@@ -7669,9 +7669,9 @@
       "table": "ai_usage",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "super_admin",
@@ -7741,9 +7741,9 @@
       "table": "ai_answer_cache",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "super_admin",
@@ -7786,45 +7786,45 @@
       "table": "pronunciations",
       "op": "insert",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row verified via service role"
+      "actual": "deny",
+      "pass": false,
+      "detail": "new row violates row-level security policy for table \"pronunciations\""
     },
     {
       "role": "super_admin",
       "table": "pronunciations",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "pronunciations",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "lesson_versions",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "super_admin",
       "table": "lesson_versions",
       "op": "insert",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row verified via service role"
+      "actual": "deny",
+      "pass": false,
+      "detail": "new row violates row-level security policy for table \"lesson_versions\""
     },
     {
       "role": "super_admin",
@@ -7849,9 +7849,9 @@
       "table": "courses",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "super_admin",
@@ -7867,27 +7867,27 @@
       "table": "courses",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "courses",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "chapters",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "super_admin",
@@ -7903,27 +7903,27 @@
       "table": "chapters",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "chapters",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "lessons",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "super_admin",
@@ -7939,27 +7939,27 @@
       "table": "lessons",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "lessons",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "course_access",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "super_admin",
@@ -7968,34 +7968,34 @@
       "expected": "allow",
       "actual": "setup_skipped",
       "pass": null,
-      "detail": "no insert template"
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "super_admin",
       "table": "course_access",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "super_admin",
       "table": "course_access",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "super_admin",
       "table": "orders",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "super_admin",
@@ -8011,27 +8011,27 @@
       "table": "orders",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "orders",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "order_items",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "super_admin",
@@ -8047,18 +8047,18 @@
       "table": "order_items",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "order_items",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "super_admin",
@@ -8083,18 +8083,18 @@
       "table": "coupons",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "coupons",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "super_admin",
