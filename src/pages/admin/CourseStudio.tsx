@@ -18,6 +18,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import type { Block, Chapter, Course, CredentialType, Lesson, Level, Quiz } from '../../types'
+import { CREDENTIAL_TYPE_DESCRIPTIONS, CREDENTIAL_TYPE_LABELS, credentialTypeLabel, normalizeCredentialType } from '../../types'
 import { COURSE_CATEGORIES, COURSE_LEVELS, slugifyCourse } from '../../lib/courses/mapping'
 import { saveCourseDraft, clearCourseDraft } from '../../lib/admin/courseDrafts'
 import { useCheckCourseSlug } from '../../lib/admin/hooks'
@@ -410,7 +411,7 @@ export function CourseStudio({
               {draft.title.trim() || 'Untitled Course'}
             </h2>
             <PipelineBadge stage={pipelineStage} />
-            <Badge tone="slate">{draft.credentialType === 'diploma' ? 'Diploma' : 'Certificate'}</Badge>
+            <Badge tone="slate">{credentialTypeLabel(draft.credentialType)}</Badge>
           </div>
           <p className="text-xs text-[var(--muted)]">
             {draft.chapters.length} modules · {allLessonsFlat.length} lessons · {quizItems.length} quiz checks
@@ -546,12 +547,15 @@ export function CourseStudio({
                   </Field>
                   <Field label="Credential Type">
                     <Select
-                      value={draft.credentialType || 'certificate'}
+                      value={normalizeCredentialType(draft.credentialType)}
                       onChange={e => update(d => { d.credentialType = e.target.value as CredentialType; return d })}
                     >
-                      <option value="certificate">Certificate</option>
-                      <option value="diploma">Diploma</option>
+                      {(Object.keys(CREDENTIAL_TYPE_LABELS) as CredentialType[]).map(key => (
+                        <option key={key} value={key}>{CREDENTIAL_TYPE_LABELS[key]}</option>
+                      ))}
                     </Select>
+                    <p className="mt-1 text-[11px] text-[var(--muted)]">{CREDENTIAL_TYPE_DESCRIPTIONS[normalizeCredentialType(draft.credentialType)]}</p>
+                    <p className="mt-1 text-[11px] text-amber-700">Self-paced interfaith study credential tracks — not formal accredited university degrees.</p>
                   </Field>
                   <Field label="Study Level">
                     <Select
@@ -596,7 +600,7 @@ export function CourseStudio({
                       }}
                       className="mt-1"
                     />
-                    <span>Enable {draft.credentialType === 'diploma' ? 'Diploma' : 'Certificate'} issuance upon completion</span>
+                    <span>Enable {credentialTypeLabel(draft.credentialType)} issuance upon completion</span>
                   </label>
                   <Field label="Assessment pass mark (%) — 80%+ enforced for credentials">
                     <Input

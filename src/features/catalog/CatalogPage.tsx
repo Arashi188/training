@@ -6,6 +6,7 @@ import { useTitle } from '../../lib/titles'
 import { useAuth } from '../../lib/auth/useAuth'
 import { usePublicCourseCatalog } from '../../lib/courses/useCourseCatalog'
 import type { Course } from '../../types'
+import { CREDENTIAL_TYPE_LABELS } from '../../types'
 import { supabaseConfigured } from '../../lib/supabase/client'
 import { enrollFreeCourse } from '../../lib/api/portal'
 import { CourseCard } from './CourseCard'
@@ -131,7 +132,7 @@ export function CatalogPage() {
         )}
         <div className="flex gap-2 flex-wrap">
           <label className="text-sm text-[var(--muted)] flex flex-col"><span className="mb-1 font-medium">Level</span><select value={level} onChange={e => update('level', e.target.value)} className="h-11 border border-[var(--border)] rounded-lg px-3">{['All', 'Beginner', 'Intermediate', 'Advanced'].map(l => <option key={l} value={l}>{l}</option>)}</select></label>
-          <label className="text-sm text-[var(--muted)] flex flex-col"><span className="mb-1 font-medium">Credential</span><select value={credential} onChange={e => update('credential', e.target.value)} className="h-11 border border-[var(--border)] rounded-lg px-3">{['All', 'Certificate', 'Diploma'].map(l => <option key={l} value={l}>{l}</option>)}</select></label>
+          <label className="text-sm text-[var(--muted)] flex flex-col"><span className="mb-1 font-medium">Credential track</span><select value={credential} onChange={e => update('credential', e.target.value)} className="h-11 border border-[var(--border)] rounded-lg px-3">{['All', ...Object.values(CREDENTIAL_TYPE_LABELS)].map(l => <option key={l} value={l}>{l}</option>)}</select></label>
           <label className="text-sm text-[var(--muted)] flex flex-col"><span className="mb-1 font-medium">Duration</span><select value={duration} onChange={e => update('duration', e.target.value)} className="h-11 border border-[var(--border)] rounded-lg px-3" data-testid="filter-duration">{['All', 'Under 2h', '2-5h', '5h+'].map(l => <option key={l} value={l}>{l}</option>)}</select></label>
           <label className="text-sm text-[var(--muted)] flex flex-col"><span className="mb-1 font-medium">Study pathway</span><select value={pathway} onChange={e => update('pathway', e.target.value)} className="h-11 border border-[var(--border)] rounded-lg px-3"><option value="All">All</option>{STUDY_PATHWAYS.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}</select></label>
           <label className="text-sm text-[var(--muted)] flex flex-col"><span className="mb-1 font-medium">Sort by</span><select value={sort} onChange={e => update('sort', e.target.value)} className="h-11 border border-[var(--border)] rounded-lg px-3">{['Popular', 'Newest'].map(l => <option key={l} value={l}>{l}</option>)}</select></label>

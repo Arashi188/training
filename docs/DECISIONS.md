@@ -76,3 +76,13 @@
 - **Zero-migration `In Review` & Study Pathway persistence:** `courses.status` in DB retains its existing `('draft','published','archived')` check constraint. Editorial `inReview` flags and `studyPathway` / `estimatedDuration` studio metadata are stored in `site_settings` (`course_studio_meta`, writable by `super_admin` and `content_editor` under existing RLS) and `AdminData.courseStudioMeta` in local/demo mode.
 - **Server-side AI Co-Author with template fallback:** live AI authoring calls route exclusively through `supabase/functions/course-coauthor` (authenticated JWT + `profiles.role in ('super_admin','content_editor')`, optional server `GEMINI_API_KEY`), with zero AI keys in `VITE_*` or client bundles. When no server key is set or in local/offline mode, `src/lib/admin/coauthorTemplates.ts` provides a deterministic, non-confessional academic template fallback and never auto-publishes.
 - **Content-editor moderation access:** `AdminLayout` permits `canWriteContent` (`content_editor`) on `/admin/certificates?tab=review` so the Overview "Review Content Flags" action reaches the existing `content_reports` / `course_reviews` moderation queue (matching existing 019 RLS), while Credential Registry remains restricted to `canManageCertificates`.
+
+## 2026-12-05 - Credential track tiers (additive)
+- Expanded `courses.credential_type` CHECK constraint to allow `certificate|diploma|bachelors_track|masters_track|phd_track` (migration 020 + setup.sql mirror). No existing rows modified.
+- New tiers are product/UI labels for self-paced interfaith study credential tracks, explicitly **not** formal accredited university degrees; UI copy must state this.
+- Normalization defaults unknown/legacy values to `certificate` for backward compatibility.
+
+## 2026-12-05 - Fast admin course creation (additive, no secrets)
+- Course creation for non-technical admins uses deterministic client-side parsing/generation by default (PDF text extraction client-side; no provider keys in client).
+- Any optional AI structuring must go through server-side Supabase Edge Function gated to `super_admin`/`content_editor`; server key only (`GEMINI_API_KEY` env on server), never `VITE_*`. Client must fall back deterministically when unavailable.
+- Imported/pasted/duplicated courses always start as editable Drafts with 80% pass mark for credential-enabled tracks.

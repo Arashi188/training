@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-03T19:58:03.492Z",
+  "generatedAt": "2026-12-05T19:52:19.099Z",
   "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
   "role": "registrar",
   "roleLimitMs": 120000,
   "requestTimeoutMs": 10000,
   "status": "complete",
-  "durationMs": 49445,
+  "durationMs": 46283,
   "resultCount": 90,
   "results": [
     {

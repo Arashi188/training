@@ -1,6 +1,6 @@
 # RLS Matrix Report
 
-Generated: 2026-12-03T20:01:20.508Z
+Generated: 2026-12-05T19:55:27.378Z
 Environment: https://qhadntzjzzgnfwktcbpq.supabase.co
 Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_unassigned, registrar, student_linked, student_unlinked, super_admin
 
@@ -838,18 +838,18 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | super_admin | profiles | insert | allow | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | super_admin | profiles | update | allow | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | super_admin | profiles | delete | allow | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
-| super_admin | students | select | allow | deny | FAIL | no row / filtered by RLS |
-| super_admin | students | insert | allow | deny | FAIL | new row violates row-level security policy for table "students" |
-| super_admin | students | update | allow | deny | FAIL | no actual change via service role (returned 0) |
-| super_admin | students | delete | allow | deny | FAIL | row still exists via service role (returned 0) |
-| super_admin | llm_providers | select | allow | deny | FAIL | no row / filtered by RLS |
-| super_admin | llm_providers | insert | allow | deny | FAIL | new row violates row-level security policy for table "llm_providers" |
-| super_admin | llm_providers | update | allow | deny | FAIL | no actual change via service role (returned 0) |
-| super_admin | llm_providers | delete | allow | deny | FAIL | row still exists via service role (returned 0) |
-| super_admin | llm_provider_state | select | allow | deny | FAIL | no row / filtered by RLS |
+| super_admin | students | select | allow | allow | PASS | row visible |
+| super_admin | students | insert | allow | allow | PASS | row verified via service role |
+| super_admin | students | update | allow | allow | PASS | verified changed via service role (returned 1) |
+| super_admin | students | delete | allow | allow | PASS | verified deleted via service role (returned 1) |
+| super_admin | llm_providers | select | allow | allow | PASS | row visible |
+| super_admin | llm_providers | insert | allow | allow | PASS | row verified via service role |
+| super_admin | llm_providers | update | allow | allow | PASS | verified changed via service role (returned 1) |
+| super_admin | llm_providers | delete | allow | allow | PASS | verified deleted via service role (returned 1) |
+| super_admin | llm_provider_state | select | allow | allow | PASS | row visible |
 | super_admin | llm_provider_state | insert | allow | setup_skipped | SKIP | no insert template |
-| super_admin | llm_provider_state | update | allow | deny | FAIL | no actual change via service role (returned 0) |
-| super_admin | llm_provider_state | delete | allow | deny | FAIL | row still exists via service role (returned 0) |
+| super_admin | llm_provider_state | update | allow | allow | PASS | verified changed via service role (returned 1) |
+| super_admin | llm_provider_state | delete | allow | allow | PASS | verified deleted via service role (returned 1) |
 | super_admin | ai_conversations | select | deny | deny | PASS | no row / filtered by RLS |
 | super_admin | ai_conversations | insert | deny | deny | PASS | new row violates row-level security policy for table "ai_conversations" |
 | super_admin | ai_conversations | update | deny | deny | PASS | no actual change via service role (returned 0) |
@@ -858,7 +858,7 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | super_admin | ai_messages | insert | deny | deny | PASS | new row violates row-level security policy for table "ai_messages" |
 | super_admin | ai_messages | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | super_admin | ai_messages | delete | deny | deny | PASS | row still exists via service role (returned 0) |
-| super_admin | ai_usage | select | allow | deny | FAIL | no row / filtered by RLS |
+| super_admin | ai_usage | select | allow | allow | PASS | row visible |
 | super_admin | ai_usage | insert | deny | deny | PASS | new row violates row-level security policy for table "ai_usage" |
 | super_admin | ai_usage | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | super_admin | ai_usage | delete | deny | deny | PASS | row still exists via service role (returned 0) |
@@ -866,54 +866,54 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | super_admin | ai_feedback | insert | deny | deny | PASS | new row violates row-level security policy for table "ai_feedback" |
 | super_admin | ai_feedback | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | super_admin | ai_feedback | delete | deny | deny | PASS | row still exists via service role (returned 0) |
-| super_admin | ai_answer_cache | select | allow | deny | FAIL | no row / filtered by RLS |
+| super_admin | ai_answer_cache | select | allow | allow | PASS | row visible |
 | super_admin | ai_answer_cache | insert | deny | deny | PASS | new row violates row-level security policy for table "ai_answer_cache" |
 | super_admin | ai_answer_cache | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | super_admin | ai_answer_cache | delete | deny | deny | PASS | row still exists via service role (returned 0) |
 | super_admin | pronunciations | select | allow | allow | PASS | row visible |
-| super_admin | pronunciations | insert | allow | deny | FAIL | new row violates row-level security policy for table "pronunciations" |
-| super_admin | pronunciations | update | allow | deny | FAIL | no actual change via service role (returned 0) |
-| super_admin | pronunciations | delete | allow | deny | FAIL | row still exists via service role (returned 0) |
-| super_admin | lesson_versions | select | allow | deny | FAIL | no row / filtered by RLS |
-| super_admin | lesson_versions | insert | allow | deny | FAIL | new row violates row-level security policy for table "lesson_versions" |
+| super_admin | pronunciations | insert | allow | allow | PASS | row verified via service role |
+| super_admin | pronunciations | update | allow | allow | PASS | verified changed via service role (returned 1) |
+| super_admin | pronunciations | delete | allow | allow | PASS | verified deleted via service role (returned 1) |
+| super_admin | lesson_versions | select | allow | allow | PASS | row visible |
+| super_admin | lesson_versions | insert | allow | allow | PASS | row verified via service role |
 | super_admin | lesson_versions | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | super_admin | lesson_versions | delete | deny | deny | PASS | row still exists via service role (returned 0) |
-| super_admin | courses | select | allow | deny | FAIL | no row / filtered by RLS |
+| super_admin | courses | select | allow | allow | PASS | row visible |
 | super_admin | courses | insert | allow | setup_skipped | SKIP | no insert template |
-| super_admin | courses | update | allow | deny | FAIL | no actual change via service role (returned 0) |
-| super_admin | courses | delete | allow | deny | FAIL | row still exists via service role (returned 0) |
-| super_admin | chapters | select | allow | deny | FAIL | no row / filtered by RLS |
+| super_admin | courses | update | allow | allow | PASS | verified changed via service role (returned 1) |
+| super_admin | courses | delete | allow | allow | PASS | verified deleted via service role (returned 1) |
+| super_admin | chapters | select | allow | allow | PASS | row visible |
 | super_admin | chapters | insert | allow | setup_skipped | SKIP | no insert template |
-| super_admin | chapters | update | allow | deny | FAIL | no actual change via service role (returned 0) |
-| super_admin | chapters | delete | allow | deny | FAIL | row still exists via service role (returned 0) |
-| super_admin | lessons | select | allow | deny | FAIL | no row / filtered by RLS |
+| super_admin | chapters | update | allow | allow | PASS | verified changed via service role (returned 1) |
+| super_admin | chapters | delete | allow | allow | PASS | verified deleted via service role (returned 1) |
+| super_admin | lessons | select | allow | allow | PASS | row visible |
 | super_admin | lessons | insert | allow | setup_skipped | SKIP | no insert template |
-| super_admin | lessons | update | allow | deny | FAIL | no actual change via service role (returned 0) |
-| super_admin | lessons | delete | allow | deny | FAIL | row still exists via service role (returned 0) |
+| super_admin | lessons | update | allow | allow | PASS | verified changed via service role (returned 1) |
+| super_admin | lessons | delete | allow | allow | PASS | verified deleted via service role (returned 1) |
 | super_admin | course_access | select | allow | setup_skipped | SKIP | create failed: duplicate key value violates unique constraint "course_access_user_id_course_id_key" |
 | super_admin | course_access | insert | allow | setup_skipped | SKIP | create failed: duplicate key value violates unique constraint "course_access_user_id_course_id_key" |
 | super_admin | course_access | update | allow | setup_skipped | SKIP | create failed: duplicate key value violates unique constraint "course_access_user_id_course_id_key" |
 | super_admin | course_access | delete | allow | setup_skipped | SKIP | create failed: duplicate key value violates unique constraint "course_access_user_id_course_id_key" |
-| super_admin | orders | select | allow | deny | FAIL | no row / filtered by RLS |
+| super_admin | orders | select | allow | allow | PASS | row visible |
 | super_admin | orders | insert | allow | setup_skipped | SKIP | no insert template |
-| super_admin | orders | update | allow | deny | FAIL | no actual change via service role (returned 0) |
-| super_admin | orders | delete | allow | deny | FAIL | row still exists via service role (returned 0) |
-| super_admin | order_items | select | allow | deny | FAIL | no row / filtered by RLS |
+| super_admin | orders | update | allow | allow | PASS | verified changed via service role (returned 1) |
+| super_admin | orders | delete | allow | allow | PASS | verified deleted via service role (returned 1) |
+| super_admin | order_items | select | allow | allow | PASS | row visible |
 | super_admin | order_items | insert | allow | setup_skipped | SKIP | no insert template |
-| super_admin | order_items | update | allow | deny | FAIL | no actual change via service role (returned 0) |
-| super_admin | order_items | delete | allow | deny | FAIL | row still exists via service role (returned 0) |
+| super_admin | order_items | update | allow | allow | PASS | verified changed via service role (returned 1) |
+| super_admin | order_items | delete | allow | allow | PASS | verified deleted via service role (returned 1) |
 | super_admin | coupons | select | allow | allow | PASS | row visible |
 | super_admin | coupons | insert | allow | setup_skipped | SKIP | no insert template |
-| super_admin | coupons | update | allow | deny | FAIL | no actual change via service role (returned 0) |
-| super_admin | coupons | delete | allow | deny | FAIL | row still exists via service role (returned 0) |
+| super_admin | coupons | update | allow | allow | PASS | verified changed via service role (returned 1) |
+| super_admin | coupons | delete | allow | allow | PASS | verified deleted via service role (returned 1) |
 | super_admin | storage:application-documents | select | allow | deny |  | bucket empty or no visible probe object; inconclusive |
 | super_admin | storage:course-diagrams | select | allow | deny |  | bucket empty or no visible probe object; inconclusive |
 
 ## Summary
 
 - Results: 900
-- PASS: 558
-- FAIL: 80
+- PASS: 593
+- FAIL: 45
 - SKIP/NA: 262
 
 ### Failures
@@ -963,38 +963,3 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 - registrar courses select: expected allow, actual deny (no row / filtered by RLS)
 - registrar chapters select: expected allow, actual deny (no row / filtered by RLS)
 - registrar lessons select: expected allow, actual deny (no row / filtered by RLS)
-- super_admin students select: expected allow, actual deny (no row / filtered by RLS)
-- super_admin students insert: expected allow, actual deny (new row violates row-level security policy for table "students")
-- super_admin students update: expected allow, actual deny (no actual change via service role (returned 0))
-- super_admin students delete: expected allow, actual deny (row still exists via service role (returned 0))
-- super_admin llm_providers select: expected allow, actual deny (no row / filtered by RLS)
-- super_admin llm_providers insert: expected allow, actual deny (new row violates row-level security policy for table "llm_providers")
-- super_admin llm_providers update: expected allow, actual deny (no actual change via service role (returned 0))
-- super_admin llm_providers delete: expected allow, actual deny (row still exists via service role (returned 0))
-- super_admin llm_provider_state select: expected allow, actual deny (no row / filtered by RLS)
-- super_admin llm_provider_state update: expected allow, actual deny (no actual change via service role (returned 0))
-- super_admin llm_provider_state delete: expected allow, actual deny (row still exists via service role (returned 0))
-- super_admin ai_usage select: expected allow, actual deny (no row / filtered by RLS)
-- super_admin ai_answer_cache select: expected allow, actual deny (no row / filtered by RLS)
-- super_admin pronunciations insert: expected allow, actual deny (new row violates row-level security policy for table "pronunciations")
-- super_admin pronunciations update: expected allow, actual deny (no actual change via service role (returned 0))
-- super_admin pronunciations delete: expected allow, actual deny (row still exists via service role (returned 0))
-- super_admin lesson_versions select: expected allow, actual deny (no row / filtered by RLS)
-- super_admin lesson_versions insert: expected allow, actual deny (new row violates row-level security policy for table "lesson_versions")
-- super_admin courses select: expected allow, actual deny (no row / filtered by RLS)
-- super_admin courses update: expected allow, actual deny (no actual change via service role (returned 0))
-- super_admin courses delete: expected allow, actual deny (row still exists via service role (returned 0))
-- super_admin chapters select: expected allow, actual deny (no row / filtered by RLS)
-- super_admin chapters update: expected allow, actual deny (no actual change via service role (returned 0))
-- super_admin chapters delete: expected allow, actual deny (row still exists via service role (returned 0))
-- super_admin lessons select: expected allow, actual deny (no row / filtered by RLS)
-- super_admin lessons update: expected allow, actual deny (no actual change via service role (returned 0))
-- super_admin lessons delete: expected allow, actual deny (row still exists via service role (returned 0))
-- super_admin orders select: expected allow, actual deny (no row / filtered by RLS)
-- super_admin orders update: expected allow, actual deny (no actual change via service role (returned 0))
-- super_admin orders delete: expected allow, actual deny (row still exists via service role (returned 0))
-- super_admin order_items select: expected allow, actual deny (no row / filtered by RLS)
-- super_admin order_items update: expected allow, actual deny (no actual change via service role (returned 0))
-- super_admin order_items delete: expected allow, actual deny (row still exists via service role (returned 0))
-- super_admin coupons update: expected allow, actual deny (no actual change via service role (returned 0))
-- super_admin coupons delete: expected allow, actual deny (row still exists via service role (returned 0))

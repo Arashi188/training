@@ -1,5 +1,6 @@
-import { courseMetadataDefaults } from '../../lib/courses/mapping'
+﻿import { courseMetadataDefaults } from '../../lib/courses/mapping'
 import type { Course } from '../../types'
+import { credentialTypeLabel } from '../../types'
 
 export type CatalogFilters = {
   q: string
@@ -31,8 +32,7 @@ export function filterCourses(courses: Course[], f: CatalogFilters): Course[] {
     if (f.cat !== 'All' && c.category !== f.cat) return false
     if (f.level !== 'All' && c.level !== f.level) return false
     if (f.credential !== 'All') {
-      const cred = c.credentialType === 'diploma' ? 'Diploma' : 'Certificate'
-      if (cred !== f.credential) return false
+      if (credentialTypeLabel(c.credentialType) !== f.credential) return false
     }
     if (f.duration !== 'All') {
       const h = courseMetadataDefaults(c).estimatedHours

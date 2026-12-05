@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-03T19:57:14.039Z",
+  "generatedAt": "2026-12-05T19:51:32.815Z",
   "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
   "role": "lecturer_unassigned",
   "roleLimitMs": 120000,
   "requestTimeoutMs": 10000,
   "status": "complete",
-  "durationMs": 49434,
+  "durationMs": 46530,
   "resultCount": 90,
   "results": [
     {
