@@ -101,3 +101,29 @@ export async function hideCourseReview(id: string): Promise<void> {
   const { error } = await supabase.from('course_reviews').update({ is_hidden: true, reported: true }).eq('id', id)
   if (error) throw error
 }
+
+export async function listReportedCourseReviews(): Promise<CourseReview[]> {
+  if (!supabase) return []
+  const { data, error } = await supabase
+    .from('course_reviews')
+    .select('id,course_id,user_id,rating,review_text,reported,created_at')
+    .eq('is_hidden', false)
+    .eq('reported', true)
+    .order('created_at', { ascending: false })
+    .limit(100)
+  if (error) throw error
+  return (data || []) as CourseReview[]
+}
+
+export async function updateContentReportStatus(
+  id: string,
+  status: 'open' | 'reviewed' | 'resolved' | 'dismissed',
+): Promise<void> {
+  if (!supabase) throw new Error('Service not configured')
+  const patch: Record<string, unknown> = { status }
+  if (status === 'resolved' || status === 'dismissed') {
+    patch.resolved_at = new Date().toISOString()
+  }
+  const { error } = await supabase.from('content_reports').update(patch).eq('id', id)
+  if (error) throw error
+}

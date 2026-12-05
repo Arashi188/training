@@ -1831,21 +1831,36 @@ export type LearnerProgressRow = {
 
 export async function fetchLearnerProgressReport(): Promise<LearnerProgressRow[]> {
   if (!supabase) return []
-  const [{ data: profiles, error: pErr }, { data: access, error: aErr }, { data: courses, error: cErr }, { data: certs, error: certErr }, { data: progress, error: progErr }, { data: attempts, error: attErr }] = await Promise.all([
+  const [
+    { data: profiles, error: pErr },
+    { data: access, error: aErr },
+    { data: courses, error: cErr },
+    { data: dbLessons, error: lErr },
+    { data: certs, error: certErr },
+    { data: progress, error: progErr },
+    { data: attempts, error: attErr },
+  ] = await Promise.all([
     supabase.from('profiles').select('id, full_name, email').eq('role', 'student').limit(500),
     supabase.from('course_access').select('user_id, course_id, created_at').limit(2000),
     supabase.from('courses').select('id, external_id, slug, title, credential_type').limit(500),
+    supabase.from('lessons').select('id, course_id, external_id, blocks').limit(5000),
     supabase.from('certificates').select('user_id, course_id, status').eq('status', 'valid').limit(2000),
     supabase.from('lesson_progress').select('user_id, course_id, lesson_id, completed, updated_at').eq('completed', true).limit(5000),
     supabase.from('quiz_attempts').select('user_id, quiz_id, correct, checked, updated_at').eq('checked', true).limit(5000),
   ])
-  if (pErr) throw pErr; if (aErr) throw aErr; if (cErr) throw cErr; if (certErr) throw certErr; if (progErr) throw progErr; if (attErr) throw attErr
+  if (pErr) throw pErr; if (aErr) throw aErr; if (cErr) throw cErr; if (lErr) throw lErr; if (certErr) throw certErr; if (progErr) throw progErr; if (attErr) throw attErr
 
   const profileById = new Map((profiles || []).map((p: any) => [p.id, p]))
   const courseById = new Map((courses || []).map((c: any) => [c.id, c]))
   const certSet = new Set((certs || []).map((c: any) => `${c.user_id}:${c.course_id}`))
+  const serverLessonsByCourseId = new Map<string, any[]>()
+  for (const l of (dbLessons || []) as any[]) {
+    const arr = serverLessonsByCourseId.get(l.course_id) || []
+    arr.push({ id: l.external_id || l.id, blocks: Array.isArray(l.blocks) ? l.blocks : [] })
+    serverLessonsByCourseId.set(l.course_id, arr)
+  }
 
-  // Build course lesson counts and quiz ids from catalog if available locally; fallback to progress-based approximation.
+  // Fallback to static catalog only if a legacy course has no server lessons yet.
   let catalog: any[] = []
   try { const mod = await import('../../data/courses'); catalog = (mod.courses || []) as any[] } catch { /* ignore */ }
   const catalogByKey = new Map<string, any>()
@@ -1857,7 +1872,8 @@ export async function fetchLearnerProgressReport(): Promise<LearnerProgressRow[]
     const course = courseById.get(a.course_id)
     if (!profile || !course) continue
     const cat = catalogByKey.get(course.external_id) || catalogByKey.get(course.slug)
-    const lessons = cat ? cat.chapters.flatMap((ch: any) => ch.lessons || []) : []
+    const serverLessons = serverLessonsByCourseId.get(course.id) || []
+    const lessons = serverLessons.length ? serverLessons : (cat ? cat.chapters.flatMap((ch: any) => ch.lessons || []) : [])
     const totalLessons = lessons.length
     const lessonIds = new Set(lessons.map((l: any) => l.id))
     const courseProgress = (progress || []).filter((p: any) => p.user_id === a.user_id && p.course_id === a.course_id && (lessonIds.size === 0 || lessonIds.has(p.lesson_id)))

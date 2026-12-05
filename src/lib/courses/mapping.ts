@@ -66,16 +66,35 @@ export type CourseWithServerMeta = Course & {
   _server?: ServerCourseMeta
 }
 
+export const COURSE_CATEGORIES = [
+  'Comparative Interfaith Ethics',
+  'Christianity',
+  'Islam',
+  'Judaism',
+  'Hinduism',
+  'Buddhism',
+  'Sikhism',
+  'African Traditional Religions',
+  'Indigenous Traditions',
+  'Comparative Studies',
+  'Biblical Studies',
+  'Pastoral Studies',
+  'Theological Studies',
+  'Christian Education',
+  'Mission Studies',
+  'Religious Studies',
+  'Church History',
+  'Islamic Education',
+  'African/Yoruba Traditional Education',
+] as const
+
 const CATEGORIES = new Set<string>([
-  'Biblical Studies', 'Pastoral Studies', 'Comparative Studies', 'Theological Studies',
-  'Christian Education', 'Mission Studies', 'Religious Studies', 'Church History',
-  'Islamic Education', 'African/Yoruba Traditional Education',
+  ...COURSE_CATEGORIES,
   'Programming', 'Business', 'Design', 'Productivity',
-  'Christianity', 'Islam', 'Judaism', 'Hinduism', 'Buddhism', 'Sikhism',
-  'African Traditional Religions', 'Indigenous Traditions', 'Comparative Interfaith Ethics',
 ])
 
-const LEVELS = new Set<string>(['Beginner', 'Intermediate', 'Advanced'])
+export const COURSE_LEVELS = ['Beginner', 'Intermediate', 'Advanced'] as const
+const LEVELS = new Set<string>(COURSE_LEVELS)
 
 /** Sensible syllabus defaults used when a course has not been edited yet. */
 export function courseMetadataDefaults(course: Pick<Course, 'outcomes' | 'objectives' | 'prerequisites' | 'estimatedHours'>) {
