@@ -81,3 +81,8 @@
 - Expanded `courses.credential_type` CHECK constraint to allow `certificate|diploma|bachelors_track|masters_track|phd_track` (migration 020 + setup.sql mirror). No existing rows modified.
 - New tiers are product/UI labels for self-paced interfaith study credential tracks, explicitly **not** formal accredited university degrees; UI copy must state this.
 - Normalization defaults unknown/legacy values to `certificate` for backward compatibility.
+
+## 2026-12-05 - Fast admin course creation (additive, no secrets)
+- Course creation for non-technical admins uses deterministic client-side parsing/generation by default (PDF text extraction client-side; no provider keys in client).
+- Any optional AI structuring must go through server-side Supabase Edge Function gated to `super_admin`/`content_editor`; server key only (`GEMINI_API_KEY` env on server), never `VITE_*`. Client must fall back deterministically when unavailable.
+- Imported/pasted/duplicated courses always start as editable Drafts with 80% pass mark for credential-enabled tracks.

@@ -220,3 +220,13 @@
 - **Gates (2026-12-05):** `npx tsc --noEmit` exit 0; `npm test -- --run` 36 files / 192 tests passed; `npm run build` exit 0; `npm run secrets:scan -- --dist` OK.
 - **RLS/matrix:** existing `scripts/rls-matrix.mjs` run started during this task; no schema/RLS policy changes were made by migration 020 (constraint-only). Migration 020 is additive and does not touch H6 suspect records, `approved_at`, or provider keys/evals.
 - **Notes:** User-requested `consult_gemini` milestone review was not executable because no `consult_gemini` tool/CLI was exposed in this session; migration SQL is recorded in-repo for review. No push to `main`/production.
+
+## Admin fast course creation (2026-12-05, branch `feature/course-cms`)
+- **Goal:** make course creation dramatically easier for non-technical admins in `/admin/courses`.
+- **Implemented (no DB schema/RLS/RPC changes):**
+  - **Import from PDF / Document wizard:** upload `.pdf/.docx/.md/.txt`, choose tradition/study pathway/credential track/level, extract text client-side (PDF via `pdfjs-dist`, DOCX/XML text extraction, MD/TXT direct), then auto-build an editable **Draft** with summary/outcomes, modules→lessons, reading paragraphs, key takeaway callouts, and starter MCQ quizzes (80% pass mark / credential-enabled).
+  - **Paste syllabus / notes quick-builder:** one-box paste -> one-click draft generation (same deterministic structure + quiz starters).
+  - **Duplicate course action:** one-click Duplicate on existing courses clones metadata/modules/lessons/quiz settings into a new Draft.
+- **Safety:** no external AI/provider key in client bundle (`VITE_*` not used). Optional server-side structuring path added as Supabase Edge Function `supabase/functions/structure-course-import` (gated to `super_admin`/`content_editor`; uses server `GEMINI_API_KEY` only if configured; returns 501 otherwise). Client falls back to built-in deterministic parser/generator so import works without external AI key.
+- **Tests/Gates:** added `src/lib/admin/courseImport.test.ts` (parsing/quiz/duplication). `npx tsc --noEmit` exit 0; `npm test -- --run` 37 files / 196 tests passed; `npm run build` exit 0; `npm run secrets:scan -- --dist` OK.
+- **Notes:** `consult_gemini` review/sign-off requested but no consult_gemini tool/CLI was exposed in this session; design kept conservative and within guardrails. No push to `main`/production.

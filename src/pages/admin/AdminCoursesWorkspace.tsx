@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Eye, Layers, PlusCircle, Send, Sparkles } from 'lucide-react'
+import { Copy, Eye, FileUp, Layers, PlusCircle, Send, Sparkles, Wand2 } from 'lucide-react'
 import {
   useAdminCourses,
   useCourseStudioMeta,
@@ -14,6 +14,11 @@ import { resolvePipelineStage, type PipelineStage } from '../../lib/api/courseWo
 import { Badge, Btn, Card, Empty, Input, Loading, PageTitle, Select } from './adminUi'
 import { CourseStudio, PipelineBadge, createBlankCourse, type CourseWithStudio } from './CourseStudio'
 import { CREDENTIAL_TYPE_LABELS, credentialTypeLabel, normalizeCredentialType } from '../../types'
+import { COURSE_CATEGORIES, COURSE_LEVELS } from '../../lib/courses/mapping'
+import type { CredentialType, Level } from '../../types'
+import { buildCourseFromImport, duplicateCourseDraft } from '../../lib/admin/courseImport'
+import { extractTextFromImportFile } from '../../lib/admin/importExtract'
+import { tryServerStructureImport } from '../../lib/admin/courseImportServer'
 
 export default function AdminCoursesWorkspace() {
   const [params, setParams] = useSearchParams()
@@ -32,6 +37,18 @@ export default function AdminCoursesWorkspace() {
   const [studioCourse, setStudioCourse] = useState<CourseWithStudio | null>(null)
   const [studioAiOpen, setStudioAiOpen] = useState(false)
   const [error, setError] = useState('')
+
+  const [quickMode, setQuickMode] = useState<'import' | 'paste'>('import')
+  const [quickTitle, setQuickTitle] = useState('')
+  const [quickTradition, setQuickTradition] = useState<string>(COURSE_CATEGORIES[0])
+  const [quickPathway, setQuickPathway] = useState('')
+  const [quickCredential, setQuickCredential] = useState<CredentialType>('certificate')
+  const [quickLevel, setQuickLevel] = useState<Level>('Beginner')
+  const [quickText, setQuickText] = useState('')
+  const [quickFileName, setQuickFileName] = useState('')
+  const [quickBusy, setQuickBusy] = useState(false)
+  const [quickMsg, setQuickMsg] = useState('')
+  const quickFileRef = useRef<HTMLInputElement | null>(null)
 
   useEffect(() => {
     if (params.get('new') === '1') {
@@ -70,6 +87,86 @@ export default function AdminCoursesWorkspace() {
     const firstLesson = c?.chapters?.[0]?.lessons?.[0]?.id
     const url = firstLesson ? `/learn/${c.slug}/${firstLesson}` : `/courses/${c.slug}`
     window.open(url, '_blank', 'noopener,noreferrer')
+  }
+
+  const openDraft = (course: CourseWithStudio) => {
+    setStudioAiOpen(false)
+    setStudioCourse({ ...course, isPublished: false })
+  }
+
+  const handleDuplicate = (course: CourseWithStudio) => {
+    const copy = duplicateCourseDraft(course)
+    setQuickMsg(`Duplicated "${course.title}" into a new draft. Review and save when ready.`)
+    openDraft(copy)
+  }
+
+  const buildDraftFromSource = async (source: { title?: string; text: string; sourceName?: string }) => {
+    const input = {
+      title: source.title || quickTitle || undefined,
+      text: source.text,
+      sourceName: source.sourceName,
+      tradition: quickTradition as any,
+      studyPathway: quickPathway,
+      credentialType: quickCredential,
+      level: quickLevel,
+    }
+    const server = await tryServerStructureImport(input)
+    let draft = buildCourseFromImport(input)
+    if (server && typeof server === 'object') {
+      if (server.title) draft.title = String(server.title).slice(0, 140)
+      if (server.description) draft.description = String(server.description).slice(0, 500)
+      if (Array.isArray(server.outcomes) && server.outcomes.length) draft.outcomes = server.outcomes.filter(Boolean).slice(0, 8).map(String)
+      // If server provided modules, rebuild simple structure deterministically from their text
+      if (Array.isArray(server.modules) && server.modules.length) {
+        const structuredText = server.modules.map((m: any, mi: number) => {
+          const lessons = Array.isArray(m?.lessons) ? m.lessons : []
+          return [`Module ${mi + 1}: ${String(m?.title || `Module ${mi + 1}`)}`, ...lessons.flatMap((l: any, li: number) => [`Lesson ${mi + 1}.${li + 1}: ${String(l?.title || `Lesson ${li + 1}`)}`, ...(Array.isArray(l?.paragraphs) ? l.paragraphs : []), ...(Array.isArray(l?.takeaways) ? l.takeaways.map((t: string) => `- ${t}`) : [])])].join('\n')
+        }).join('\n\n')
+        draft = buildCourseFromImport({ ...input, title: draft.title, text: structuredText || input.text })
+        if (server.description) draft.description = String(server.description).slice(0, 500)
+        if (Array.isArray(server.outcomes) && server.outcomes.length) draft.outcomes = server.outcomes.filter(Boolean).slice(0, 8).map(String)
+      }
+    }
+    if (!draft.certificatePassMark || draft.certificatePassMark < 80) draft.certificatePassMark = 80
+    draft.certificateEnabled = true
+    draft.isPublished = false
+    return draft
+  }
+
+  const handleImportFile = async (file: File | null) => {
+    if (!file) return
+    setError('')
+    setQuickMsg('')
+    setQuickBusy(true)
+    try {
+      const text = await extractTextFromImportFile(file)
+      if (!text.trim()) throw new Error('No readable text was found in that file. Try PDF, DOCX, TXT, or MD with selectable text.')
+      setQuickFileName(file.name)
+      const draft = await buildDraftFromSource({ title: quickTitle || file.name.replace(/\.[^.]+$/, ''), text, sourceName: file.name })
+      setQuickMsg(`Draft created from "${file.name}". Review the modules, lessons, and quizzes before publishing.`)
+      openDraft(draft)
+    } catch (e: any) {
+      setError(e?.message || 'Could not import file.')
+    } finally {
+      setQuickBusy(false)
+      if (quickFileRef.current) quickFileRef.current.value = ''
+    }
+  }
+
+  const handlePasteBuild = async () => {
+    setError('')
+    setQuickMsg('')
+    if (!quickText.trim()) { setError('Paste syllabus notes or source text first.'); return }
+    setQuickBusy(true)
+    try {
+      const draft = await buildDraftFromSource({ title: quickTitle || 'Pasted Course Draft', text: quickText, sourceName: 'pasted-notes.txt' })
+      setQuickMsg('Draft created from pasted notes. Review and edit before publishing.')
+      openDraft(draft)
+    } catch (e: any) {
+      setError(e?.message || 'Could not build course from notes.')
+    } finally {
+      setQuickBusy(false)
+    }
   }
 
   const handleSaveDraft = async (
@@ -159,6 +256,43 @@ export default function AdminCoursesWorkspace() {
         </div>
       )}
 
+      <Card title="Quick Create (No manual block building required)">
+        <p className="text-sm text-[var(--muted)] mb-4">
+          Create a draft course in one step. Import a file or paste notes, then review/edit the generated draft before publishing. Credential tracks are self-paced interfaith study tracks (not formal accredited university degrees).
+        </p>
+        <div className="flex flex-wrap gap-2 mb-4">
+          <button type="button" onClick={() => setQuickMode('import')} className={`h-9 px-3 rounded-lg border text-sm ${quickMode === 'import' ? 'bg-[var(--ink)] text-white border-[var(--ink)]' : 'border-[var(--border)]'}`}>Import from PDF / Document</button>
+          <button type="button" onClick={() => setQuickMode('paste')} className={`h-9 px-3 rounded-lg border text-sm ${quickMode === 'paste' ? 'bg-[var(--ink)] text-white border-[var(--ink)]' : 'border-[var(--border)]'}`}>Paste syllabus / notes</button>
+        </div>
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5 mb-3">
+          <label className="block"><span className="block text-xs font-medium text-[var(--muted)] mb-1">Course title (optional)</span><Input value={quickTitle} onChange={e => setQuickTitle(e.target.value)} placeholder="e.g. Foundations of Interfaith Dialogue" /></label>
+          <label className="block"><span className="block text-xs font-medium text-[var(--muted)] mb-1">Religious tradition</span><Select value={quickTradition} onChange={e => setQuickTradition(e.target.value)}>{COURSE_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}</Select></label>
+          <label className="block"><span className="block text-xs font-medium text-[var(--muted)] mb-1">Study pathway</span><Input value={quickPathway} onChange={e => setQuickPathway(e.target.value)} placeholder="Optional pathway" /></label>
+          <label className="block"><span className="block text-xs font-medium text-[var(--muted)] mb-1">Credential track</span><Select value={quickCredential} onChange={e => setQuickCredential(e.target.value as CredentialType)}>{(Object.keys(CREDENTIAL_TYPE_LABELS) as CredentialType[]).map(k => <option key={k} value={k}>{CREDENTIAL_TYPE_LABELS[k]}</option>)}</Select></label>
+          <label className="block"><span className="block text-xs font-medium text-[var(--muted)] mb-1">Level</span><Select value={quickLevel} onChange={e => setQuickLevel(e.target.value as Level)}>{COURSE_LEVELS.map(l => <option key={l} value={l}>{l}</option>)}</Select></label>
+        </div>
+
+        {quickMode === 'import' ? (
+          <div className="rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface-2)] p-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <input ref={quickFileRef} type="file" accept=".pdf,.docx,.md,.txt,.markdown" className="hidden" onChange={e => void handleImportFile(e.target.files?.[0] || null)} />
+              <Btn onClick={() => quickFileRef.current?.click()} disabled={quickBusy}><FileUp size={15} /> {quickBusy ? 'Building draft...' : 'Upload PDF / DOCX / MD / TXT'}</Btn>
+              <span className="text-sm text-[var(--muted)]">{quickFileName || 'No file selected yet.'}</span>
+            </div>
+            <p className="text-xs text-[var(--muted)] mt-2">The importer extracts text on your device, builds modules/lessons/key takeaways/quiz starters automatically, and saves nothing until you review and save the draft. If server AI structuring is unavailable, a built-in deterministic parser is used.</p>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <label className="block"><span className="block text-xs font-medium text-[var(--muted)] mb-1">Paste syllabus or notes</span><textarea value={quickText} onChange={e => setQuickText(e.target.value)} rows={8} className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3 text-sm" placeholder={"Paste an outline, lesson notes, or syllabus here...\n\nModule 1: Foundations\nLesson 1: ...\n- key point\n\nModule 2: ..."} /></label>
+            <div className="flex items-center gap-3">
+              <Btn onClick={() => void handlePasteBuild()} disabled={quickBusy}><Wand2 size={15} /> {quickBusy ? 'Building draft...' : 'Create draft from notes'}</Btn>
+              <span className="text-xs text-[var(--muted)]">Creates an editable draft with modules, lessons, takeaways, and 80% quiz starters.</span>
+            </div>
+          </div>
+        )}
+        {quickMsg && <p className="mt-3 text-sm text-emerald-700">{quickMsg}</p>}
+      </Card>
+
       <Card
         title="Course Catalog Manager"
         actions={coursesQ.isError ? <Btn variant="ghost" onClick={() => void coursesQ.refetch()}>Retry</Btn> : undefined}
@@ -238,6 +372,9 @@ export default function AdminCoursesWorkspace() {
                           </Btn>
                           <Btn variant="ghost" onClick={() => preview(c)}>
                             <Eye size={14} /> Preview
+                          </Btn>
+                          <Btn variant="ghost" onClick={() => handleDuplicate(c)}>
+                            <Copy size={14} /> Duplicate
                           </Btn>
                           {stage === 'draft' && (
                             <Btn
