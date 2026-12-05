@@ -13,6 +13,7 @@ import {
 import { resolvePipelineStage, type PipelineStage } from '../../lib/api/courseWorkflow'
 import { Badge, Btn, Card, Empty, Input, Loading, PageTitle, Select } from './adminUi'
 import { CourseStudio, PipelineBadge, createBlankCourse, type CourseWithStudio } from './CourseStudio'
+import { CREDENTIAL_TYPE_LABELS, credentialTypeLabel, normalizeCredentialType } from '../../types'
 
 export default function AdminCoursesWorkspace() {
   const [params, setParams] = useSearchParams()
@@ -53,7 +54,7 @@ export default function AdminCoursesWorkspace() {
         const hay = `${c.title} ${c.slug} ${c.category} ${pathway} ${c.description || ''}`.toLowerCase()
         if (q && !hay.includes(q.toLowerCase())) return false
         if (tradition !== 'all' && c.category !== tradition) return false
-        if (cred !== 'all' && (c.credentialType || 'certificate') !== cred) return false
+        if (cred !== 'all' && normalizeCredentialType(c.credentialType) !== cred) return false
         if (statusFilter !== 'all' && stage !== statusFilter) return false
         return true
       }),
@@ -165,9 +166,10 @@ export default function AdminCoursesWorkspace() {
         <div className="grid gap-2 md:grid-cols-5 mb-3">
           <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Search title, pathway, or slug" className="md:col-span-2" />
           <Select value={cred} onChange={e => setCred(e.target.value)}>
-            <option value="all">All credentials</option>
-            <option value="certificate">Certificate</option>
-            <option value="diploma">Diploma</option>
+            <option value="all">All credential tracks</option>
+            {(Object.entries(CREDENTIAL_TYPE_LABELS) as [string, string][]).map(([value, label]) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
           </Select>
           <Select value={tradition} onChange={e => setTradition(e.target.value)}>
             <option value="all">All traditions</option>
@@ -218,7 +220,7 @@ export default function AdminCoursesWorkspace() {
                         {modCount} mod · {quizCount} quiz
                       </td>
                       <td className="py-3 pr-2">
-                        <Badge tone="slate">{c.credentialType === 'diploma' ? 'Diploma' : 'Certificate'}</Badge>
+                        <Badge tone="slate">{credentialTypeLabel(c.credentialType)}</Badge>
                       </td>
                       <td className="py-3 pr-2">
                         <PipelineBadge stage={stage} />

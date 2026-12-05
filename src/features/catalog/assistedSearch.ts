@@ -1,12 +1,20 @@
-import type { Course } from '../../types'
+﻿import type { Course } from '../../types'
+import { credentialTypeLabel, normalizeCredentialType } from '../../types'
 import { courseMetadataDefaults } from '../../lib/courses/mapping'
 import { STUDY_PATHWAYS, type CatalogFilters } from './filters'
+
+const CREDENTIAL_TERMS: { term: RegExp; value: string }[] = [
+  { term: /(phd|doctor)/, value: 'PhD Track' },
+  { term: /(master)/, value: "Master's Track" },
+  { term: /(bachelor)/, value: "Bachelor's Track" },
+  { term: /(diploma)/, value: 'Diploma' },
+  { term: /(certificate)/, value: 'Certificate' },
+]
 
 export function suggestCatalogFilters(prompt: string): Partial<CatalogFilters> {
   const q = prompt.toLowerCase()
   const next: Partial<CatalogFilters> = {}
-  if (/(diploma)/.test(q)) next.credential = 'Diploma'
-  if (/(certificate)/.test(q) && !next.credential) next.credential = 'Certificate'
+  for (const c of CREDENTIAL_TERMS) { if (c.term.test(q)) { next.credential = c.value; break } }
   if (/(beginner|intro|foundation|start)/.test(q)) next.level = 'Beginner'
   if (/(intermediate)/.test(q)) next.level = 'Intermediate'
   if (/(advanced)/.test(q)) next.level = 'Advanced'
@@ -30,11 +38,15 @@ export function rankCoursesByPrompt(courses: Course[], prompt: string): Course[]
   const terms = prompt.toLowerCase().split(/[^a-z0-9]+/).filter(t => t.length > 2)
   if (!terms.length) return courses
   const scored = courses.map(c => {
-    const hay = `${c.title} ${c.subtitle} ${c.description || ''} ${c.category} ${c.level} ${c.credentialType || ''} ${(c.tags || []).join(' ')} ${(c.outcomes || []).join(' ')}`.toLowerCase()
+    const hay = `${c.title} ${c.subtitle} ${c.description || ''} ${c.category} ${c.level} ${credentialTypeLabel(c.credentialType)} ${(c.tags || []).join(' ')} ${(c.outcomes || []).join(' ')}`.toLowerCase()
     let score = 0
     for (const t of terms) if (hay.includes(t)) score += 2
-    if (/(certificate)/.test(prompt.toLowerCase()) && (c.credentialType || 'certificate') === 'certificate') score += 2
-    if (/(diploma)/.test(prompt.toLowerCase()) && c.credentialType === 'diploma') score += 2
+    const cred = normalizeCredentialType(c.credentialType)
+    if (/(certificate)/.test(prompt.toLowerCase()) && cred === 'certificate') score += 2
+    if (/(diploma)/.test(prompt.toLowerCase()) && cred === 'diploma') score += 2
+    if (/(bachelor)/.test(prompt.toLowerCase()) && cred === 'bachelors_track') score += 2
+    if (/(master)/.test(prompt.toLowerCase()) && cred === 'masters_track') score += 2
+    if (/(phd|doctor)/.test(prompt.toLowerCase()) && cred === 'phd_track') score += 2
     const hours = courseMetadataDefaults(c).estimatedHours
     if (/(short|under 2)/.test(prompt.toLowerCase()) && hours < 2) score += 1
     return { c, score }

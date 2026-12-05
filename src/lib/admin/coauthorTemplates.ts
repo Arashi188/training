@@ -1,4 +1,5 @@
 import type { Block, CredentialType, Level } from '../../types'
+import { normalizeCredentialType, credentialTypeLabel } from '../../types'
 
 export type CoauthorSource = 'live_ai' | 'template_fallback'
 
@@ -136,24 +137,25 @@ export function generateTemplateOutline(input: OutlineInput): OutlineResult {
   const topic = cleanText(input.topic, 'Interfaith Ethics and Pluralism')
   const traditions = cleanText(input.traditions, 'Christianity, Islam, and African Traditional Religion')
   const level: Level = input.level === 'Intermediate' || input.level === 'Advanced' ? input.level : 'Beginner'
-  const credentialType: CredentialType = input.credentialType === 'diploma' ? 'diploma' : 'certificate'
-  const count = Math.min(5, Math.max(2, Number(input.moduleCount) || (credentialType === 'diploma' ? 4 : 3)))
+  const credentialType: CredentialType = normalizeCredentialType(input.credentialType)
+  const expanded = credentialType !== 'certificate'
+  const count = Math.min(5, Math.max(2, Number(input.moduleCount) || (expanded ? 4 : 3)))
   const { category, studyPathway } = inferCategoryAndPathway(traditions)
 
   const title =
-    credentialType === 'diploma'
+    expanded
       ? `${topic}: Comparative Study (${traditions})`
       : `Foundations of ${topic}`
   const subtitle = `Explore ${topic.toLowerCase()} across ${traditions} in a respectful, non-confessional ${level.toLowerCase()} study track.`
   const description = [
-    `This ${level.toLowerCase()}-level ${credentialType} course examines ${topic} across ${traditions}.`,
+    `This ${level.toLowerCase()}-level ${credentialTypeLabel(credentialType).toLowerCase()} track examines ${topic} across ${traditions}.`,
     `Learners study primary concepts, historical settings, and lived community practices without sectarian bias, building practical literacy for dialogue, civic cooperation, and ethical reflection.`,
-    `Credential assessments require an 80% pass mark across module knowledge checks.`,
+    `This is a self-paced interfaith study credential track, not a formal accredited university degree. Credential assessments require an 80% pass mark across module knowledge checks.`,
   ].join(' ')
 
-  const estimatedHours = credentialType === 'diploma' ? count * 2 : Math.max(2, count * 1.5)
+  const estimatedHours = expanded ? count * 2 : Math.max(2, count * 1.5)
   const estimatedDuration =
-    credentialType === 'diploma' ? `${estimatedHours}-${estimatedHours + 2} hours` : `${estimatedHours} hours`
+    expanded ? `${estimatedHours}-${estimatedHours + 2} hours` : `${estimatedHours} hours`
 
   const outcomes = [
     `Explain core concepts and key terminology of ${topic} in ${traditions}.`,

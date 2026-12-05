@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-03T19:58:52.808Z",
+  "generatedAt": "2026-12-05T19:53:04.055Z",
   "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
   "role": "admissions",
   "roleLimitMs": 120000,
   "requestTimeoutMs": 10000,
   "status": "complete",
-  "durationMs": 49311,
+  "durationMs": 44955,
   "resultCount": 90,
   "results": [
     {

@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-03T19:54:46.628Z",
+  "generatedAt": "2026-12-05T19:49:16.417Z",
   "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
   "role": "student_linked",
   "roleLimitMs": 120000,
   "requestTimeoutMs": 10000,
   "status": "complete",
-  "durationMs": 49698,
+  "durationMs": 46980,
   "resultCount": 90,
   "results": [
     {

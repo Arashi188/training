@@ -24,7 +24,33 @@ export type Category =
   | 'Comparative Interfaith Ethics'
 
 export type Level = 'Beginner' | 'Intermediate' | 'Advanced'
-export type CredentialType = 'certificate' | 'diploma'
+export type CredentialType = 'certificate' | 'diploma' | 'bachelors_track' | 'masters_track' | 'phd_track'
+
+export const CREDENTIAL_TYPE_LABELS: Record<CredentialType, string> = {
+  certificate: 'Certificate',
+  diploma: 'Diploma',
+  bachelors_track: "Bachelor's Track",
+  masters_track: "Master's Track",
+  phd_track: 'PhD Track',
+}
+
+export const CREDENTIAL_TYPE_DESCRIPTIONS: Record<CredentialType, string> = {
+  certificate: 'Self-paced interfaith study certificate track.',
+  diploma: 'Self-paced interfaith study diploma track.',
+  bachelors_track: "Self-paced interfaith study bachelor's-level track (not a formal accredited university degree).",
+  masters_track: "Self-paced interfaith study master's-level track (not a formal accredited university degree).",
+  phd_track: 'Self-paced interfaith study PhD-level track (not a formal accredited university degree).',
+}
+
+export function normalizeCredentialType(value: unknown): CredentialType {
+  return value === 'diploma' || value === 'bachelors_track' || value === 'masters_track' || value === 'phd_track'
+    ? value
+    : 'certificate'
+}
+
+export function credentialTypeLabel(value: unknown): string {
+  return CREDENTIAL_TYPE_LABELS[normalizeCredentialType(value)]
+}
 
 export type QuizOption = { id: string; text: string }
 export type Quiz = {

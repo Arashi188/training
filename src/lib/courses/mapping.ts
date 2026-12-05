@@ -1,4 +1,5 @@
 import type { Block, Chapter, Course, Lesson } from '../../types'
+import { normalizeCredentialType } from '../../types'
 
 export type DbCourseRow = {
   id: string
@@ -144,7 +145,7 @@ export function toDbCourse(course: Course, actorId?: string | null): Record<stri
     estimated_hours: Number.isFinite(course.estimatedHours) ? Math.max(0, Number(course.estimatedHours)) : null,
     certificate_enabled: course.certificateEnabled === true,
     certificate_pass_mark: Math.min(100, Math.max(0, Number(course.certificatePassMark ?? 80) || 80)),
-    credential_type: course.credentialType === 'diploma' ? 'diploma' : 'certificate',
+    credential_type: normalizeCredentialType(course.credentialType),
     is_published: status === 'published',
     status,
     popularity: Number.isFinite(course.popularity) ? Math.round(course.popularity) : 0,
@@ -235,7 +236,7 @@ export function fromDbCourse(
     estimatedHours: fallback.estimatedHours,
     certificateEnabled: row.certificate_enabled === true,
     certificatePassMark: Number.isFinite(Number(row.certificate_pass_mark)) ? Number(row.certificate_pass_mark) : 70,
-    credentialType: row.credential_type === 'diploma' ? 'diploma' : 'certificate',
+    credentialType: normalizeCredentialType(row.credential_type),
     chapters: mappedChapters,
     createdAt: row.created_at || new Date().toISOString(),
     popularity: Number(row.popularity || 0),
@@ -327,7 +328,7 @@ export function coursesFromLocalStoreSnapshot(input: {
         ...meta,
         certificateEnabled: merged.certificateEnabled === true,
         certificatePassMark: merged.certificatePassMark ?? 80,
-        credentialType: merged.credentialType === 'diploma' ? 'diploma' : 'certificate',
+        credentialType: normalizeCredentialType(merged.credentialType),
       }
     })
 }
