@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-11-26T23:14:53.939Z",
+  "generatedAt": "2026-12-03T20:00:30.993Z",
   "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
   "role": "content_editor",
   "roleLimitMs": 120000,
   "requestTimeoutMs": 10000,
   "status": "complete",
-  "durationMs": 48831,
+  "durationMs": 48735,
   "resultCount": 90,
   "results": [
     {
@@ -490,193 +490,49 @@
       "table": "pronunciations",
       "op": "insert",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row verified via service role"
-    },
-    {
-      "role": "content_editor",
-      "table": "pronunciations",
-      "op": "update",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
-    },
-    {
-      "role": "content_editor",
-      "table": "pronunciations",
-      "op": "delete",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
-    },
-    {
-      "role": "content_editor",
-      "table": "lesson_versions",
-      "op": "select",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
-    },
-    {
-      "role": "content_editor",
-      "table": "lesson_versions",
-      "op": "insert",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row verified via service role"
-    },
-    {
-      "role": "content_editor",
-      "table": "lesson_versions",
-      "op": "update",
-      "expected": "deny",
       "actual": "deny",
-      "pass": true,
+      "pass": false,
+      "detail": "new row violates row-level security policy for table \"pronunciations\""
+    },
+    {
+      "role": "content_editor",
+      "table": "pronunciations",
+      "op": "update",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
       "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "content_editor",
+      "table": "pronunciations",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
       "table": "lesson_versions",
-      "op": "delete",
-      "expected": "deny",
+      "op": "select",
+      "expected": "allow",
       "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
-    },
-    {
-      "role": "content_editor",
-      "table": "courses",
-      "op": "select",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
-    },
-    {
-      "role": "content_editor",
-      "table": "courses",
-      "op": "insert",
-      "expected": "allow",
-      "actual": "setup_skipped",
-      "pass": null,
-      "detail": "no insert template"
-    },
-    {
-      "role": "content_editor",
-      "table": "courses",
-      "op": "update",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
-    },
-    {
-      "role": "content_editor",
-      "table": "courses",
-      "op": "delete",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
-    },
-    {
-      "role": "content_editor",
-      "table": "chapters",
-      "op": "select",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
-    },
-    {
-      "role": "content_editor",
-      "table": "chapters",
-      "op": "insert",
-      "expected": "allow",
-      "actual": "setup_skipped",
-      "pass": null,
-      "detail": "no insert template"
-    },
-    {
-      "role": "content_editor",
-      "table": "chapters",
-      "op": "update",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
-    },
-    {
-      "role": "content_editor",
-      "table": "chapters",
-      "op": "delete",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
-    },
-    {
-      "role": "content_editor",
-      "table": "lessons",
-      "op": "select",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
-    },
-    {
-      "role": "content_editor",
-      "table": "lessons",
-      "op": "insert",
-      "expected": "allow",
-      "actual": "setup_skipped",
-      "pass": null,
-      "detail": "no insert template"
-    },
-    {
-      "role": "content_editor",
-      "table": "lessons",
-      "op": "update",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
-    },
-    {
-      "role": "content_editor",
-      "table": "lessons",
-      "op": "delete",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
-    },
-    {
-      "role": "content_editor",
-      "table": "course_access",
-      "op": "select",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
+      "pass": false,
       "detail": "no row / filtered by RLS"
     },
     {
       "role": "content_editor",
-      "table": "course_access",
+      "table": "lesson_versions",
       "op": "insert",
-      "expected": "deny",
-      "actual": "setup_skipped",
-      "pass": null,
-      "detail": "no insert template"
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "new row violates row-level security policy for table \"lesson_versions\""
     },
     {
       "role": "content_editor",
-      "table": "course_access",
+      "table": "lesson_versions",
       "op": "update",
       "expected": "deny",
       "actual": "deny",
@@ -685,12 +541,156 @@
     },
     {
       "role": "content_editor",
-      "table": "course_access",
+      "table": "lesson_versions",
       "op": "delete",
       "expected": "deny",
       "actual": "deny",
       "pass": true,
       "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
+      "table": "courses",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "content_editor",
+      "table": "courses",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "content_editor",
+      "table": "courses",
+      "op": "update",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
+      "table": "courses",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
+      "table": "chapters",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "content_editor",
+      "table": "chapters",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "content_editor",
+      "table": "chapters",
+      "op": "update",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
+      "table": "chapters",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
+      "table": "lessons",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "content_editor",
+      "table": "lessons",
+      "op": "insert",
+      "expected": "allow",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "content_editor",
+      "table": "lessons",
+      "op": "update",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
+      "table": "lessons",
+      "op": "delete",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "content_editor",
+      "table": "course_access",
+      "op": "select",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
+    },
+    {
+      "role": "content_editor",
+      "table": "course_access",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
+    },
+    {
+      "role": "content_editor",
+      "table": "course_access",
+      "op": "update",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
+    },
+    {
+      "role": "content_editor",
+      "table": "course_access",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "content_editor",

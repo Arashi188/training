@@ -17,6 +17,11 @@ import { courses as staticCourses } from '../../data/courses'
 import { applyCourseEdit, catalogCourses, deleteCustomCourse, saveCustomCourse } from './courseCms'
 import { recordAudit } from '../api/admin'
 import {
+  fetchCourseStudioMeta,
+  saveCourseStudioMeta,
+  type CourseStudioMeta,
+} from '../api/courseWorkflow'
+import {
   archiveServerCourse,
   checkSlugAvailable,
   listServerCourses,
@@ -52,6 +57,7 @@ export const adminKeys = {
   awards: ['admin', 'awards'] as const,
   pronunciations: ['admin', 'pronunciations'] as const,
   courses: ['admin', 'courses'] as const,
+  courseStudioMeta: ['admin', 'course-studio-meta'] as const,
 }
 
 /** The signed-in admin's email â€” used as the audit actor. */
@@ -682,18 +688,48 @@ export function useSetCourseStatus() {
   const actor = useActor()
   return useMutation({
     mutationFn: async ({ course, status }: { course: any; status: 'draft' | 'published' | 'archived' }) => {
-      if (supabase) return setServerCourseStatus(course, status, actor)
-      applyCourseEdit(course.id, { isPublished: status === 'published' })
-      const action = status === 'published' ? 'course.publish' : status === 'archived' ? 'course.archive' : 'course.unpublish'
-      recordAudit(actor, action, 'course', course.id, `${course.title} -> ${status}`)
-      return { ...course, isPublished: status === 'published' }
+      const res = supabase
+        ? await setServerCourseStatus(course, status, actor)
+        : (() => {
+            applyCourseEdit(course.id, { isPublished: status === 'published' })
+            const action = status === 'published' ? 'course.publish' : status === 'archived' ? 'course.archive' : 'course.unpublish'
+            recordAudit(actor, action, 'course', course.id, `${course.title} -> ${status}`)
+            return { ...course, isPublished: status === 'published' }
+          })()
+      try {
+        await saveCourseStudioMeta(course.id, { inReview: false }, actor)
+      } catch {
+        // non-blocking metadata sync
+      }
+      return res
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: adminKeys.courses })
+      qc.invalidateQueries({ queryKey: adminKeys.courseStudioMeta })
       qc.invalidateQueries({ queryKey: adminKeys.dashboard })
       qc.invalidateQueries({ queryKey: adminKeys.audit })
       qc.invalidateQueries({ queryKey: ['public-courses'] })
       qc.invalidateQueries({ queryKey: ['course'] })
+    },
+  })
+}
+
+export function useCourseStudioMeta() {
+  return useQuery({
+    queryKey: adminKeys.courseStudioMeta,
+    queryFn: fetchCourseStudioMeta,
+  })
+}
+
+export function useSaveCourseStudioMeta() {
+  const qc = useQueryClient()
+  const actor = useActor()
+  return useMutation({
+    mutationFn: ({ courseId, patch, auditAction }: { courseId: string; patch: Partial<CourseStudioMeta>; auditAction?: string }) =>
+      saveCourseStudioMeta(courseId, patch, actor, auditAction),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.courseStudioMeta })
+      qc.invalidateQueries({ queryKey: adminKeys.audit })
     },
   })
 }

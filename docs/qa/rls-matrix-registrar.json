@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-11-26T23:12:20.658Z",
+  "generatedAt": "2026-12-03T19:58:03.492Z",
   "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
   "role": "registrar",
   "roleLimitMs": 120000,
   "requestTimeoutMs": 10000,
   "status": "complete",
-  "durationMs": 49050,
+  "durationMs": 49445,
   "resultCount": 90,
   "results": [
     {
@@ -193,36 +193,36 @@
       "table": "students",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "registrar",
       "table": "students",
       "op": "insert",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row verified via service role"
+      "actual": "deny",
+      "pass": false,
+      "detail": "new row violates row-level security policy for table \"students\""
     },
     {
       "role": "registrar",
       "table": "students",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "registrar",
       "table": "students",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "registrar",
@@ -553,121 +553,13 @@
       "table": "courses",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
-    },
-    {
-      "role": "registrar",
-      "table": "courses",
-      "op": "insert",
-      "expected": "deny",
-      "actual": "setup_skipped",
-      "pass": null,
-      "detail": "no insert template"
-    },
-    {
-      "role": "registrar",
-      "table": "courses",
-      "op": "update",
-      "expected": "deny",
       "actual": "deny",
-      "pass": true,
-      "detail": "no actual change via service role (returned 0)"
-    },
-    {
-      "role": "registrar",
-      "table": "courses",
-      "op": "delete",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
-    },
-    {
-      "role": "registrar",
-      "table": "chapters",
-      "op": "select",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
-    },
-    {
-      "role": "registrar",
-      "table": "chapters",
-      "op": "insert",
-      "expected": "deny",
-      "actual": "setup_skipped",
-      "pass": null,
-      "detail": "no insert template"
-    },
-    {
-      "role": "registrar",
-      "table": "chapters",
-      "op": "update",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no actual change via service role (returned 0)"
-    },
-    {
-      "role": "registrar",
-      "table": "chapters",
-      "op": "delete",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
-    },
-    {
-      "role": "registrar",
-      "table": "lessons",
-      "op": "select",
-      "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
-    },
-    {
-      "role": "registrar",
-      "table": "lessons",
-      "op": "insert",
-      "expected": "deny",
-      "actual": "setup_skipped",
-      "pass": null,
-      "detail": "no insert template"
-    },
-    {
-      "role": "registrar",
-      "table": "lessons",
-      "op": "update",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no actual change via service role (returned 0)"
-    },
-    {
-      "role": "registrar",
-      "table": "lessons",
-      "op": "delete",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
-    },
-    {
-      "role": "registrar",
-      "table": "course_access",
-      "op": "select",
-      "expected": "deny",
-      "actual": "deny",
-      "pass": true,
+      "pass": false,
       "detail": "no row / filtered by RLS"
     },
     {
       "role": "registrar",
-      "table": "course_access",
+      "table": "courses",
       "op": "insert",
       "expected": "deny",
       "actual": "setup_skipped",
@@ -676,7 +568,7 @@
     },
     {
       "role": "registrar",
-      "table": "course_access",
+      "table": "courses",
       "op": "update",
       "expected": "deny",
       "actual": "deny",
@@ -685,12 +577,120 @@
     },
     {
       "role": "registrar",
-      "table": "course_access",
+      "table": "courses",
       "op": "delete",
       "expected": "deny",
       "actual": "deny",
       "pass": true,
       "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "registrar",
+      "table": "chapters",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "registrar",
+      "table": "chapters",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "registrar",
+      "table": "chapters",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "registrar",
+      "table": "chapters",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "registrar",
+      "table": "lessons",
+      "op": "select",
+      "expected": "allow",
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
+    },
+    {
+      "role": "registrar",
+      "table": "lessons",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no insert template"
+    },
+    {
+      "role": "registrar",
+      "table": "lessons",
+      "op": "update",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "no actual change via service role (returned 0)"
+    },
+    {
+      "role": "registrar",
+      "table": "lessons",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "deny",
+      "pass": true,
+      "detail": "row still exists via service role (returned 0)"
+    },
+    {
+      "role": "registrar",
+      "table": "course_access",
+      "op": "select",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
+    },
+    {
+      "role": "registrar",
+      "table": "course_access",
+      "op": "insert",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
+    },
+    {
+      "role": "registrar",
+      "table": "course_access",
+      "op": "update",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
+    },
+    {
+      "role": "registrar",
+      "table": "course_access",
+      "op": "delete",
+      "expected": "deny",
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "registrar",

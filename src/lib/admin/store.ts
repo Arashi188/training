@@ -100,7 +100,13 @@ export type SiteSettings = {
   faq: { q: string; a: string }[]
 }
 // Admin edits applied on top of the static short-course catalogue (src/data/courses.ts)
-export type CourseEdit = Partial<Pick<Course, 'title' | 'subtitle' | 'description' | 'category' | 'level' | 'priceNGN' | 'isPublished' | 'voice_enabled' | 'objectives' | 'prerequisites' | 'estimatedHours' | 'certificateEnabled'>>
+export type CourseEdit = Partial<Pick<Course, 'title' | 'subtitle' | 'description' | 'category' | 'level' | 'priceNGN' | 'isPublished' | 'voice_enabled' | 'objectives' | 'prerequisites' | 'estimatedHours' | 'certificateEnabled' | 'certificatePassMark' | 'credentialType' | 'outcomes'>>
+export type CourseStudioMeta = {
+  studyPathway?: string
+  inReview?: boolean
+  estimatedDuration?: string
+  updatedAt?: string
+}
 export type CouponOverride = { expired?: boolean }
 
 export type PronunciationRow = {
@@ -133,6 +139,7 @@ export type AdminData = {
   scholarshipAwards: ScholarshipAwardRow[]
   courseEdits: Record<string, CourseEdit>
   customCourses: Course[]
+  courseStudioMeta?: Record<string, CourseStudioMeta>
   couponOverrides: Record<string, CouponOverride>
   pronunciations: PronunciationRow[]
   settings: SiteSettings
@@ -290,7 +297,7 @@ function seed(): AdminData {
   return {
     students, grades, announcements, news, messages, access: [], sessions, unitLecturers, attendance,
     requests, invoices, payments, ledger, holds, installments, scholarships, scholarshipAwards,
-    courseEdits: {}, customCourses: [], couponOverrides: {}, pronunciations: [], settings, audit,
+    courseEdits: {}, customCourses: [], courseStudioMeta: {}, couponOverrides: {}, pronunciations: [], settings, audit,
   }
 }
 
@@ -302,7 +309,7 @@ export function readAdmin(): AdminData {
   if (data && data.students && data.settings && data.audit) {
     // Backfill fields added after earlier seeds
     return {
-      courseEdits: {}, customCourses: [], couponOverrides: {}, pronunciations: [],
+      courseEdits: {}, customCourses: [], courseStudioMeta: {}, couponOverrides: {}, pronunciations: [],
       sessions: [], unitLecturers: [], attendance: [],
       requests: [], invoices: [], payments: [], ledger: [], holds: [],
       installments: [], scholarships: [], scholarshipAwards: [],

@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-11-26T23:14:02.053Z",
+  "generatedAt": "2026-12-03T19:59:42.256Z",
   "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
   "role": "finance",
   "roleLimitMs": 120000,
   "requestTimeoutMs": 10000,
   "status": "complete",
-  "durationMs": 48114,
+  "durationMs": 49440,
   "resultCount": 90,
   "results": [
     {
@@ -193,9 +193,9 @@
       "table": "students",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "finance",
@@ -553,9 +553,9 @@
       "table": "courses",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "finance",
@@ -589,9 +589,9 @@
       "table": "chapters",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "finance",
@@ -625,9 +625,9 @@
       "table": "lessons",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "finance",
@@ -661,9 +661,9 @@
       "table": "course_access",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "finance",
@@ -672,34 +672,34 @@
       "expected": "allow",
       "actual": "setup_skipped",
       "pass": null,
-      "detail": "no insert template"
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "finance",
       "table": "course_access",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "finance",
       "table": "course_access",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "finance",
       "table": "orders",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "finance",
@@ -715,27 +715,27 @@
       "table": "orders",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "finance",
       "table": "orders",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "finance",
       "table": "order_items",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "finance",
@@ -751,18 +751,18 @@
       "table": "order_items",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "finance",
       "table": "order_items",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "finance",
@@ -787,18 +787,18 @@
       "table": "coupons",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "finance",
       "table": "coupons",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "finance",

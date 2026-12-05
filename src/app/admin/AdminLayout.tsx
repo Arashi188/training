@@ -101,11 +101,12 @@ export function AdminLayout() {
   // explanation instead of the page.
   const currentModule = moduleForPath(loc.pathname)
   const path = loc.pathname.replace(/\/+$/, '') || '/admin'
+  const isReviewQueueRoute = path === '/admin/certificates' && new URLSearchParams(loc.search).get('tab') === 'review'
   const matchedItem = NAV_GROUPS.flatMap((g) => g.items).find(
     (item) => path === item.path || (item.path !== '/admin' && path.startsWith(item.path + '/')),
   )
-  const capabilityAllowed = !matchedItem?.capability || canDo(role, matchedItem.capability)
-  const moduleAllowed = can(role, currentModule) && capabilityAllowed
+  const capabilityAllowed = !matchedItem?.capability || canDo(role, matchedItem.capability) || (isReviewQueueRoute && canDo(role, 'canWriteContent'))
+  const moduleAllowed = (can(role, currentModule) && capabilityAllowed) || (isReviewQueueRoute && canDo(role, 'canWriteContent'))
 
   const closeMobile = () => setMobileOpen(false)
   const closeSearch = () => { setSearchOpen(false); setQuery('') }

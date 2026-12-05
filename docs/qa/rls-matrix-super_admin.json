@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-11-26T23:15:49.439Z",
+  "generatedAt": "2026-12-03T20:01:19.958Z",
   "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
   "role": "super_admin",
   "roleLimitMs": 120000,
   "requestTimeoutMs": 10000,
   "status": "complete",
-  "durationMs": 52614,
+  "durationMs": 48962,
   "resultCount": 90,
   "results": [
     {
@@ -193,81 +193,81 @@
       "table": "students",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "super_admin",
       "table": "students",
       "op": "insert",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row verified via service role"
+      "actual": "deny",
+      "pass": false,
+      "detail": "new row violates row-level security policy for table \"students\""
     },
     {
       "role": "super_admin",
       "table": "students",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "students",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "llm_providers",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "super_admin",
       "table": "llm_providers",
       "op": "insert",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row verified via service role"
+      "actual": "deny",
+      "pass": false,
+      "detail": "new row violates row-level security policy for table \"llm_providers\""
     },
     {
       "role": "super_admin",
       "table": "llm_providers",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "llm_providers",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "llm_provider_state",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "super_admin",
@@ -283,18 +283,18 @@
       "table": "llm_provider_state",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "llm_provider_state",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "super_admin",
@@ -373,9 +373,9 @@
       "table": "ai_usage",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "super_admin",
@@ -445,9 +445,9 @@
       "table": "ai_answer_cache",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "super_admin",
@@ -490,45 +490,45 @@
       "table": "pronunciations",
       "op": "insert",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row verified via service role"
+      "actual": "deny",
+      "pass": false,
+      "detail": "new row violates row-level security policy for table \"pronunciations\""
     },
     {
       "role": "super_admin",
       "table": "pronunciations",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "pronunciations",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "lesson_versions",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "super_admin",
       "table": "lesson_versions",
       "op": "insert",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row verified via service role"
+      "actual": "deny",
+      "pass": false,
+      "detail": "new row violates row-level security policy for table \"lesson_versions\""
     },
     {
       "role": "super_admin",
@@ -553,9 +553,9 @@
       "table": "courses",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "super_admin",
@@ -571,27 +571,27 @@
       "table": "courses",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "courses",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "chapters",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "super_admin",
@@ -607,27 +607,27 @@
       "table": "chapters",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "chapters",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "lessons",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "super_admin",
@@ -643,27 +643,27 @@
       "table": "lessons",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "lessons",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "course_access",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "super_admin",
@@ -672,34 +672,34 @@
       "expected": "allow",
       "actual": "setup_skipped",
       "pass": null,
-      "detail": "no insert template"
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "super_admin",
       "table": "course_access",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "super_admin",
       "table": "course_access",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "super_admin",
       "table": "orders",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "super_admin",
@@ -715,27 +715,27 @@
       "table": "orders",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "orders",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "order_items",
       "op": "select",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "row visible"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no row / filtered by RLS"
     },
     {
       "role": "super_admin",
@@ -751,18 +751,18 @@
       "table": "order_items",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "order_items",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "super_admin",
@@ -787,18 +787,18 @@
       "table": "coupons",
       "op": "update",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified changed via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "no actual change via service role (returned 0)"
     },
     {
       "role": "super_admin",
       "table": "coupons",
       "op": "delete",
       "expected": "allow",
-      "actual": "allow",
-      "pass": true,
-      "detail": "verified deleted via service role (returned 1)"
+      "actual": "deny",
+      "pass": false,
+      "detail": "row still exists via service role (returned 0)"
     },
     {
       "role": "super_admin",

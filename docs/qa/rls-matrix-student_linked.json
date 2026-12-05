@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-11-26T23:09:00.978Z",
+  "generatedAt": "2026-12-03T19:54:46.628Z",
   "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
   "role": "student_linked",
   "roleLimitMs": 120000,
   "requestTimeoutMs": 10000,
   "status": "complete",
-  "durationMs": 47423,
+  "durationMs": 49698,
   "resultCount": 90,
   "results": [
     {
@@ -661,9 +661,9 @@
       "table": "course_access",
       "op": "select",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no row / filtered by RLS"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "student_linked",
@@ -672,25 +672,25 @@
       "expected": "deny",
       "actual": "setup_skipped",
       "pass": null,
-      "detail": "no insert template"
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "student_linked",
       "table": "course_access",
       "op": "update",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no actual change via service role (returned 0)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "student_linked",
       "table": "course_access",
       "op": "delete",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
     },
     {
       "role": "student_linked",

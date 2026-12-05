@@ -40,7 +40,7 @@ function defaultQuiz(courseId: string): Quiz {
   }
 }
 
-function defaultBlock(type: Block['type'], courseId: string): Block {
+export function defaultBlock(type: Block['type'], courseId: string): Block {
   switch (type) {
     case 'heading': return { type: 'heading', level: 2, text: 'New heading' }
     case 'paragraph': return { type: 'paragraph', text: 'New paragraph text.' }
@@ -57,7 +57,7 @@ function defaultBlock(type: Block['type'], courseId: string): Block {
   }
 }
 
-function blockLabel(b: Block): string {
+export function blockLabel(b: Block): string {
   switch (b.type) {
     case 'heading': return `Heading ${b.level}`
     case 'paragraph': return 'Paragraph'
@@ -71,7 +71,7 @@ function blockLabel(b: Block): string {
   }
 }
 
-function normalizeCourse(course: Course): Course {
+export function normalizeCourse(course: Course): Course {
   const chapters = (course.chapters || []).map((ch, ci) => {
     const lessons = (ch.lessons || []).map((l, li) => {
       const blocks = (l.blocks || []).map(b => normalizeBlock(b)).filter(Boolean) as Block[]
@@ -161,7 +161,7 @@ function normalizeQuiz(q: Quiz): Quiz {
   }
 }
 
-function validateCourse(course: Course): string[] {
+export function validateCourse(course: Course): string[] {
   const errs: string[] = []
   if (!course.chapters || course.chapters.length === 0) errs.push('Add at least one chapter.')
   course.chapters?.forEach((ch, ci) => {
@@ -372,7 +372,7 @@ export function CourseContentEditor({ course, onSave, onCancel }: Props) {
   )
 }
 
-function AddBlockBar({ onAdd }: { onAdd: (type: Block['type']) => void }) {
+export function AddBlockBar({ onAdd }: { onAdd: (type: Block['type']) => void }) {
   const types: { type: Block['type']; label: string }[] = [
     { type: 'paragraph', label: 'Paragraph' },
     { type: 'heading', label: 'Heading' },
@@ -392,7 +392,7 @@ function AddBlockBar({ onAdd }: { onAdd: (type: Block['type']) => void }) {
   )
 }
 
-function BlockEditor({ block, onChange, courseId }: { block: Block; onChange: (b: Block) => void; courseId: string }) {
+export function BlockEditor({ block, onChange, courseId }: { block: Block; onChange: (b: Block) => void; courseId: string }) {
   if (block.type === 'heading') {
     return (
       <div className="grid sm:grid-cols-[140px_1fr] gap-2">
@@ -550,7 +550,7 @@ function DiagramEditor({ block, onChange }: { block: DiagramBlockType; onChange:
   )
 }
 
-function QuizEditor({ quiz, onChange, courseId }: { quiz: Quiz; onChange: (q: Quiz) => void; courseId: string }) {
+export function QuizEditor({ quiz, onChange, courseId }: { quiz: Quiz; onChange: (q: Quiz) => void; courseId: string }) {
   const setType = (type: Quiz['type']) => {
     if (type === 'truefalse') {
       const tOpt = quiz.options.find(o => /^true$/i.test(o.text)) || { id: 't', text: 'True' }
