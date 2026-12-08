@@ -139,7 +139,7 @@ export function generateTemplateOutline(input: OutlineInput): OutlineResult {
   const level: Level = input.level === 'Intermediate' || input.level === 'Advanced' ? input.level : 'Beginner'
   const credentialType: CredentialType = normalizeCredentialType(input.credentialType)
   const expanded = credentialType !== 'certificate'
-  const count = Math.min(5, Math.max(2, Number(input.moduleCount) || (expanded ? 4 : 3)))
+  const count = Math.min(10, Math.max(2, Number(input.moduleCount) || (expanded ? 4 : 3)))
   const { category, studyPathway } = inferCategoryAndPathway(traditions)
 
   const title =

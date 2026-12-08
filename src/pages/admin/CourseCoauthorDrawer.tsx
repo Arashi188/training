@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AlertTriangle, CheckCircle2, FileText, HelpCircle, ListTree, Sparkles, X } from 'lucide-react'
 import type { Block, Course, CredentialType, Level } from '../../types'
+import { CREDENTIAL_TYPE_LABELS } from '../../types'
 import {
   coauthorBiasCheck,
   coauthorDraftLesson,
@@ -17,6 +18,9 @@ import type {
 import { Badge, Btn, Field, Input, Select } from './adminUi'
 
 export type CoauthorTab = 'outline' | 'lesson' | 'quiz' | 'bias'
+
+/** Module count choices for the outline generator (raised from a 5-module cap). */
+export const MODULE_COUNT_OPTIONS = [2, 3, 4, 5, 6, 7, 8, 9, 10] as const
 
 type Props = {
   open: boolean
@@ -224,16 +228,16 @@ export function CourseCoauthorDrawer({
                 </Field>
                 <Field label="Track">
                   <Select value={credentialType} onChange={e => setCredentialType(e.target.value as CredentialType)}>
-                    <option value="certificate">Certificate</option>
-                    <option value="diploma">Diploma</option>
+                    {(Object.keys(CREDENTIAL_TYPE_LABELS) as CredentialType[]).map(key => (
+                      <option key={key} value={key}>{CREDENTIAL_TYPE_LABELS[key]}</option>
+                    ))}
                   </Select>
                 </Field>
                 <Field label="Modules">
                   <Select value={String(moduleCount)} onChange={e => setModuleCount(Number(e.target.value))}>
-                    <option value="2">2 modules</option>
-                    <option value="3">3 modules</option>
-                    <option value="4">4 modules</option>
-                    <option value="5">5 modules</option>
+                    {MODULE_COUNT_OPTIONS.map(n => (
+                      <option key={n} value={String(n)}>{n} modules</option>
+                    ))}
                   </Select>
                 </Field>
               </div>
@@ -282,6 +286,9 @@ export function CourseCoauthorDrawer({
                     <option key={ch.id} value={ch.id}>{i + 1}. {ch.title}</option>
                   ))}
                 </Select>
+                {(course.chapters?.length || 0) <= 1 && (
+                  <p className="mt-1 text-[11px] text-amber-700">Your draft has 1 module so far. Add more modules in Content → “+ Add chapter” and they will appear here.</p>
+                )}
               </Field>
               <Field label="Target lesson">
                 <Select value={targetLesson?.id || ''} onChange={e => setTargetLessonId(e.target.value)}>
@@ -289,6 +296,9 @@ export function CourseCoauthorDrawer({
                     <option key={l.id} value={l.id}>{i + 1}. {l.title}</option>
                   ))}
                 </Select>
+                {(activeCh?.lessons?.length || 0) <= 1 && (
+                  <p className="mt-1 text-[11px] text-amber-700">Your draft has 1 lesson in this module. Add more lessons in Content → “+ Add lesson” and they will appear here.</p>
+                )}
               </Field>
             </div>
           )}

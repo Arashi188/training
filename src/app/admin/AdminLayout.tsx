@@ -7,6 +7,7 @@ import { MODULE_LABELS, ROLE_LABELS, can, canDo, moduleForPath, normalizeRole } 
 import { NAV_GROUPS, crumbFor, searchNav, visibleNav } from './nav'
 import { Toasts } from '../../components/ui/Toasts'
 import { StagingBanner } from '../../components/ui/StagingBanner'
+import { BackButton } from '../../components/ui/BackButton'
 
 /** Shown when a staff member opens a module URL their role can't access. */
 function DeniedModule({ role, module }: { role: string; module: keyof typeof MODULE_LABELS }) {
@@ -136,6 +137,9 @@ export function AdminLayout() {
           <div className="px-4 py-5 border-b border-white/10">
             <Link to="/" className="block font-semibold">{brand.shortName} Admin</Link>
             <div className="text-xs text-white/70">Role-gated panel (RLS enforced)</div>
+            <div className="pt-3">
+              <BackButton fallback="/admin" className="border-white/20 bg-white/5 text-white/80 hover:bg-white/10 hover:text-white" />
+            </div>
           </div>
           <SidebarNav role={role} />
           <div className="mt-auto p-3 border-t border-white/10 space-y-1">

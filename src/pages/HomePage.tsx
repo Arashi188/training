@@ -5,6 +5,7 @@ import {
   GraduationCap, HeartHandshake, Landmark, Leaf, Moon, Search, Sparkles, Star, Sun,
 } from 'lucide-react'
 import { brand } from '../config/brand'
+import { credentialTypeLabel, normalizeCredentialType } from '../types'
 import { usePublicCourseCatalog } from '../lib/courses/useCourseCatalog'
 import { courseLessonCount, courseMinutes } from '../lib/readingTime'
 import { formatNGN } from '../lib/format'
@@ -35,11 +36,11 @@ export default function HomePage() {
   const loadError = !!isError && !fallbackAllowed
 
   const featured = useMemo(() => {
-    const certificates = list.filter(c => c.credentialType !== 'diploma')
-    const diplomas = list.filter(c => c.credentialType === 'diploma')
+    const certificates = list.filter(c => normalizeCredentialType(c.credentialType) === 'certificate')
+    const advanced = list.filter(c => normalizeCredentialType(c.credentialType) !== 'certificate')
     return {
       certificates: certificates.slice(0, 4),
-      diplomas: diplomas.length ? diplomas.slice(0, 4) : certificates.slice(4, 8),
+      diplomas: advanced.length ? advanced.slice(0, 4) : certificates.slice(4, 8),
     }
   }, [list])
 
@@ -126,7 +127,7 @@ export default function HomePage() {
 
       <section className="bg-[var(--surface)] py-14 sm:py-18">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHead eyebrow="Diploma track" title="Go deeper with a diploma course" lead="Longer, structured study across traditions and comparative interfaith ethics." action={<Link to="/courses?credential=Diploma" className="inline-flex min-h-11 items-center gap-1 font-semibold text-[var(--accent-text)] hover:underline">All diplomas <ArrowRight size={15} /></Link>} />
+          <SectionHead eyebrow="Advanced credential tracks" title="Go deeper with a diploma or degree-track course" lead="Longer, structured self-paced study across traditions and comparative interfaith ethics. These are study tracks, not accredited university degrees." action={<Link to="/courses" className="inline-flex min-h-11 items-center gap-1 font-semibold text-[var(--accent-text)] hover:underline">All credential tracks <ArrowRight size={15} /></Link>} />
           <CourseGrid courses={featured.diplomas} loading={isLoading && !list.length} />
         </div>
       </section>
@@ -221,7 +222,7 @@ function CourseGrid({ courses, loading }: { courses: Course[]; loading: boolean 
           <CourseCoverVisual course={course} className="h-32 w-full rounded-none" />
           <div className="flex flex-1 flex-col p-4">
             <div className="flex flex-wrap gap-2 text-[10px] font-semibold uppercase tracking-wide">
-              <span className="rounded-full bg-[var(--surface-2)] px-2 py-1 text-[var(--muted)]">{course.credentialType === 'diploma' ? 'Diploma' : 'Certificate'}</span>
+              <span className="rounded-full bg-[var(--surface-2)] px-2 py-1 text-[var(--muted)]">{credentialTypeLabel(course.credentialType)}</span>
               <span className="rounded-full bg-[var(--surface-2)] px-2 py-1 text-[var(--muted)]">{course.level}</span>
             </div>
             <h3 className="mt-2 font-semibold leading-snug text-[var(--ink)] group-hover:text-[var(--accent-text)]">{course.title}</h3>

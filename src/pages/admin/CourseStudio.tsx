@@ -581,6 +581,18 @@ export function CourseStudio({
                       onChange={e => update(d => { d.estimatedHours = Math.max(0.5, Number(e.target.value) || 1); return d })}
                     />
                   </Field>
+                  <Field label="Course amount (₦)">
+                    <Input
+                      type="number"
+                      min={0}
+                      step={100}
+                      value={draft.priceNGN ?? 0}
+                      onChange={e => update(d => { d.priceNGN = Math.max(0, Math.round(Number(e.target.value) || 0)); return d })}
+                    />
+                    <p className="mt-1 text-[11px] text-[var(--muted)]">
+                      Set to 0 to keep the course free to enrol. Saved with the draft; change it any time before or after publishing.
+                    </p>
+                  </Field>
                 </div>
               </Card>
 

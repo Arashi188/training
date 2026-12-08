@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Download, Lock, Search } from 'lucide-react'
 import { fetchLearnerProgressReport } from '../../lib/api/admin'
+import { credentialTypeLabel, normalizeCredentialType, CREDENTIAL_TYPE_LABELS } from '../../types'
 import { Badge, Btn, Card, Empty, Input, Loading, PageTitle, Select, downloadCsv, fmtDateTime } from './adminUi'
 
 export default function AdminLearnersReportPage() {
@@ -15,7 +16,7 @@ export default function AdminLearnersReportPage() {
     const hay = `${r.learnerName} ${r.learnerEmail} ${r.courseTitle}`.toLowerCase()
     if (q && !hay.includes(q.toLowerCase())) return false
     if (course !== 'all' && r.courseTitle !== course) return false
-    if (cred !== 'all' && (r.credentialType || 'certificate') !== cred) return false
+    if (cred !== 'all' && normalizeCredentialType(r.credentialType) !== cred) return false
     if (status === 'certified' && !r.certified) return false
     if (status === 'passed' && !r.passed80) return false
     if (status === 'in_progress' && (r.progressPct >= 100 || r.certified)) return false
@@ -30,7 +31,7 @@ export default function AdminLearnersReportPage() {
       r.learnerName,
       r.learnerEmail,
       r.courseTitle,
-      r.credentialType === 'diploma' ? 'Diploma' : 'Certificate',
+      credentialTypeLabel(r.credentialType),
       r.lastStudied || '',
       String(r.progressPct),
       r.assessmentScore == null ? '' : String(r.assessmentScore),
@@ -69,8 +70,9 @@ export default function AdminLearnersReportPage() {
           </Select>
           <Select value={cred} onChange={e => setCred(e.target.value)}>
             <option value="all">All credentials</option>
-            <option value="certificate">Certificate</option>
-            <option value="diploma">Diploma</option>
+            {(Object.entries(CREDENTIAL_TYPE_LABELS) as [string, string][]).map(([value, label]) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
           </Select>
           <Select value={status} onChange={e => setStatus(e.target.value)}>
             <option value="all">All statuses</option>
@@ -111,7 +113,7 @@ export default function AdminLearnersReportPage() {
                       <p className="text-xs text-[var(--muted)]">{r.learnerEmail}</p>
                     </td>
                     <td className="py-2 pr-2">{r.courseTitle}</td>
-                    <td className="py-2 pr-2"><Badge tone="slate">{r.credentialType === 'diploma' ? 'Diploma' : 'Certificate'}</Badge></td>
+                    <td className="py-2 pr-2"><Badge tone="slate">{credentialTypeLabel(r.credentialType)}</Badge></td>
                     <td className="py-2 pr-2 text-xs text-[var(--muted)]">{r.lastStudied ? fmtDateTime(r.lastStudied) : '—'}</td>
                     <td className="py-2 pr-2">
                       <div className="flex items-center gap-2">
