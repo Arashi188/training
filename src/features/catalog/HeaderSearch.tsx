@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Search } from 'lucide-react'
 import { usePublicCourseCatalog } from '../../lib/courses/useCourseCatalog'
+import { credentialTypeLabel } from '../../types'
 
 type Result = { id: string; label: string; meta: string; to: string }
 
@@ -23,7 +24,7 @@ export function HeaderSearch() {
       .map((c: any) => ({
         id: `course-${c.id}`,
         label: c.title,
-        meta: `${c.category || 'Course'} · ${c.credentialType === 'diploma' ? 'Diploma' : 'Certificate'}`,
+        meta: `${c.category || 'Course'} · ${credentialTypeLabel(c.credentialType)}`,
         to: `/courses/${c.slug}`,
       }))
   }, [q, courses])

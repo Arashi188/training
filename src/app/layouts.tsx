@@ -6,6 +6,7 @@ import { useAuth } from '../lib/auth/useAuth'
 import { Toasts } from '../components/ui/Toasts'
 import { brand } from '../config/brand'
 import { Logo } from '../components/ui/Logo'
+import { BackButton } from '../components/ui/BackButton'
 import { submitMessage } from '../lib/api/content'
 import { StagingBanner } from '../components/ui/StagingBanner'
 import { HeaderSearch } from '../features/catalog/HeaderSearch'
@@ -55,6 +56,7 @@ export function MarketingLayout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded focus:border focus:bg-[var(--surface)] focus:px-3">Skip to content</a>
       <header className="sticky top-0 z-30 overflow-x-clip border-b border-[var(--border)] bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
+          <BackButton fallback="/courses" />
           <Link to="/" className="shrink-0" aria-label={`${brand.shortName} home`}><Logo /></Link>
           <div className="hidden md:block"><ExploreMenu /></div>
           <div className="min-w-0 flex-1"><HeaderSearch /></div>
@@ -256,7 +258,10 @@ export function AppLayout() {
       <StagingBanner />
       <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <Link to="/courses" className="flex shrink-0 items-center gap-2"><Logo compact /><span className="ml-1 text-sm text-[var(--muted)]">Account</span></Link>
+          <div className="flex shrink-0 items-center gap-2">
+            <BackButton fallback="/courses" />
+            <Link to="/courses"><Logo compact /><span className="ml-1 text-sm text-[var(--muted)]">Account</span></Link>
+          </div>
           <nav className="flex min-w-0 items-center gap-1 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Account navigation">
             <NavLink to="/courses" className={({ isActive }) => navCls(isActive)}>Courses</NavLink>
             <NavLink to="/account" className={({ isActive }) => navCls(isActive)}>Account</NavLink>

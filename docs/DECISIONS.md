@@ -86,3 +86,9 @@
 - Course creation for non-technical admins uses deterministic client-side parsing/generation by default (PDF text extraction client-side; no provider keys in client).
 - Any optional AI structuring must go through server-side Supabase Edge Function gated to `super_admin`/`content_editor`; server key only (`GEMINI_API_KEY` env on server), never `VITE_*`. Client must fall back deterministically when unavailable.
 - Imported/pasted/duplicated courses always start as editable Drafts with 80% pass mark for credential-enabled tracks.
+
+## 2026-12-09 - Navigation, credential labels, and course amount
+- Back navigation: a single `BackButton` control uses in-app history when the user arrived from another page in this app, and otherwise falls back to a stable route (`/courses` on the public site, `/admin` in the admin panel) instead of `history.back()`, which would leave the site or no-op on a fresh tab.
+- Credential labels are always derived from `credentialTypeLabel()`/`normalizeCredentialType()`; binary `certificate`/`diploma` checks are treated as bugs so new tiers render and filter correctly everywhere.
+- AI outline module count is capped at 10 (was 5); "Target module"/"Target lesson" dropdowns remain a live view of the draft and now explain how to add more.
+- Course amount (`priceNGN`) is edited only in the admin Course Studio metadata step and persists through the existing course save path; no price/billing UI was added to public or learner pages.
