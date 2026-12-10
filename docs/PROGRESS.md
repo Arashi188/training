@@ -238,3 +238,15 @@
 - **Course pricing:** added a "Course amount" field to the Course Studio metadata step (`priceNGN`, persisted through the existing `toDbCourse` `price_ngn`), with a "0 = free to enrol" hint. No public/billing UI added.
 - **Gates:** `npx tsc --noEmit` exit 0; `npm test -- --run` 37 files / 196 tests passed; `npm run build` exit 0; `npm run secrets:scan -- --dist` OK.
 - **Note:** production `training-azure-ten.vercel.app` was verified to already contain the Quick Create / Duplicate / AI actions; the stale UI reported was a browser-cached bundle (`index.html` is served with `max-age=0, must-revalidate`). No push to `main`.
+
+
+## Back navigation rework - scoped trail, no blind fallback (2026-12-10, branch `feature/course-cms`)
+- **Problem:** the first `BackButton` fell back to a hardcoded route when there was no in-app history, and the admin variant could throw the user out to the public homepage; afterwards there was no visible way back into the admin panel without a hard refresh.
+- **Implemented (no DB/schema/RLS changes):**
+  - New `src/lib/navBack.ts`: an in-memory, per-session visit trail keyed by React Router `location.key` (browser back/forward moves the cursor instead of growing the trail; Back clicks truncate the tail so the control cannot bounce between two pages). Exposes `findPrevious`/`previousInScope` with a `NavScope` of `site` or `admin` so Back can never cross between the public site and `/admin/*`.
+  - `src/components/ui/BackButton.tsx` rewritten: renders only when there is a real previous page **inside its scope** (no fallback route jump on a fresh tab/direct load), re-renders via `useSyncExternalStore` when the trail changes, and truncates the trail before navigating.
+  - Layouts record visits (`useRecordNav`) in `MarketingLayout`, `AppLayout`, and `AdminLayout`; the admin Back control uses `scope="admin"` (sidebar + mobile top bar), site/account headers use `scope="site"`.
+  - **Re-entry fix:** staff users now get an explicit "Admin panel" link in the public site header and mobile menu, and an "Admin" item in the account header nav (`isStaff(user.role)`), so leaving the panel never strands the user.
+- **Tests:** added `src/lib/navBack.test.ts` (10 cases: fresh-load no-op, scope isolation both directions, admin chain, truncation/no-bounce, browser back/forward key reuse, duplicate suppression).
+- **Gates (2026-12-10):** `npx tsc --noEmit` exit 0; `npm test -- --run` 38 files / 206 tests passed; `npm run build` exit 0; `npm run secrets:scan -- --dist` OK.
+- **Note:** `consult_gemini` review was requested for QA sign-off but no `consult_gemini` tool/CLI is exposed in this session; recorded here for later review. No push to `main`/production.

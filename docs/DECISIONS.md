@@ -92,3 +92,11 @@
 - Credential labels are always derived from `credentialTypeLabel()`/`normalizeCredentialType()`; binary `certificate`/`diploma` checks are treated as bugs so new tiers render and filter correctly everywhere.
 - AI outline module count is capped at 10 (was 5); "Target module"/"Target lesson" dropdowns remain a live view of the draft and now explain how to add more.
 - Course amount (`priceNGN`) is edited only in the admin Course Studio metadata step and persists through the existing course save path; no price/billing UI was added to public or learner pages.
+
+## 2026-12-10 - Back navigation is scoped, never blind
+- The `BackButton` no longer falls back to a hardcoded route. It renders only when the in-memory visit trail (`src/lib/navBack.ts`) holds a real previous page **inside the same scope**, so a freshly opened tab/direct URL shows no Back control instead of jumping somewhere arbitrary.
+- Two scopes exist: `site` (public + learner account pages) and `admin` (`/admin/*`). Back never crosses the boundary — the admin panel can never eject the user onto the public homepage, and the site header can never navigate into the admin panel.
+- The trail is keyed by React Router `location.key`: browser back/forward reuses keys and moves the cursor (no trail growth), while a Back click truncates the tail first so the control cannot bounce between the same two pages.
+- Leaving the admin panel is always recoverable without a hard refresh: staff users get an explicit "Admin panel" link in the public site header/mobile menu and an "Admin" item in the account nav (gated by `isStaff(user.role)`).
+- Rationale for not using `history.back()`: it can leave the site entirely or no-op on a fresh tab, and it has no notion of the admin/site boundary.
+

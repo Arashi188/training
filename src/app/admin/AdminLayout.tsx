@@ -8,6 +8,7 @@ import { NAV_GROUPS, crumbFor, searchNav, visibleNav } from './nav'
 import { Toasts } from '../../components/ui/Toasts'
 import { StagingBanner } from '../../components/ui/StagingBanner'
 import { BackButton } from '../../components/ui/BackButton'
+import { useRecordNav } from '../../lib/navBack'
 
 /** Shown when a staff member opens a module URL their role can't access. */
 function DeniedModule({ role, module }: { role: string; module: keyof typeof MODULE_LABELS }) {
@@ -76,6 +77,7 @@ function RoleBadge({ role, tone = 'light' }: { role: string; tone?: 'light' | 'd
 }
 
 export function AdminLayout() {
+  useRecordNav()
   useEffect(() => {
     const meta = document.createElement('meta')
     meta.name = 'robots'
@@ -138,7 +140,7 @@ export function AdminLayout() {
             <Link to="/" className="block font-semibold">{brand.shortName} Admin</Link>
             <div className="text-xs text-white/70">Role-gated panel (RLS enforced)</div>
             <div className="pt-3">
-              <BackButton fallback="/admin" className="border-white/20 bg-white/5 text-white/80 hover:bg-white/10 hover:text-white" />
+              <BackButton scope="admin" className="border-white/20 bg-white/5 text-white/80 hover:bg-white/10 hover:text-white" />
             </div>
           </div>
           <SidebarNav role={role} />
@@ -202,6 +204,10 @@ export function AdminLayout() {
               >
                 <Menu size={18} />
               </button>
+
+              <div className="md:hidden">
+                <BackButton scope="admin" />
+              </div>
 
               {/* Breadcrumbs */}
               <nav aria-label="Breadcrumb" className="hidden sm:flex items-center gap-1 text-sm text-slate-500 min-w-0">

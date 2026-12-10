@@ -7,6 +7,8 @@ import { Toasts } from '../components/ui/Toasts'
 import { brand } from '../config/brand'
 import { Logo } from '../components/ui/Logo'
 import { BackButton } from '../components/ui/BackButton'
+import { useRecordNav } from '../lib/navBack'
+import { isStaff } from '../lib/auth/roles'
 import { submitMessage } from '../lib/api/content'
 import { StagingBanner } from '../components/ui/StagingBanner'
 import { HeaderSearch } from '../features/catalog/HeaderSearch'
@@ -43,6 +45,7 @@ function useNoIndex() {
 }
 
 export function MarketingLayout() {
+  useRecordNav()
   const reset = useLmsStore(s => s.resetDemo)
   const { user } = useAuth()
   const signOut = useLmsStore(s => s.signOut)
@@ -56,13 +59,16 @@ export function MarketingLayout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded focus:border focus:bg-[var(--surface)] focus:px-3">Skip to content</a>
       <header className="sticky top-0 z-30 overflow-x-clip border-b border-[var(--border)] bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
-          <BackButton fallback="/courses" />
+          <BackButton scope="site" />
           <Link to="/" className="shrink-0" aria-label={`${brand.shortName} home`}><Logo /></Link>
           <div className="hidden md:block"><ExploreMenu /></div>
           <div className="min-w-0 flex-1"><HeaderSearch /></div>
           <nav className="hidden shrink-0 items-center gap-1 lg:flex" aria-label="Main navigation">
             <NavLink to="/community" className={({ isActive }) => navCls(isActive)}>Community</NavLink>
             <NavLink to="/verify" className={({ isActive }) => navCls(isActive)}>Verify certificate</NavLink>
+            {user && isStaff(user.role) && (
+              <Link to="/admin" className="inline-flex h-10 items-center rounded-lg bg-[var(--ink)] px-3 text-sm font-medium text-white hover:brightness-110" data-testid="header-admin">Admin panel</Link>
+            )}
             {user ? (
               <Link to="/courses" className="inline-flex h-10 items-center rounded-lg border border-[var(--border)] px-3 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-2)]" data-testid="header-account">My courses</Link>
             ) : (
@@ -152,6 +158,7 @@ function MobileMenu({ onClose, user, signOut }: { onClose: () => void; user: any
           <Link to="/verify" onClick={onClose} className="rounded-lg px-3 py-3 font-medium hover:bg-[var(--surface-2)]">Verify a certificate</Link>
           {user ? (
             <>
+              {isStaff(user.role) && <Link to="/admin" onClick={onClose} className="rounded-lg bg-[var(--ink)] px-3 py-3 text-center font-semibold text-white">Admin panel</Link>}
               <Link to="/courses" onClick={onClose} className="rounded-lg px-3 py-3 font-medium hover:bg-[var(--surface-2)]">My courses</Link>
               <button onClick={signOut} className="rounded-lg px-3 py-3 text-left text-rose-700 hover:bg-[var(--surface-2)]">Sign out</button>
             </>
@@ -250,6 +257,7 @@ export function AuthLayout() {
 
 export function AppLayout() {
   useNoIndex()
+  useRecordNav()
   const { user } = useAuth()
   const signOut = useLmsStore(s => s.signOut)
   const nav = useNavigate()
@@ -259,13 +267,14 @@ export function AppLayout() {
       <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <div className="flex shrink-0 items-center gap-2">
-            <BackButton fallback="/courses" />
+            <BackButton scope="site" />
             <Link to="/courses"><Logo compact /><span className="ml-1 text-sm text-[var(--muted)]">Account</span></Link>
           </div>
           <nav className="flex min-w-0 items-center gap-1 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Account navigation">
             <NavLink to="/courses" className={({ isActive }) => navCls(isActive)}>Courses</NavLink>
             <NavLink to="/account" className={({ isActive }) => navCls(isActive)}>Account</NavLink>
             <NavLink to="/orders" className={({ isActive }) => navCls(isActive)}>Orders</NavLink>
+            {user && isStaff(user.role) && <NavLink to="/admin" className={({ isActive }) => navCls(isActive)} data-testid="nav-admin">Admin</NavLink>}
             {user && <button onClick={async () => { await signOut(); nav('/') }} className="px-2 text-[var(--muted)] hover:text-[var(--ink)]" data-testid="nav-signout">Sign out</button>}
           </nav>
         </div>
