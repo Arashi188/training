@@ -89,6 +89,37 @@
 }
 .cct-skeleton { animation: cct-shimmer 1.4s ease-in-out infinite; }
 
+/* Signup "Check your email" confirmation card: gentle entrance, an incoming
+   mail indicator (letter rising from the envelope + soft pulse ring), and a
+   subtle resend acknowledgement. The global reduced-motion block below zeroes
+   every animation/transition, so these degrade to a static card. */
+@keyframes cct-card-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.cct-card-in { animation: cct-card-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes cct-mail-letter {
+  0% { opacity: 0; transform: translateY(10px); }
+  35% { opacity: 1; transform: translateY(-4px); }
+  70% { opacity: 1; transform: translateY(-8px); }
+  100% { opacity: 0.85; transform: translateY(-6px); }
+}
+.cct-mail-letter { animation: cct-mail-letter 3.2s ease-in-out infinite alternate; transform-origin: center; }
+
+@keyframes cct-ring-pulse {
+  0% { opacity: 0.55; transform: scale(0.94); }
+  70% { opacity: 0; transform: scale(1.08); }
+  100% { opacity: 0; transform: scale(1.08); }
+}
+.cct-ring-pulse { animation: cct-ring-pulse 2.6s ease-out infinite; transform-origin: 60px 56px; }
+
+@keyframes cct-soft-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.cct-soft-in { animation: cct-soft-in 0.3s ease-out both; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

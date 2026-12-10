@@ -100,3 +100,12 @@
 - Leaving the admin panel is always recoverable without a hard refresh: staff users get an explicit "Admin panel" link in the public site header/mobile menu and an "Admin" item in the account nav (gated by `isStaff(user.role)`).
 - Rationale for not using `history.back()`: it can leave the site entirely or no-op on a fresh tab, and it has no notion of the admin/site boundary.
 
+
+## 2026-12-10 - Signup email confirmation stays on, with a friendlier confirmation state
+- Email confirmation remains **enabled and untouched** on `/signup`; no Supabase auth security settings, schema, RLS, or RPCs were changed. The confirmation-link flow itself is preserved.
+- Domain-typo suggestions are advisory, never automatic: `suggestEmail()` proposes a fix (`gmial.com` -> `gmail.com`) and the user must either accept it or explicitly confirm the address with "Use this address anyway". Intentional custom domains are therefore never silently rewritten, and a likely typo blocks submit exactly once so the choice cannot be missed.
+- Typo matching uses an exact common-typo table first, then a 1-2 edit-distance near-miss check restricted to known providers, so ordinary custom domains produce no false positives.
+- The "Check your email" view is a dedicated component (`SignupConfirmation.tsx`) rather than inline JSX: it owns resend cooldown state (60s, matching the provider's own throttle, also engaged on rate-limit errors) and renders the provider cue â€” Gmail addresses get a tailored Promotions/Spam panel, everyone else gets a neutral inbox panel.
+- Confirmation animations are plain CSS keyframes in `themes.css` and rely on the pre-existing global `prefers-reduced-motion: reduce` rules for accessibility, rather than adding per-component motion JS; a regression test asserts both the keyframes and the reduced-motion rule remain present.
+- Live QA against staging confirmed the flow end to end (signup -> confirmation state -> server-side rate limit on rapid retry) and created two unconfirmed staging test signups as a disclosed side effect.
+

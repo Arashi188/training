@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Eye, EyeOff } from 'lucide-react'
 import { auth } from '../../lib/auth/AuthService'
@@ -7,6 +7,8 @@ import { useLmsStore } from '../../store/useLmsStore'
 import { useTitle } from '../../lib/titles'
 import { authErrorMessages, isDuplicateEmailError } from '../../lib/auth/errors'
 import { postAuthHome } from '../../lib/auth/redirect'
+import { suggestEmail } from '../../lib/auth/emailHints'
+import { SignupConfirmation } from './SignupConfirmation'
 
 function Field({label,error,children,htmlFor}:{label:string;error?:string;children:any;htmlFor?:string}){
   return <div><label htmlFor={htmlFor} className="block text-sm font-medium mb-1 text-slate-800">{label}</label>{children}{error && <p className="text-sm text-rose-700 mt-1">{error}</p>}</div>
@@ -58,11 +60,20 @@ export function SignupPage() {
   const refresh = useLmsStore(s=>s.refreshAfterAuth)
   const [name,setName]=useState(''); const [email,setEmail]=useState(''); const [password,setPassword]=useState(''); const [terms,setTerms]=useState(false)
   const [show,setShow]=useState(false); const [err,setErr]=useState(''); const [duplicate,setDuplicate]=useState(false); const [loading,setLoading]=useState(false); const [touched,setTouched]=useState<any>({})
-  const [confirmEmail,setConfirmEmail]=useState<string|null>(null); const [resent,setResent]=useState(false); const [resending,setResending]=useState(false)
+  const [confirmEmail,setConfirmEmail]=useState<string|null>(null)
+  const emailRef = useRef<HTMLInputElement|null>(null)
+  // Common provider typos (gmial.com, gamil.com, ...) -> a suggested fix the
+  // user can accept, or explicitly keep by confirming the address.
+  const suggestion = useMemo(()=>suggestEmail(email), [email])
+  const [typoConfirmed,setTypoConfirmed]=useState(false)
+  const showSuggestion = !!suggestion && !typoConfirmed && suggestion !== email.trim().toLowerCase()
   const rules = useMemo(()=>checkPw(password), [password])
   const valid = name.trim().length>1 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && rules.ok && terms
   const submit=async(e:React.FormEvent)=>{
     e.preventDefault(); setTouched({name:1,email:1,password:1,terms:1}); setDuplicate(false)
+    // A likely typo blocks submit once so the suggestion can be reviewed;
+    // "Use this address anyway" clears it for intentional custom domains.
+    if (showSuggestion) { emailRef.current?.focus(); return }
     if(!valid) return
     setErr(''); setLoading(true)
     const res=await auth.signUp({name,email,password})
@@ -80,22 +91,36 @@ export function SignupPage() {
     refresh((res as any).user)
     nav(next || '/onboarding', { replace:true })
   }
-  if (confirmEmail) return <div>
-    <h1 className="text-2xl font-semibold mb-1">Check your email</h1>
-    <p className="text-[var(--muted)] mb-4">We sent a confirmation link to <strong>{confirmEmail}</strong>. Open the email and confirm your account, then sign in.</p>
-    <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg p-3 text-sm mb-4" aria-live="polite">If you don't see it, check your spam folder or resend the confirmation email.</div>
-    <div aria-live="polite">{err && <p role="alert" className="text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-3 mb-3">{err}</p>}{resent && !err && <p className="text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-3 mb-3">Confirmation email resent.</p>}</div>
-    <div className="flex flex-col gap-2">
-      <button type="button" disabled={resending} onClick={async()=>{ setErr(''); setResent(false); setResending(true); const r = await auth.resendSignupConfirmation?.(confirmEmail); setResending(false); if (r?.ok) setResent(true); else setErr(r?.error || authErrorMessages.GENERIC) }} className="w-full h-11 rounded-lg border border-[var(--border)] text-slate-800 hover:bg-[var(--surface-2)] disabled:opacity-50">{resending?'Resending...':'Resend confirmation email'}</button>
-      <Link to={`/login${next?`?next=${encodeURIComponent(next)}`:''}`} className="w-full h-11 rounded-lg bg-[var(--accent)] text-white font-medium hover:bg-[var(--accent-hover)] inline-flex items-center justify-center">Go to sign in</Link>
-    </div>
-  </div>
+  if (confirmEmail) return <SignupConfirmation
+    email={confirmEmail}
+    next={next}
+    onEditEmail={()=>{ setConfirmEmail(null); setTypoConfirmed(false); setTimeout(()=>emailRef.current?.focus(), 0) }}
+  />
   return <div>
     <h1 className="text-2xl font-semibold mb-1">Create your account</h1>
     <p className="text-[var(--muted)] mb-6">Start learning for free.</p>
-    <form onSubmit={submit} className="space-y-4" noValidate>
+    <form onSubmit={submit} className="space-y-4" noValidate data-testid="signup-form">
       <Field label="Full name" htmlFor="signup-name" error={touched.name && name.trim().length<2 ? 'Enter your full name.':''}><input id="signup-name" autoComplete="name" required value={name} onBlur={()=>setTouched((t:any)=>({...t,name:1}))} onChange={e=>setName(e.target.value)} className="w-full h-11 border border-[var(--border)] rounded-lg px-3"/></Field>
-      <Field label="Email" htmlFor="signup-email" error={touched.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?'Enter a valid email address.':''}><input id="signup-email" type="email" autoComplete="email" required value={email} onBlur={()=>setTouched((t:any)=>({...t,email:1}))} onChange={e=>setEmail(e.target.value)} className="w-full h-11 border border-[var(--border)] rounded-lg px-3"/></Field>
+      <Field label="Email" htmlFor="signup-email" error={touched.email && !showSuggestion && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?'Enter a valid email address.':''}>
+        <input id="signup-email" data-testid="signup-email" ref={emailRef} type="email" autoComplete="email" required value={email}
+          onBlur={()=>setTouched((t:any)=>({...t,email:1}))}
+          onChange={e=>{ setEmail(e.target.value); setTypoConfirmed(false) }}
+          aria-invalid={showSuggestion || undefined}
+          aria-describedby={showSuggestion ? 'signup-email-suggestion' : undefined}
+          className={`w-full h-11 border rounded-lg px-3 ${showSuggestion ? 'border-amber-400' : 'border-[var(--border)]'}`}/>
+        {showSuggestion && (
+          <div id="signup-email-suggestion" role="status" data-testid="signup-email-suggestion" className="cct-soft-in mt-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+            <p>Did you mean <strong className="font-semibold">{suggestion}</strong>?</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button type="button" data-testid="signup-use-suggestion" onClick={()=>{ setEmail(suggestion!); setTypoConfirmed(false); setTouched((t:any)=>({...t,email:1})) }}
+                className="inline-flex h-9 items-center rounded-lg bg-amber-600 px-3 font-medium text-white hover:bg-amber-700">Use suggestion</button>
+              <button type="button" data-testid="signup-keep-email" onClick={()=>{ setTypoConfirmed(true); setTouched((t:any)=>({...t,email:1})) }}
+                className="inline-flex h-9 items-center rounded-lg border border-amber-300 bg-white px-3 font-medium text-amber-900 hover:bg-amber-100">Use this address anyway</button>
+            </div>
+            <p className="mt-2 text-xs text-amber-800">Only continue if this really is your address (for example a custom domain).</p>
+          </div>
+        )}
+      </Field>
       <Field label="Password" htmlFor="signup-password"><div className="relative"><input id="signup-password" type={show?'text':'password'} autoComplete="new-password" required value={password} onBlur={()=>setTouched((t:any)=>({...t,password:1}))} onChange={e=>setPassword(e.target.value)} className="w-full h-11 border border-[var(--border)] rounded-lg px-3 pr-10"/><button type="button" onClick={()=>setShow(v=>!v)} className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 inline-flex items-center justify-center text-slate-500" aria-label={show?'Hide password':'Show password'}>{show?<EyeOff size={18}/>:<Eye size={18}/>}</button></div>
         <div className="mt-2" aria-live="polite"><div className="h-2 bg-[var(--surface-2)] rounded-full overflow-hidden"><div className={`h-full ${rules.score>=3?'bg-emerald-500':rules.score>=2?'bg-amber-500':'bg-rose-500'}`} style={{width:`${(rules.score/4)*100}%`}}/></div><p className="text-xs text-[var(--muted)] mt-1">Strength: {['Weak','Weak','Fair','Good','Strong'][rules.score]}</p>
         <ul className="text-xs text-[var(--muted)] mt-1 space-y-0.5">{rules.list.map(r=> <li key={r.label} className={r.ok?'text-emerald-700':'text-slate-500'}>{r.ok?'✓':'•'} {r.label}</li>)}</ul>
