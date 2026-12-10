@@ -27,6 +27,8 @@ createRoot(document.getElementById('root')!).render(
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => undefined)
+    // updateViaCache: 'none' -> the browser always revalidates /sw.js, so a
+    // new deployment activates on an ordinary refresh (no Ctrl+F5 needed).
+    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => undefined)
   })
 }

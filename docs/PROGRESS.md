@@ -264,3 +264,19 @@
 - **Side effect (disclosed):** the live preview check created two unconfirmed staging auth signups (`learner@gmail.com`, `learner@yahoo.com`) as part of QA; the second hit Supabase rate limiting. No existing rows were modified, and the 7 H6 suspect records were not touched.
 - **Note:** `consult_gemini` review (pre-edit and QA sign-off) was requested but no `consult_gemini` tool/CLI/MCP resource is exposed in this session; recorded here for later review. No push to `main`/production.
 
+
+## Service worker fix: no more Ctrl+F5 to see new admin features (2026-12-10, branch `feature/course-cms`)
+- **Root cause (corrects the earlier diagnosis in this file that blamed a browser-cached `index.html`):** `public/sw.js` registered in PROD used a **cache-first** strategy for *every* same-origin GET â€” including navigations to `/admin` and `/` â€” and stored them in a cache whose name (`cctsrc-shell-v1`) never changed. Because the worker itself never changed between deploys, the old `index.html` (pointing at the old JS bundle) was served forever; only a hard refresh (Ctrl+F5), which bypasses the service worker, surfaced new builds. This is why new admin-dashboard features stayed invisible after deploys.
+- **Fix (`public/sw.js`, rewritten, cache bumped to `cctsrc-shell-v2`):**
+  - **Navigations are network-first** â€” the current `index.html`/bundle wins on every ordinary refresh; the cached copy is only the offline fallback (with a final fallback to the precached `/index.html`).
+  - **`/assets/*` stays cache-first** â€” content-hashed bundles are immutable per build, so this is safe and fast.
+  - **Everything else is stale-while-revalidate** (favicon, manifest, â€¦) so no copy is pinned forever.
+  - **`/sw.js` is never cached** by the worker; `/api`, Supabase, cross-origin and non-GET requests still pass through untouched (unchanged from before).
+  - **`activate` deletes every cache except the current name**, so workers from earlier deployments purge their stale shells automatically.
+- **Supporting changes:** `src/main.tsx` registers with `{ updateViaCache: 'none' }`; `vercel.json` serves `/sw.js` with `Cache-Control: no-cache, must-revalidate` â€” together these make the browser always revalidate the worker so a new deployment activates on an ordinary refresh.
+- **Tests:** new `src/lib/serviceWorker.test.ts` (10 cases) executes the *shipped* `public/sw.js` bytes from disk with stubbed `self`/`caches`/`fetch`: install precache + `skipWaiting`, activate purges old caches, navigation network-first (incl. offline fallbacks and not caching failed responses), assets cache-first, stale-while-revalidate, and passthrough for `/sw.js`/`/api`/cross-origin/POST.
+- **Live verification (vite preview, PROD build):** confirmed the worker activates and controls the page; then **poisoned** `cctsrc-shell-v2` with a bogus `/` HTML ("BOGUS STALE BUILD") and performed an *ordinary* reload â€” the real page rendered (bogus title never appeared) and the cache was overwritten with the real HTML. Under the old worker the bogus copy would have rendered until Ctrl+F5.
+- **Migration note for existing visitors:** the first page load after this ships may still be served by the already-installed `v1` worker (it serves its stale copy once while discovering the new `sw.js`); from that point `v2` takes over and every subsequent **ordinary** refresh shows the latest build â€” no Ctrl+F5 ever again.
+- **Gates (2026-12-10):** `tsc -b` exit 0; `npm test -- --run` 41 files / 241 tests passed; `npm run build` exit 0; `npm run secrets:scan -- --dist` OK.
+- **Note:** `consult_gemini` review remains unavailable in this session (no tool/CLI/MCP resource exposed). No push to `main`/production.
+

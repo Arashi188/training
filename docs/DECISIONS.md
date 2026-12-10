@@ -109,3 +109,12 @@
 - Confirmation animations are plain CSS keyframes in `themes.css` and rely on the pre-existing global `prefers-reduced-motion: reduce` rules for accessibility, rather than adding per-component motion JS; a regression test asserts both the keyframes and the reduced-motion rule remain present.
 - Live QA against staging confirmed the flow end to end (signup -> confirmation state -> server-side rate limit on rapid retry) and created two unconfirmed staging test signups as a disclosed side effect.
 
+
+## 2026-12-10 - Keep the PWA service worker, but make it impossible to pin an old build
+- The offline shell (PWA manifest + service worker) is kept: it is a deliberate feature for learners on flaky connections, and it costs nothing once the strategy is correct.
+- The strategy is now **network-first for navigations**, cache-first only for content-hashed `/assets/*`, and stale-while-revalidate for everything else. Rationale: an SPA's freshness depends entirely on which `index.html` it gets; a cache-first navigation handler silently pins the whole UI (admin dashboard included) to the build that was current when the page was first cached, which is exactly the "Ctrl+F5 or see nothing new" failure users hit.
+- The cache name (`cctsrc-shell-v2`) is treated as part of the contract: bump it whenever the strategy changes so `activate` purges shells written by earlier deployments. The original `cctsrc-shell-v1` never changed, which is why stale HTML survived indefinitely.
+- Freshness is layered rather than trusted to one mechanism: the worker never caches `/sw.js`, registers with `updateViaCache: 'none'`, and Vercel serves `/sw.js` with `no-cache` â€” so a new deployment's worker is discovered and activated on an ordinary refresh, after which its network-first navigations serve the new build immediately.
+- Regression protection executes the shipped `public/sw.js` source itself (read from disk, stubbed globals) instead of a re-implementation, so the test fails if the real worker ever drifts back to cache-first navigations.
+- Corrected an earlier record: the previously documented "stale admin UI" incident was attributed to a browser-cached `index.html`; the persistent, deploy-after-deploy cause was this service worker, and the header note in `docs/PROGRESS.md` now says so.
+
