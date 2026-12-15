@@ -11,6 +11,10 @@ export type DbCourseRow = {
   category: string | null
   level: string | null
   price_ngn: number | null
+  /** Authoritative pricing columns (migration 021). Undefined ⇒ Free. */
+  is_paid?: boolean | null
+  price_amount?: number | null
+  currency?: string | null
   instructor: string | null
   tags: string[] | null
   outcomes: string[] | null
@@ -136,7 +140,13 @@ export function toDbCourse(course: Course, actorId?: string | null): Record<stri
     description: course.description ?? null,
     category: course.category ?? null,
     level: course.level ?? null,
-    price_ngn: Math.max(0, Math.round(Number(course.priceNGN) || 0)),
+    is_paid: course.isPaid === true,
+    price_amount: course.isPaid === true ? Math.max(0, Number(course.priceAmount) || 0) : 0,
+    currency: course.currency === 'USD' ? 'USD' : 'NGN',
+    // Legacy column kept in sync for NGN paid courses only; never authoritative.
+    price_ngn: course.isPaid === true && (course.currency ?? 'NGN') === 'NGN'
+      ? Math.round(Math.max(0, Number(course.priceAmount) || 0))
+      : 0,
     instructor: course.instructor ?? null,
     tags: Array.isArray(course.tags) ? course.tags : [],
     outcomes: Array.isArray(course.outcomes) ? course.outcomes : [],
@@ -228,6 +238,9 @@ export function fromDbCourse(
     category: (CATEGORIES.has(String(row.category || '')) ? row.category : 'Theological Studies') as Course['category'],
     level: (LEVELS.has(String(row.level || '')) ? row.level : 'Beginner') as Course['level'],
     priceNGN: Math.max(0, Number(row.price_ngn || 0)),
+    isPaid: row.is_paid === true,
+    priceAmount: Math.max(0, Number(row.price_amount || 0)),
+    currency: row.currency === 'USD' ? 'USD' : 'NGN',
     instructor: row.instructor || 'CCTSRC Faculty',
     tags: Array.isArray(row.tags) ? row.tags : [],
     outcomes: Array.isArray(row.outcomes) ? row.outcomes : [],

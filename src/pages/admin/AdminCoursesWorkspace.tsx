@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Copy, Eye, FileUp, Layers, PlusCircle, Send, Sparkles, Wand2 } from 'lucide-react'
+import { Copy, Eye, FileUp, KeyRound, Layers, PlusCircle, Send, Sparkles, Wand2 } from 'lucide-react'
 import {
+  useAccess,
   useAdminCourses,
   useCourseStudioMeta,
+  useGrantAccess,
   usePermanentlyDeleteCourse,
   useRestoreCourse,
   useSaveAdminCourse,
@@ -11,7 +13,10 @@ import {
   useSetCourseStatus,
 } from '../../lib/admin/hooks'
 import { resolvePipelineStage, type PipelineStage } from '../../lib/api/courseWorkflow'
-import { Badge, Btn, Card, Empty, Input, Loading, PageTitle, Select } from './adminUi'
+import { Badge, Btn, Card, Empty, Input, Loading, Modal, PageTitle, Select } from './adminUi'
+import { useAuth } from '../../lib/auth/useAuth'
+import { canDo } from '../../lib/auth/roles'
+import { coursePricing, formatCoursePrice } from '../../lib/pricing'
 import { CourseStudio, PipelineBadge, createBlankCourse, type CourseWithStudio } from './CourseStudio'
 import { CREDENTIAL_TYPE_LABELS, credentialTypeLabel, normalizeCredentialType } from '../../types'
 import { COURSE_CATEGORIES, COURSE_LEVELS } from '../../lib/courses/mapping'
@@ -50,6 +55,18 @@ export default function AdminCoursesWorkspace() {
   const [quickMsg, setQuickMsg] = useState('')
   const quickFileRef = useRef<HTMLInputElement | null>(null)
 
+  // Grant/remove individual learner access to a course (course_access_write:
+  // super_admin + finance only — RLS refuses everyone else regardless).
+  const { user } = useAuth()
+  const accessQ = useAccess()
+  const grantMutation = useGrantAccess()
+  const canGrantAccess = canDo(user?.role, 'canManageMoney')
+  const [grantCourse, setGrantCourse] = useState<any | null>(null)
+  const [grantEmail, setGrantEmail] = useState('')
+  const [grantReason, setGrantReason] = useState('')
+  const [grantMsg, setGrantMsg] = useState('')
+  const [grantBusy, setGrantBusy] = useState(false)
+
   useEffect(() => {
     if (params.get('new') === '1') {
       const wantAi = params.get('ai') === '1'
@@ -82,6 +99,50 @@ export default function AdminCoursesWorkspace() {
     () => Array.from(new Set((coursesQ.data || []).map((c: any) => c.category).filter(Boolean))).sort(),
     [coursesQ.data],
   )
+
+  const openGrant = (course: any) => {
+    setGrantCourse(course)
+    setGrantEmail('')
+    setGrantReason('')
+    setGrantMsg('')
+  }
+
+  const handleGrant = async () => {
+    if (!grantCourse) return
+    const email = grantEmail.trim()
+    if (!email) { setGrantMsg("Enter the learner's email address."); return }
+    setGrantBusy(true)
+    setGrantMsg('')
+    try {
+      await grantMutation.mutateAsync({
+        email,
+        courseId: grantCourse._server?.dbId || grantCourse.id,
+        courseTitle: grantCourse.title,
+        granted: true,
+        reason: grantReason.trim() || 'Admin grant',
+      })
+      setGrantMsg(`Access granted to ${email}.`)
+      setGrantEmail('')
+      setGrantReason('')
+    } catch (e: any) {
+      setGrantMsg(e?.message || 'Could not grant access.')
+    } finally {
+      setGrantBusy(false)
+    }
+  }
+
+  const handleRevoke = async (row: { email: string; courseId: string; courseTitle: string }) => {
+    setGrantBusy(true)
+    setGrantMsg('')
+    try {
+      await grantMutation.mutateAsync({ ...row, granted: false, reason: 'Revoked by admin' })
+      setGrantMsg(`Access revoked for ${row.email}.`)
+    } catch (e: any) {
+      setGrantMsg(e?.message || 'Could not revoke access.')
+    } finally {
+      setGrantBusy(false)
+    }
+  }
 
   const preview = (c: any) => {
     const firstLesson = c?.chapters?.[0]?.lessons?.[0]?.id
@@ -354,7 +415,10 @@ export default function AdminCoursesWorkspace() {
                         {modCount} mod · {quizCount} quiz
                       </td>
                       <td className="py-3 pr-2">
-                        <Badge tone="slate">{credentialTypeLabel(c.credentialType)}</Badge>
+                        <div className="flex flex-wrap gap-1">
+                          <Badge tone="slate">{credentialTypeLabel(c.credentialType)}</Badge>
+                          <Badge tone={coursePricing(c).isPaid ? 'amber' : 'green'}>{formatCoursePrice(c)}</Badge>
+                        </div>
                       </td>
                       <td className="py-3 pr-2">
                         <PipelineBadge stage={stage} />
@@ -376,6 +440,11 @@ export default function AdminCoursesWorkspace() {
                           <Btn variant="ghost" onClick={() => handleDuplicate(c)}>
                             <Copy size={14} /> Duplicate
                           </Btn>
+                          {canGrantAccess && (
+                            <Btn variant="ghost" onClick={() => openGrant(c)} data-testid="grant-access">
+                              <KeyRound size={14} /> Grant access
+                            </Btn>
+                          )}
                           {stage === 'draft' && (
                             <Btn
                               variant="ghost"
@@ -471,6 +540,68 @@ export default function AdminCoursesWorkspace() {
           onTransitionStage={handleTransitionStage}
           onClose={() => { setStudioCourse(null); setStudioAiOpen(false) }}
         />
+      )}
+
+      {grantCourse && (
+        <Modal title={`Grant access — ${grantCourse.title}`} onClose={() => setGrantCourse(null)}>
+          <p>
+            Give one learner free access to this course. The grant is recorded as
+            <span className="font-medium text-[var(--ink)]"> admin_grant</span> and can be revoked below.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block">
+              <span className="block text-xs font-medium mb-1">Learner email</span>
+              <Input
+                value={grantEmail}
+                onChange={e => setGrantEmail(e.target.value)}
+                placeholder="learner@example.com"
+                type="email"
+                data-testid="grant-email"
+              />
+            </label>
+            <label className="block">
+              <span className="block text-xs font-medium mb-1">Reason (optional)</span>
+              <Input
+                value={grantReason}
+                onChange={e => setGrantReason(e.target.value)}
+                placeholder="e.g. Staff access, financial aid"
+              />
+            </label>
+          </div>
+          <div className="flex items-center gap-3">
+            <Btn onClick={() => void handleGrant()} disabled={grantBusy}>
+              <KeyRound size={14} /> {grantBusy ? 'Working…' : 'Grant free access'}
+            </Btn>
+            {grantMsg && <span className="text-sm text-[var(--muted)]">{grantMsg}</span>}
+          </div>
+          <div className="border-t border-[var(--border)] pt-3">
+            <p className="font-medium text-[var(--ink)] mb-2">Learners with access</p>
+            {accessQ.isLoading ? (
+              <Loading text="Loading grants…" />
+            ) : (
+              (() => {
+                const dbId = grantCourse._server?.dbId || grantCourse.id
+                const grants = (accessQ.data || []).filter((a: any) => a.courseId === dbId)
+                if (!grants.length) return <Empty text="No direct grants for this course yet." />
+                return (
+                  <ul className="space-y-2">
+                    {grants.map((a: any) => (
+                      <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] p-2">
+                        <div className="min-w-0">
+                          <p className="text-sm text-[var(--ink)] truncate">{a.email}</p>
+                          <p className="text-xs text-[var(--muted)]">{a.reason || a.at || '—'}{a.by ? ` · by ${a.by}` : ''}</p>
+                        </div>
+                        <Btn variant="danger" disabled={grantBusy} onClick={() => void handleRevoke(a)}>
+                          Revoke
+                        </Btn>
+                      </li>
+                    ))}
+                  </ul>
+                )
+              })()
+            )}
+          </div>
+        </Modal>
       )}
     </div>
   )

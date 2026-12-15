@@ -37,6 +37,7 @@ import {
 } from './CourseContentEditor'
 import { CourseCoauthorDrawer, type CoauthorTab } from './CourseCoauthorDrawer'
 import { Badge, Btn, Card, Field, Input, Select, Textarea } from './adminUi'
+import { coursePricing, validatePricing } from '../../lib/pricing'
 
 export type StudioStep = 1 | 2 | 3 | 4
 
@@ -89,6 +90,9 @@ export function createBlankCourse(): CourseWithStudio {
     category: 'Comparative Interfaith Ethics',
     level: 'Beginner',
     priceNGN: 0,
+    isPaid: false,
+    priceAmount: 0,
+    currency: 'NGN',
     instructor: 'CCTSRC Faculty',
     tags: [],
     outcomes: ['Explain foundational concepts in historical and cultural context.'],
@@ -240,14 +244,29 @@ export function CourseStudio({
     const normalized = normalizeCourse(draft) as CourseWithStudio
     const outcomes = (normalized.outcomes || []).map(o => o.trim()).filter(Boolean)
     const slug = slugifyCourse(normalized.slug || normalized.title)
+    const pricing = coursePricing(normalized)
     return {
       ...normalized,
       slug,
       outcomes,
       objectives: outcomes.length ? outcomes : normalized.objectives,
-      priceNGN: 0,
+      isPaid: pricing.isPaid,
+      priceAmount: pricing.amount,
+      currency: pricing.currency,
+      // Legacy column: kept in sync for NGN paid courses only.
+      priceNGN: pricing.isPaid && pricing.currency === 'NGN' ? Math.round(pricing.amount) : 0,
       certificatePassMark: passMark,
     }
+  }
+
+  /** Pricing errors block save/publish; free courses are forced to 0. */
+  const pricingError = (prepared: CourseWithStudio): string => {
+    const check = validatePricing({
+      isPaid: prepared.isPaid === true,
+      priceAmount: prepared.priceAmount ?? 0,
+      currency: prepared.currency ?? 'NGN',
+    })
+    return check.ok ? '' : check.errors.priceAmount || check.errors.currency || 'Check the pricing section.'
   }
 
   const handleSaveDraft = async () => {
@@ -256,6 +275,8 @@ export function CourseStudio({
     if (!prepared.title.trim()) { setError('Course title is required before saving.'); return }
     const errs = validateCourse(prepared)
     if (errs.length) { setError(errs[0]); return }
+    const pErr = pricingError(prepared)
+    if (pErr) { setError(pErr); return }
     try {
       const saved = await onSaveDraft(prepared, { studyPathway, estimatedDuration, inReview: pipelineStage === 'in_review' })
       clearCourseDraft(prepared.id)
@@ -272,6 +293,8 @@ export function CourseStudio({
     if (!prepared.title.trim()) { setError('Course title is required.'); return }
     const errs = validateCourse(prepared)
     if (errs.length) { setError(errs[0]); return }
+    const pErr = pricingError(prepared)
+    if (pErr) { setError(pErr); return }
     if (nextStage === 'published' && prepared.certificateEnabled && quizItems.length === 0) {
       setError('Credential-enabled courses require at least one 80%-aligned assessment question before publishing.')
       return
@@ -581,18 +604,64 @@ export function CourseStudio({
                       onChange={e => update(d => { d.estimatedHours = Math.max(0.5, Number(e.target.value) || 1); return d })}
                     />
                   </Field>
-                  <Field label="Course amount (₦)">
-                    <Input
-                      type="number"
-                      min={0}
-                      step={100}
-                      value={draft.priceNGN ?? 0}
-                      onChange={e => update(d => { d.priceNGN = Math.max(0, Math.round(Number(e.target.value) || 0)); return d })}
-                    />
+                  <div className="block">
+                    <span className="block text-xs font-medium text-[var(--muted)] mb-1">Pricing</span>
+                    <div className="flex flex-wrap items-center gap-4" role="radiogroup" aria-label="Course pricing">
+                      <label className="flex items-center gap-2 text-sm text-[var(--ink)]">
+                        <input
+                          type="radio"
+                          name="course-pricing"
+                          checked={!draft.isPaid}
+                          onChange={() => update(d => { d.isPaid = false; d.priceAmount = 0; d.priceNGN = 0; d.currency = 'NGN'; return d })}
+                          data-testid="pricing-free"
+                        />
+                        Free
+                      </label>
+                      <label className="flex items-center gap-2 text-sm text-[var(--ink)]">
+                        <input
+                          type="radio"
+                          name="course-pricing"
+                          checked={draft.isPaid === true}
+                          onChange={() => update(d => { d.isPaid = true; return d })}
+                          data-testid="pricing-paid"
+                        />
+                        Paid
+                      </label>
+                    </div>
                     <p className="mt-1 text-[11px] text-[var(--muted)]">
-                      Set to 0 to keep the course free to enrol. Saved with the draft; change it any time before or after publishing.
+                      Free courses enroll with one click. Paid courses route learners through checkout.
                     </p>
-                  </Field>
+                  </div>
+                  {draft.isPaid && (
+                    <>
+                      <Field label="Currency">
+                        <Select
+                          value={draft.currency === 'USD' ? 'USD' : 'NGN'}
+                          onChange={e => update(d => { d.currency = e.target.value === 'USD' ? 'USD' : 'NGN'; return d })}
+                          data-testid="pricing-currency"
+                        >
+                          <option value="NGN">NGN (₦)</option>
+                          <option value="USD">USD ($)</option>
+                        </Select>
+                      </Field>
+                      <Field label={draft.currency === 'USD' ? 'Price (USD)' : 'Price (₦)'}>
+                        <Input
+                          type="number"
+                          min={0}
+                          step={draft.currency === 'USD' ? 0.01 : 100}
+                          value={draft.priceAmount ?? 0}
+                          onChange={e => update(d => { d.priceAmount = Math.max(0, Number(e.target.value) || 0); return d })}
+                          data-testid="pricing-amount"
+                        />
+                        <p className="mt-1 text-[11px] text-[var(--muted)]">
+                          Must be greater than 0 for paid courses. Saved with the draft; change it any time before or after publishing.
+                        </p>
+                      </Field>
+                    </>
+                  )}
+                  {!draft.isPaid && (
+                    <p className="text-[11px] text-[var(--muted)]">This course is free: price is fixed at 0.</p>
+                  )}
                 </div>
               </Card>
 

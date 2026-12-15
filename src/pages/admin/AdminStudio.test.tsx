@@ -111,6 +111,8 @@ vi.mock('../../lib/admin/hooks', () => ({
   useRestoreCourse: () => ({ isPending: false, mutateAsync: vi.fn() }),
   usePermanentlyDeleteCourse: () => ({ isPending: false, mutateAsync: vi.fn() }),
   useCheckCourseSlug: () => ({ mutateAsync: vi.fn(async () => true) }),
+  useAccess: () => ({ data: [], isLoading: false, isError: false, refetch: vi.fn() }),
+  useGrantAccess: () => ({ isPending: false, mutateAsync: vi.fn(async () => undefined) }),
 }))
 
 vi.mock('../../lib/api/certificates', () => ({

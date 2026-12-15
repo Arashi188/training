@@ -1,6 +1,6 @@
 # RLS Matrix Report
 
-Generated: 2026-12-05T19:55:27.378Z
+Generated: 2026-12-10T15:16:03.035Z
 Environment: https://qhadntzjzzgnfwktcbpq.supabase.co
 Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_unassigned, registrar, student_linked, student_unlinked, super_admin
 
@@ -646,14 +646,14 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | student_linked | donations | insert | deny | setup_skipped | SKIP | donations are recorded via the finance UI with role checks |
 | student_linked | donations | update | deny | setup_skipped | SKIP | donations are recorded via the finance UI with role checks |
 | student_linked | donations | delete | deny | setup_skipped | SKIP | donations are recorded via the finance UI with role checks |
-| student_linked | reflection_notes | select | deny | deny | PASS | no row / filtered by RLS |
-| student_linked | reflection_notes | insert | deny | setup_skipped | SKIP | no insert template |
-| student_linked | reflection_notes | update | deny | deny | PASS | no actual change via service role (returned 0) |
-| student_linked | reflection_notes | delete | deny | deny | PASS | row still exists via service role (returned 0) |
-| student_linked | saved_courses | select | deny | deny | PASS | no row / filtered by RLS |
-| student_linked | saved_courses | insert | deny | setup_skipped | SKIP | no insert template |
-| student_linked | saved_courses | update | deny | deny | PASS | no actual change via service role (returned 0) |
-| student_linked | saved_courses | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| student_linked | reflection_notes | select | deny | setup_skipped | SKIP | missing student/course fixture |
+| student_linked | reflection_notes | insert | deny | setup_skipped | SKIP | missing student/course fixture |
+| student_linked | reflection_notes | update | deny | setup_skipped | SKIP | missing student/course fixture |
+| student_linked | reflection_notes | delete | deny | setup_skipped | SKIP | missing student/course fixture |
+| student_linked | saved_courses | select | deny | setup_skipped | SKIP | missing student/course fixture |
+| student_linked | saved_courses | insert | deny | setup_skipped | SKIP | missing student/course fixture |
+| student_linked | saved_courses | update | deny | setup_skipped | SKIP | missing student/course fixture |
+| student_linked | saved_courses | delete | deny | setup_skipped | SKIP | missing student/course fixture |
 | student_linked | profiles | select | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | student_linked | profiles | insert | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
 | student_linked | profiles | update | deny | setup_skipped | SKIP | profiles insert requires auth.users; write checks use existing-row-safe strategy not possible without creating users |
@@ -670,22 +670,22 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | student_linked | llm_provider_state | insert | deny | setup_skipped | SKIP | no insert template |
 | student_linked | llm_provider_state | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | student_linked | llm_provider_state | delete | deny | deny | PASS | row still exists via service role (returned 0) |
-| student_linked | ai_conversations | select | deny | deny | PASS | no row / filtered by RLS |
-| student_linked | ai_conversations | insert | deny | deny | PASS | new row violates row-level security policy for table "ai_conversations" |
-| student_linked | ai_conversations | update | deny | deny | PASS | no actual change via service role (returned 0) |
-| student_linked | ai_conversations | delete | deny | deny | PASS | row still exists via service role (returned 0) |
-| student_linked | ai_messages | select | deny | deny | PASS | no row / filtered by RLS |
-| student_linked | ai_messages | insert | deny | deny | PASS | new row violates row-level security policy for table "ai_messages" |
-| student_linked | ai_messages | update | deny | deny | PASS | no actual change via service role (returned 0) |
-| student_linked | ai_messages | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| student_linked | ai_conversations | select | deny | setup_skipped | SKIP | no user id available for ai_conversations |
+| student_linked | ai_conversations | insert | deny | setup_skipped | SKIP | no user id available for ai_conversations |
+| student_linked | ai_conversations | update | deny | setup_skipped | SKIP | no user id available for ai_conversations |
+| student_linked | ai_conversations | delete | deny | setup_skipped | SKIP | no user id available for ai_conversations |
+| student_linked | ai_messages | select | deny | setup_skipped | SKIP | no user id available for ai_messages |
+| student_linked | ai_messages | insert | deny | setup_skipped | SKIP | no user id available for ai_messages |
+| student_linked | ai_messages | update | deny | setup_skipped | SKIP | no user id available for ai_messages |
+| student_linked | ai_messages | delete | deny | setup_skipped | SKIP | no user id available for ai_messages |
 | student_linked | ai_usage | select | deny | deny | PASS | no row / filtered by RLS |
 | student_linked | ai_usage | insert | deny | deny | PASS | new row violates row-level security policy for table "ai_usage" |
 | student_linked | ai_usage | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | student_linked | ai_usage | delete | deny | deny | PASS | row still exists via service role (returned 0) |
-| student_linked | ai_feedback | select | deny | deny | PASS | no row / filtered by RLS |
-| student_linked | ai_feedback | insert | deny | deny | PASS | new row violates row-level security policy for table "ai_feedback" |
-| student_linked | ai_feedback | update | deny | deny | PASS | no actual change via service role (returned 0) |
-| student_linked | ai_feedback | delete | deny | deny | PASS | row still exists via service role (returned 0) |
+| student_linked | ai_feedback | select | deny | setup_skipped | SKIP | no user id available for ai_feedback |
+| student_linked | ai_feedback | insert | deny | setup_skipped | SKIP | no user id available for ai_feedback |
+| student_linked | ai_feedback | update | deny | setup_skipped | SKIP | no user id available for ai_feedback |
+| student_linked | ai_feedback | delete | deny | setup_skipped | SKIP | no user id available for ai_feedback |
 | student_linked | ai_answer_cache | select | deny | deny | PASS | no row / filtered by RLS |
 | student_linked | ai_answer_cache | insert | deny | deny | PASS | new row violates row-level security policy for table "ai_answer_cache" |
 | student_linked | ai_answer_cache | update | deny | deny | PASS | no actual change via service role (returned 0) |
@@ -710,10 +710,10 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 | student_linked | lessons | insert | deny | setup_skipped | SKIP | no insert template |
 | student_linked | lessons | update | deny | deny | PASS | no actual change via service role (returned 0) |
 | student_linked | lessons | delete | deny | deny | PASS | row still exists via service role (returned 0) |
-| student_linked | course_access | select | deny | setup_skipped | SKIP | create failed: duplicate key value violates unique constraint "course_access_user_id_course_id_key" |
-| student_linked | course_access | insert | deny | setup_skipped | SKIP | create failed: duplicate key value violates unique constraint "course_access_user_id_course_id_key" |
-| student_linked | course_access | update | deny | setup_skipped | SKIP | create failed: duplicate key value violates unique constraint "course_access_user_id_course_id_key" |
-| student_linked | course_access | delete | deny | setup_skipped | SKIP | create failed: duplicate key value violates unique constraint "course_access_user_id_course_id_key" |
+| student_linked | course_access | select | deny | setup_skipped | SKIP | missing user or course for course_access |
+| student_linked | course_access | insert | deny | setup_skipped | SKIP | missing user or course for course_access |
+| student_linked | course_access | update | deny | setup_skipped | SKIP | missing user or course for course_access |
+| student_linked | course_access | delete | deny | setup_skipped | SKIP | missing user or course for course_access |
 | student_linked | orders | select | deny | deny | PASS | no row / filtered by RLS |
 | student_linked | orders | insert | deny | setup_skipped | SKIP | no insert template |
 | student_linked | orders | update | deny | deny | PASS | no actual change via service role (returned 0) |
@@ -912,9 +912,9 @@ Roles: admissions, anon, content_editor, finance, lecturer_assigned, lecturer_un
 ## Summary
 
 - Results: 900
-- PASS: 593
+- PASS: 575
 - FAIL: 45
-- SKIP/NA: 262
+- SKIP/NA: 280
 
 ### Failures
 

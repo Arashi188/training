@@ -93,7 +93,12 @@ export type Course = {
   description: string
   category: Category
   level: Level
+  /** Legacy NGN price. Kept in sync for NGN paid courses; new pricing fields are authoritative. */
   priceNGN: number
+  /** Authoritative pricing: undefined ⇒ Free (matches DB default is_paid=false). */
+  isPaid?: boolean
+  priceAmount?: number
+  currency?: 'NGN' | 'USD'
   instructor: string
   publisher?: string
   scholarBio?: string

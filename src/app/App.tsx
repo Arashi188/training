@@ -7,6 +7,7 @@ import { ProtectedRoute, GuestOnlyRoute, AdminRoute } from './RouteGuards'
 const HomePage = lazy(() => import('../pages/HomePage'))
 const CatalogPage = lazy(() => import('../features/catalog/CatalogPage').then(m => ({ default: m.CatalogPage })))
 const CourseDetailPage = lazy(() => import('../features/catalog/CourseDetailPage').then(m => ({ default: m.CourseDetailPage })))
+const CheckoutPage = lazy(() => import('../features/checkout/CheckoutPage').then(m => ({ default: m.CheckoutPage })))
 const ReaderPage = lazy(() => import('../features/reader/ReaderPage').then(m => ({ default: m.ReaderPage })))
 const LoginPage = lazy(() => import('../features/auth/AuthPages').then(m => ({ default: m.LoginPage })))
 const SignupPage = lazy(() => import('../features/auth/AuthPages').then(m => ({ default: m.SignupPage })))
@@ -85,6 +86,7 @@ export function App() {
         <Route path="/community/stories" element={<CommunityPage kind="stories" />} />
         <Route path="/courses/:slug/certificate" element={<CertificateRequirementsPage />} />
         <Route path="/courses/:slug" element={<CourseDetailPage />} />
+        <Route path="/checkout/:slug" element={<CheckoutPage />} />
         <Route path="/verify" element={<VerifyPage />} />
         <Route path="/certificates/:code" element={<CertificateViewPage />} />
         <Route path="/faq" element={<Site.FaqPage />} />

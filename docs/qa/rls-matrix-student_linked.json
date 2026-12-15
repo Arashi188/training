@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-05T19:49:16.417Z",
+  "generatedAt": "2026-12-10T15:07:15.215Z",
   "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
   "role": "student_linked",
   "roleLimitMs": 120000,
-  "requestTimeoutMs": 10000,
+  "requestTimeoutMs": 30000,
   "status": "complete",
-  "durationMs": 46980,
+  "durationMs": 33967,
   "resultCount": 90,
   "results": [
     {
@@ -85,9 +85,9 @@
       "table": "reflection_notes",
       "op": "select",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no row / filtered by RLS"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "missing student/course fixture"
     },
     {
       "role": "student_linked",
@@ -96,34 +96,34 @@
       "expected": "deny",
       "actual": "setup_skipped",
       "pass": null,
-      "detail": "no insert template"
+      "detail": "missing student/course fixture"
     },
     {
       "role": "student_linked",
       "table": "reflection_notes",
       "op": "update",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no actual change via service role (returned 0)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "missing student/course fixture"
     },
     {
       "role": "student_linked",
       "table": "reflection_notes",
       "op": "delete",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "missing student/course fixture"
     },
     {
       "role": "student_linked",
       "table": "saved_courses",
       "op": "select",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no row / filtered by RLS"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "missing student/course fixture"
     },
     {
       "role": "student_linked",
@@ -132,25 +132,25 @@
       "expected": "deny",
       "actual": "setup_skipped",
       "pass": null,
-      "detail": "no insert template"
+      "detail": "missing student/course fixture"
     },
     {
       "role": "student_linked",
       "table": "saved_courses",
       "op": "update",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no actual change via service role (returned 0)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "missing student/course fixture"
     },
     {
       "role": "student_linked",
       "table": "saved_courses",
       "op": "delete",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "missing student/course fixture"
     },
     {
       "role": "student_linked",
@@ -301,72 +301,72 @@
       "table": "ai_conversations",
       "op": "select",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no row / filtered by RLS"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no user id available for ai_conversations"
     },
     {
       "role": "student_linked",
       "table": "ai_conversations",
       "op": "insert",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "new row violates row-level security policy for table \"ai_conversations\""
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no user id available for ai_conversations"
     },
     {
       "role": "student_linked",
       "table": "ai_conversations",
       "op": "update",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no actual change via service role (returned 0)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no user id available for ai_conversations"
     },
     {
       "role": "student_linked",
       "table": "ai_conversations",
       "op": "delete",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no user id available for ai_conversations"
     },
     {
       "role": "student_linked",
       "table": "ai_messages",
       "op": "select",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no row / filtered by RLS"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no user id available for ai_messages"
     },
     {
       "role": "student_linked",
       "table": "ai_messages",
       "op": "insert",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "new row violates row-level security policy for table \"ai_messages\""
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no user id available for ai_messages"
     },
     {
       "role": "student_linked",
       "table": "ai_messages",
       "op": "update",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no actual change via service role (returned 0)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no user id available for ai_messages"
     },
     {
       "role": "student_linked",
       "table": "ai_messages",
       "op": "delete",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no user id available for ai_messages"
     },
     {
       "role": "student_linked",
@@ -409,36 +409,36 @@
       "table": "ai_feedback",
       "op": "select",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no row / filtered by RLS"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no user id available for ai_feedback"
     },
     {
       "role": "student_linked",
       "table": "ai_feedback",
       "op": "insert",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "new row violates row-level security policy for table \"ai_feedback\""
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no user id available for ai_feedback"
     },
     {
       "role": "student_linked",
       "table": "ai_feedback",
       "op": "update",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "no actual change via service role (returned 0)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no user id available for ai_feedback"
     },
     {
       "role": "student_linked",
       "table": "ai_feedback",
       "op": "delete",
       "expected": "deny",
-      "actual": "deny",
-      "pass": true,
-      "detail": "row still exists via service role (returned 0)"
+      "actual": "setup_skipped",
+      "pass": null,
+      "detail": "no user id available for ai_feedback"
     },
     {
       "role": "student_linked",
@@ -663,7 +663,7 @@
       "expected": "deny",
       "actual": "setup_skipped",
       "pass": null,
-      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
+      "detail": "missing user or course for course_access"
     },
     {
       "role": "student_linked",
@@ -672,7 +672,7 @@
       "expected": "deny",
       "actual": "setup_skipped",
       "pass": null,
-      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
+      "detail": "missing user or course for course_access"
     },
     {
       "role": "student_linked",
@@ -681,7 +681,7 @@
       "expected": "deny",
       "actual": "setup_skipped",
       "pass": null,
-      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
+      "detail": "missing user or course for course_access"
     },
     {
       "role": "student_linked",
@@ -690,7 +690,7 @@
       "expected": "deny",
       "actual": "setup_skipped",
       "pass": null,
-      "detail": "create failed: duplicate key value violates unique constraint \"course_access_user_id_course_id_key\""
+      "detail": "missing user or course for course_access"
     },
     {
       "role": "student_linked",

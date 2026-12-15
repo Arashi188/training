@@ -24,4 +24,19 @@ describe('CourseCard', () => {
     fireEvent.click(screen.getByTestId('view-syllabus'))
     expect(onSyllabus).toHaveBeenCalledWith(course)
   })
+
+  it('shows a Free price badge when the course has no pricing fields', () => {
+    render(<MemoryRouter><CourseCard course={course} onSyllabus={vi.fn()} action={null} /></MemoryRouter>)
+    const badge = screen.getByTestId('course-price')
+    expect(badge.textContent).toBe('Free')
+    expect(badge.getAttribute('data-paid')).toBe('false')
+  })
+
+  it('shows the formatted price badge for paid courses', () => {
+    const paid: Course = { ...course, isPaid: true, priceAmount: 15000, currency: 'NGN' }
+    render(<MemoryRouter><CourseCard course={paid} onSyllabus={vi.fn()} action={null} /></MemoryRouter>)
+    const badge = screen.getByTestId('course-price')
+    expect(badge.textContent).toMatch(/₦15,000/)
+    expect(badge.getAttribute('data-paid')).toBe('true')
+  })
 })

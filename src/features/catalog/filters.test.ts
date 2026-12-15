@@ -31,4 +31,19 @@ describe('catalog filters', () => {
     expect(filterCourses(courses, defaultCatalogFilters).map(c => c.id)).toEqual(['c2', 'c1'])
     expect(filterCourses(courses, { ...defaultCatalogFilters, sort: 'Newest' }).map(c => c.id)).toEqual(['c1', 'c2'])
   })
+
+  it('filters by price (All / Free / Paid)', () => {
+    const paid: Course = { ...base, id: 'c3', slug: 'three', title: 'Advanced Research', isPaid: true, priceAmount: 15000, currency: 'NGN' }
+    const usdPaid: Course = { ...base, id: 'c4', slug: 'four', title: 'Ethics in Depth', isPaid: true, priceAmount: 19, currency: 'USD' }
+    const courses = [base, eastern, paid, usdPaid]
+    expect(filterCourses(courses, { ...defaultCatalogFilters, price: 'All' }).map(c => c.id)).toEqual(['c2', 'c1', 'c3', 'c4'])
+    expect(filterCourses(courses, { ...defaultCatalogFilters, price: 'Free' }).map(c => c.id)).toEqual(['c2', 'c1'])
+    expect(filterCourses(courses, { ...defaultCatalogFilters, price: 'Paid' }).map(c => c.id)).toEqual(['c3', 'c4'])
+  })
+
+  it('treats legacy priceNGN-only rows as Free under the new model', () => {
+    const legacy: Course = { ...base, id: 'c5', slug: 'five', title: 'Legacy Priced', priceNGN: 12000 }
+    expect(filterCourses([legacy], { ...defaultCatalogFilters, price: 'Free' }).map(c => c.id)).toEqual(['c5'])
+    expect(filterCourses([legacy], { ...defaultCatalogFilters, price: 'Paid' })).toEqual([])
+  })
 })

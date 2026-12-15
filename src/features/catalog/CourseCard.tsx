@@ -3,7 +3,7 @@ import { BookOpen, Clock, Layers, Scale, Moon, Landmark, Handshake, GraduationCa
 import type { Course } from '../../types'
 import { credentialTypeLabel } from '../../types'
 import { courseLessonCount, courseMinutes } from '../../lib/readingTime'
-// price display removed per no-commercial-surface policy
+import { formatCoursePrice, coursePricing } from '../../lib/pricing'
 
 const categoryIcon = (c: string) => {
   if (/islam/i.test(c)) return Moon
@@ -53,7 +53,13 @@ export function CourseCard({ course, onSyllabus, action }: {
           <span>{course.level}</span>
         </div>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
-          <span className="text-sm font-medium text-emerald-700">Free to learn</span>
+          <span
+            className={`text-sm font-medium ${coursePricing(course).isPaid ? 'text-amber-700' : 'text-emerald-700'}`}
+            data-testid="course-price"
+            data-paid={coursePricing(course).isPaid}
+          >
+            {formatCoursePrice(course)}
+          </span>
           <div className="flex gap-2">
             <button type="button" onClick={() => onSyllabus(course)} className="h-9 px-3 rounded-lg border border-[var(--border)] text-sm text-[var(--ink)] hover:bg-[var(--surface-2)]" data-testid="view-syllabus">View syllabus</button>
             {action}

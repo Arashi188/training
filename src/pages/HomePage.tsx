@@ -8,7 +8,7 @@ import { brand } from '../config/brand'
 import { credentialTypeLabel, normalizeCredentialType } from '../types'
 import { usePublicCourseCatalog } from '../lib/courses/useCourseCatalog'
 import { courseLessonCount, courseMinutes } from '../lib/readingTime'
-import { formatNGN } from '../lib/format'
+import { formatCoursePrice } from '../lib/pricing'
 import { CourseCoverVisual } from '../features/catalog/CourseCard'
 import { courseMetadataDefaults } from '../lib/courses/mapping'
 import { useTitle } from '../lib/titles'
@@ -233,7 +233,7 @@ function CourseGrid({ courses, loading }: { courses: Course[]; loading: boolean 
               <span>{courseMinutes(course)} min read</span>
             </div>
             <div className="mt-3 flex items-center justify-between border-t border-[var(--border)] pt-3">
-              <span className="font-semibold text-[var(--ink)]">{course.priceNGN === 0 ? 'Free' : formatNGN(course.priceNGN)}</span>
+              <span className="font-semibold text-[var(--ink)]">{formatCoursePrice(course)}</span>
               <span className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent-text)]">View <ArrowRight size={14} /></span>
             </div>
           </div>

@@ -49,11 +49,33 @@ describe('course mapping', () => {
     const row = toDbCourse(sample, 'user-1') as any
     expect(row.external_id).toBe('c-test')
     expect(row.slug).toBe('test-course')
-    expect(row.price_ngn).toBe(5000)
+    // New pricing fields are authoritative: no isPaid ⇒ Free (price 0).
+    expect(row.is_paid).toBe(false)
+    expect(row.price_amount).toBe(0)
+    expect(row.currency).toBe('NGN')
+    expect(row.price_ngn).toBe(0)
     expect(row.status).toBe('published')
     expect(row.is_published).toBe(true)
     expect(row.voice_enabled).toBe(false)
     expect(row.updated_by).toBe('user-1')
+  })
+
+  it('maps paid NGN courses and keeps the legacy price_ngn in sync', () => {
+    const paid: Course = { ...sample, isPaid: true, priceAmount: 15000, currency: 'NGN' }
+    const row = toDbCourse(paid, 'user-1') as any
+    expect(row.is_paid).toBe(true)
+    expect(row.price_amount).toBe(15000)
+    expect(row.currency).toBe('NGN')
+    expect(row.price_ngn).toBe(15000)
+  })
+
+  it('does not write legacy price_ngn for USD paid courses', () => {
+    const usd: Course = { ...sample, isPaid: true, priceAmount: 19, currency: 'USD' }
+    const row = toDbCourse(usd, 'user-1') as any
+    expect(row.is_paid).toBe(true)
+    expect(row.price_amount).toBe(19)
+    expect(row.currency).toBe('USD')
+    expect(row.price_ngn).toBe(0)
   })
 
   it('maps chapters/lessons with positions and external ids', () => {
@@ -84,6 +106,7 @@ describe('course mapping', () => {
     )
     expect(course.id).toBe('c-test')
     expect(course.isPublished).toBe(false)
+    expect(course.isPaid).toBe(false)
     expect(course.chapters[0].lessons.map(l => l.id)).toEqual(['l1', 'l2'])
     expect(course._server).toMatchObject({ dbId: 'db-1', dbVersion: 3, dbStatus: 'draft' })
     const stripped = stripServerMeta(course)

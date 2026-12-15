@@ -1,4 +1,5 @@
 ﻿import { courseMetadataDefaults } from '../../lib/courses/mapping'
+import { coursePricing } from '../../lib/pricing'
 import type { Course } from '../../types'
 import { credentialTypeLabel } from '../../types'
 
@@ -9,11 +10,13 @@ export type CatalogFilters = {
   duration: string
   credential: string
   pathway: string
+  /** Price filter: All | Free | Paid. */
+  price: string
   sort: string
 }
 
 export const defaultCatalogFilters: CatalogFilters = {
-  q: '', cat: 'All', level: 'All', duration: 'All', credential: 'All', pathway: 'All', sort: 'Popular',
+  q: '', cat: 'All', level: 'All', duration: 'All', credential: 'All', pathway: 'All', price: 'All', sort: 'Popular',
 }
 
 export const STUDY_PATHWAYS: { id: string; label: string; description: string; categories: string[] }[] = [
@@ -43,6 +46,11 @@ export function filterCourses(courses: Course[], f: CatalogFilters): Course[] {
     if (f.pathway && f.pathway !== 'All') {
       const p = STUDY_PATHWAYS.find(x => x.id === f.pathway)
       if (p && !p.categories.includes(c.category)) return false
+    }
+    if (f.price && f.price !== 'All') {
+      const paid = coursePricing(c).isPaid
+      if (f.price === 'Free' && paid) return false
+      if (f.price === 'Paid' && !paid) return false
     }
     return true
   })

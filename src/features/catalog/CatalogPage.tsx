@@ -12,6 +12,7 @@ import { enrollFreeCourse } from '../../lib/api/portal'
 import { CourseCard } from './CourseCard'
 import { SyllabusDrawer } from './SyllabusDrawer'
 import { filterCourses, STUDY_PATHWAYS } from './filters'
+import { coursePricing } from '../../lib/pricing'
 import { rankCoursesByPrompt, suggestCatalogFilters } from './assistedSearch'
 
 export function CatalogPage() {
@@ -44,11 +45,12 @@ export function CatalogPage() {
   const duration = params.get('duration') ?? 'All'
   const credential = params.get('credential') ?? 'All'
   const pathway = params.get('pathway') ?? 'All'
+  const price = params.get('price') ?? 'All'
   const [syllabusCourse, setSyllabusCourse] = useState<Course | null>(null)
   const update = (k: string, v: string) => { const n = new URLSearchParams(params); if (!v || v === 'All' || (k === 'sort' && v === 'Popular') || (k === 'q' && v === '')) n.delete(k); else n.set(k, v); setParams(n, { replace: true }) }
   useEffect(() => { const n = new URLSearchParams(params); if (debounced) n.set('q', debounced); else n.delete('q'); setParams(n, { replace: true }) }, [debounced]) // eslint-disable-line
 
-  const filtered = useMemo(() => filterCourses(courses, { q: debounced, cat, level, duration, credential, pathway, sort }), [courses, debounced, cat, level, duration, credential, pathway, sort])
+  const filtered = useMemo(() => filterCourses(courses, { q: debounced, cat, level, duration, credential, pathway, price, sort }), [courses, debounced, cat, level, duration, credential, pathway, price, sort])
   const assisted = useMemo(() => assistMode && assistPrompt.trim() ? rankCoursesByPrompt(filtered, assistPrompt) : filtered, [assistMode, assistPrompt, filtered])
   const list = assisted
 
@@ -59,6 +61,7 @@ export function CatalogPage() {
     duration !== 'All' && { k: 'duration', label: `Duration: ${duration}` },
     credential !== 'All' && { k: 'credential', label: `Credential: ${credential}` },
     pathway !== 'All' && { k: 'pathway', label: `Pathway: ${STUDY_PATHWAYS.find(p => p.id === pathway)?.label || pathway}` },
+    price !== 'All' && { k: 'price', label: `Price: ${price}` },
     sort !== 'Popular' && { k: 'sort', label: `Sort: ${sort}` },
     debounced && { k: 'q', label: `Search: ${debounced}` },
   ].filter(Boolean) as { k: string; label: string }[]
@@ -135,6 +138,7 @@ export function CatalogPage() {
           <label className="text-sm text-[var(--muted)] flex flex-col"><span className="mb-1 font-medium">Credential track</span><select value={credential} onChange={e => update('credential', e.target.value)} className="h-11 border border-[var(--border)] rounded-lg px-3">{['All', ...Object.values(CREDENTIAL_TYPE_LABELS)].map(l => <option key={l} value={l}>{l}</option>)}</select></label>
           <label className="text-sm text-[var(--muted)] flex flex-col"><span className="mb-1 font-medium">Duration</span><select value={duration} onChange={e => update('duration', e.target.value)} className="h-11 border border-[var(--border)] rounded-lg px-3" data-testid="filter-duration">{['All', 'Under 2h', '2-5h', '5h+'].map(l => <option key={l} value={l}>{l}</option>)}</select></label>
           <label className="text-sm text-[var(--muted)] flex flex-col"><span className="mb-1 font-medium">Study pathway</span><select value={pathway} onChange={e => update('pathway', e.target.value)} className="h-11 border border-[var(--border)] rounded-lg px-3"><option value="All">All</option>{STUDY_PATHWAYS.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}</select></label>
+          <label className="text-sm text-[var(--muted)] flex flex-col"><span className="mb-1 font-medium">Price</span><select value={price} onChange={e => update('price', e.target.value)} className="h-11 border border-[var(--border)] rounded-lg px-3" data-testid="filter-price">{['All', 'Free', 'Paid'].map(l => <option key={l} value={l}>{l}</option>)}</select></label>
           <label className="text-sm text-[var(--muted)] flex flex-col"><span className="mb-1 font-medium">Sort by</span><select value={sort} onChange={e => update('sort', e.target.value)} className="h-11 border border-[var(--border)] rounded-lg px-3">{['Popular', 'Newest'].map(l => <option key={l} value={l}>{l}</option>)}</select></label>
         </div>
         <div className="flex flex-wrap gap-2">{categories.map((c: string) => <button key={c} onClick={() => update('cat', c)} className={`px-3 h-9 rounded-full text-sm border ${cat === c ? 'bg-[var(--accent)] text-white border-[var(--accent)]' : 'border-[var(--border)] text-[var(--muted)] hover:bg-[var(--surface-2)]'}`}>{c}</button>)}</div>
@@ -151,6 +155,10 @@ export function CatalogPage() {
             const done = (progress[c.id]?.completedLessonIds ?? []).length
             const primary = () => {
               if (entitled) return <Link to={`/courses/${c.slug}`} className="h-10 px-3 inline-flex items-center justify-center rounded-lg bg-[var(--accent)] text-white text-sm hover:bg-[var(--accent-hover)]">{done > 0 ? 'Continue' : 'Start'}</Link>
+              const paid = coursePricing(c).isPaid
+              // Paid, non-entitled learners route to the detail page, which
+              // owns the priced CTA and checkout handoff.
+              if (paid) return <Link to={`/courses/${c.slug}`} className="h-10 px-3 inline-flex items-center justify-center rounded-lg border border-[var(--border)] text-sm text-[var(--ink)] hover:bg-[var(--surface-2)]">View course</Link>
               if (!user) return <Link to={`/signup?next=${encodeURIComponent(`/courses/${c.slug}`)}`} className="h-10 px-3 inline-flex items-center justify-center rounded-lg bg-emerald-600 text-white text-sm hover:bg-emerald-700">Start free</Link>
               return <button onClick={async () => { try { if (supabaseConfigured) { await enrollFreeCourse(c.id); await refreshEntitlements() } else { enrollFree(c.id, { id: `FREE-${Date.now().toString(36).toUpperCase()}`, date: new Date().toISOString(), items: [{ courseId: c.id, title: c.title, priceNGN: 0 }], subtotal: 0, discount: 0, total: 0, customer: { name: user.name, email: user.email }, method: 'Card' }) } pushToast('Enrolled — you can start learning', 'success'); nav(`/learn/${c.slug}/${c.chapters[0]?.lessons[0]?.id || ''}`) } catch (e: any) { pushToast(e?.message || 'Could not enroll. Please try again.', 'error') } }} className="h-10 px-3 rounded-lg bg-emerald-600 text-white text-sm hover:bg-emerald-700">Enroll free</button>
             }

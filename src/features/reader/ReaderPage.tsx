@@ -6,7 +6,7 @@ import { BlockView, slugify } from './blocks'
 import { useLmsStore } from '../../store/useLmsStore'
 import { useAuth } from '../../lib/auth/useAuth'
 import { isStaff } from '../../lib/auth/roles'
-import { supabase } from '../../lib/supabase/client'
+import { supabase, supabaseConfigured } from '../../lib/supabase/client'
 import { fetchPronunciationOverrides } from '../../lib/api/admin'
 import { buildLessonSpeech } from '../../lib/speech/lessonSpeech'
 import { ReadAloudPlayer, useReadAloudController } from './ReadAloudPlayer'
@@ -15,7 +15,8 @@ import { writeLocalVoicePrefs } from '../../lib/speech/voicePrefs'
 import { useCourseBySlug } from '../../lib/courses/useCourseCatalog'
 import { TutorDrawer } from './TutorDrawer'
 import { SyncQueueIndicator } from '../../components/SyncQueueIndicator'
-import { upsertLessonProgress, upsertQuizAttempt, upsertStudyDay } from '../../lib/api/portal'
+import { upsertLessonProgress, upsertQuizAttempt, upsertStudyDay, enrollFreeCourse } from '../../lib/api/portal'
+import { coursePricing, formatCoursePrice } from '../../lib/pricing'
 import { reportContent } from '../../lib/api/feedback'
 import { replayQueuedNote } from '../../lib/api/notes'
 import { ReflectionNotes } from './ReflectionNotes'
@@ -38,6 +39,7 @@ export function ReaderPage() {
   const setTextSize = useLmsStore(s => s.setTextSize)
   const setFocusMode = useLmsStore(s => s.setFocusMode)
   const quizAnswers = useLmsStore(s => s.quizAnswers)
+  const refreshEntitlements = useLmsStore(s => s.refreshEntitlements)
   const pushToast = useLmsStore(s => s.pushToast)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
@@ -70,6 +72,18 @@ export function ReaderPage() {
   const lessonQuizIds = (lesson?.blocks || []).filter((b: any) => b.type === 'quiz').map((b: any) => b.quiz.id as string)
   const quizCorrect = lessonQuizIds.filter(id => quizAnswers[id]?.checked && quizAnswers[id]?.correct).length
   const [openCh, setOpenCh] = useState<string | null>(lesson?.chapterId ?? null)
+
+  /** Free-course inline enrollment from the paywall (paid courses go to checkout). */
+  const enrollInline = async () => {
+    if (!course || !user) return
+    try {
+      if (supabaseConfigured) { await enrollFreeCourse(course.id); await refreshEntitlements() }
+      else { useLmsStore.getState().enrollFree(course.id, { id: `FREE-${Date.now().toString(36).toUpperCase()}`, date: new Date().toISOString(), items: [{ courseId: course.id, title: course.title, priceNGN: 0 }], subtotal: 0, discount: 0, total: 0, customer: { name: user.name, email: user.email }, method: 'Card' }) }
+      pushToast('Enrolled — you can start learning', 'success')
+    } catch (e: any) {
+      pushToast(e?.message || 'Could not enroll. Please try again.', 'error')
+    }
+  }
 
   useEffect(() => { if (lesson?.chapterId) setOpenCh(lesson.chapterId) }, [lesson?.chapterId])
   useEffect(() => { if (course && lesson) setLast(course.id, lesson.id) }, [course?.id, lesson?.id])
@@ -283,8 +297,23 @@ export function ReaderPage() {
                 <div className="absolute inset-x-0 bottom-0 p-5 text-center">
                   <div className="inline-flex flex-col items-center gap-3 bg-white/90 backdrop-blur border border-[var(--border)] rounded-xl p-5 shadow-sm">
                     <Lock className="text-slate-500" />
-                    <div><p className="font-semibold">This lesson is part of a paid course</p><p className="text-sm text-[var(--muted)]">Purchase the course to unlock all lessons and track your progress.</p></div>
-                    <div className="flex gap-2"><button onClick={() => { useLmsStore.getState().addToCart(course.id); nav(`/courses/${course.slug}`) }} className="h-10 px-4 rounded-lg bg-slate-900 text-white hover:bg-slate-800">Add to cart</button><button onClick={() => { useLmsStore.getState().addToCart(course.id); nav(`/courses/${course.slug}`) }} className="h-10 px-4 rounded-lg bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]">Buy now</button></div>
+                    {coursePricing(course).isPaid ? (
+                      <>
+                        <div><p className="font-semibold">This lesson is part of a paid course</p><p className="text-sm text-[var(--muted)]">Enroll to unlock all lessons and track your progress.</p></div>
+                        <div className="flex gap-2">
+                          <button onClick={() => nav(`/checkout/${course.slug}`)} className="h-10 px-4 rounded-lg bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]" data-testid="paywall-checkout">Enroll — {formatCoursePrice(course)}</button>
+                          <Link to={`/courses/${course.slug}`} className="h-10 px-4 inline-flex items-center rounded-lg border border-[var(--border)] text-[var(--ink)] hover:bg-[var(--surface-2)]">View course</Link>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div><p className="font-semibold">Enroll to continue</p><p className="text-sm text-[var(--muted)]">This is a free course — enroll to unlock all lessons and save your progress.</p></div>
+                        <div className="flex gap-2">
+                          <button onClick={enrollInline} className="h-10 px-4 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700" data-testid="paywall-enroll-free">Enroll free</button>
+                          <Link to={`/courses/${course.slug}`} className="h-10 px-4 inline-flex items-center rounded-lg border border-[var(--border)] text-[var(--ink)] hover:bg-[var(--surface-2)]">View course</Link>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>

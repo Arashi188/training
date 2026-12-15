@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-05T19:53:50.395Z",
+  "generatedAt": "2026-12-10T14:55:35.215Z",
   "environment": "https://qhadntzjzzgnfwktcbpq.supabase.co",
   "role": "finance",
   "roleLimitMs": 120000,
-  "requestTimeoutMs": 10000,
+  "requestTimeoutMs": 30000,
   "status": "complete",
-  "durationMs": 46338,
+  "durationMs": 76760,
   "resultCount": 90,
   "results": [
     {
