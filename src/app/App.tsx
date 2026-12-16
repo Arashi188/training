@@ -50,6 +50,8 @@ const LEGACY_MARKETING_ROUTES = [
   ['/programmes/bachelor', '/courses'],
   ['/programmes/graduate', '/courses?credential=Diploma'],
   ['/programmes/professional', '/courses?credential=Certificate'],
+  ['/programmes/doctorate', '/courses?credential=Doctorate'],
+  ['/programmes/short-courses', '/courses?credential=Short%20Course'],
   ['/programmes/:slug', '/courses'],
   ['/departments', '/courses'],
   ['/departments/:slug', '/courses'],
